@@ -2,11 +2,29 @@
 
 use App\Http\Controllers\SiteController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 // The site: the React app and the pages written for search engines. The API is under /api
 // (bootstrap/app.php).
 Route::get('sitemap.xml', [SiteController::class, 'sitemap']);
+// Deploy webhook: a POST with the secret (header X-Deploy-Token or field "token") runs
+// update_project.sh on the server. Without the right secret nothing runs.
+Route::match(['get', 'post'], 'noktaupdate', function (Request $request) {
+    $secret = (string) config('project.deploy_secret');
+    $token = $request->header('X-Deploy-Token') ?? $request->input('token');
+
+    if ($secret === '' || !is_string($token) || !hash_equals($secret, $token)) {
+        abort(403, 'Forbidden');
+    }
+
+    $output = shell_exec(config('project.deploy_command') . ' 2>&1');
+    // The script's output (paths, git and composer details) is kept in the log, not sent out.
+    Log::info('noktaupdate deploy', ['output' => $output]);
+
+    return response('OK', 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->middleware('throttle:10,1');
+
 // The landing page is plain Blade: no React. The smartboard is the app, under /board.
 Route::get('/', [SiteController::class, 'landing']);
 // Old addresses of the two.

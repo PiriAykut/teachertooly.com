@@ -1,0 +1,84 @@
+{
+  "_boot-!~{003}~.js": {
+    "file": "assets/index-Cvoh-89T.css",
+    "src": "resources/js/index.css",
+    "isEntry": true
+  },
+  "_boot-CzrCGNnC.js": {
+    "file": "assets/boot-CzrCGNnC.js",
+    "name": "boot",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.jsx"
+    ],
+    "dynamicImports": [
+      "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
+      "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+      "_browser-r_pDzzCF.js",
+      "_browser-r_pDzzCF.js",
+      "resources/js/pages/Licenses.jsx",
+      "resources/js/pages/Admin.jsx"
+    ],
+    "css": [
+      "assets/index-Cvoh-89T.css"
+    ]
+  },
+  "_browser-r_pDzzCF.js": {
+    "file": "assets/browser-r_pDzzCF.js",
+    "name": "browser",
+    "isDynamicEntry": true
+  },
+  "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs": {
+    "file": "assets/pdf.min-VbSDxkHg.js",
+    "name": "pdf.min",
+    "src": "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs": {
+    "file": "assets/pdf.worker.min-rsCePomN.mjs",
+    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
+  },
+  "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url": {
+    "file": "assets/pdf.worker.min-CITh4UxG.js",
+    "name": "pdf.worker.min",
+    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/pdf.worker.min-rsCePomN.mjs"
+    ]
+  },
+  "resources/js/index.css": {
+    "file": "assets/index-Cvoh-89T.css",
+    "src": "resources/js/index.css",
+    "isEntry": true
+  },
+  "resources/js/main.jsx": {
+    "file": "assets/main-B6CGcN_S.js",
+    "name": "main",
+    "src": "resources/js/main.jsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "_boot-CzrCGNnC.js"
+    ]
+  },
+  "resources/js/pages/Admin.jsx": {
+    "file": "assets/Admin-BPgt7r2s.js",
+    "name": "Admin",
+    "src": "resources/js/pages/Admin.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_boot-CzrCGNnC.js",
+      "resources/js/main.jsx"
+    ]
+  },
+  "resources/js/pages/Licenses.jsx": {
+    "file": "assets/Licenses-C_8F1fga.js",
+    "name": "Licenses",
+    "src": "resources/js/pages/Licenses.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_boot-CzrCGNnC.js",
+      "resources/js/main.jsx"
+    ]
+  }
+}

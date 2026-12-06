@@ -12,6 +12,19 @@ class SiteTest extends TestCase
         $this->withoutVite();
     }
 
+    public function test_the_deploy_webhook_needs_the_secret(): void
+    {
+        config(['project.deploy_secret' => 'right-secret', 'project.deploy_command' => 'echo deployed']);
+        $this->post('/noktaupdate')->assertForbidden();
+        $this->post('/noktaupdate', ['token' => 'wrong'])->assertForbidden();
+        $this->post('/noktaupdate', [], ['X-Deploy-Token' => 'wrong'])->assertForbidden();
+        $this->post('/noktaupdate', ['token' => 'right-secret'])->assertOk()->assertSee('OK');
+        $this->post('/noktaupdate', [], ['X-Deploy-Token' => 'right-secret'])->assertOk();
+
+        config(['project.deploy_secret' => '']);
+        $this->post('/noktaupdate', ['token' => ''])->assertForbidden();
+    }
+
     public function test_the_app_page_carries_its_seo_tags(): void
     {
         $this->get('/')->assertOk()

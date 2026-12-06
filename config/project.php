@@ -7,6 +7,10 @@ return [
     // Shared secret for POST /api/subscriptionhook/plan.
     'billing_secret' => env('FTT_BILLING_SECRET'),
 
+    // Deploy webhook (/noktaupdate): the shared secret, and what runs when it is right.
+    'deploy_secret' => env('FTT_DEPLOY_WEBHOOK_SECRET'),
+    'deploy_command' => 'export PATH=$PATH:/usr/local/bin && sudo ' . escapeshellarg(base_path('update_project.sh')),
+
     // The WebSocket server (ftt:socket): where it listens, and the address devices use (behind
     // TLS a wss:// address that the web server passes on).
     'socket_host' => env('FTT_SOCKET_HOST', '127.0.0.1'),

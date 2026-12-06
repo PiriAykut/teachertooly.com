@@ -50,6 +50,9 @@ return Application::configure(basePath: dirname(__DIR__))
             $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         }
 
+        // The deploy webhook is called from outside, without a session; its secret is the check.
+        $middleware->validateCsrfTokens(except: ['noktaupdate']);
+
         $middleware->alias([
             'project.auth' => ProjectAuth::class,
             'project.admin' => ProjectAdmin::class,
