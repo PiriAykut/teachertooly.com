@@ -63,9 +63,7 @@ trait AdminAnalyticsTrait
             $minutes = "(case$cases else $minutes end)";
         }
 
-        return DB::getDriverName() === 'sqlite'
-            ? "datetime(create_date, $minutes || ' minutes')"
-            : "date_add(create_date, interval $minutes minute)";
+        return "date_add(create_date, interval $minutes minute)";
     }
 
     private function filtersValid(): bool
@@ -91,10 +89,9 @@ trait AdminAnalyticsTrait
             if (!$this->filtersValid()) {
                 return $this->fail('bad_request');
             }
-            $sqlite = DB::getDriverName() === 'sqlite';
             $local = $this->localDate();
-            $weekday = $sqlite ? "cast(strftime('%w', $local) as integer)" : "(dayofweek($local) - 1)";
-            $hour = $sqlite ? "cast(strftime('%H', $local) as integer)" : "hour($local)";
+            $weekday = "(dayofweek($local) - 1)";
+            $hour = "hour($local)";
 
             $totals = $this->logs()->selectRaw("sum(case when event = 'open' then 1 else 0 end) as uses, sum(case when event = 'view' then 1 else 0 end) as visits, " . 'count(distinct visitor_id) as visitors, count(distinct session_id) as sessions, count(distinct user_id) as members')->first();
             $guests = $this->logs()->whereNull('usage_logs.user_id')->distinct()->count('visitor_id');

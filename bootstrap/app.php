@@ -59,6 +59,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // What nothing caught: the admins are told too (the log keeps the whole of it).
+        $exceptions->reportable(fn (\Throwable $e) => \App\Code\Services\ProblemAlert::report($e, request()->method() . ' /' . request()->path()));
+
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
 
         // A missing or ended token is answered in the same shape as everything else.

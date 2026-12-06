@@ -12,8 +12,6 @@ use Tests\TestCase;
 
 class ContactTest extends TestCase
 {
-    use RefreshDatabase;
-
     private const FORM = ['name' => 'Ada', 'email' => 'Ada@Example.com', 'subject' => 'Hello', 'message' => "First line\n<b>second</b>"];
 
     private function account(string $email, bool $admin = false): array

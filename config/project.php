@@ -11,6 +11,15 @@ return [
     'deploy_secret' => env('FTT_DEPLOY_WEBHOOK_SECRET'),
     'deploy_command' => 'export PATH=$PATH:/usr/local/bin && sudo ' . escapeshellarg(base_path('update_project.sh')),
 
+    // Server problems are mailed to the admins (App\Code\Services\ProblemAlert): the same one at
+    // most every alert_minutes, and at most alert_per_hour in all. alert_emails (comma separated)
+    // also get them, for when the database is the problem and the admins cannot be read.
+    'alert_emails' => env('FTT_ALERT_EMAILS', ''),
+    'alert_minutes' => (int) env('FTT_ALERT_MINUTES', 30),
+    'alert_per_hour' => (int) env('FTT_ALERT_PER_HOUR', 6),
+    // Kept in files, not the database: it has to work when the database does not.
+    'alert_cache' => env('FTT_ALERT_CACHE', 'file'),
+
     // The WebSocket server (ftt:socket): where it listens, and the address devices use (behind
     // TLS a wss:// address that the web server passes on).
     'socket_host' => env('FTT_SOCKET_HOST', '127.0.0.1'),

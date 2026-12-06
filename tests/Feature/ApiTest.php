@@ -14,8 +14,6 @@ use Tests\TestCase;
 
 class ApiTest extends TestCase
 {
-    use RefreshDatabase;
-
     private function teacher(string $email = 'ayse@example.com', string $plan = 'free', bool $admin = false): Users
     {
         $user = Users::add($email, 'gizli-sifre', '', 'tr');

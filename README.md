@@ -97,6 +97,11 @@ Plan her değiştiğinde (panel, ödeme kancası, `ftt:plan`) `licenses` tablosu
 - Hız sınırı: IP başına 10 dakikada 5, günde 30 mesaj.
 - E-posta için `.env` içinde `MAIL_*` ayarlanmalı (`MAIL_MAILER=log` yalnızca günlüğe yazar) ve en az bir yönetici olmalı.
 
+## Sunucu sorunları ve local-first
+
+- Uygulama local-first'tür: tahta `IndexedDB`'de (`boardStore.js`), ayarlar ve listeler `localStorage`'da durur. Sunucu kapalıyken ya da hata verirken öğretmen çalışmaya devam eder, değişiklikler cihazda bekler ve sunucu düzelince eşitlenir. Bu yapı korunmalıdır: hiçbir ekran sunucu yanıtını beklemeden çalışmaz hale getirilmemeli.
+- Sunucuda bir hata oluşunca (yakalanan `General::error_message` ya da yakalanmayan istisna) yöneticilere e-posta gider (`AppCodeServicesProblemAlert`). Aynı sorun için en çok 30 dakikada bir, toplamda saatte en çok 6 e-posta (`FTT_ALERT_MINUTES`, `FTT_ALERT_PER_HOUR`). Veritabanı çökmüşse yöneticiler okunamayacağı için `FTT_ALERT_EMAILS` adresleri de alır. Sayaç dosyada tutulur (`FTT_ALERT_CACHE=file`). E-posta gönderilemese bile istek etkilenmez; ayrıntı yalnızca günlüğe yazılır, e-postada SQL ve değerleri yer almaz.
+
 ## Cihaz eşleştirme
 
 - Her eşleşmenin 8 haneli, tekil bir kodu vardır; sitede QR olarak `/pair?code=…` adresini taşır. En çok 20 cihaz bağlanır. Giriş gerekmez; girişli kullanıcının eşleşmesi hesabında hatırlanır.
@@ -146,11 +151,7 @@ php artisan serve
 php artisan test
 ```
 
-Uygulama MySQL kullanır. `php artisan test` ise bilerek bellekteki SQLite ile çalışır: testler veritabanını baştan kurduğu için gerçek veritabanını **siler**. Testleri MySQL'de doğrulamak için yalnızca boş ya da ayrı bir veritabanı kullanın:
-
-```bash
-DB_CONNECTION=mysql DB_DATABASE=freeteachertools_test php artisan test
-```
+Her şey tek bir MySQL veritabanında çalışır (SQLite yok, ayrı test veritabanı yok). `php artisan test` aynı veritabanında yalnızca `test_` önekli tabloları kullanır (`phpunit.xml`: `DB_PREFIX=test_`); gerçek tablolara dokunmaz. Her test sonunda geri alınır; `migrate:fresh` hiç çalıştırılmaz. `test_` tabloları ilk koşuda oluşur; istenirse silinebilir.
 
 Sitede `.env.local` içine `VITE_API_URL=http://127.0.0.1:8000` yazın.
 

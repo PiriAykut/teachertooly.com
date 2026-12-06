@@ -12,6 +12,7 @@ class General
     {
         $reference = Str::random(8);
         Log::error("[$reference] $location: " . $exc->getMessage(), ['exception' => $exc]);
+        \App\Code\Services\ProblemAlert::report($exc, $location);
 
         return 'failed';
     }
