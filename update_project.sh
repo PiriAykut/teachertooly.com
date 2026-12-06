@@ -36,21 +36,6 @@ else
     echo "Commit bilgisi alınamadı, composer dosyaları kontrolü atlandı."
 fi
 
-# Ön yüz: public/build depoda gelir. public/sw.js ve workbox-*.js depoya girmez (.gitignore);
-# sunucuda node varsa ve sw.js yoksa ya da ön yüz dosyaları değiştiyse derlenir.
-FRONT_CHANGED=0
-if [ -n "$OLD_COMMIT" ] && [ -n "$NEW_COMMIT" ] && git diff --name-only "$OLD_COMMIT" "$NEW_COMMIT" | grep -q "^resources/\|^package\|^vite.config.js\|^scripts/"; then
-    FRONT_CHANGED=1
-fi
-if [ ! -f public/sw.js ] || [ "$FRONT_CHANGED" = "1" ]; then
-    if command -v npm >/dev/null 2>&1; then
-        echo "Ön yüz derleniyor..."
-        npm ci && npm run build
-    else
-        echo "UYARI: npm yok; public/sw.js (çevrimdışı çalışma) üretilemedi. Derlemeyi yerelde yapıp public/ içeriğini yükleyin."
-    fi
-fi
-
 # Bekleyen veritabanı migration'larını uygula (izin düzeltmesinden önce: root'un
 # oluşturduğu log dosyaları aşağıdaki chown ile www-data'ya geçer).
 php artisan migrate --force
