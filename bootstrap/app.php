@@ -1,0 +1,65 @@
+<?php
+
+use App\Code\Tools\ResultClass;
+use App\Http\Middleware\Project\ProjectAdmin;
+use App\Http\Middleware\Project\ProjectAuth;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        commands: __DIR__ . '/../routes/console.php',
+        health: '/up',
+        using: function () {
+            Route::middleware('api')->prefix('api')->group(function () {
+                Route::get('health', fn () => response()->json(new ResultClass(true)));
+
+                // Tightly limited: these check passwords and send e-mail.
+                Route::prefix('auth')->middleware('throttle:auth')->group(base_path('routes/api/auth.php'));
+                Route::prefix('subscriptionhook')->middleware('throttle:60,1')->group(base_path('routes/api/subscriptionhook.php'));
+
+                // Device pairing: with or without an account.
+                Route::prefix('pair')->middleware('throttle:pair')->group(base_path('routes/api/pair.php'));
+
+                // The contact form: no account, and only a few messages from one address.
+                Route::prefix('contact')->middleware('throttle:contact')->group(base_path('routes/api/contact.php'));
+
+                // Usage logs: with or without an account.
+                Route::prefix('track')->middleware('throttle:120,1')->group(base_path('routes/api/track.php'));
+
+                Route::middleware(['auth:sanctum', 'project.auth', 'throttle:api'])->group(function () {
+                    Route::prefix('authprivate')->group(base_path('routes/api/authprivate.php'));
+                    Route::prefix('profile')->group(base_path('routes/api/profile.php'));
+                    Route::prefix('classes')->group(base_path('routes/api/classes.php'));
+                    Route::prefix('sync')->group(base_path('routes/api/sync.php'));
+                    Route::prefix('admin')->middleware('project.admin')->group(base_path('routes/api/admin.php'));
+                });
+            });
+
+            // The site's pages: no cookies or session are needed to serve them.
+            Route::group([], base_path('routes/web.php'));
+        }
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        // Behind a proxy or CDN the real client address comes from its headers.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
+        $middleware->alias([
+            'project.auth' => ProjectAuth::class,
+            'project.admin' => ProjectAdmin::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
+
+        // A missing or ended token is answered in the same shape as everything else.
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            return $request->is('api/*') ? response()->json(new ResultClass(false, 'login_required', true)) : null;
+        });
+    })->create();

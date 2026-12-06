@@ -1,0 +1,87 @@
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter as Router, Navigate, Routes, Route, Outlet as RouterOutlet, useLocation } from "react-router-dom";
+
+import Outlet from "./pages/Outlet";
+import SmartBoard from "./pages/SmartBoard";
+
+import NotFound from "./pages/NotFound";
+
+// The licence texts are only downloaded when someone opens that page.
+const Licenses = lazy(() => import("./pages/Licenses"));
+// So is the owner's admin page.
+const Admin = lazy(() => import("./pages/Admin"));
+import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth";
+import Profile from "./pages/Profile";
+import Pair from "./pages/Pair";
+import Privacy from "./pages/Privacy";
+import ClassList from "./pages/ClassList";
+
+
+
+// Seeing this at all means an old service worker answered "/" with the app: it is removed,
+// with what it kept, before the one reload. A second time goes to the board, never round again.
+async function leaveForHome() {
+  if (Date.now() - Number(sessionStorage.getItem("ftt_home") || 0) < 10000) return window.location.replace("/board");
+  sessionStorage.setItem("ftt_home", String(Date.now()));
+  try {
+    const workers = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+    await Promise.all(workers.map((worker) => worker.unregister()));
+    await Promise.all((await window.caches?.keys() ?? []).map((key) => window.caches.delete(key)));
+  } catch {
+    // Reload anyway.
+  }
+  return window.location.replace("/");
+}
+
+function Home() {
+  useEffect(() => { leaveForHome(); }, []);
+  return null;
+}
+
+function ClassroomLayout() {
+  const { pathname } = useLocation();
+  const isBoard = /^\/board\/?$/i.test(pathname);
+
+  return (
+    <>
+      <div hidden={!isBoard}>
+        <SmartBoard active={isBoard} />
+      </div>
+      <RouterOutlet />
+    </>
+  );
+}
+
+const App = () => {
+  return (
+    <>
+      <Router>
+        <Routes>
+          <Route element={<ClassroomLayout />}>
+            <Route element={<Outlet />}>
+              <Route path="/licenses" element={<Suspense fallback={null}><Licenses /></Suspense>} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/class" element={<ClassList />} />
+              <Route path="/pair" element={<Pair />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+            {["classclock", "stopwatch", "timer", "randomnames", "soundrecording", "volumemeter"].map((tool) => (
+              <Route key={tool} path={tool} element={<Navigate to={`/board?tool=${tool}`} replace />} />
+            ))}
+            <Route path="/board" element={<></>} />
+            {/* "/" is the landing page, made by Laravel: reaching it inside the app loads it. */}
+            <Route index element={<Home />} />
+          </Route>
+        </Routes>
+      </Router>
+    </>
+  );
+};
+
+export default App;

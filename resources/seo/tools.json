@@ -1,0 +1,376 @@
+[
+  {
+    "id": "classroom",
+    "name": "Classroom",
+    "tools": [
+      {
+        "id": "randomnames",
+        "slug": "name-picker",
+        "name": "Name Picker",
+        "description": "Spin a wheel of your class list to pick a student.",
+        "window": true
+      },
+      {
+        "id": "groupmaker",
+        "slug": "group-maker",
+        "name": "Group Maker",
+        "description": "Split the class into fair, random groups.",
+        "window": true
+      },
+      {
+        "id": "classroom",
+        "slug": "classroom-designer",
+        "name": "Classroom Designer",
+        "description": "Drag desks, tables and the board into place and seat your class.",
+        "window": true
+      },
+      {
+        "id": "poll",
+        "slug": "class-poll",
+        "name": "Class Poll",
+        "description": "Count raised hands live and reveal results when ready.",
+        "window": true
+      },
+      {
+        "id": "traffic",
+        "slug": "traffic-light",
+        "name": "Traffic Light",
+        "description": "Red, yellow, green: stop, get ready, go.",
+        "window": false
+      },
+      {
+        "id": "volumemeter",
+        "slug": "noise-meter",
+        "name": "Noise Meter",
+        "description": "Shows how loud the room is and rings an alarm.",
+        "window": true
+      },
+      {
+        "id": "brainbreak",
+        "slug": "breathe-and-brain-break",
+        "name": "Breathe & Brain Break",
+        "description": "Breathe along with a growing circle, or get up with a quick movement card.",
+        "window": true
+      },
+      {
+        "id": "attendance",
+        "slug": "attendance",
+        "name": "Attendance",
+        "description": "Tap to mark who is present, absent or late; every day is kept, with a report and CSV.",
+        "window": true
+      },
+      {
+        "id": "timetable",
+        "slug": "weekly-timetable",
+        "name": "Weekly Timetable",
+        "description": "The class's week at a glance: today is lit, with the lesson on now and what comes next.",
+        "window": true
+      },
+      {
+        "id": "lessonflow",
+        "slug": "lesson-flow",
+        "name": "Lesson Flow",
+        "description": "The lesson's steps in order, crossed off as you go, with an optional timer for each step.",
+        "window": true
+      }
+    ]
+  },
+  {
+    "id": "media",
+    "name": "Media",
+    "tools": [
+      {
+        "id": "camera",
+        "slug": "camera",
+        "name": "Camera",
+        "description": "Show a book or a student's work live; snap it onto the board.",
+        "window": true
+      },
+      {
+        "id": "pdfviewer",
+        "slug": "pdf-viewer",
+        "name": "PDF Viewer",
+        "description": "Open a PDF and page through it on the board.",
+        "window": true
+      },
+      {
+        "id": "localmedia",
+        "slug": "video-and-audio",
+        "name": "Video and audio",
+        "description": "Play video and sound files from this computer, with no internet needed.",
+        "window": true
+      },
+      {
+        "id": "videoplayer",
+        "slug": "youtube",
+        "name": "YouTube",
+        "description": "Play a YouTube video from a link.",
+        "window": true
+      },
+      {
+        "id": "webembed",
+        "slug": "web-page",
+        "name": "Web Page",
+        "description": "Show a learning site or simulation inside the board.",
+        "window": true
+      },
+      {
+        "id": "qrcode",
+        "slug": "qr-code",
+        "name": "QR Code",
+        "description": "Turn a link into a QR code students can scan.",
+        "window": true
+      },
+      {
+        "id": "musicplayer",
+        "slug": "spotify-music",
+        "name": "Spotify Music",
+        "description": "Play a Spotify song, album or playlist.",
+        "window": true
+      },
+      {
+        "id": "soundboard",
+        "slug": "sound-effects",
+        "name": "Sound Effects",
+        "description": "Applause, a bell, a drum roll and more, each at one tap.",
+        "window": true
+      },
+      {
+        "id": "soundrecording",
+        "slug": "sound-recorder",
+        "name": "Sound Recorder",
+        "description": "Record the class and download the audio.",
+        "window": true
+      },
+      {
+        "id": "metronome",
+        "slug": "metronome",
+        "name": "Metronome",
+        "description": "A steady beat with accents and rhythms, plus tap tempo.",
+        "window": true
+      }
+    ]
+  },
+  {
+    "id": "board",
+    "name": "Board tools",
+    "tools": [
+      {
+        "id": "background",
+        "slug": "background",
+        "name": "Background",
+        "description": "Colors, patterns, handwriting lines, a coordinate plane and 52 classroom pictures.",
+        "window": false
+      },
+      {
+        "id": "draw",
+        "slug": "draw",
+        "name": "Draw",
+        "description": "Pen, shapes, eraser and undo, in any color.",
+        "window": false
+      },
+      {
+        "id": "text",
+        "slug": "text",
+        "name": "Text",
+        "description": "Big text in five classroom-friendly fonts.",
+        "window": false
+      },
+      {
+        "id": "notes",
+        "slug": "sticky-notes",
+        "name": "Sticky notes",
+        "description": "Paper notes in six colours for brainstorming; the writing shrinks to fit.",
+        "window": false
+      },
+      {
+        "id": "image",
+        "slug": "image",
+        "name": "Image",
+        "description": "Put your own pictures on the board; they stay in My pictures to reuse later.",
+        "window": false
+      },
+      {
+        "id": "stickers",
+        "slug": "stickers",
+        "name": "Stickers",
+        "description": "71 picture stickers and 96 emoji for praise and fun.",
+        "window": false
+      },
+      {
+        "id": "shapes",
+        "slug": "shapes",
+        "name": "Shapes",
+        "description": "Squares, circles, stars, speech bubbles and arrows you can stretch, turn and colour.",
+        "window": false
+      },
+      {
+        "id": "link",
+        "slug": "link",
+        "name": "Link",
+        "description": "Pin a web link to the board and open it with one tap.",
+        "window": false
+      },
+      {
+        "id": "curtain",
+        "slug": "curtain",
+        "name": "Curtain",
+        "description": "Cover part of the board and reveal the answer when you are ready.",
+        "window": false
+      },
+      {
+        "id": "spotlight",
+        "slug": "spotlight",
+        "name": "Spotlight",
+        "description": "Darken the board and light up one spot to focus attention.",
+        "window": false
+      },
+      {
+        "id": "table",
+        "slug": "table",
+        "name": "Table",
+        "description": "A simple spreadsheet: type in cells, add rows and columns, color cells, paste from Excel.",
+        "window": true
+      },
+      {
+        "id": "timer",
+        "slug": "timer",
+        "name": "Timer",
+        "description": "Countdown with quick presets and a sound when time is up.",
+        "window": true
+      },
+      {
+        "id": "stopwatch",
+        "slug": "stopwatch",
+        "name": "Stopwatch",
+        "description": "Measure activities to the hundredth of a second.",
+        "window": true
+      },
+      {
+        "id": "classclock",
+        "slug": "clock",
+        "name": "Clock",
+        "description": "Analog or digital clock, big enough for the back row.",
+        "window": true
+      },
+      {
+        "id": "dayboard",
+        "slug": "today-s-board",
+        "name": "Today's Board",
+        "description": "Today's date, live weather for your town and a note for the day.",
+        "window": true
+      },
+      {
+        "id": "calendar",
+        "slug": "calendar",
+        "name": "Calendar",
+        "description": "Month view with national days and your own notes.",
+        "window": true
+      },
+      {
+        "id": "calculator",
+        "slug": "calculator",
+        "name": "Calculator",
+        "description": "A big-key calculator that keeps the whole sum on screen.",
+        "window": true
+      },
+      {
+        "id": "ruler",
+        "slug": "ruler",
+        "name": "Ruler",
+        "description": "A centimetre ruler you can move, turn and stretch on the board.",
+        "window": false
+      },
+      {
+        "id": "protractor",
+        "slug": "protractor",
+        "name": "Protractor",
+        "description": "Measure and show angles; move it, turn it and resize it.",
+        "window": false
+      },
+      {
+        "id": "dicecoin",
+        "slug": "dice-and-coin",
+        "name": "Dice & Coin",
+        "description": "Roll up to three dice or flip a coin.",
+        "window": true
+      }
+    ]
+  },
+  {
+    "id": "games",
+    "name": "Games and practice",
+    "tools": [
+      {
+        "id": "crossword",
+        "slug": "crossword",
+        "name": "Crossword",
+        "description": "Turn your own words and clues into a crossword to solve together.",
+        "window": true
+      },
+      {
+        "id": "wordsearch",
+        "slug": "word-search",
+        "name": "Word Search",
+        "description": "A word search made from your own words, found by dragging across them.",
+        "window": true
+      },
+      {
+        "id": "hangman",
+        "slug": "hangman",
+        "name": "Hangman",
+        "description": "Hangman with your words and clues, and a big keyboard for the class.",
+        "window": true
+      },
+      {
+        "id": "flashcards",
+        "slug": "flashcards",
+        "name": "Flashcards",
+        "description": "Cards that turn over with a tap, to practise either way round.",
+        "window": true
+      },
+      {
+        "id": "matching",
+        "slug": "matching",
+        "name": "Matching",
+        "description": "Match the pairs: tap one on each side; right pairs light up.",
+        "window": true
+      },
+      {
+        "id": "bingo",
+        "slug": "bingo",
+        "name": "Bingo",
+        "description": "Draw numbers or your own words one by one; print cards for the class.",
+        "window": true
+      },
+      {
+        "id": "wordwheel",
+        "slug": "word-wheel",
+        "name": "Word Wheel",
+        "description": "Teams spin the wheel, call letters and race to guess the phrase.",
+        "window": true
+      },
+      {
+        "id": "namecity",
+        "slug": "stop-the-bus",
+        "name": "Stop the Bus",
+        "description": "A letter and a timer: write a word for each category before time runs out.",
+        "window": true
+      },
+      {
+        "id": "picturereveal",
+        "slug": "picture-reveal",
+        "name": "Picture Reveal",
+        "description": "A hidden picture comes out bit by bit; the sooner the class names it, the more points.",
+        "window": true
+      },
+      {
+        "id": "categoryquiz",
+        "slug": "category-quiz",
+        "name": "Category Quiz",
+        "description": "Categories of 100 to 500 point questions; teams pick a card and win or lose its points.",
+        "window": true
+      }
+    ]
+  }
+]

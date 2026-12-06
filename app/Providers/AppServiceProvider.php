@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        // Signing in, registering, reset links: a handful of tries per address and per network.
+        // Guessing codes is slow; a paired device in use asks a few times a second, and a classroom
+        // shares one address.
+        RateLimiter::for('pair', fn (Request $request) => match (true) {
+            str_ends_with($request->path(), '/join') => Limit::perMinute(10)->by('join|' . $request->ip()),
+            // No account is needed to upload, so one address can't fill the disk quickly.
+            str_ends_with($request->path(), '/upload') => Limit::perHour(60)->by('upload|' . $request->ip()),
+            default => [Limit::perMinute(600)->by('pair|' . substr((string) $request->input('device_id'), 0, 40)), Limit::perMinute(6000)->by('pairip|' . $request->ip())],
+        });
+
+        RateLimiter::for('auth', function (Request $request) {
+            $email = mb_strtolower((string) $request->input('email'));
+
+            // Reset links are fewer, so the form can't be used to flood someone's inbox.
+            if ($request->is('api/auth/forgot')) {
+                return [
+                    Limit::perMinutes(10, 4)->by('mail-email:' . $email),
+                    Limit::perMinutes(10, 20)->by('mail-ip:' . $request->ip()),
+                ];
+            }
+
+            return [
+                Limit::perMinutes(10, 10)->by('login-email:' . $email),
+                Limit::perMinutes(10, 40)->by('login-ip:' . $request->ip()),
+            ];
+        });
+
+        // The contact form stores and e-mails what it gets.
+        RateLimiter::for('contact', fn (Request $request) => [
+            Limit::perMinutes(10, 5)->by('contact|' . $request->ip()),
+            Limit::perDay(30)->by('contactday|' . $request->ip()),
+        ]);
+
+        // Everything else, per signed-in teacher.
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
+    }
+}

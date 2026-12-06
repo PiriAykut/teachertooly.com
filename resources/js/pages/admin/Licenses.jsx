@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import ConfirmDialog from "../../components/ConfirmDialog";
+import { api } from "../../account";
+import { useI18n } from "../../i18n";
+
+// Every Pro licence: what is running, what ends soon, what ended and who gave it.
+const words = {
+  tr: {
+    active: "Etkin", expiring: "30 gün içinde bitecek", expired: "Süresi dolan", cancelled: "İptal / değiştirilen", all: "Tümü",
+    search: "Lisans anahtarı, ad ya da e-posta ara", key: "Lisans", user: "Kullanıcı", state: "Durum", start: "Başlangıç", end: "Bitiş", noEnd: "Süresiz",
+    source: "Veren", admin: "Panel", hook: "Ödeme", console: "Sunucu", cancel: "İptal et", cancelTitle: "Lisans iptal edilsin mi?",
+    cancelText: "{email} ücretsiz plana döner.", keep: "Vazgeç", empty: "Lisans yok.", failed: "İşlem yapılamadı. Yeniden deneyin.",
+    found: "{n} lisans", page: "Sayfa {page} / {pages}", prev: "Önceki", next: "Sonraki", hint: "Yeni lisans, Kullanıcılar sekmesindeki “Plan” düğmesiyle verilir.",
+  },
+  en: {
+    active: "Active", expiring: "Ending in 30 days", expired: "Expired", cancelled: "Cancelled / replaced", all: "All",
+    search: "Search licence key, name or e-mail", key: "Licence", user: "User", state: "State", start: "Start", end: "End", noEnd: "No end",
+    source: "Given by", admin: "Panel", hook: "Payment", console: "Server", cancel: "Cancel licence", cancelTitle: "Cancel this licence?",
+    cancelText: "{email} goes back to the free plan.", keep: "Keep it", empty: "No licences.", failed: "That didn't work. Try again.",
+    found: "{n} licences", page: "Page {page} of {pages}", prev: "Previous", next: "Next", hint: "A new licence is given with the “Plan” button on the Users tab.",
+  },
+};
+
+export default function Licenses() {
+  const { lang, locale } = useI18n();
+  const w = useCallback((key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), (words[lang] ?? words.en)[key] ?? key), [lang]);
+  const [state, setState] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [cancelling, setCancelling] = useState(null);
+
+  const load = useCallback(() => {
+    api("/admin/licenses", { state, search: search.trim(), page }).then(setData).catch(() => toast.error(w("failed")));
+  }, [state, search, page, w]);
+  useEffect(() => {
+    const timer = setTimeout(load, 250);
+    return () => clearTimeout(timer);
+  }, [load]);
+
+  // A licence ends at the end of a day where the teacher is, so dates are shown in their zone.
+  const date = (iso, timeZone) => new Date(iso).toLocaleDateString(locale, { dateStyle: "medium", ...(timeZone ? { timeZone } : {}) });
+
+  return (
+    <div className="an">
+      <dl className="an-stats">
+        {["active", "expiring", "expired", "cancelled"].map((key) => (
+          <div key={key} className="adm-stat"><dt>{w(key)}</dt><dd>{data?.stats[key] ?? "–"}</dd></div>
+        ))}
+      </dl>
+      <div className="an-filters">
+        <input type="text" inputMode="search" className="tool-input an-search" placeholder={w("search")} aria-label={w("search")} value={search}
+          onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+        <div className="adm-filter" role="group" aria-label={w("state")}>
+          {["", "active", "expiring", "expired", "cancelled"].map((value) => (
+            <button key={value} type="button" aria-pressed={state === value} onClick={() => { setState(value); setPage(1); }}>{w(value || "all")}</button>
+          ))}
+        </div>
+      </div>
+      <p className="an-hint">{w("hint")}</p>
+      <div className="adm-table-wrap">
+        <table className="adm-table">
+          <thead><tr>{["key", "user", "state", "start", "end", "source"].map((key) => <th key={key}>{w(key)}</th>)}<th aria-label="…" /></tr></thead>
+          <tbody>
+            {data && !data.licenses.length && <tr><td colSpan={7} className="adm-empty">{w("empty")}</td></tr>}
+            {data?.licenses.map((row) => (
+              <tr key={row.id}>
+                <td dir="ltr"><code>{row.key}</code></td>
+                <td>{row.name && <span className="adm-name block">{row.name}</span>}<span dir="ltr">{row.email}</span></td>
+                <td><span className="adm-tag" data-you={row.state === "active" ? undefined : ""}>{w(row.state)}</span></td>
+                <td>{date(row.start, row.timezone)}</td>
+                <td>{row.end ? date(row.end, row.timezone) : w("noEnd")}</td>
+                <td>{w(row.source)}{row.given_by && <small className="an-hint block" dir="ltr">{row.given_by}</small>}</td>
+                <td className="adm-actions">
+                  {(row.state === "active" || row.state === "expiring") && (
+                    <button type="button" className="secondary-button adm-danger" onClick={() => setCancelling(row)}>{w("cancel")}</button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data && (
+        <div className="adm-foot">
+          <span>{w("found", { n: data.found })}</span>
+          {data.pages > 1 && (
+            <span className="adm-pages">
+              <button type="button" className="secondary-button" disabled={data.page <= 1} onClick={() => setPage(data.page - 1)}>{w("prev")}</button>
+              {w("page", { page: data.page, pages: data.pages })}
+              <button type="button" className="secondary-button" disabled={data.page >= data.pages} onClick={() => setPage(data.page + 1)}>{w("next")}</button>
+            </span>
+          )}
+        </div>
+      )}
+      <ConfirmDialog open={Boolean(cancelling)} title={w("cancelTitle")} message={w("cancelText", { email: cancelling?.email ?? "" })}
+        confirmLabel={w("cancel")} cancelLabel={w("keep")} onCancel={() => setCancelling(null)}
+        onConfirm={() => {
+          const { id } = cancelling;
+          setCancelling(null);
+          api("/admin/license_cancel", { id }).then(load).catch(() => toast.error(w("failed")));
+        }} />
+    </div>
+  );
+}

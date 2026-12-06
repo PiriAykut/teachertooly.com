@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { press, type Calc } from "../src/board/calc.ts";
+import { move, resize, turn } from "../src/board/geometry.ts";
+import { table } from "../src/board/table.ts";
+import { cardsOf, groups, lesson, lessonSteps, play, playRef, timer, watch, type Lesson } from "../src/board/remote.ts";
+
+test("a timer starts, pauses, goes on and resets", () => {
+  let v = timer.set(2);
+  assert.equal(timer.left(v, 0), 120000);
+  v = timer.toggle(v, 1000);
+  assert.equal(v.endsAt, 121000);
+  v = timer.toggle(v, 31000);
+  assert.deepEqual(v, { minutes: "2", left: 90000 });
+  v = timer.toggle(v, 50000);
+  assert.equal(timer.left(v, 60000), 80000);
+  // One that ran out starts the whole time again.
+  assert.equal(timer.toggle(v, 999000).endsAt, 999000 + 120000);
+  assert.equal(timer.left(timer.reset(v), 0), 120000);
+});
+
+test("a stopwatch counts across a pause", () => {
+  let v = watch.toggle(watch.reset(), 1000);
+  v = watch.toggle(v, 4000);
+  assert.deepEqual(v, { since: null, accumulated: 3000 });
+  v = watch.toggle(v, 10000);
+  assert.equal(watch.elapsed(v, 12000), 5000);
+});
+
+test("a lesson reads its steps and keeps the time left", () => {
+  assert.deepEqual(lessonSteps("Warm-up | 5\n\nTalk\n| 3"), [{ title: "Warm-up", seconds: 300 }, { title: "Talk", seconds: 0 }]);
+  let v: Lesson = lesson.goTo({ text: "A | 1\nB", editing: true, current: 0, endsAt: null, left: null }, 0);
+  v = lesson.toggle(v, 0);
+  v = lesson.toggle(v, 15000);
+  assert.equal(v.left, 45);
+  assert.equal(lesson.goTo(v, 9).current, 2);
+});
+
+test("groups hold everyone once; cards need both sides", () => {
+  const names = ["a", "b", "c", "d", "e"];
+  assert.deepEqual(groups(names, "count", 2).flat().sort(), names);
+  assert.equal(groups(names, "size", 2).length, 3);
+  assert.deepEqual(cardsOf("cat: miaow\nno colon\n: nothing"), [{ front: "cat", back: "miaow" }]);
+});
+
+test("a player is paused and started without moving it", () => {
+  const media = playRef("youtube", { video: { id: "abc" } })!;
+  const started = play.toggle(null, media, 5);
+  assert.deepEqual(started, { video: "abc", playing: true, time: null, at: 5 });
+  assert.equal(play.toggle(started, media, 6).playing, false);
+  // Another video's state does not count for this one.
+  assert.equal(play.playing(started, { video: "other" }), false);
+  assert.deepEqual(playRef("spotify", { item: { kind: "track", id: "x" } }), { uri: "track:x" });
+  assert.equal(playRef("pdf", {}), null);
+});
+
+test("the calculator keys make the web's sum", () => {
+  const type = (keys: string) => [...keys].reduce((v, key) => press(v, key), { tokens: [], answer: null, error: false } as Calc);
+  assert.equal(type("12+3*4=").answer, 24);
+  assert.equal(type("2(3+1=").answer, 8);
+  assert.equal(type("0.1+0.2=").answer, 0.3);
+  assert.equal(type("1/0=").error, true);
+  // An operator carries on from the answer, a digit starts afresh.
+  assert.equal(type("2+2=*3=").answer, 12);
+  assert.deepEqual(type("2+2=7").tokens, ["7"]);
+  assert.deepEqual(type("5+-*").tokens, ["5", "+", "-"]);
+});
+
+test("table rows and columns keep their colours", () => {
+  let v = table.paint(table.set(table.fresh(), { r: 1, c: 1 }, "x"), { r: 1, c: 1 }, "cell", "red");
+  v = table.addColumn(table.addRow(v, { r: 0, c: 0 }), { r: 0, c: 0 });
+  assert.equal(v.cells[2][2], "x");
+  assert.equal(v.colors[2][2], "red");
+  v = table.removeColumn(table.removeRow(v, { r: 0, c: 0 }), { r: 0, c: 0 });
+  assert.equal(v.cells[1][1], "x");
+  assert.equal(v.colors[1][1], "red");
+});
+
+test("things move and resize within the web's limits", () => {
+  assert.deepEqual(move({ x: 20, y: 100 }, -1, 1), { x: 0, y: 160 });
+  assert.deepEqual(resize({ size: 600 }, "notes", 1), { size: 640 });
+  assert.deepEqual(resize({ w: 200, h: 100 }, "shapes", -1), { w: 167, h: 83 });
+  assert.deepEqual(resize({ url: "u" }, "links", 1), { url: "u" });
+  assert.equal(turn({ angle: 350 }).angle, 5);
+});

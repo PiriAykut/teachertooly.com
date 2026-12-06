@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Code\Repositories;
+
+use App\Code\Tools\General;
+use App\Code\Tools\Read;
+use App\Code\Tools\ResultClass;
+use App\Mail\ResetPasswordMail;
+use App\Models\auth\Users;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+
+// Accounts with an e-mail address and a password. Signing in answers with a token.
+class AuthClass extends Base
+{
+    private function general_login(Users $user): ResultClass
+    {
+        $user->last_login_date = now();
+        $user->last_ip = request()->ip();
+        $user->save();
+        $token = $user->createToken(mb_substr((string) Read::get('device', 'browser'), 0, 64))->plainTextToken;
+
+        return $this->ok(['token' => $token, 'user' => $user->toApi()]);
+    }
+
+    public function api_register(): ResultClass
+    {
+        try {
+            $email = Read::email();
+            if (!General::MailControl($email)) {
+                return $this->fail('bad_email');
+            }
+            if (!General::PasswordControl(Read::raw('password'))) {
+                return $this->fail('weak_password');
+            }
+            if (Users::where('email', $email)->exists()) {
+                return $this->fail('email_taken');
+            }
+            $user = Users::add($email, Read::raw('password'), (string) Read::get('name', ''), (string) Read::get('locale', 'en'));
+
+            return $this->general_login($user);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AuthClass->api_register');
+        }
+    }
+
+    public function api_login(): ResultClass
+    {
+        try {
+            $user = Users::where('email', Read::email())->where('status', Users::STATUS_ACTIVE)->first();
+            // Whether the account exists is never told apart.
+            if (!$user || !Hash::check(Read::raw('password'), $user->password)) {
+                return $this->fail('wrong_login');
+            }
+
+            return $this->general_login($user);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AuthClass->api_login');
+        }
+    }
+
+    // Always answers the same, so nobody can find out which addresses have accounts.
+    public function api_forgot(): ResultClass
+    {
+        try {
+            $user = Users::where('email', Read::email())->where('status', Users::STATUS_ACTIVE)->first();
+            if ($user) {
+                $token = Password::broker()->createToken($user);
+                $link = rtrim(config('project.site_url'), '/') . '/reset-password?' . http_build_query(['token' => $token, 'email' => $user->email]);
+                Mail::to($user->email)->send(new ResetPasswordMail($link, (string) Read::get('locale', $user->langcode)));
+            }
+
+            return $this->ok();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AuthClass->api_forgot');
+        }
+    }
+
+    // Sets the new password from the e-mailed link and signs in.
+    public function api_reset(): ResultClass
+    {
+        try {
+            if (!General::PasswordControl(Read::raw('password'))) {
+                return $this->fail('weak_password');
+            }
+            $user = Users::where('email', Read::email())->where('status', Users::STATUS_ACTIVE)->first();
+            if (!$user || !Password::broker()->tokenExists($user, (string) Read::get('token', ''))) {
+                return $this->fail('bad_link');
+            }
+            $user->password = Read::raw('password');
+            $user->approve_date ??= now();
+            $user->update_date = now();
+            $user->save();
+            Password::broker()->deleteToken($user);
+            // A forgotten password may be a stolen one: every other device is signed out.
+            $user->tokens()->delete();
+
+            return $this->general_login($user);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AuthClass->api_reset');
+        }
+    }
+}

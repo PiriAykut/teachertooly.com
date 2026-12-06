@@ -1,0 +1,128 @@
+import { Helmet } from "react-helmet-async";
+import { PiShieldCheckDuotone } from "react-icons/pi";
+import { useI18n } from "../i18n";
+
+// The privacy notice, in Turkish and English. It describes what the code does: change it
+// together with what is collected (track.js, sync.js, pair.js, index.html, the API).
+const contact = "temhaangelio@gmail.com";
+
+const notice = {
+  tr: {
+    title: "Gizlilik bildirimi", updated: "Son güncelleme: 2 Aralık 2026",
+    lead: "Bu sayfa TeacherTooly'un hangi bilgileri topladığını, nerede tuttuğunu ve ne kadar sakladığını anlatır.",
+    sections: [
+      ["Cihazınızda kalanlar", [
+        "Tahtalar, çizimler, notlar, resimler ve ayarlar tarayıcınızda saklanır. Aşağıda anlatılan eşitleme ve eşleştirme dışında sunucumuza gönderilmez.",
+        "Kamera, mikrofon, ses kaydı, PDF ve yerel medya araçlarının içeriği sunucumuza yüklenmez.",
+        "Bu bilgileri tarayıcınızın site verilerini temizleyerek silebilirsiniz.",
+      ]],
+      ["Kullanım kayıtları (hesap olmadan da)", [
+        "Ziyaretleri ve hangi aracın ne zaman, ne kadar süre açıldığını kaydederiz. Araçlara yazdıklarınız bu kayıtlara girmez.",
+        "Kayıtta IP adresi, yaklaşık konum (ülke, bölge, şehir), saat dilimi, dil, cihaz türü, tarayıcı, işletim sistemi, ekran boyutu, geldiğiniz sitenin adı ve rastgele üretilen ziyaretçi ve oturum numaraları bulunur. Giriş yaptıysanız hesabınızla ilişkilendirilir.",
+        "Konumu bulmak için IP adresiniz bu amaçla başka bir hizmete gönderilmez.",
+        "Amaç, araçların nasıl kullanıldığını anlamak ve hizmeti yürütmektir. Site yöneticileri bu kayıtları görebilir.",
+        "Kayıtlar en çok 365 gün saklanır.",
+      ]],
+      ["Hesap", [
+        "Hesap açarsanız e-posta adresiniz, adınız (yazdıysanız), şifrenizin geri çevrilemez özeti, diliniz, plan ve lisans bilgileriniz, IP adresiniz, ülke ve şehriniz ile son görülme zamanınız saklanır.",
+        "Giriş yaptığınızda dil, tema ve araç çubuğu ayarları, yoklama, ders programı, ders akışı ve oyun listeleri hesabınızla eşitlenir. Kaydettiğiniz sınıflar da hesabınızda tutulur. Bunlar öğrenci adları içerebilir.",
+        "Profil sayfasından bilgilerinizi düzeltebilir veya hesabınızı silebilirsiniz. Hesap silinince hesaba bağlı kayıtlar da silinir.",
+        "Şifre sıfırlama gibi işlemler için e-posta adresinize ileti gönderilir.",
+      ]],
+      ["İletişim formu", [
+        "İletişim formundan yazarsanız adınız, e-posta adresiniz, konu, mesajınız, diliniz, IP adresiniz ve verdiğimiz yanıtlar saklanır. Sitenin yöneticileri bunları görebilir ve mesajınızı e-postayla alır. Bir yönetici silene kadar saklanır.",
+      ]],
+      ["Cihaz eşleştirme", [
+        "Yalnızca eşleştirme sayfasını açarsanız (cihaza bir kod verilir) ya da bir koda bağlanırsanız çalışır.",
+        "Eşleştirilen tahta (çizimler, yazılar, notlar, resimler dahil) ve araçların içerikleri (listeler, yoklama, ders programı, oyunlar, zamanlayıcı, anket gibi; öğrenci adları dahil olabilir) sunucuya gönderilir ve şifreli saklanır. Cihazınızın verdiğiniz adı, tarayıcı bilgisi (user agent), IP adresi ve son bağlantı zamanı da tutulur; tarayıcı bilgisini ve IP adresini kodun sahibi görebilir.",
+        "Kodu bilen herkes eşleşmeye katılabilir ve paylaşılanları görebilir. Kodu yalnızca güvendiğiniz kişilerle paylaşın.",
+        "Kod sahibi eşleştirmeyi bitirince sunucudaki kopya silinir. 90 gün kullanılmayan eşleşmeler de silinir. Cihazlardaki kopyalar kendi tarayıcılarında kalır.",
+      ]],
+      ["Üçüncü taraf hizmetler", [
+        "Site Google AdSense, Google Fonts ve monstistics.com adresinden betik veya dosya yükler. Bu sağlayıcılar IP adresinizi ve tarayıcı bilgilerinizi alır; çerez veya benzeri teknolojiler kullanabilirler.",
+        "Hava durumunu kullanırsanız aradığınız yer adı ya da yaklaşık konumunuz Open-Meteo'ya gönderilir.",
+        "Video, müzik veya web sayfası eklerseniz içerik YouTube, Spotify ya da ilgili siteden yüklenir ve onların gizlilik kuralları geçerli olur.",
+      ]],
+      ["Öğrenci bilgileri", [
+        "Öğrencilere ait bilgi girerken okulunuzun kurallarına uyun ve gerekenden fazlasını yazmayın; mümkünse yalnızca ad kullanın.",
+      ]],
+      ["Haklarınız ve iletişim", [
+        "Yürürlükteki yasalara göre (örneğin KVKK ve GDPR) verilerinize erişme, düzeltilmesini veya silinmesini isteme ve işlemeye itiraz etme hakkınız olabilir. Talepleriniz için bize yazın:",
+      ]],
+    ],
+  },
+  en: {
+    title: "Privacy notice", updated: "Last updated: 2 December 2026",
+    lead: "This page explains what TeacherTooly collects, where it is kept and for how long.",
+    sections: [
+      ["What stays on your device", [
+        "Boards, drawings, notes, pictures and settings are stored in your browser. They are not sent to our server, except through the syncing and pairing described below.",
+        "What you use in the camera, microphone, sound recording, PDF and local media tools is not uploaded to our server.",
+        "You can delete this by clearing the site's data in your browser.",
+      ]],
+      ["Usage records (also without an account)", [
+        "We record visits, and which tool was opened, when and for how long. What you type into tools is not part of these records.",
+        "A record holds the IP address, approximate location (country, region, city), time zone, language, device type, browser, operating system, screen size, the name of the site you came from, and randomly generated visitor and session numbers. If you are signed in, it is linked to your account.",
+        "Your IP address is not sent to another service to find the location.",
+        "The purpose is to understand how the tools are used and to run the service. The site's administrators can see these records.",
+        "Records are kept for at most 365 days.",
+      ]],
+      ["Account", [
+        "If you make an account we store your e-mail address, your name (if given), a one-way hash of your password, your language, plan and licence details, your IP address, country and city, and when you were last seen.",
+        "While you are signed in, language, theme and toolbar settings, attendance, timetable, lesson flow and game lists are synced with your account. Classes you save are kept with it too. These may contain student names.",
+        "You can correct your details or delete your account on the profile page. Deleting the account also deletes the records tied to it.",
+        "We send e-mail to your address for things such as resetting your password.",
+      ]],
+      ["Contact form", [
+        "If you write to us with the contact form we store your name, e-mail address, subject, message, language and IP address, and our answers. The site's administrators can see them and receive your message by e-mail. They are kept until an administrator deletes them.",
+      ]],
+      ["Device pairing", [
+        "It only runs if you open the pairing page (which makes a code for the device) or join with a code.",
+        "The paired board (including drawings, text, notes and pictures) and what is in the tools (such as lists, attendance, timetable, games, timer and poll, which may include student names) are sent to the server and stored encrypted. The name you give a device, its browser details (user agent), its IP address and when it last connected are kept too; the code owner can see the browser details and IP address.",
+        "Anyone who knows the code can join and see what is shared. Share it only with people you trust.",
+        "When the code's owner ends the pairing, the server's copy is deleted. Pairings unused for 90 days are deleted too. Copies on the devices stay in their browsers.",
+      ]],
+      ["Third-party services", [
+        "The site loads scripts or files from Google AdSense, Google Fonts and monstistics.com. These providers receive your IP address and browser details, and may use cookies or similar technologies.",
+        "If you use the weather, the place name you search or your approximate position is sent to Open-Meteo.",
+        "If you add a video, music or a web page, it is loaded from YouTube, Spotify or that site, and their privacy rules apply.",
+      ]],
+      ["Student information", [
+        "Follow your school's rules when entering information about students, and enter no more than needed; use first names only where you can.",
+      ]],
+      ["Your rights and contact", [
+        "Depending on the law that applies (for example KVKK or GDPR), you may have the right to access your data, have it corrected or deleted, and object to its use. Write to us:",
+      ]],
+    ],
+  },
+};
+
+export default function Privacy() {
+  const { lang } = useI18n();
+  const text = notice[lang] ?? notice.en;
+
+  return (
+    <article className="mx-auto max-w-3xl" lang={notice[lang] ? lang : "en"} dir="ltr">
+      <Helmet>
+        <title>{`${text.title} | TeacherTooly`}</title>
+      </Helmet>
+      <header className="adm-head">
+        <PiShieldCheckDuotone aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <h1>{text.title}</h1>
+          <p>{text.updated}</p>
+        </div>
+      </header>
+      <p className="leading-relaxed text-slate-700">{text.lead}</p>
+      {text.sections.map(([heading, items]) => (
+        <section key={heading} className="mt-8">
+          <h2 className="text-lg font-semibold text-slate-950">{heading}</h2>
+          <ul className="mt-2 list-disc space-y-2 ps-5 leading-relaxed text-slate-700">
+            {items.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </section>
+      ))}
+      <p className="mt-3"><a className="font-semibold text-brand-700 underline" href={`mailto:${contact}`}>{contact}</a></p>
+    </article>
+  );
+}

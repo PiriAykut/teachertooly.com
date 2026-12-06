@@ -1,0 +1,1 @@
+<svg viewBox="0 0 512 512" aria-hidden="true" class="shrink-0 {{ $size }}"><rect width="512" height="512" rx="120" class="fill-brand-600"/><path fill="#fff" d="M96 144h176v64h-56v176h-64V208H96z"/><path fill="#fff" d="M240 224h176v64h-56v96h-64v-96h-56z"/><circle fill="#ffc83d" cx="372" cy="166" r="32"/></svg>

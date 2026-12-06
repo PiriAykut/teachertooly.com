@@ -1,0 +1,355 @@
+<?php
+
+namespace App\Code\Repositories;
+
+use App\Code\Tools\General;
+use App\Code\Tools\Read;
+use App\Code\Tools\ResultClass;
+use App\Code\Tools\Settings;
+use App\Models\auth\Users;
+use App\Models\Licenses;
+use App\Models\Students;
+use App\Code\Services\ClientTime;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
+
+// The accounts, for the site's /admin page. Every route here is behind ProjectAdmin.
+class AdminClass extends Base
+{
+    use AdminAnalyticsTrait;
+    use AdminContactTrait;
+
+    // How paired devices sync, and whether the WebSocket server answers.
+    private function syncView(): array
+    {
+        $socket = @fsockopen('127.0.0.1', config('project.socket_port'), $code, $message, 0.5);
+        if ($socket) {
+            fclose($socket);
+        }
+
+        return ['method' => Settings::get('sync_method', 'polling'), 'url' => config('project.socket_url'), 'running' => (bool) $socket];
+    }
+
+    public function api_sync_settings(): ResultClass
+    {
+        return $this->ok($this->syncView());
+    }
+
+    public function api_sync_settings_save(): ResultClass
+    {
+        $method = Read::get('method');
+        if (!in_array($method, ['polling', 'websocket'], true)) {
+            return $this->fail('bad_request');
+        }
+        Settings::set('sync_method', $method);
+
+        return $this->ok($this->syncView());
+    }
+
+    private function row(Users $user): array
+    {
+        $seen = $user->tokens()->max('last_used_at');
+
+        return [
+            'id' => $user->id,
+            'email' => $user->email,
+            'name' => $user->name,
+            'locale' => $user->langcode,
+            'timezone' => $user->timezone,
+            'plan' => $user->planName(),
+            'pro_until' => $user->isPro() ? $user->pro_until?->toIso8601String() : null,
+            'is_admin' => $user->isAdmin(),
+            'pro_requested_at' => $user->isPro() ? null : $user->pro_requested_date?->toIso8601String(),
+            'created_at' => $user->create_date?->toIso8601String(),
+            'documents' => $user->documents()->count(),
+            'classes' => $user->classrooms()->count(),
+            'students' => Students::whereIn('classroom_id', $user->classrooms()->select('id'))->count(),
+            'devices' => $user->tokens()->count(),
+            'country_code' => $user->country_code,
+            'city' => $user->city,
+            'last_ip' => $user->last_ip,
+            'last_seen' => $seen ? Carbon::parse($seen)->toIso8601String() : null,
+        ];
+    }
+
+    // Pro that is still running.
+    private function pro($query)
+    {
+        return $query->where('plan', 'pro')->where(fn ($q) => $q->whereNull('pro_until')->orWhere('pro_until', '>', now()));
+    }
+
+    private function free($query)
+    {
+        return $query->where(fn ($q) => $q->where('plan', '!=', 'pro')->orWhere('pro_until', '<=', now()));
+    }
+
+    // Asked for Pro and does not have it (yet, or any more).
+    private function requested($query)
+    {
+        return $this->free($query->whereNotNull('pro_requested_date'));
+    }
+
+    private function planValid(): bool
+    {
+        return Validator::make(request()->all(), [
+            'plan' => ['nullable', 'in:free,pro'],
+            'pro_until' => ['nullable', 'date'],
+        ])->passes();
+    }
+
+    // The last moment of the chosen day where the teacher is.
+    private function until(string $plan, ?Users $user = null): ?Carbon
+    {
+        $until = Read::get('pro_until');
+
+        return $plan === 'pro' && $until ? Carbon::parse($until, $user?->timezone ?: ClientTime::zone())->endOfDay()->utc() : null;
+    }
+
+    private function target(): ?Users
+    {
+        return Users::find((int) Read::get('id', 0));
+    }
+
+    // Signs the account out everywhere, but never the device the admin is using.
+    private function signOutAll(Users $user): void
+    {
+        $query = $user->tokens();
+        if ($user->is($this->user())) {
+            $query->where('id', '!=', $this->user()->currentAccessToken()->id);
+        }
+        $query->delete();
+    }
+
+    // {search?, plan?: pro|free|requested|admin, sort?, page?}
+    public function api_users(): ResultClass
+    {
+        try {
+            $query = Users::query()->withMax('tokens', 'last_used_at');
+            match (Read::get('sort')) {
+                'oldest' => $query->orderBy('id'),
+                'email' => $query->orderBy('email'),
+                'email_desc' => $query->orderByDesc('email'),
+                'seen' => $query->orderByDesc('tokens_max_last_used_at')->orderByDesc('id'),
+                default => $query->orderByDesc('id'),
+            };
+            if ($search = (string) Read::get('search', '')) {
+                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+                $query->where(fn ($q) => $q->where('email', 'like', mb_strtolower($like))->orWhere('name', 'like', $like));
+            }
+            match (Read::get('plan')) {
+                'pro' => $this->pro($query),
+                'free' => $this->free($query),
+                'requested' => $this->requested($query),
+                'admin' => $query->where('type_id', Users::TYPE_ADMIN),
+                default => null,
+            };
+            $page = $query->paginate(25);
+
+            return $this->ok([
+                'users' => array_map(fn (Users $user) => $this->row($user), $page->items()),
+                'page' => $page->currentPage(),
+                'pages' => $page->lastPage(),
+                'found' => $page->total(),
+                'stats' => [
+                    'total' => Users::count(),
+                    'pro' => $this->pro(Users::query())->count(),
+                    'week' => Users::where('create_date', '>=', now()->subDays(7))->count(),
+                    'requests' => $this->requested(Users::query())->count(),
+                    'admins' => Users::where('type_id', Users::TYPE_ADMIN)->count(),
+                ],
+            ]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_users');
+        }
+    }
+
+    // {email, password, name?, plan?, pro_until?, locale?}: an account made by hand.
+    public function api_user_add(): ResultClass
+    {
+        try {
+            $email = Read::email();
+            if (!General::MailControl($email)) {
+                return $this->fail('bad_email');
+            }
+            if (!General::PasswordControl(Read::raw('password'))) {
+                return $this->fail('weak_password');
+            }
+            if (!$this->planValid()) {
+                return $this->fail('bad_request');
+            }
+            if (Users::where('email', $email)->exists()) {
+                return $this->fail('email_taken');
+            }
+            $user = Users::add($email, Read::raw('password'), (string) Read::get('name', ''), (string) Read::get('locale', 'en'));
+            $user->create_user_id = $this->user()->id;
+            if (filter_var(Read::get('is_admin'), FILTER_VALIDATE_BOOLEAN)) {
+                $user->type_id = Users::TYPE_ADMIN;
+            }
+            $user->save();
+            $plan = Read::get('plan', 'free');
+            $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id);
+
+            return $this->ok(['user' => $this->row($user)]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_add');
+        }
+    }
+
+    // {id, plan: free|pro, pro_until?}
+    public function api_user_plan(): ResultClass
+    {
+        try {
+            if (!Read::get('plan') || !$this->planValid()) {
+                return $this->fail('bad_request');
+            }
+            if (!$user = $this->target()) {
+                return $this->fail('not_found');
+            }
+            // Either way the request has been dealt with.
+            $user->pro_requested_date = null;
+            $plan = Read::get('plan');
+            $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id);
+
+            return $this->ok(['user' => $this->row($user)]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_plan');
+        }
+    }
+
+    // {id, password}: a new password for a teacher who cannot get in.
+    public function api_user_password(): ResultClass
+    {
+        try {
+            if (!General::PasswordControl(Read::raw('password'))) {
+                return $this->fail('weak_password');
+            }
+            if (!$user = $this->target()) {
+                return $this->fail('not_found');
+            }
+            $user->password = Read::raw('password');
+            $user->update_date = now();
+            $user->update_user_id = $this->user()->id;
+            $user->save();
+            $this->signOutAll($user);
+
+            return $this->ok(['user' => $this->row($user)]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_password');
+        }
+    }
+
+    // {id}
+    public function api_user_signout(): ResultClass
+    {
+        try {
+            if (!$user = $this->target()) {
+                return $this->fail('not_found');
+            }
+            $this->signOutAll($user);
+
+            return $this->ok(['user' => $this->row($user)]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_signout');
+        }
+    }
+
+    // {id, is_admin}: gives or takes away the admin role.
+    public function api_user_role(): ResultClass
+    {
+        try {
+            if (!Read::has('is_admin')) {
+                return $this->fail('bad_request');
+            }
+            if (!$user = $this->target()) {
+                return $this->fail('not_found');
+            }
+            // Nobody takes their own role away, so there is always an admin left.
+            if ($user->is($this->user())) {
+                return $this->fail('own_account');
+            }
+            $user->type_id = filter_var(request()->input('is_admin'), FILTER_VALIDATE_BOOLEAN) ? Users::TYPE_ADMIN : Users::TYPE_TEACHER;
+            $user->update_date = now();
+            $user->update_user_id = $this->user()->id;
+            $user->save();
+
+            return $this->ok(['user' => $this->row($user)]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_role');
+        }
+    }
+
+    // {state?: active|expiring|expired|cancelled, search?, page?}: every licence, newest first.
+    public function api_licenses(): ResultClass
+    {
+        try {
+            $query = Licenses::with('user:id,email,name')->orderByDesc('id');
+            Licenses::inState($query, (string) Read::get('state', ''));
+            if ($search = (string) Read::get('search', '')) {
+                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+                $query->where(fn ($q) => $q->where('license_key', 'like', $like)->orWhereHas('user', fn ($u) => $u->where('email', 'like', $like)->orWhere('name', 'like', $like)));
+            }
+            $page = $query->paginate(25);
+            $admins = Users::whereIn('id', array_filter(array_map(fn (Licenses $l) => $l->create_user_id, $page->items())))->pluck('email', 'id');
+            $stats = [];
+            foreach (['active', 'expiring', 'expired', 'cancelled'] as $state) {
+                $stats[$state] = Licenses::inState(Licenses::query(), $state)->count();
+            }
+
+            return $this->ok([
+                'licenses' => array_map(fn (Licenses $license) => [
+                    'id' => $license->id,
+                    'key' => $license->license_key,
+                    'email' => $license->user?->email,
+                    'timezone' => $license->user?->timezone,
+                    'name' => $license->user?->name,
+                    'source' => $license->source,
+                    'given_by' => $admins[$license->create_user_id] ?? null,
+                    'start' => $license->start_date->toIso8601String(),
+                    'end' => $license->end_date?->toIso8601String(),
+                    'cancelled' => $license->cancel_date?->toIso8601String(),
+                    'state' => $license->state(),
+                ], $page->items()),
+                'page' => $page->currentPage(),
+                'pages' => $page->lastPage(),
+                'found' => $page->total(),
+                'stats' => $stats,
+            ]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_licenses');
+        }
+    }
+
+    // {id}: ends a running licence; the account goes back to the free plan.
+    public function api_license_cancel(): ResultClass
+    {
+        try {
+            $license = Licenses::find((int) Read::get('id', 0));
+            if (!$license || !in_array($license->state(), ['active', 'expiring'], true)) {
+                return $this->fail('not_found');
+            }
+            $license->user->setPlan('free', null, 'admin', $this->user()->id);
+
+            return $this->ok();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_license_cancel');
+        }
+    }
+
+    // {id}: the account and everything stored for it.
+    public function api_user_delete(): ResultClass
+    {
+        try {
+            if (!$user = $this->target()) {
+                return $this->fail('not_found');
+            }
+            if ($user->isAdmin()) {
+                return $this->fail('is_admin');
+            }
+            $user->erase();
+
+            return $this->ok();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_delete');
+        }
+    }
+}

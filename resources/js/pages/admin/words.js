@@ -1,0 +1,31 @@
+// The analytics screens' words (Turkish and English, like the rest of the admin page).
+export default {
+  tr: {
+    overview: "Genel bakış", tools: "Araçlar", geography: "Coğrafya", audience: "Kitle", logs: "Kayıtlar", users: "Kullanıcılar",
+    days: "Son {n} gün", everyone: "Herkes", guest: "Girişsiz", member: "Girişli", allCountries: "Tüm ülkeler", allTools: "Tüm araçlar", refresh: "Yenile",
+    uses: "Araç kullanımı", visits: "Ziyaret", visitors: "Tekil ziyaretçi", sessions: "Oturum", guests: "Girişsiz ziyaretçi", members: "Girişli kullanıcı", returning: "Geri dönen", avg: "Ort. açık kalma", online: "Şu an çevrimiçi",
+    daily: "Günlük kullanım", dailyVisitors: "Günlük tekil ziyaretçi", heat: "Gün ve saat yoğunluğu (sizin saatinizle)", top: "En çok kullanılan araçlar", countries: "Ülkeler", cities: "Şehirler",
+    devices: "Cihaz", browsers: "Tarayıcı", systems: "İşletim sistemi", languages: "Dil", referrers: "Geldikleri site", compare: "Girişsiz ve girişli karşılaştırması", measure: "Ölçü",
+    table: "Tablo", chart: "Grafik", empty: "Bu aralıkta kayıt yok.", unknown: "Bilinmiyor", direct: "Doğrudan",
+    geoNote: "Şehir bilgisi için sunucuda GeoLite2-City veritabanı veya CDN başlıkları gerekir. Yoksa ülke, cihazın saat diliminden tahmin edilir.",
+    definitions: "Araç tanımları", code: "Kod", toolName: "Ad", category: "Kategori", description: "Açıklama", lastUsed: "Son kullanım", auto: "Otomatik", defined: "Tanımlı", source: "Kayıt",
+    addTool: "Araç tanımla", editTool: "Aracı düzenle", save: "Kaydet", cancel: "Vazgeç", remove: "Tanımı sil", removeText: "{code} tanımı silinir. Kullanım kayıtları kalır.", codeTaken: "Bu kod zaten tanımlı.", codeHint: "Küçük harf, rakam, nokta, tire. Kayıttan sonra değişmez.", saved: "Kaydedildi", failed: "İşlem yapılamadı. Yeniden deneyin.",
+    time: "Zaman", event: "Olay", tool: "Araç", who: "Kullanıcı / ziyaretçi", ip: "IP", place: "Konum", device: "Cihaz", duration: "Süre", open: "Açtı", close: "Kapattı", view: "Ziyaret",
+    search: "IP, e-posta ya da ziyaretçi ara", export: "CSV indir", found: "{n} kayıt", page: "Sayfa {page} / {pages}", prev: "Önceki", next: "Sonraki", location: "Konum / IP",
+    sec: "sn", min: "dk",
+  },
+  en: {
+    overview: "Overview", tools: "Tools", geography: "Geography", audience: "Audience", logs: "Logs", users: "Users",
+    days: "Last {n} days", everyone: "Everyone", guest: "Guests", member: "Signed in", allCountries: "All countries", allTools: "All tools", refresh: "Refresh",
+    uses: "Tool uses", visits: "Visits", visitors: "Unique visitors", sessions: "Sessions", guests: "Guest visitors", members: "Signed-in users", returning: "Returning", avg: "Avg. time open", online: "Online now",
+    daily: "Daily uses", dailyVisitors: "Daily unique visitors", heat: "Busy days and hours (your time)", top: "Most used tools", countries: "Countries", cities: "Cities",
+    devices: "Device", browsers: "Browser", systems: "System", languages: "Language", referrers: "Came from", compare: "Guests and signed-in compared", measure: "Measure",
+    table: "Table", chart: "Chart", empty: "Nothing logged in this range.", unknown: "Unknown", direct: "Direct",
+    geoNote: "Cities need a GeoLite2-City database or CDN headers on the server. Without them the country is guessed from the device's time zone.",
+    definitions: "Tool definitions", code: "Code", toolName: "Name", category: "Category", description: "Description", lastUsed: "Last used", auto: "Automatic", defined: "Defined", source: "Record",
+    addTool: "Define a tool", editTool: "Edit tool", save: "Save", cancel: "Cancel", remove: "Delete definition", removeText: "The definition of {code} is deleted. Its usage logs stay.", codeTaken: "That code is already defined.", codeHint: "Lower case letters, digits, dots, dashes. Fixed once saved.", saved: "Saved", failed: "That didn't work. Try again.",
+    time: "Time", event: "Event", tool: "Tool", who: "User / visitor", ip: "IP", place: "Place", device: "Device", duration: "Duration", open: "Opened", close: "Closed", view: "Visit",
+    search: "Search IP, e-mail or visitor", export: "Download CSV", found: "{n} rows", page: "Page {page} of {pages}", prev: "Previous", next: "Next", location: "Place / IP",
+    sec: "s", min: "min",
+  },
+};

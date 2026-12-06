@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Models\auth;
+
+use App\Models\Classrooms;
+use App\Models\Documents;
+use App\Models\Licenses;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\HasApiTokens;
+
+class Users extends Authenticatable
+{
+    use HasApiTokens, Notifiable;
+
+    public const STATUS_PASSIVE = 0;
+    public const STATUS_ACTIVE = 1;
+    public const TYPE_TEACHER = 1;
+    public const TYPE_ADMIN = 2;
+
+    protected $table = 'users';
+    public $timestamps = false;
+
+    protected $casts = [
+        'status' => 'int',
+        'type_id' => 'int',
+        'password' => 'hashed',
+        'classes_version' => 'int',
+        'create_user_id' => 'int',
+        'update_user_id' => 'int',
+        'pro_until' => 'datetime',
+        'pro_requested_date' => 'datetime',
+        'last_login_date' => 'datetime',
+        'last_seen_date' => 'datetime',
+        'approve_date' => 'datetime',
+        'create_date' => 'datetime',
+        'update_date' => 'datetime',
+    ];
+
+    protected $hidden = ['password'];
+
+    // type_id and status are left out on purpose: they are never set from a request.
+    protected $fillable = ['name', 'email', 'password', 'langcode', 'plan', 'pro_until', 'create_date', 'create_ip'];
+
+    public static function add(string $email, string $password, string $name, string $langcode): self
+    {
+        $user = new self([
+            'email' => $email,
+            'password' => $password,
+            'name' => mb_substr(trim($name), 0, 80) ?: null,
+            'langcode' => mb_substr($langcode, 0, 8) ?: 'en',
+            'plan' => 'free',
+            'create_date' => now(),
+            'create_ip' => request()->ip(),
+        ]);
+        $user->status = self::STATUS_ACTIVE;
+        $user->type_id = self::TYPE_TEACHER;
+        $user->save();
+
+        return $user;
+    }
+
+    // The one way a plan changes: the licence that was running is closed and, for Pro, a new
+    // one is written. $source says who gave it: admin, hook or console.
+    public function setPlan(string $plan, ?\DateTimeInterface $until, string $source, ?int $by = null): void
+    {
+        DB::transaction(function () use ($plan, $until, $source, $by) {
+            $this->licenses()->where('status', 1)->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>', now()))
+                ->update(['status' => 0, 'cancel_date' => now(), 'cancel_user_id' => $by]);
+            $this->plan = $plan;
+            $this->pro_until = $plan === 'pro' ? $until : null;
+            $this->update_date = now();
+            $this->update_user_id = $by;
+            $this->save();
+            if ($plan === 'pro') {
+                $this->licenses()->create([
+                    'license_key' => Licenses::newKey(),
+                    'source' => $source,
+                    'start_date' => now(),
+                    'end_date' => $until,
+                    'status' => 1,
+                    'create_user_id' => $by,
+                    'create_date' => now(),
+                ]);
+            }
+        });
+    }
+
+    public function licenses(): HasMany
+    {
+        return $this->hasMany(Licenses::class, 'user_id');
+    }
+
+    // The account and everything stored for it (documents and classes go by cascade).
+    public function erase(): void
+    {
+        $this->tokens()->delete();
+        DB::table('password_reset_tokens')->where('email', $this->email)->delete();
+        $this->delete();
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Documents::class, 'user_id');
+    }
+
+    // The teacher's classes, in the order the teacher keeps them.
+    public function classrooms(): HasMany
+    {
+        return $this->hasMany(Classrooms::class, 'user_id')->orderBy('position');
+    }
+
+    public function isAdmin(): bool
+    {
+        return (int) $this->type_id === self::TYPE_ADMIN;
+    }
+
+    // Pro counts while it has no end date or the end date is still ahead.
+    public function isPro(): bool
+    {
+        return $this->plan === 'pro' && ($this->pro_until === null || $this->pro_until->isFuture());
+    }
+
+    public function planName(): string
+    {
+        return $this->isPro() ? 'pro' : 'free';
+    }
+
+    // The plan's rules from config/plans.php.
+    public function planRules(): array
+    {
+        return config('plans.' . $this->planName());
+    }
+
+    // What the site needs to know about this account.
+    public function toApi(): array
+    {
+        $rules = $this->planRules();
+
+        return [
+            'id' => $this->id,
+            'email' => $this->email,
+            'name' => $this->name,
+            'locale' => $this->langcode,
+            'created_at' => $this->create_date?->toIso8601String(),
+            'plan' => $this->planName(),
+            'pro_until' => $this->isPro() ? $this->pro_until?->toIso8601String() : null,
+            'features' => $rules['features'],
+            'limits' => $rules['limits'],
+            'sync_keys' => $rules['sync_keys'],
+            'is_admin' => $this->isAdmin(),
+            'pro_requested' => !$this->isPro() && $this->pro_requested_date !== null,
+        ];
+    }
+}

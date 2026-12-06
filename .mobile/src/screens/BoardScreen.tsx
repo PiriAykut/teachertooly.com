@@ -1,0 +1,196 @@
+import { CaretLeftIcon, CaretRightIcon, FilePdfIcon, GlobeIcon, ImageIcon, ArrowsOutCardinalIcon, LinkIcon, NoteIcon, PlayCircleIcon, SpotifyLogoIcon, AngleIcon, EraserIcon, EyeClosedIcon, FlashlightIcon, RulerIcon, TrafficSignalIcon, YoutubeLogoIcon, ScreencastIcon, ShapesIcon, StickerIcon, TextTIcon, TrashIcon, WarningIcon } from "phosphor-react-native";
+import { useState } from "react";
+import { Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { playRef } from "../board/remote";
+import { tools } from "../board/tools";
+import { currentLanguage, t, type Word } from "../i18n";
+import { engine, useEngine, useTheme } from "../runtime";
+import { pickPdf } from "../share/inbox";
+import { IconButton, T, font } from "../ui/kit";
+import { slate } from "../ui/themes";
+import BoardsBar from "./BoardsBar";
+import ItemSheet, { type Editing } from "./ItemSheet";
+import PlaceSheet from "./PlaceSheet";
+import PlayButtons from "./PlayButtons";
+import RemoteSheet from "./RemoteSheet";
+
+const kinds = [
+  { list: "notes", Icon: NoteIcon, name: "note" },
+  { list: "texts", Icon: TextTIcon, name: "text" },
+  { list: "links", Icon: LinkIcon, name: "link" },
+  { list: "images", Icon: ImageIcon, name: "image" },
+  { list: "stickers", Icon: StickerIcon, name: "sticker" },
+  { list: "shapes", Icon: ShapesIcon, name: "shape" },
+  { list: "media", Icon: PlayCircleIcon, name: "media" },
+] as const;
+const mediaIcons: { [type: string]: typeof PlayCircleIcon } = { youtube: YoutubeLogoIcon, spotify: SpotifyLogoIcon, web: GlobeIcon, pdf: FilePdfIcon };
+const editable = ["notes", "texts", "links"];
+// The board's own helpers, with where each one starts when it is opened from here.
+const helpers = [
+  { key: "curtain", name: "dock.curtain", Icon: EyeClosedIcon, start: { x: 200, y: 150, w: 600, h: 360 } },
+  { key: "ruler", name: "dock.ruler", Icon: RulerIcon, start: { x: 200, y: 220, angle: 0, length: 480 } },
+  { key: "protractor", name: "dock.protractor", Icon: AngleIcon, start: { x: 520, y: 520, angle: 0, length: 220 } },
+  { key: "traffic", name: "dock.trafficLight", Icon: TrafficSignalIcon, start: { x: 110, y: 330, size: 22, light: "red" } },
+] as const;
+const lamps = [["red", "#ef4444"], ["yellow", "#facc15"], ["green", "#22c55e"]] as const;
+
+// The remote: what to add on top, then either what is on the board or the tools, so
+// everything is a tap or two away without long scrolling.
+export default function BoardScreen() {
+  const theme = useTheme();
+  const { room, paused, online, pending } = useEngine();
+  const lang = currentLanguage();
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [section, setSection] = useState<"items" | "tools">("items");
+  const [placing, setPlacing] = useState<string | null>(null);
+  const [remote, setRemote] = useState<string | null>(null);
+  const traffic = engine.get("traffic");
+  const spotOn = !!engine.get("tool:spot-on")?.showSpotlight;
+  const chip = (label: string, Icon: typeof EraserIcon, on: boolean, onPress: () => void) => (
+    <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.tool, on && { backgroundColor: theme.brand[100] }]}>
+      <Icon size={26} weight="duotone" color={on ? theme.brand[800] : theme.brand[600]} />
+      <T numberOfLines={2} style={[styles.toolName, on && { color: theme.brand[900], fontFamily: font.semibold }]}>{label}</T>
+    </Pressable>
+  );
+  const open = engine.panels();
+  const items = kinds.flatMap((kind) => engine.items(kind.list).map((item) => ({ ...item, kind })));
+  const down = !!room && !paused && !online;
+  const adds = [
+    { label: t("note"), Icon: NoteIcon, onPress: () => setEditing({ list: "notes" }) },
+    { label: t("text"), Icon: TextTIcon, onPress: () => setEditing({ list: "texts" }) },
+    { label: t("link"), Icon: LinkIcon, onPress: () => setEditing({ list: "links" }) },
+    { label: t("media"), Icon: PlayCircleIcon, onPress: () => setEditing({ list: "media" }) },
+    ...(Platform.OS === "android" ? [{ label: "PDF", Icon: FilePdfIcon, onPress: () => pickPdf() }] : []),
+  ];
+
+  return (
+    <View style={styles.screen}>
+      <Pressable
+        accessibilityRole="button"
+        disabled={!room}
+        onPress={() => engine.setPaused(!paused)}
+        style={[styles.status, down && { backgroundColor: "#fef3c7" }]}
+      >
+        {down ? <WarningIcon size={18} weight="duotone" color="#b45309" /> : <ScreencastIcon size={18} weight="duotone" color={room && !paused ? theme.brand[700] : slate[400]} />}
+        <T numberOfLines={2} style={styles.statusText}>
+          {room ? t(paused ? "paused" : down ? "down" : "syncing") : t("local")}
+          {room && pending ? ` · ${t("waiting", { n: pending })}` : ""}
+        </T>
+      </Pressable>
+
+      <BoardsBar />
+
+      <View style={styles.row}>
+        {adds.map(({ label, Icon, onPress }) => (
+          <Pressable key={label} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.add, pressed && { backgroundColor: theme.brand[100] }]}>
+            <Icon size={26} weight="duotone" color={theme.brand[600]} />
+            <T numberOfLines={1} style={styles.addName}>{label}</T>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={styles.tabs}>
+        {([["items", t("items"), items.length], ["tools", t("tools"), open.length]] as const).map(([id, name, count]) => (
+          <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id }} onPress={() => setSection(id)} style={[styles.tab, section === id && styles.picked]}>
+            <T numberOfLines={1} style={[styles.tabName, section === id && { color: theme.brand[800] }]}>{count ? `${name} · ${count}` : name}</T>
+          </Pressable>
+        ))}
+      </View>
+
+      <ScrollView contentContainerStyle={styles.list}>
+        {section === "items" ? (
+          <>
+            {!items.length ? <T style={styles.empty}>{t("empty")}</T> : null}
+            {items.map(({ key, value, kind }) => {
+              const Icon = (kind.list === "media" && mediaIcons[value.type]) || kind.Icon;
+              const page = value.page ?? 1;
+              const name = value.text || value.title || value.name || value.url?.replace(/^https?:\/\/(www\.)?/, "") || value.emoji || value[lang] || value.en || t(kind.name);
+              // A paired board's players can be started and stopped from here.
+              const media = room && !paused && kind.list === "media" ? playRef(value.type, value) : null;
+              return (
+                <Pressable
+                  key={key}
+                  disabled={!editable.includes(kind.list)}
+                  onPress={() => setEditing({ list: kind.list as Editing["list"], key, value })}
+                  style={[styles.item, kind.list === "notes" && { backgroundColor: value.color }]}
+                >
+                  <Icon size={20} weight="duotone" color={theme.brand[700]} />
+                  <T numberOfLines={1} style={styles.name}>{name}</T>
+                  {value.type === "pdf" ? (
+                    // The board shows the last page when this goes past it.
+                    <View style={styles.pages}>
+                      <IconButton label="−1" onPress={() => engine.publish(key, { ...value, page: Math.max(1, page - 1) })}>
+                        <CaretLeftIcon size={20} weight="bold" color={theme.brand[700]} />
+                      </IconButton>
+                      <T>{page}</T>
+                      <IconButton label="+1" onPress={() => engine.publish(key, { ...value, page: page + 1 })}>
+                        <CaretRightIcon size={20} weight="bold" color={theme.brand[700]} />
+                      </IconButton>
+                    </View>
+                  ) : null}
+                  {media ? <PlayButtons shareKey={`play:${key.split(":")[1]}`} media={media} /> : null}
+                  <IconButton label={t("place")} onPress={() => setPlacing(key)}>
+                    <ArrowsOutCardinalIcon size={20} weight="duotone" color={theme.brand[700]} />
+                  </IconButton>
+                  <IconButton label={t("remove")} onPress={() => engine.remove(key)}>
+                    <TrashIcon size={20} weight="duotone" color="#b91c1c" />
+                  </IconButton>
+                </Pressable>
+              );
+            })}
+          </>
+        ) : (
+          <>
+            <View style={styles.grid}>
+              {tools.map(({ id, Icon }) =>
+                // A tap opens the tool on the board and its remote here.
+                chip(t(`tool.${id}` as Word), Icon, open.includes(id), () => {
+                  if (!open.includes(id)) engine.setPanel(id, true);
+                  setRemote(id);
+                }),
+              )}
+            </View>
+            <View style={styles.grid}>
+              {helpers.map(({ key, name, Icon, start }) => chip(t(name as Word), Icon, !!engine.get(key), () => engine.publish(key, engine.get(key) ? null : start)))}
+              {chip(t("dock.spotlight" as Word), FlashlightIcon, spotOn, () => engine.publish("tool:spot-on", { showSpotlight: !spotOn }))}
+              {chip(t("clearInk"), EraserIcon, false, () => engine.publish("ink", null))}
+            </View>
+            {traffic ? (
+              <View style={styles.lamps}>
+                {lamps.map(([light, color]) => (
+                  <Pressable key={light} accessibilityRole="button" accessibilityLabel={t(`traffic.${light}` as Word)} onPress={() => engine.publish("traffic", { ...traffic, light })} style={[styles.lamp, { backgroundColor: color, opacity: traffic.light === light ? 1 : 0.3 }]} />
+                ))}
+              </View>
+            ) : null}
+          </>
+        )}
+      </ScrollView>
+      {placing ? <PlaceSheet itemKey={placing} onClose={() => setPlacing(null)} /> : null}
+      {remote ? <RemoteSheet tool={remote} onClose={() => setRemote(null)} /> : null}
+      {editing ? <ItemSheet editing={editing} onClose={() => setEditing(null)} /> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingHorizontal: 12, paddingTop: 8, gap: 8 },
+  status: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#fff" },
+  statusText: { flex: 1, fontSize: 13, color: slate[600] },
+  row: { flexDirection: "row", gap: 6 },
+  add: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 58, borderRadius: 14, backgroundColor: "#fff", borderWidth: 1, borderColor: slate[200] },
+  addName: { fontFamily: font.medium, fontSize: 11, color: slate[700] },
+  tabs: { flexDirection: "row", backgroundColor: slate[200], borderRadius: 12, padding: 3 },
+  tab: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  picked: { backgroundColor: "#fff" },
+  tabName: { fontFamily: font.semibold, fontSize: 13, color: slate[600] },
+  list: { gap: 6, paddingBottom: 16 },
+  empty: { color: slate[500], textAlign: "center", paddingVertical: 24 },
+  item: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", borderRadius: 12, paddingStart: 12, minHeight: 48 },
+  name: { flex: 1, fontSize: 14 },
+  pages: { flexDirection: "row", alignItems: "center", direction: "ltr" },
+  grid: { flexDirection: "row", flexWrap: "wrap", backgroundColor: "#fff", borderRadius: 16, padding: 4 },
+  tool: { width: "20%", alignItems: "center", gap: 2, paddingVertical: 8, paddingHorizontal: 1, borderRadius: 12 },
+  lamps: { flexDirection: "row", justifyContent: "center", gap: 24, backgroundColor: "#fff", borderRadius: 16, padding: 12 },
+  lamp: { width: 52, height: 52, borderRadius: 26 },
+  toolName: { fontSize: 10, lineHeight: 13, textAlign: "center", color: slate[600] },
+});

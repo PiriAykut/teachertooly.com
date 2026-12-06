@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Middleware\Project;
+
+use App\Code\Tools\ResultClass;
+use App\Models\auth\Users;
+use App\Code\Services\ClientTime;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class ProjectAuth
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        // A passive account's old token is of no use either.
+        if ((int) $request->user()?->status === Users::STATUS_ACTIVE) {
+            // Kept for what happens while the teacher is away, such as when Pro ends.
+            $zone = ClientTime::valid($request->header('X-Timezone'));
+            if ($zone && $zone !== $request->user()->timezone) {
+                $request->user()->forceFill(['timezone' => $zone])->save();
+            }
+
+            return $next($request);
+        }
+
+        return response()->json(new ResultClass(false, 'login_required', true));
+    }
+}

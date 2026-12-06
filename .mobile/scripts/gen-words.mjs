@@ -1,0 +1,64 @@
+// Copies the words the app shares with the web (tool and theme names, common buttons) out of
+// the web app (resources/js), for every language the web has. Run again after the web changes:
+//   node scripts/gen-words.mjs
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+// The web's sources: beside this app inside the combined project, or in the older layout.
+const web = ["../../resources/js/", "../../teachertooly.com/resources/js/"]
+  .map((path) => new URL(path, import.meta.url))
+  .find((url) => existsSync(new URL("i18n.jsx", url)));
+const source = readFileSync(new URL("i18n.jsx", web), "utf8").replace(/\r\n/g, "\n");
+const block = (name, close) => {
+  const start = source.indexOf(`const ${name} = `);
+  return source.slice(source.indexOf("=", start) + 1, source.indexOf(`\n${close};`, start)) + `\n${close}`;
+};
+const languages = new Function(`return ${block("languages", "]")}`)();
+const others = languages.map((l) => l.id).filter((id) => id !== "tr" && id !== "en");
+const files = await Promise.all(others.map(async (id) => (await import(new URL(`locales/${id}.js`, web).href)).default));
+const messages = new Function(...others, `return ${block("messages", "}")}`)(...files);
+
+const toolIds = [...readFileSync(new URL("../src/board/tools.ts", import.meta.url), "utf8").matchAll(/id: "(\w+)"/g)].map((m) => m[1]);
+const themeIds = Object.keys(messages.en).filter((k) => /^theme\.\w+$/.test(k) && k !== "theme.title");
+const shared = {
+  close: "common.close", remove: "common.remove", cancel: "settings.cancel", add: "dockEdit.add",
+  tools: "board.toolsLabel", theme: "settings.theme", language: "settings.language",
+  link: "dock.link", text: "dock.text", image: "dock.image", url: "link.url", badUrl: "link.invalid",
+};
+// Words of the tools' own controls, used by the remote under the web's names.
+const remote = [
+  "common.start", "common.pause", "common.resume", "common.reset", "common.stop", "common.closeNamed", "list.edit",
+  "timer.min", "timer.timesUp", "names.label", "names.spin", "groups.by.count", "groups.by.size", "groups.make",
+  "groups.reshuffle", "groups.groupN", "dice.roll", "dice.count", "coin.flip", "coin.heads", "coin.tails",
+  "br.breathe", "br.move", "br.calm", "br.box", "br.sleepy", "br.another", ...["star", "frog", "sky", "butterfly", "muscles", "clap", "lion", "hug", "freeze", "wave", "tiptoe", "faces", "race"].map((m) => `br.move.${m}`),
+  ...["applause", "bell", "drumroll", "fanfare", "correct", "wrong", "attention", "timeup"].map((s) => `sound.${s}`),
+  "lf.label", "lf.hint", "lf.start", "lf.next", "lf.back", "lf.restart", "lf.pause", "lf.timer", "lf.done",
+  "fc.label", "fc.hint", "fc.make", "fc.flip", "fc.prev", "fc.next", "fc.shuffle",
+  "cw.label", "cw.hint", "ws.label", "ws.hint", "ws.reveal", "ws.hide", "hm.label", "hm.hint", "ww.label", "ww.hint", "cq.label", "cq.hint",
+  "bg.draw", "bg.words", "bg.newGame", "qr.label", "qr.make", "video.label", "video.show", "video.invalid", "web.label", "web.show", "music.label", "music.show", "music.invalid",
+  "mt.slower", "mt.faster", "mt.tempo", "traffic.red", "traffic.yellow", "traffic.green",
+  "dock.trafficLight", "dock.curtain", "dock.spotlight", "dock.ruler", "dock.protractor",
+  "boards.title", "boards.boardN", "boards.add", "boards.deleteN", "boards.deleteTitle", "boards.deleteText", "boards.deleteYes",
+  "settings.clear", "settings.clearTitle", "settings.clearConfirm", "settings.clearYes",
+  "pdf.zoomIn", "pdf.zoomOut", "day.weatherQuestion", "day.noteLabel", "day.weather.sunny", "day.weather.partly", "day.weather.cloudy", "day.weather.rainy", "day.weather.stormy", "day.weather.snowy", "day.weather.windy", "calendar.previous", "calendar.next", "calendar.today", "calendar.note", "clock.analog", "clock.digital", "table.addRow", "table.addColumn", "table.removeRow", "table.removeColumn", "table.header", "table.clear", "table.clearTitle", "table.clearMessage", "table.cell", "table.noFill", "table.size.s", "table.size.m", "table.size.l", "table.scope.cell", "table.scope.row", "table.scope.column", "table.color.yellow", "table.color.orange", "table.color.red", "table.color.pink", "table.color.purple", "table.color.blue", "table.color.green", "table.color.gray", "poll.question", "poll.options", "poll.optionN", "poll.start", "poll.addOption", "poll.removeOption", "poll.preset.yesno", "poll.preset.abcd", "poll.preset.agree", "poll.preset.mood", "poll.yes", "poll.no", "poll.agree", "poll.unsure", "poll.disagree", "poll.reveal", "poll.hide", "poll.reset", "poll.edit", "poll.total", "poll.voteFor", "poll.unvote", "tt.period", "tt.done", "tt.edit", "tt.addPeriod", "tt.removePeriod", "calc.error", "calc.clear", "calc.back", "noise.limit", "noise.alarmSound", "pr.tiles", "pr.blur",
+];
+
+const out = {};
+for (const { id } of languages) {
+  const pick = (key) => {
+    const word = messages[id]?.[key];
+    if (typeof word !== "string") throw new Error(`${id} lacks ${key}`);
+    return word;
+  };
+  out[id] = Object.fromEntries([
+    ...Object.entries(shared).map(([mine, key]) => [mine, pick(key)]),
+    ...toolIds.map((tool) => [`tool.${tool}`, pick(`tool.${tool}`)]),
+    ...themeIds.map((key) => [key, pick(key)]),
+    ...remote.map((key) => [key, pick(key)]),
+  ]);
+}
+const list = languages.map(({ id, label, dir }) => (dir ? { id, label, dir } : { id, label }));
+writeFileSync(
+  new URL("../src/i18n/web.generated.ts", import.meta.url),
+  `// Generated by scripts/gen-words.mjs from the web. Do not edit by hand.\nexport const languages = ${JSON.stringify(list, null, 2)} as const;\n\nexport const webWords = ${JSON.stringify(out, null, 2)} as const;\n`,
+);
+console.log(list.length, "languages,", Object.keys(out.en).length, "shared words");

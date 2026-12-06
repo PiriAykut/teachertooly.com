@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from "react";
+
+export default function useBoardWidget(initialPosition, resize) {
+  const ref = useRef(null);
+  const gesture = useRef(null);
+  const [position, setPosition] = useState(initialPosition);
+  const [selected, setSelected] = useState(false);
+
+  useEffect(() => {
+    const deselect = (event) => {
+      if (!ref.current?.contains(event.target)) setSelected(false);
+    };
+    document.addEventListener("pointerdown", deselect);
+    return () => document.removeEventListener("pointerdown", deselect);
+  }, []);
+
+  const start = (event, resizing = false) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    setSelected(true);
+    if (!resizing && event.target.closest("button, textarea")) return;
+
+    const rect = ref.current.getBoundingClientRect();
+    gesture.current = {
+      resizing,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+    };
+    ref.current.setPointerCapture(event.pointerId);
+  };
+
+  const move = (event) => {
+    if (!gesture.current || !event.isPrimary) return;
+    const { resizing, offsetX, offsetY } = gesture.current;
+    const board = ref.current.offsetParent;
+    const bounds = board.getBoundingClientRect();
+    if (resizing) {
+      const rect = ref.current.getBoundingClientRect();
+      resize(
+        Math.min(event.clientX, bounds.right - 8) - rect.left,
+        Math.min(event.clientY, bounds.bottom - 8) - rect.top,
+      );
+      return;
+    }
+
+    setPosition({
+      x: Math.max(0, Math.min(event.clientX - bounds.left - offsetX, board.clientWidth - ref.current.offsetWidth - 10)),
+      y: Math.max(0, Math.min(event.clientY - bounds.top - offsetY, board.clientHeight - ref.current.offsetHeight - 10)),
+    });
+  };
+
+  return {
+    position,
+    setPosition,
+    selected,
+    setSelected,
+    widgetProps: {
+      ref,
+      onPointerDown: start,
+      onPointerMove: move,
+      onLostPointerCapture: () => { gesture.current = null; },
+    },
+    startResize: (event) => {
+      event.stopPropagation();
+      start(event, true);
+    },
+  };
+}
+
+// Tells the board whenever a widget's saved state changes (position, size, text…),
+// without re-running on every render. Values are compared by their JSON form.
+export function useReport(value, onChange) {
+  const callback = useRef(onChange);
+  callback.current = onChange;
+  const serialized = JSON.stringify(value);
+  useEffect(() => {
+    callback.current?.(JSON.parse(serialized));
+  }, [serialized]);
+}

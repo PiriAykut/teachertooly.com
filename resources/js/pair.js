@@ -1,0 +1,435 @@
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { accountsEnabled, api, apiResponse, getAccount } from "./account";
+
+// Paired devices see the same screen. What is shared is a set of key/value entries (a
+// note, a panel's place, the timer…): each device sends what it changes at once and receives
+// what the others changed. The last change of an entry wins.
+
+const MAX_VALUE = 1400000;
+
+const read = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+};
+const write = (key, value) => {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Paired for this visit only.
+  }
+};
+
+// This device's own identity; the secret proves later calls come from it.
+const device = () => {
+  let found = read("ftt-device");
+  if (!found) {
+    const random = () => [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, "0")).join("");
+    found = { id: random(), secret: random() + random() };
+    write("ftt-device", found);
+  }
+  return { device_id: found.id, secret: found.secret };
+};
+export const deviceTitle = () => navigator.userAgentData?.platform || navigator.platform || "browser";
+
+// `paused`: still paired, but this device neither sends nor receives for now.
+let state = { room: accountsEnabled ? read("ftt-pair") : null, online: true, live: false, paused: read("ftt-pair-paused") === true };
+const listeners = new Set();
+const set = (patch) => {
+  state = { ...state, ...patch };
+  listeners.forEach((listener) => listener());
+};
+export const getPair = () => state;
+export const usePair = () => useSyncExternalStore((listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}, getPair);
+
+// What the room holds, as JSON text per key; `outbox` is not sent yet.
+const values = new Map();
+const outbox = new Map();
+const subscribers = new Set();
+const readiness = new Set();
+let since = 0;
+let ready = false;
+let clockOffset = 0;
+let timer = null;
+let busy = false;
+// Counts fresh starts, so an answer to a call made before one is dropped.
+let generation = 0;
+// Resuming: this device's screen replaces what the room holds, instead of the reverse.
+let takeover = false;
+let boardTakeover = false;
+
+// With WebSocket turned on (by the site's admin) the server says when there is something new,
+// and what changes here is sent at once. Without it, or if it drops, the device keeps asking.
+let socket = null;
+let socketRetry = 0;
+let lastTick = 0;
+// A call already on its way is not pushed back, so steady changes (a drag) still go out.
+let hurried = false;
+// When something was last shared: while the room is in use it is asked more often.
+let lastChange = 0;
+let again = false;
+function closeSocket() {
+  const old = socket;
+  socket = null;
+  old?.close();
+  if (state.live) set({ live: false });
+}
+// Asks the server soon, leaving a short gap between calls.
+const GAP = 200;
+function soon() {
+  if (busy) {
+    again = true;
+    return;
+  }
+  if (hurried) return;
+  clearTimeout(timer);
+  hurried = true;
+  // Changes made in the same moment go together.
+  timer = setTimeout(tick, Math.max(30, GAP - (Date.now() - lastTick)));
+}
+function followSocket(url) {
+  if (!url || typeof WebSocket === "undefined") {
+    closeSocket();
+    return;
+  }
+  if (socket || Date.now() < socketRetry) return;
+  let next;
+  try {
+    next = new WebSocket(url);
+  } catch {
+    socketRetry = Date.now() + 10000;
+    return;
+  }
+  socket = next;
+  next.onopen = () => next.send(JSON.stringify(device()));
+  next.onmessage = ({ data }) => {
+    if (socket !== next) return;
+    const message = JSON.parse(data);
+    if (message.ready) set({ live: true });
+    else if (message.seq > since) soon();
+  };
+  next.onclose = () => {
+    if (socket !== next) return;
+    socket = null;
+    socketRetry = Date.now() + 5000;
+    if (state.live) set({ live: false });
+    soon();
+  };
+}
+
+export const isReady = () => Boolean(state.room) && !state.paused && ready;
+// True once after resuming: the board in view is the one to share.
+export const takeBoard = () => {
+  const found = boardTakeover;
+  boardTakeover = false;
+  return found;
+};
+// The server's clock, so both devices count a timer down to the same moment.
+export const serverNow = () => Date.now() + clockOffset;
+export const has = (key) => values.has(key);
+export const cached = (key) => {
+  const text = values.get(key);
+  return text === undefined || text === null ? text : JSON.parse(text);
+};
+export const keys = () => [...values.keys()];
+const encode = (value) => (value === null ? null : JSON.stringify(value));
+
+export function publish(key, value) {
+  if (!isReady()) return;
+  const text = encode(value);
+  if (values.get(key) === text || (text === null && !values.has(key))) return;
+  // Too large to share (a very big picture): it stays on this device.
+  if (text && text.length > MAX_VALUE) return;
+  values.set(key, text);
+  outbox.set(key, text);
+  lastChange = Date.now();
+  // Not while the server cannot be reached: the retry sends it.
+  if (state.online) soon();
+}
+// Notes how this device holds a value it received, without sending it back.
+export function adopt(key, value) {
+  if (!outbox.has(key)) values.set(key, encode(value));
+}
+export function onRemote(subscriber) {
+  subscribers.add(subscriber);
+  return () => subscribers.delete(subscriber);
+}
+
+const reset = () => {
+  closeSocket();
+  values.clear();
+  outbox.clear();
+  since = 0;
+  ready = false;
+  takeover = false;
+  boardTakeover = false;
+  generation += 1;
+};
+
+// A device that joins takes the other device's lists and settings while paired. What it had
+// is put aside first and comes back when it leaves.
+const toolKeys = ["attendance", "bingo", "calendar", "categoryquiz", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "metronome", "namecity", "names", "picturereveal", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
+function keepOwn(room) {
+  const kept = read("ftt-pair-backup");
+  if (room && !room.is_owner && !kept) {
+    write("ftt-pair-backup", Object.fromEntries(toolKeys.map((key) => [key, localStorage.getItem(key)])));
+  } else if (!room && kept) {
+    for (const [key, value] of Object.entries(kept)) {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    }
+    write("ftt-pair-backup", null);
+  }
+}
+
+function takeRoom(room) {
+  try {
+    keepOwn(room);
+  } catch {
+    // Blocked or full storage: nothing is put aside.
+  }
+  if ((room?.id ?? null) !== (state.room?.id ?? null)) {
+    reset();
+    write("ftt-pair-board", null);
+    // A new pairing starts out syncing.
+    write("ftt-pair-paused", null);
+    set({ paused: false });
+  }
+  write("ftt-pair", room);
+  set({ room });
+  if (!room) closeSocket();
+  clearTimeout(timer);
+  if (room) timer = setTimeout(tick, 0);
+}
+
+// Other tabs of this browser are the same device, so the server does not send them what
+// this tab sent: the tabs tell each other.
+const tabs = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("ftt-pair");
+
+// Entries from elsewhere; what this tab has not sent yet stays as it is here.
+function receive(entries, silent = false) {
+  const changed = [];
+  for (const { key, value } of entries) {
+    if (outbox.has(key) || values.get(key) === value) continue;
+    values.set(key, value);
+    changed.push({ key, value: value === null ? null : JSON.parse(value) });
+  }
+  if (changed.length) lastChange = Date.now();
+  if (changed.length && !silent) subscribers.forEach((subscriber) => subscriber(changed));
+}
+
+async function tick() {
+  clearTimeout(timer);
+  hurried = false;
+  if (!state.room || state.paused) return;
+  if (busy) {
+    timer = setTimeout(tick, 300);
+    return;
+  }
+  busy = true;
+  const roomId = state.room.id;
+  const started = generation;
+  lastTick = Date.now();
+  again = false;
+  const batch = [];
+  let size = 0;
+  for (const [key, value] of outbox) {
+    if (batch.length === 200 || (batch.length && size + (value?.length ?? 0) > 3000000)) break;
+    batch.push({ key, value });
+    size += value?.length ?? 0;
+  }
+  const hidden = document.visibilityState === "hidden";
+  let wait = hidden ? 5000 : 1000;
+  try {
+    const data = await api("/pair/sync", { ...device(), since, all: !ready, changes: batch });
+    if (state.room?.id !== roomId || generation !== started) return;
+    batch.forEach(({ key, value }) => {
+      if (outbox.get(key) === value) outbox.delete(key);
+    });
+    clockOffset = data.now - Date.now();
+    since = data.seq;
+    const began = !ready && !data.more;
+    if (began) ready = true;
+    receive(data.changes, takeover);
+    if (began) {
+      const force = takeover;
+      takeover = false;
+      boardTakeover = force;
+      readiness.forEach((listener) => listener(force));
+    }
+    if (batch.length) tabs?.postMessage({ room: roomId, entries: batch });
+    if (!state.online) set({ online: true });
+    followSocket(data.socket);
+    // The socket brings news, so asking is only a safety net (and says "still here").
+    if (state.live) wait = 10000;
+    else if (!hidden && Date.now() - lastChange < 20000) wait = 400;
+    if (data.more || outbox.size || again) wait = GAP;
+  } catch (error) {
+    if (error.error === "not_paired") takeRoom(null);
+    else {
+      if (state.online) set({ online: false });
+      wait = 3000;
+    }
+  } finally {
+    busy = false;
+    if (state.room && !state.paused) {
+      clearTimeout(timer);
+      hurried = false;
+      timer = setTimeout(tick, wait);
+    }
+  }
+}
+
+// Pausing keeps the pairing. Resuming reads the room quietly, then sends this screen.
+export function setPaused(paused) {
+  if (!state.room || paused === state.paused) return;
+  write("ftt-pair-paused", paused || null);
+  clearTimeout(timer);
+  closeSocket();
+  if (!paused) {
+    reset();
+    takeover = true;
+  }
+  set({ paused });
+  if (!paused) timer = setTimeout(tick, 0);
+}
+
+// A file another device added to the board. Kept here too, so the board still opens it
+// after the pairing ends.
+export async function fetchFile(file) {
+  const address = `/ftt-file/${encodeURIComponent(file)}`;
+  const kept = await window.caches?.open("ftt-files").catch(() => null);
+  const found = await kept?.match(address);
+  if (found) return new Uint8Array(await found.arrayBuffer());
+  if (!state.room) throw { error: "not_paired" };
+  const response = await apiResponse("/pair/file", { ...device(), file });
+  if (!response.ok || !response.headers.get("Content-Type")?.startsWith("application/pdf")) throw { error: "not_found" };
+  await kept?.put(address, response.clone()).catch(() => {});
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+// Counts joining, leaving and the like, so a device list asked for before one of them cannot
+// arrive late and undo it.
+let actions = 0;
+const call = async (action, body = {}) => {
+  const asked = action === "info" ? actions : ++actions;
+  const data = await api(`/pair/${action}`, { ...device(), ...body });
+  if (action === "info" && asked !== actions) return state.room;
+  takeRoom(data.room);
+  return data.room;
+};
+export const refreshPair = () => call("info", { title: deviceTitle() });
+export const createPair = (title) => call("create", { title });
+export const joinPair = (code, title) => call("join", { code, title });
+export const renameDevice = (id, title) => call("rename", { id, title });
+export const removeDevice = (id) => call("remove", { id });
+export const newPairCode = () => call("new_code");
+export const leavePair = () => call("leave");
+
+// At start, and again when someone signs in: an account remembers its pairing.
+export function startPairing() {
+  if (!accountsEnabled) return;
+  if (state.room) timer = setTimeout(tick, 0);
+  if (tabs) {
+    tabs.onmessage = ({ data }) => {
+      if (isReady() && data.room === state.room?.id) receive(data.entries);
+    };
+  }
+  // Pairing or leaving in another tab counts here too.
+  window.addEventListener("storage", (event) => {
+    if (event.key === "ftt-pair-paused") {
+      const paused = read("ftt-pair-paused") === true;
+      if (paused === state.paused) return;
+      clearTimeout(timer);
+      closeSocket();
+      // The tab that resumed sends its screen; this one only reads again.
+      if (!paused) reset();
+      set({ paused });
+      if (!paused) timer = setTimeout(tick, 0);
+      return;
+    }
+    if (event.key !== "ftt-pair") return;
+    const room = read("ftt-pair");
+    if ((room?.id ?? null) === (state.room?.id ?? null)) return;
+    reset();
+    set({ room });
+    clearTimeout(timer);
+    if (room) timer = setTimeout(tick, 0);
+  });
+  const check = () => {
+    if (state.room || getAccount().token) refreshPair().catch(() => {});
+  };
+  check();
+  window.addEventListener("ftt-signed-in", check);
+  // A shared computer: signing out also ends a pairing that came with the account.
+  window.addEventListener("ftt-signed-out", () => {
+    if (state.room?.via === "account") leavePair().catch(() => takeRoom(null));
+  });
+}
+
+// For a tool: `send(value)` shares it, `apply(value)` receives it (also on opening).
+export function useShared(key, apply, current) {
+  const latest = useRef(apply);
+  latest.current = apply;
+  const mine = useRef(current);
+  mine.current = current;
+  useEffect(() => {
+    const offer = (force) => {
+      if (force && mine.current) publish(key, mine.current());
+    };
+    readiness.add(offer);
+    return () => readiness.delete(offer);
+  }, [key]);
+  const { room } = usePair();
+  useEffect(() => {
+    if (!room) return undefined;
+    const value = state.paused ? null : cached(key);
+    if (value) latest.current(value);
+    return onRemote((changes) => {
+      const found = changes.find((change) => change.key === key);
+      if (found?.value) latest.current(found.value);
+    });
+    // Only joining or leaving a room matters, not each device list refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, room?.id]);
+  return (value) => publish(key, value);
+}
+
+// For state that is shared exactly as it is: changes go out and come in by themselves.
+// Only the pairing's owner offers what it already had; a joining device takes it.
+export function useMirror(key, value, apply) {
+  const send = useShared(key, apply);
+  const text = JSON.stringify(value);
+  const latest = useRef(text);
+  latest.current = text;
+  const first = useRef(true);
+  useEffect(() => {
+    // A tool opening now takes the room's value rather than replacing it with its default.
+    const skip = first.current && (has(key) || !state.room?.is_owner);
+    first.current = false;
+    if (!skip) send(JSON.parse(text));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, text]);
+  useEffect(() => {
+    const offer = (force) => {
+      if (force || (state.room?.is_owner && !has(key))) publish(key, JSON.parse(latest.current));
+    };
+    readiness.add(offer);
+    return () => readiness.delete(offer);
+  }, [key]);
+}
+
+// A tool's state by name: `values` as they are now, `setters` to take another device's.
+export function useShare(key, values, setters) {
+  useMirror(key, values, (found) => {
+    for (const [name, set] of Object.entries(setters)) {
+      if (found[name] !== undefined) set(found[name]);
+    }
+  });
+}
