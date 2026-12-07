@@ -7,15 +7,10 @@ import Modal from "../../components/Modal";
 import { api } from "./api";
 import { useI18n } from "../../i18n";
 import words from "./words";
-import { dayOf as day } from "../../utils/day";
+import Activity from "./Activity";
+import { RangePicker, buckets, fill, useRange } from "./range";
 import { Bars, Card, Columns, Heatmap } from "./charts";
 
-// Counted by the calendar, so a summer time change does not skip or repeat a day.
-const daysAgo = (n) => {
-  const date = new Date();
-  date.setDate(date.getDate() - n);
-  return day(date);
-};
 // The API's times are UTC without a zone mark.
 const utc = (text) => new Date(`${text.replace(" ", "T")}Z`);
 
@@ -183,7 +178,8 @@ export default function Analytics({ tab }) {
   // Its own words: the accounts page uses some of the same names for other things.
   const { lang, locale } = useI18n();
   const w = useCallback((key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), (words[lang] ?? words.en)[key] ?? key), [lang]);
-  const [days, setDays] = useState(30);
+  const range = useRange("last30");
+  const { from, to } = range;
   const [audience, setAudience] = useState("all");
   const [country, setCountry] = useState("");
   const [tool, setTool] = useState("");
@@ -195,8 +191,8 @@ export default function Analytics({ tab }) {
   const [filters, setFilters] = useState(null);
 
   useEffect(() => {
-    setFilters({ from: daysAgo(days - 1), to: day(new Date()), audience, country: country || null, tool: tool || null });
-  }, [days, audience, country, tool]);
+    setFilters({ from, to, audience, country: country || null, tool: tool || null });
+  }, [from, to, audience, country, tool]);
 
   useEffect(() => {
     if (!filters || tab === "logs") return undefined;
@@ -205,7 +201,7 @@ export default function Analytics({ tab }) {
     Promise.all([ask(), ask({ audience: "all", country: null, tool: null })])
       .then(([next, all]) => {
         if (stale) return;
-        setData(next);
+        setData({ ...next, from: filters.from, to: filters.to });
         setOptions({ countries: all.countries.map((row) => row.country_code).filter(Boolean), tools: all.tools.map((row) => [row.tool_code, row.name]) });
       })
       .catch(() => toast.error(w("failed")));
@@ -240,14 +236,8 @@ export default function Analytics({ tab }) {
     );
   };
 
-  const daily = () => {
-    const found = new Map((data.daily ?? []).map((row) => [row.day, row]));
-    return Array.from({ length: days }, (_, i) => {
-      const key = daysAgo(days - 1 - i);
-      const row = found.get(key);
-      return { key, label: new Date(key).toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" }), guest: Number(row?.guest ?? 0), member: Number(row?.member ?? 0), visitors: Number(row?.visitors ?? 0) };
-    });
-  };
+  // One column per hour, day or month, as the API counted this range.
+  const over = () => fill(buckets(data.unit, data.from, data.to, locale), data.series, ["guest", "member", "visitors"]);
   // The server already counts days and hours on the reader's clock.
   const heat = () => {
     const cells = {};
@@ -270,9 +260,7 @@ export default function Analytics({ tab }) {
   return (
     <div className="an">
       <div className="an-filters">
-        <div className="adm-filter" role="group">
-          {[1, 7, 30, 90, 365].map((n) => <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)}>{w("days", { n })}</button>)}
-        </div>
+        <RangePicker range={range} w={w} />
         <div className="adm-filter" role="group">
           {[["all", "everyone"], ["guest", "guest"], ["user", "member"]].map(([value, key]) => <button key={value} type="button" aria-pressed={audience === value} onClick={() => setAudience(value)}>{w(key)}</button>)}
         </div>
@@ -298,8 +286,9 @@ export default function Analytics({ tab }) {
             <div className="adm-stat"><dt>{w("avg")}</dt><dd>{duration(totals.avg_duration)}</dd></div>
           </dl>
           <div className="an-grid">
-            <Card title={w("daily")} w={w} legend wide table={tableOf(daily(), w("time"))}><Columns rows={daily()} w={w} number={number} /></Card>
-            <Card title={w("dailyVisitors")} w={w} wide table={{ head: [w("time"), w("visitors")], rows: daily().map((row) => [row.label, number(row.visitors)]) }}><Columns rows={daily()} w={w} number={number} single /></Card>
+            <Card title={w(`usage_${data.unit}`)} w={w} legend wide table={tableOf(over(), w("time"))}><Columns rows={over()} w={w} number={number} /></Card>
+            <Card title={w(`visitors_${data.unit}`)} w={w} wide table={{ head: [w("time"), w("visitors")], rows: over().map((row) => [row.label, number(row.visitors)]) }}><Columns rows={over()} w={w} number={number} single /></Card>
+            <Activity data={data} from={data.from} to={data.to} w={w} locale={locale} number={number} />
             <Card title={w("heat")} w={w} wide><Heatmap cells={heat()} dayNames={dayNames} w={w} number={number} /></Card>
             <Card title={w("top")} w={w} legend table={tableOf(toolBars(8), w("tool"))}><Bars rows={toolBars(8)} w={w} number={number} /></Card>
             {bars(w("countries"), data.countries.slice(0, 8), (row) => region(row.country_code))}

@@ -90,7 +90,13 @@ Yüklenen PDF'ler `storage/app/private/pair/<oda>` altındadır ve oda silinince
 
 Plan her değiştiğinde (panel, ödeme kancası, `ftt:plan`) `licenses` tablosuna kayıt düşer: önceki lisans kapanır, Pro ise yenisi açılır. Yönetici `admin/user_add` içinde `is_admin` ile ya da `admin/user_role` ile tanımlanır; kimse kendi yetkisini kaldıramaz. İlk yönetici `ftt:admin` komutuyla yapılır.
 
-**Yönetim paneli uygulamadan ayrıdır:** `/admin` kendi sayfasını ve paketini (`resources/js/admin.jsx`) yükler; içinde tahta, ziyaret kaydı, eşleştirme, reklam ve Google girişi yoktur. Kendi giriş ekranı vardır (`adminauth/login`, yalnız e-posta ve şifre; 10 dakikada 5 deneme). Aldığı anahtar 12 saat geçerlidir, yalnız `admin/*` adreslerinde çalışır; uygulamanın anahtarı da panelde çalışmaz. Girişler ve reddedilen denemeler log dosyasına yazılır.
+**Yönetim paneli uygulamadan ayrıdır:** `/admin` kendi sayfasını ve paketini (`resources/js/admin.jsx`) yükler; içinde tahta, ziyaret kaydı, eşleştirme, reklam ve Google girişi yoktur. Kendi giriş ekranı vardır (`adminauth/login`, yalnız e-posta ve şifre; 10 dakikada 5 deneme). Aldığı anahtar 12 saat geçerlidir, yalnız `admin/*` adreslerinde çalışır; uygulamanın anahtarı da panelde çalışmaz. Girişler ve reddedilen denemeler log dosyasına yazılır. Yönetici kendi şifresini paneldeki **Profil** penceresinden değiştirir (`admin/password {current_password, password}`); diğer oturumları kapanır.
+
+Yeni bir hesap açıldığında (kayıt formu, Google ya da panelden ekleme) etkin yöneticilerin her birine e-posta gider (`NewUserNotice`).
+
+**İletişim:** tahtadaki zarf düğmesinden girişsiz de yazılır (`contact/send`). Giriş yapmışken yazılan mesaj hesaba bağlanır; kullanıcı durumunu ve yanıtları `contact/mine` ile görür. Her yeni mesaj yöneticilere e-postayla gider.
+
+**Analizler:** Bugün, dün, bu hafta, bu ay, bu yıl, son 7/30/90 gün ya da iki tarih arası. Tek gün saat saat, üç aya kadar gün gün, daha uzunu ay ay çizilir. `admin/dashboard` kullanımın yanında yeni hesap, mesaj, yanıt, lisans ve eşleşen cihazları da sayar (`activity`). `{user: id}` ile tek bir hesap izlenir; panelde kullanıcıya tıklamak ayrıntılarını açar (`admin/user_detail`).
 
 ## İletişim formu
 

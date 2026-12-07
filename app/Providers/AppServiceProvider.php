@@ -65,7 +65,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         // The contact form stores and e-mails what it gets.
-        RateLimiter::for('contact', fn (Request $request) => [
+        // Reading one's own messages is only counted by the minute; a school shares an address.
+        RateLimiter::for('contact', fn (Request $request) => $request->is('api/contact/mine') ? Limit::perMinute(60)->by('mine|' . $request->ip()) : [
             Limit::perMinutes(10, 5)->by('contact|' . $request->ip()),
             Limit::perDay(30)->by('contactday|' . $request->ip()),
         ]);

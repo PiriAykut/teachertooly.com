@@ -3,13 +3,14 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import Modal from "../../components/Modal";
 import { api } from "./api";
+import UserDetail from "./UserDetail";
 import { useI18n } from "../../i18n";
 
 // What people wrote in the landing page's contact form: read it, answer it by e-mail,
 // close it or delete it.
 const words = {
   tr: {
-    new: "Yeni", open: "Okundu", answered: "Yanıtlandı", closed: "Kapatıldı", all: "Tümü", search: "Ad, e-posta, konu ya da metin ara",
+    member: "Üye", account: "Hesap", freePlan: "Ücretsiz", joined: "Kayıt", lastSeen: "Son görülme", devices: "Cihaz", details: "Kullanıcı ayrıntıları", visitorNote: "Giriş yapmadan yazılmış.", new: "Yeni", open: "Okundu", answered: "Yanıtlandı", closed: "Kapatıldı", all: "Tümü", search: "Ad, e-posta, konu ya da metin ara",
     from: "Gönderen", subject: "Konu", state: "Durum", date: "Tarih", empty: "Mesaj yok.", failed: "İşlem yapılamadı. Yeniden deneyin.",
     read: "Aç", reply: "Yanıtınız", send: "E-postayla yanıtla", sending: "Gönderiliyor…", sent: "Yanıt gönderildi",
     mailFailed: "E-posta gönderilemedi; yanıt kaydedilmedi. Sunucunun posta ayarlarını denetleyin.",
@@ -18,7 +19,7 @@ const words = {
     found: "{n} mesaj", page: "Sayfa {page} / {pages}", prev: "Önceki", next: "Sonraki",
   },
   en: {
-    new: "New", open: "Read", answered: "Answered", closed: "Closed", all: "All", search: "Search name, e-mail, subject or text",
+    member: "Member", account: "Account", freePlan: "Free", joined: "Joined", lastSeen: "Last seen", devices: "Devices", details: "User details", visitorNote: "Written without signing in.", new: "New", open: "Read", answered: "Answered", closed: "Closed", all: "All", search: "Search name, e-mail, subject or text",
     from: "From", subject: "Subject", state: "State", date: "Date", empty: "No messages.", failed: "That didn't work. Try again.",
     read: "Open", reply: "Your answer", send: "Answer by e-mail", sending: "Sending…", sent: "Answer sent",
     mailFailed: "The e-mail could not be sent, so the answer was not saved. Check the server's mail settings.",
@@ -40,6 +41,7 @@ export default function Messages() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [removing, setRemoving] = useState(null);
+  const [person, setPerson] = useState(null);
 
   const load = useCallback(() => {
     api("/admin/messages", { status, search: search.trim(), page }).then(setData).catch(() => toast.error(w("failed")));
@@ -99,7 +101,7 @@ export default function Messages() {
             {data && !data.messages.length && <tr><td colSpan={5} className="adm-empty">{w("empty")}</td></tr>}
             {data?.messages.map((row) => (
               <tr key={row.id}>
-                <td><span className="adm-name block">{row.name}</span><span dir="ltr">{row.email}</span></td>
+                <td><span className="adm-name block">{row.name}</span><span dir="ltr">{row.email}</span>{row.member && <span className="adm-tag ms-2">{w("member")}</span>}</td>
                 <td style={{ maxWidth: "26rem" }}>
                   <span className={row.status === "new" ? "block font-bold" : "block"} dir="auto">{row.subject}</span>
                   <small className="an-hint block truncate" dir="auto">{row.preview}</small>
@@ -132,6 +134,16 @@ export default function Messages() {
           <form className="adm-form" onSubmit={send}>
             <p className="adm-for">{message.name} · <span dir="ltr">{message.email}</span></p>
             <p className="an-hint -mt-2">{date(message.created_at)} · {w(message.status)} · {message.locale} · <span dir="ltr">{message.ip}</span></p>
+            {message.account ? (
+              <div className="rounded-xl bg-slate-50 p-3 text-sm">
+                <p className="font-bold text-slate-900">{w("account")}: {message.account.name || "–"} · <span dir="ltr">{message.account.email}</span></p>
+                <p className="an-hint">
+                  {message.account.plan === "pro" ? "Pro" : w("freePlan")} · {w("joined")}: {message.account.created_at ? date(message.account.created_at) : "–"} · {w("lastSeen")}: {message.account.last_seen ? date(message.account.last_seen) : "–"} · {w("devices")}: {message.account.devices}
+                </p>
+                <p className="an-hint">{[message.account.city, message.account.country_code, message.account.last_ip].filter(Boolean).join(" · ")}</p>
+                <button type="button" className="secondary-button mt-2" onClick={() => { setPerson(message.account.id); setMessage(null); }}>{w("details")}</button>
+              </div>
+            ) : <p className="an-hint">{w("visitorNote")}</p>}
             <p className="max-h-52 overflow-auto whitespace-pre-wrap break-words" dir="auto">{message.message}</p>
             {message.replies.map((item) => (
               <div key={item.id} className="border-s-4 ps-3" style={{ borderColor: "#1d5fd1" }}>
@@ -155,6 +167,7 @@ export default function Messages() {
           </form>
         </Modal>
       )}
+      {person && <UserDetail id={person} onClose={() => setPerson(null)} />}
       <ConfirmDialog open={Boolean(removing)} title={w("removeTitle")} message={w("removeText", { email: removing?.email ?? "" })}
         confirmLabel={w("remove")} cancelLabel={w("keep")} onCancel={() => setRemoving(null)}
         onConfirm={() => {

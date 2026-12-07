@@ -7550,3 +7550,6 @@ td .an-hint { margin: 0; }
   object-fit: contain;
   width: 100%;
 }
+
+/* The admin's user details: room for tables. */
+.dialog.adm-dialog.adm-dialog-wide { width: min(68rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100vh - 2rem); overflow: auto; }

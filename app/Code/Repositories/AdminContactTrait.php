@@ -23,6 +23,7 @@ trait AdminContactTrait
             'preview' => mb_substr($contact->message, 0, 140),
             'locale' => $contact->locale,
             'status' => $contact->status,
+            'member' => $contact->user_id !== null,
             'created_at' => $contact->create_date?->toIso8601String(),
         ];
     }
@@ -32,6 +33,8 @@ trait AdminContactTrait
         return $this->contactRow($contact) + [
             'message' => $contact->message,
             'ip' => $contact->ip,
+            // The account the writer was signed in to.
+            'account' => $contact->user ? $this->row($contact->user) : null,
             'replies' => $contact->replies()->with('user')->get()->map(fn (ContactReplies $reply) => [
                 'id' => $reply->id,
                 'body' => $reply->body,

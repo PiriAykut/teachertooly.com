@@ -12,10 +12,10 @@ use Illuminate\Support\Facades\Validator;
 
 // The admin panel's analyses and tool definitions. A "use" is an `open` or `view` event;
 // `close` events only carry how long a tool stayed open. Days and hours are those of the
-// admin's time zone.
+// admin's time zone. One day is drawn by the hour, up to three months by the day, more by month.
 trait AdminAnalyticsTrait
 {
-    // {from?, to?, audience?: all|guest|user, tool?, country?}
+    // {from?, to?, audience?: all|guest|user, tool?, country?, user?}
     private function logs(bool $uses = true)
     {
         $query = DB::table('usage_logs')->whereBetween('usage_logs.create_date', $this->range());
@@ -27,6 +27,9 @@ trait AdminAnalyticsTrait
             'user' => $query->whereNotNull('usage_logs.user_id'),
             default => null,
         };
+        if ($user = (int) Read::get('user', 0)) {
+            $query->where('usage_logs.user_id', $user);
+        }
         if ($tool = Read::get('tool')) {
             $query->where('tool_code', $tool);
         }
@@ -66,6 +69,79 @@ trait AdminAnalyticsTrait
         return "date_add(create_date, interval $minutes minute)";
     }
 
+    // How finely the asked range is drawn.
+    private function unit(): string
+    {
+        $zone = ClientTime::zone();
+        [$from, $to] = $this->range();
+        $days = (int) $from->copy()->setTimezone($zone)->startOfDay()->diffInDays($to->copy()->setTimezone($zone)->startOfDay());
+
+        return $days < 1 ? 'hour' : ($days <= 92 ? 'day' : 'month');
+    }
+
+    // SQL naming the hour (0-23), day (2026-12-07) or month (2026-12) of a row.
+    private function bucket(): string
+    {
+        $local = $this->localDate();
+
+        return match ($this->unit()) {
+            'hour' => "hour($local)",
+            'day' => "date($local)",
+            default => "date_format($local, '%Y-%m')",
+        };
+    }
+
+    // Everything else that happened in the range, counted by the same hours, days or months, and
+    // the newest of it one by one. Of the filters only the dates and the account apply.
+    private function activity(): array
+    {
+        $range = $this->range();
+        $bucket = $this->bucket();
+        $user = (int) Read::get('user', 0);
+        // Raw SQL does not get the table prefix by itself.
+        $prefix = DB::getTablePrefix();
+        $sources = [
+            'signups' => DB::table('users')->when($user, fn ($q) => $q->where('users.id', $user))
+                ->select('users.create_date as at', 'users.email as who', 'users.name as what'),
+            'messages' => DB::table('contact_messages')->when($user, fn ($q) => $q->where('contact_messages.user_id', $user))
+                ->select('contact_messages.create_date as at', 'contact_messages.email as who', 'contact_messages.subject as what'),
+            'replies' => DB::table('contact_replies')
+                ->join('contact_messages', 'contact_messages.id', '=', 'contact_replies.message_id')
+                ->leftJoin('users', 'users.id', '=', 'contact_replies.user_id')
+                ->when($user, fn ($q) => $q->where('contact_messages.user_id', $user))
+                ->select('contact_replies.create_date as at', 'users.email as who', 'contact_messages.email as what'),
+            'licenses' => DB::table('licenses')->join('users', 'users.id', '=', 'licenses.user_id')
+                ->when($user, fn ($q) => $q->where('licenses.user_id', $user))
+                ->select('licenses.create_date as at', 'users.email as who', 'licenses.source as what'),
+            'pairings' => DB::table('pair_devices')->leftJoin('users', 'users.id', '=', 'pair_devices.user_id')
+                ->where('pair_devices.is_owner', false)
+                ->when($user, fn ($q) => $q->where('pair_devices.user_id', $user))
+                ->select('pair_devices.create_date as at', 'users.email as who', DB::raw("coalesce({$prefix}pair_devices.device_name, {$prefix}pair_devices.title) as what")),
+        ];
+        $tables = ['signups' => 'users', 'messages' => 'contact_messages', 'replies' => 'contact_replies', 'licenses' => 'licenses', 'pairings' => 'pair_devices'];
+
+        $series = [];
+        $feed = [];
+        foreach ($sources as $type => $query) {
+            $column = $tables[$type] . '.create_date';
+            $query->whereBetween($column, $range);
+            $when = str_replace('create_date', $prefix . $column, $bucket);
+            foreach ((clone $query)->select(DB::raw("$when as bucket"), DB::raw('count(*) as total'))->groupByRaw($when)->get() as $row) {
+                $series[$row->bucket][$type] = (int) $row->total;
+            }
+            foreach ($query->orderByDesc($column)->limit(40)->get() as $row) {
+                $feed[] = ['type' => $type, 'at' => Carbon::parse($row->at, 'UTC')->toIso8601String(), 'who' => $row->who, 'what' => $row->what];
+            }
+        }
+        usort($feed, fn (array $a, array $b) => strcmp($b['at'], $a['at']));
+
+        return [
+            'series' => collect($series)->map(fn (array $counts, $key) => ['bucket' => (string) $key] + $counts)->values()->all(),
+            'totals' => collect(array_keys($sources))->mapWithKeys(fn (string $type) => [$type => array_sum(array_column($series, $type))])->all(),
+            'feed' => array_slice($feed, 0, 40),
+        ];
+    }
+
     private function filtersValid(): bool
     {
         return Validator::make(request()->all(), [
@@ -90,6 +166,7 @@ trait AdminAnalyticsTrait
                 return $this->fail('bad_request');
             }
             $local = $this->localDate();
+            $bucket = $this->bucket();
             $weekday = "(dayofweek($local) - 1)";
             $hour = "hour($local)";
 
@@ -110,9 +187,12 @@ trait AdminAnalyticsTrait
                     'avg_duration' => (int) round((float) $this->logs(false)->where('event', 'close')->avg('duration')),
                     'online' => DB::table('usage_logs')->where('create_date', '>=', now()->subMinutes(5))->distinct()->count('visitor_id'),
                 ],
-                'daily' => $this->logs()
-                    ->selectRaw("date($local) as day, sum(case when user_id is null then 1 else 0 end) as guest, sum(case when user_id is null then 0 else 1 end) as member, count(distinct visitor_id) as visitors")
-                    ->groupByRaw("date($local)")->orderBy('day')->get(),
+                'unit' => $this->unit(),
+                'series' => $this->logs()
+                    ->selectRaw("$bucket as bucket, sum(case when user_id is null then 1 else 0 end) as guest, sum(case when user_id is null then 0 else 1 end) as member, count(distinct visitor_id) as visitors, " .
+                        "sum(case when event = 'open' then 1 else 0 end) as uses, sum(case when event = 'view' then 1 else 0 end) as visits")
+                    ->groupByRaw($bucket)->orderBy('bucket')->get(),
+                'activity' => $this->activity(),
                 'tools' => $this->grouped(['tool_code'], 40)->where('tool_code', '!=', 'visit')->values()->map(function ($row) use ($names) {
                     $row->name = $names[$row->tool_code] ?? $row->tool_code;
 

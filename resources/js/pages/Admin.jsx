@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   PiArrowDownBold, PiArrowUpBold, PiCaretLeftBold, PiCaretRightBold, PiCheckCircleFill, PiCopyBold, PiCrownSimpleFill,
-  PiDiceFiveBold, PiKeyBold, PiMagnifyingGlassBold, PiShieldCheckDuotone, PiSignOutBold, PiTrashDuotone, PiUserPlusBold, PiXBold,
+  PiDiceFiveBold, PiKeyBold, PiMagnifyingGlassBold, PiShieldCheckDuotone, PiSignOutBold, PiTrashDuotone, PiUserCircleBold, PiUserPlusBold, PiXBold,
 } from "react-icons/pi";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Modal from "../components/Modal";
@@ -16,6 +16,8 @@ import Licenses from "./admin/Licenses";
 import Sync from "./admin/Sync";
 import Messages from "./admin/Messages";
 import Login from "./admin/Login";
+import Profile from "./admin/Profile";
+import UserDetail from "./admin/UserDetail";
 import { api, initialOf, signOut, useAdmin } from "./admin/api";
 import { dayOf } from "../utils/day";
 
@@ -25,7 +27,7 @@ import { dayOf } from "../utils/day";
 // in the thirteen language files.
 const words = {
   tr: {
-    logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
+    details: "Kullanıcı ayrıntıları", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
     joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Cihaz", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
@@ -42,7 +44,7 @@ const words = {
     requests: "Pro isteği", wants: "Pro istiyor", done: "Tamam", planSaved: "Plan güncellendi", signedOut: "Oturumlar kapatıldı", removed: "Hesap silindi",
   },
   en: {
-    logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
+    details: "User details", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
     title: "Admin", lead: "Usage analytics, tools and accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
     joined: "Joined", seen: "Last seen", never: "Never", devices: "Devices", noEnd: "No end date", until: "until {date}",
@@ -275,6 +277,8 @@ export default function Admin() {
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "overview";
   const setTab = (id) => setParams({ tab: id }, { replace: true });
   const session = useAdmin();
+  const [profile, setProfile] = useState(false);
+  const [person, setPerson] = useState(null);
   const user = session?.user;
   const [search, setSearch] = useState("");
   const [plan, setPlan] = useState("");
@@ -359,7 +363,11 @@ export default function Admin() {
           <PiUserPlusBold aria-hidden="true" />
           {w("add")}
         </button>
-        <button type="button" className="secondary-button" title={user.email} onClick={signOut}>
+        <button type="button" className="secondary-button" title={user.email} onClick={() => setProfile(true)}>
+          <PiUserCircleBold aria-hidden="true" />
+          {w("profile")}
+        </button>
+        <button type="button" className="secondary-button" onClick={signOut}>
           <PiSignOutBold className="rtl-flip" aria-hidden="true" />
           {w("logout")}
         </button>
@@ -430,7 +438,7 @@ export default function Admin() {
             {data?.users.map((row) => (
               <tr key={row.id}>
                 <td>
-                  <span className="adm-user">
+                  <button type="button" className="adm-user w-full text-start" title={w("details")} aria-label={`${w("details")}: ${row.email}`} onClick={() => setPerson(row.id)}>
                     <span className="adm-avatar" data-pro={row.plan === "pro"} aria-hidden="true">{initialOf(row)}</span>
                     <span className="min-w-0">
                       {row.name && <span className="adm-name">{row.name}</span>}
@@ -438,7 +446,7 @@ export default function Admin() {
                     </span>
                     {row.is_admin && <span className="adm-tag">{w("admin")}</span>}
                     {row.id === user.id && <span className="adm-tag" data-you="">{w("you")}</span>}
-                  </span>
+                  </button>
                 </td>
                 <td>
                   <button type="button" className="adm-plan" title={w("changePlan")} aria-label={`${w("changePlan")}: ${row.email}`} onClick={() => setPlanning(row)}>
@@ -504,6 +512,8 @@ export default function Admin() {
 
       </>)}
 
+      {person && <UserDetail id={person} onClose={() => setPerson(null)} />}
+      {profile && <Profile user={user} onClose={() => setProfile(false)} />}
       {adding && <AddUser w={w} lang={lang} onClose={() => setAdding(false)} onAdded={load} />}
       {resetting && <ResetPassword w={w} row={resetting} onClose={() => setResetting(null)} onReset={load} />}
       {planning && (

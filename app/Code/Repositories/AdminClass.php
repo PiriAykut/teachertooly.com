@@ -7,9 +7,11 @@ use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
 use App\Code\Tools\Settings;
 use App\Models\auth\Users;
+use App\Models\ContactMessages;
 use App\Models\Licenses;
 use App\Models\Students;
 use App\Code\Services\ClientTime;
+use App\Code\Services\NewUserNotice;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
@@ -25,6 +27,13 @@ class AdminClass extends Base
         $user = $this->user();
 
         return $this->ok(['user' => ['id' => $user->id, 'email' => $user->email, 'name' => $user->name]]);
+    }
+
+    // {current_password, password}: the signed-in admin's own password.
+    public function api_password(): ResultClass
+    {
+        // The same rules as in the app: every other device is signed out, this one stays in.
+        return (new ProfileClass())->api_password();
     }
 
     public function api_logout(): ResultClass
@@ -135,6 +144,31 @@ class AdminClass extends Base
         $query->delete();
     }
 
+    // {id}: one account with its messages and licences. What it did, and when, comes from
+    // dashboard and logs with {user: id}.
+    public function api_user_detail(): ResultClass
+    {
+        try {
+            if (!$user = $this->target()) {
+                return $this->fail('not_found');
+            }
+
+            return $this->ok([
+                'user' => $this->row($user),
+                'messages' => ContactMessages::where('user_id', $user->id)->orderByDesc('id')->limit(20)->get()->map(fn (ContactMessages $contact) => $this->contactRow($contact))->all(),
+                'licenses' => $user->licenses()->orderByDesc('id')->limit(20)->get()->map(fn (Licenses $license) => [
+                    'id' => $license->id,
+                    'source' => $license->source,
+                    'start' => $license->start_date ? Carbon::parse($license->start_date)->toIso8601String() : null,
+                    'end' => $license->end_date ? Carbon::parse($license->end_date)->toIso8601String() : null,
+                    'active' => (int) $license->status === 1,
+                ])->all(),
+            ]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_detail');
+        }
+    }
+
     // {search?, plan?: pro|free|requested|admin, sort?, page?}
     public function api_users(): ResultClass
     {
@@ -203,6 +237,7 @@ class AdminClass extends Base
             $user->save();
             $plan = Read::get('plan', 'free');
             $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id);
+            NewUserNotice::send($user, 'admin');
 
             return $this->ok(['user' => $this->row($user)]);
         } catch (\Throwable $th) {

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Code\Services\PairSocket;
+use App\Mail\NewUserAdminMail;
 use App\Mail\ResetPasswordMail;
 use App\Models\auth\Users;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -141,6 +142,20 @@ class ApiTest extends TestCase
         $this->assertDatabaseCount('documents', 0);
     }
 
+    public function test_the_admins_are_told_of_a_new_account(): void
+    {
+        Mail::fake();
+        $admin = $this->teacher('admin@example.com', 'free', true);
+
+        $this->postJson('/api/auth/register', ['email' => 'yeni@example.com', 'password' => 'gizli-sifre', 'name' => 'Yeni', 'locale' => 'tr'])->assertJsonPath('status', true);
+        Mail::assertSent(NewUserAdminMail::class, fn ($mail) => $mail->hasTo('admin@example.com') && $mail->user->email === 'yeni@example.com' && $mail->how === 'form');
+        $html = (new NewUserAdminMail(Users::where('email', 'yeni@example.com')->first(), 'form', $admin))->render();
+        $this->assertStringContainsString('yeni@example.com', $html);
+
+        $this->as($admin, 'admin/user_add', ['email' => 'panel@example.com', 'password' => 'gizli-sifre'])->assertJsonPath('status', true);
+        Mail::assertSent(NewUserAdminMail::class, fn ($mail) => $mail->user->email === 'panel@example.com' && $mail->how === 'admin');
+    }
+
     public function test_the_admin_panel_has_a_sign_in_of_its_own(): void
     {
         $this->teacher('admin@example.com', 'free', true);
@@ -160,6 +175,19 @@ class ApiTest extends TestCase
         $with($panel, 'profile/info')->assertJsonPath('message', 'login_required');
         $with($app, 'admin/users')->assertJsonPath('message', 'forbidden');
         $with($app, 'profile/info')->assertJsonPath('status', true);
+
+        $change = function (string $current, string $next) use ($panel) {
+            $this->app['auth']->forgetGuards();
+
+            return $this->withToken($panel)->postJson('/api/admin/password', ['current_password' => $current, 'password' => $next]);
+        };
+        $change('yanlis-sifre', 'yeni-sifre-1')->assertJsonPath('message', 'wrong_password');
+        $change('gizli-sifre', 'kisa')->assertJsonPath('message', 'weak_password');
+        $change('gizli-sifre', 'yeni-sifre-1')->assertJsonPath('status', true);
+        // This session stays; the app's is signed out, and only the new password opens the panel.
+        $with($panel, 'admin/me')->assertJsonPath('status', true);
+        $with($app, 'profile/info')->assertJsonPath('message', 'login_required');
+        $login('adminauth/login', 'admin@example.com')->assertJsonPath('message', 'wrong_login');
 
         $with($panel, 'admin/logout')->assertJsonPath('status', true);
         $with($panel, 'admin/me')->assertJsonPath('message', 'login_required');
@@ -459,8 +487,8 @@ class ApiTest extends TestCase
 
         // 22:30 UTC on the 4th is 01:30 on Saturday the 5th in Istanbul.
         $this->withHeader('X-Timezone', 'Europe/Istanbul')->as($admin, 'admin/dashboard', $range)
-            ->assertJsonPath('data.daily.0.day', '2026-12-05')->assertJsonPath('data.hours.0.hour', 1)->assertJsonPath('data.hours.0.weekday', 6);
-        $this->withHeader('X-Timezone', 'UTC')->as($admin, 'admin/dashboard', $range)->assertJsonPath('data.daily', []);
+            ->assertJsonPath('data.unit', 'hour')->assertJsonPath('data.series.0.bucket', 1)->assertJsonPath('data.hours.0.hour', 1)->assertJsonPath('data.hours.0.weekday', 6);
+        $this->withHeader('X-Timezone', 'UTC')->as($admin, 'admin/dashboard', $range)->assertJsonPath('data.series', []);
 
         // Pro ends with the member's day, not the admin's.
         $this->withHeader('X-Timezone', 'America/New_York')->as($member, 'profile/info')->assertJsonPath('status', true);

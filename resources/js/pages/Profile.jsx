@@ -14,7 +14,7 @@ import ProPrice from "../components/ProPrice";
 import Modal from "../components/Modal";
 import { useI18n } from "../i18n";
 import {
-  accountsEnabled, changeEmail, changePassword, deleteAccount, initialOf, limitsEnabled, refreshAccount, signOut, updateProfile, useAccount, usePlan,
+  accountsEnabled, changeEmail, changePassword, deleteAccount, forgotPassword, initialOf, limitsEnabled, refreshAccount, signOut, updateProfile, useAccount, usePlan,
 } from "../account";
 import { PasswordField, useSubmit } from "./Auth";
 
@@ -50,8 +50,12 @@ function NameWindow({ user, onClose }) {
 
 NameWindow.propTypes = { user: PropTypes.object.isRequired, onClose: PropTypes.func.isRequired };
 
-function PasswordWindow({ onClose }) {
-  const { t } = useI18n();
+function PasswordWindow({ user, onClose }) {
+  const { t, lang } = useI18n();
+  // For who does not know the current one (an account made with Google).
+  const sendLink = () => forgotPassword(user.email, lang)
+    .then(() => { toast.success(t("auth.linkSent"), { duration: 8000 }); onClose(); })
+    .catch((failure) => toast.error(t(failure.error === "too_many" ? "auth.tooMany" : "acct.error")));
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const { busy, error, submit } = useSubmit(async () => {
@@ -63,6 +67,7 @@ function PasswordWindow({ onClose }) {
     <Modal title={t("profile.changePassword")} onClose={onClose}>
       <form className="adm-form" onSubmit={submit}>
         <PasswordField value={current} onChange={setCurrent} label={t("profile.currentPassword")} autoComplete="current-password" />
+        <button type="button" className="auth-link -mt-2 self-end" onClick={sendLink}>{t("auth.forgot")}</button>
         <div>
           <PasswordField value={next} onChange={setNext} label={t("auth.newPassword")} autoComplete="new-password" />
           <p className="tool-hint mt-1">{t("auth.passwordHint")}</p>
@@ -77,7 +82,7 @@ function PasswordWindow({ onClose }) {
   );
 }
 
-PasswordWindow.propTypes = { onClose: PropTypes.func.isRequired };
+PasswordWindow.propTypes = { user: PropTypes.object.isRequired, onClose: PropTypes.func.isRequired };
 
 function EmailWindow({ user, onClose }) {
   const { t } = useI18n();
@@ -245,7 +250,7 @@ export default function Profile() {
 
       {editing === "name" && <NameWindow user={user} onClose={() => setEditing(null)} />}
       {editing === "email" && <EmailWindow user={user} onClose={() => setEditing(null)} />}
-      {editing === "password" && <PasswordWindow onClose={() => setEditing(null)} />}
+      {editing === "password" && <PasswordWindow user={user} onClose={() => setEditing(null)} />}
       <ConfirmDialog open={confirm} title={t("acct.delete")} message={`${t("profile.deleteLead")} ${t("acct.deleteConfirm")}`}
         confirmLabel={t("acct.delete")} cancelLabel={t("settings.cancel")}
         onCancel={() => setConfirm(false)}

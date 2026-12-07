@@ -87,6 +87,7 @@ import {
   PiHourglassMediumDuotone,
   PiCrownSimpleFill,
   PiInfoDuotone,
+  PiEnvelopeSimpleDuotone,
   PiUserCircleDuotone,
   PiCornersOutDuotone,
   PiCameraDuotone,
@@ -152,6 +153,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { languages, useI18n } from "../i18n";
 import { setTheme, themes, useTheme } from "../theme";
 import Logo from "../components/Logo";
+import ContactDialog from "../components/ContactDialog";
 import { hasUnseenUpdate } from "../updates";
 import { publish, useShare } from "../pair";
 
@@ -554,6 +556,7 @@ const SpaceBoard = ({ active }) => {
   // A picture the teacher uploaded is kept as a file so it can be saved with the board.
   const [backgroundBlob, setBackgroundBlob] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showContact, setShowContact] = useState(false);
   // Tool search: find any tool by name or by what it does, in either language's letters.
   // The filter typed into the "All tools" panel; it starts empty each time the panel opens.
   const [launcherQuery, setLauncherQuery] = useState("");
@@ -1686,6 +1689,12 @@ const SpaceBoard = ({ active }) => {
               onClick={() => setShowSettings((visible) => !visible)}>
               <PiGearSixDuotone aria-hidden="true" />
             </button>
+            {accountsEnabled && (
+              <button type="button" className="icon-button" aria-label={t("land.contact.title")} title={t("land.contact.title")}
+                onClick={() => setShowContact(true)}>
+                <PiEnvelopeSimpleDuotone aria-hidden="true" />
+              </button>
+            )}
             <a href={unseenUpdate ? "/#updates" : "/"} onClick={exitFullscreen} className="icon-button relative"
               aria-label={unseenUpdate ? t("board.aboutNew") : t("board.about")} title={unseenUpdate ? t("board.aboutNew") : t("board.about")}>
               <PiInfoDuotone aria-hidden="true" />
@@ -2000,6 +2009,7 @@ const SpaceBoard = ({ active }) => {
         </p>
         <WelcomeDialog enabled={active} replay={resets} />
         <AccountHost />
+        {showContact && <ContactDialog onClose={() => setShowContact(false)} />}
         <ConfirmDialog
           open={Boolean(boardDelete)}
           title={t("boards.deleteTitle")}

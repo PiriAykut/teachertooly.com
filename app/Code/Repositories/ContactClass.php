@@ -8,11 +8,21 @@ use App\Code\Tools\ResultClass;
 use App\Mail\ContactAdminMail;
 use App\Models\auth\Users;
 use App\Models\ContactMessages;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 
-// The site's contact form: no account is needed.
+// The contact form, on the landing page and on the board: no account is needed. A message
+// written while signed in belongs to the account, which can follow it and read the answers.
 class ContactClass extends Base
 {
+    // The app's signed-in teacher, if the request carries their token.
+    private function member(): ?Users
+    {
+        $user = Auth::guard('sanctum')->user();
+
+        return $user && (int) $user->status === Users::STATUS_ACTIVE && !$user->onPanel() ? $user : null;
+    }
+
     // {name, email, subject, message, locale?, website?}
     public function api_send(): ResultClass
     {
@@ -24,7 +34,9 @@ class ContactClass extends Base
             $name = trim(preg_replace('/\s+/u', ' ', Read::raw('name')));
             $subject = trim(preg_replace('/\s+/u', ' ', Read::raw('subject')));
             $message = trim(Read::raw('message'));
-            $email = Read::email();
+            $member = $this->member();
+            // A member's message goes under the account's own address.
+            $email = $member ? $member->email : Read::email();
             if ($name === '' || $subject === '' || $message === ''
                 || mb_strlen($name) > 80 || mb_strlen($subject) > 150 || mb_strlen($message) > 5000) {
                 return $this->fail('bad_request');
@@ -33,6 +45,7 @@ class ContactClass extends Base
                 return $this->fail('bad_email');
             }
             $contact = ContactMessages::create([
+                'user_id' => $member?->id,
                 'name' => $name,
                 'email' => $email,
                 'subject' => $subject,
@@ -48,6 +61,29 @@ class ContactClass extends Base
             return $this->ok();
         } catch (\Throwable $th) {
             return $this->error($th, 'ContactClass->api_send');
+        }
+    }
+
+    // The signed-in teacher's own messages and the answers to them.
+    public function api_mine(): ResultClass
+    {
+        try {
+            if (!$member = $this->member()) {
+                return new ResultClass(false, 'login_required', true);
+            }
+            $messages = ContactMessages::where('user_id', $member->id)->with('replies')->orderByDesc('id')->limit(50)->get();
+
+            return $this->ok(['messages' => $messages->map(fn (ContactMessages $contact) => [
+                'id' => $contact->id,
+                'subject' => $contact->subject,
+                'message' => $contact->message,
+                'status' => $contact->status,
+                'created_at' => $contact->create_date?->toIso8601String(),
+                // Which admin answered is not told.
+                'replies' => $contact->replies->map(fn ($reply) => ['id' => $reply->id, 'body' => $reply->body, 'created_at' => $reply->create_date?->toIso8601String()])->all(),
+            ])->all()]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'ContactClass->api_mine');
         }
     }
 

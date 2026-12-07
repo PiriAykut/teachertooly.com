@@ -28,9 +28,10 @@ const notice = {
         "Giriş yaptığınızda dil, tema ve araç çubuğu ayarları, yoklama, ders programı, ders akışı ve oyun listeleri hesabınızla eşitlenir. Kaydettiğiniz sınıflar da hesabınızda tutulur. Bunlar öğrenci adları içerebilir.",
         "Profil sayfasından bilgilerinizi düzeltebilir veya hesabınızı silebilirsiniz. Hesap silinince hesaba bağlı kayıtlar da silinir.",
         "Şifre sıfırlama gibi işlemler için e-posta adresinize ileti gönderilir.",
+        "Yeni bir hesap açıldığında sitenin yöneticilerine adınız, e-posta adresiniz, diliniz, IP adresiniz ve kayıt zamanı e-postayla bildirilir.",
       ]],
       ["İletişim formu", [
-        "İletişim formundan yazarsanız adınız, e-posta adresiniz, konu, mesajınız, diliniz, IP adresiniz ve verdiğimiz yanıtlar saklanır. Sitenin yöneticileri bunları görebilir ve mesajınızı e-postayla alır. Bir yönetici silene kadar saklanır.",
+        "İletişim formundan yazarsanız adınız, e-posta adresiniz, konu, mesajınız, diliniz, IP adresiniz ve verdiğimiz yanıtlar saklanır. Sitenin yöneticileri bunları görebilir ve mesajınızı e-postayla alır. Bir yönetici silene kadar saklanır. Giriş yapmışken yazdığınız mesaj hesabınıza bağlanır: mesajı ve yanıtları tahtadan izleyebilirsiniz, yöneticiler de hesap bilgilerinizi mesajla birlikte görür.",
       ]],
       ["Cihaz eşleştirme", [
         "Yalnızca eşleştirme sayfasını açarsanız (cihaza bir kod verilir) ya da bir koda bağlanırsanız çalışır.",
@@ -72,9 +73,10 @@ const notice = {
         "While you are signed in, language, theme and toolbar settings, attendance, timetable, lesson flow and game lists are synced with your account. Classes you save are kept with it too. These may contain student names.",
         "You can correct your details or delete your account on the profile page. Deleting the account also deletes the records tied to it.",
         "We send e-mail to your address for things such as resetting your password.",
+        "When an account is made, the site's administrators are told your name, e-mail address, language, IP address and the time by e-mail.",
       ]],
       ["Contact form", [
-        "If you write to us with the contact form we store your name, e-mail address, subject, message, language and IP address, and our answers. The site's administrators can see them and receive your message by e-mail. They are kept until an administrator deletes them.",
+        "If you write to us with the contact form we store your name, e-mail address, subject, message, language and IP address, and our answers. The site's administrators can see them and receive your message by e-mail. They are kept until an administrator deletes them. A message written while signed in is tied to your account: you can follow it and its answers on the board, and the administrators see your account details with it.",
       ]],
       ["Device pairing", [
         "It only runs if you open the pairing page (which makes a code for the device) or join with a code.",

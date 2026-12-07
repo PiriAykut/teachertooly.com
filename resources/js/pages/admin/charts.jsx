@@ -49,15 +49,15 @@ export function Bars({ rows, w, number }) {
   );
 }
 
-// One column per day: stacked guests and signed-in, or a single series when `single`.
-export function Columns({ rows, w, number, single }) {
+// One column per hour, day or month: stacked guests and signed-in, or a single series when `single`.
+export function Columns({ rows, w, number, single, name }) {
   const [over, setOver] = useState(null);
   const max = Math.max(1, ...rows.map((row) => (single ? row.visitors : row.guest + row.member)));
   const shown = over === null ? null : rows[over];
   return (
     <div>
       <p className="an-readout" aria-live="polite">
-        {shown ? `${shown.label} · ${single ? `${w("visitors")} ${number(shown.visitors)}` : `${w("guest")} ${number(shown.guest)} · ${w("member")} ${number(shown.member)}`}` : `max ${number(max)}`}
+        {shown ? `${shown.label} · ${single ? `${name ?? w("visitors")} ${number(shown.visitors)}` : `${w("guest")} ${number(shown.guest)} · ${w("member")} ${number(shown.member)}`}` : `max ${number(max)}`}
       </p>
       <div className="an-columns" dir="ltr" onPointerLeave={() => setOver(null)}>
         {rows.map((row, i) => (

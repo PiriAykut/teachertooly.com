@@ -4,7 +4,7 @@ import { PiXBold } from "react-icons/pi";
 
 // A small window over the page, for one short form: a title, a close button, and whatever
 // is put inside. Escape or a tap outside closes it; focus starts in its first field.
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, wide = false, children }) {
   const ref = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -21,7 +21,7 @@ export default function Modal({ title, onClose, children }) {
   }, []);
   return (
     <div className="dialog-backdrop" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div ref={ref} className="dialog adm-dialog" role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={ref} className={wide ? "dialog adm-dialog adm-dialog-wide" : "dialog adm-dialog"} role="dialog" aria-modal="true" aria-label={title}>
         <div className="adm-dialog-head">
           <h2>{title}</h2>
           <button type="button" className="icon-button" aria-label="×" onClick={onClose}><PiXBold aria-hidden="true" /></button>
@@ -32,4 +32,4 @@ export default function Modal({ title, onClose, children }) {
   );
 }
 
-Modal.propTypes = { title: PropTypes.string.isRequired, onClose: PropTypes.func.isRequired, children: PropTypes.node.isRequired };
+Modal.propTypes = { title: PropTypes.string.isRequired, onClose: PropTypes.func.isRequired, wide: PropTypes.bool, children: PropTypes.node.isRequired };

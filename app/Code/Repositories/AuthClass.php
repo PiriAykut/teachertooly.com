@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\NewUserNotice;
 use App\Code\Tools\General;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
@@ -40,6 +41,7 @@ class AuthClass extends Base
                 return $this->fail('email_taken');
             }
             $user = Users::add($email, Read::raw('password'), (string) Read::get('name', ''), (string) Read::get('locale', 'en'));
+            NewUserNotice::send($user, 'form');
 
             return $this->general_login($user);
         } catch (\Throwable $th) {
@@ -90,7 +92,10 @@ class AuthClass extends Base
             if ($user && $user->status !== Users::STATUS_ACTIVE) {
                 return $this->fail('google_failed');
             }
-            $user ??= Users::add($email, Str::random(40), (string) ($info['name'] ?? ''), (string) Read::get('locale', 'en'));
+            if (!$user) {
+                $user = Users::add($email, Str::random(40), (string) ($info['name'] ?? ''), (string) Read::get('locale', 'en'));
+                NewUserNotice::send($user, 'google');
+            }
             $user->approve_date ??= now();
 
             return $this->general_login($user);

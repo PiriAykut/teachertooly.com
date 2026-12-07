@@ -32,6 +32,42 @@ class ContactTest extends TestCase
         return $this->withToken($token)->postJson("/api/admin/$path", $body);
     }
 
+    public function test_a_member_follows_their_messages_and_the_admin_sees_who_wrote(): void
+    {
+        Mail::fake();
+        [, $admin] = $this->account('boss@example.com', true);
+        $teacher = Users::add('member@example.com', 'password123', 'Ayşe', 'tr');
+        $token = $teacher->createToken('test')->plainTextToken;
+        $call = function (?string $token, string $path, array $body = []) {
+            $this->app['auth']->forgetGuards();
+            $this->flushHeaders();
+
+            return ($token ? $this->withToken($token) : $this)->postJson("/api/$path", $body);
+        };
+
+        // The account's own address is used, whatever was typed.
+        $call($token, 'contact/send', ['email' => 'other@example.com'] + self::FORM)->assertJsonPath('status', true);
+        $call(null, 'contact/send', self::FORM)->assertJsonPath('status', true);
+        Mail::assertSent(ContactAdminMail::class, fn ($mail) => $mail->hasTo('boss@example.com') && $mail->contact->user_id === $teacher->id);
+
+        $mine = $call($token, 'contact/mine')->assertJsonCount(1, 'data.messages')->assertJsonPath('data.messages.0.status', 'new');
+        $id = $mine->json('data.messages.0.id');
+        $call(null, 'contact/mine')->assertJsonPath('message', 'login_required');
+
+        $call($admin, 'admin/message', ['id' => $id])->assertJsonPath('data.message.account.email', 'member@example.com')->assertJsonPath('data.message.member', true);
+        $call($admin, 'admin/message_reply', ['id' => $id, 'body' => 'Answer'])->assertJsonPath('status', true);
+        $call($token, 'contact/mine')->assertJsonPath('data.messages.0.status', 'answered')->assertJsonPath('data.messages.0.replies.0.body', 'Answer')
+            ->assertJsonMissingPath('data.messages.0.replies.0.by');
+
+        $call($admin, 'admin/user_detail', ['id' => $teacher->id])->assertJsonPath('data.user.email', 'member@example.com')->assertJsonCount(1, 'data.messages');
+        $today = ['from' => now()->toDateString(), 'to' => now()->toDateString(), 'user' => $teacher->id];
+        $call($admin, 'admin/dashboard', $today)->assertJsonPath('data.unit', 'hour')->assertJsonPath('data.activity.totals.signups', 1)
+            ->assertJsonPath('data.activity.totals.messages', 1)->assertJsonPath('data.activity.totals.replies', 1);
+        $call($admin, 'admin/dashboard', ['from' => now()->subDays(6)->toDateString()])->assertJsonPath('data.unit', 'day');
+        $call($admin, 'admin/dashboard', ['from' => now()->subYear()->toDateString()])->assertJsonPath('data.unit', 'month')
+            ->assertJsonPath('data.activity.series.0.bucket', now()->format('Y-m'));
+    }
+
     public function test_a_message_is_stored_and_the_admins_are_told(): void
     {
         Mail::fake();
