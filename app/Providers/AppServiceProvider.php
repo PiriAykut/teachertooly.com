@@ -32,6 +32,12 @@ class AppServiceProvider extends ServiceProvider
                 ];
             }
 
+            // Google sign-in sends no address: only the network is counted, never one bucket
+            // that every teacher would share. A school sits behind one address.
+            if ($email === '') {
+                return Limit::perMinutes(10, 120)->by('noemail-ip:' . $request->ip());
+            }
+
             return [
                 Limit::perMinutes(10, 10)->by('login-email:' . $email),
                 Limit::perMinutes(10, 40)->by('login-ip:' . $request->ip()),

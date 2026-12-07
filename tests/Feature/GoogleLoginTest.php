@@ -59,4 +59,14 @@ class GoogleLoginTest extends TestCase
         $user->save();
         $this->google($this->token(['email' => 'ayse@example.com']))->assertJson(['status' => false, 'message' => 'google_failed']);
     }
+
+    public function test_the_app_reads_the_client_id_and_teachers_do_not_share_a_limit(): void
+    {
+        config(['project.google_client_id' => 'client-123']);
+        $this->postJson('/api/auth/google_client')->assertJsonPath('data.client_id', 'client-123');
+        // More than the ten tries one address would get.
+        for ($i = 0; $i < 15; $i++) {
+            $this->google($this->token(['email' => "t$i@example.com"]))->assertJson(['status' => true]);
+        }
+    }
 }

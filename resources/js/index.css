@@ -3972,6 +3972,26 @@
   transform: scaleY(1.45);
   opacity: 0.01;
 }
+.google-btn[data-stage="signing"] {
+  opacity: .7;
+}
+.google-btn[data-stage="signing"] .google-btn-cover {
+  pointer-events: none;
+}
+.google-spin {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 3px solid rgb(226 232 240);
+  border-top-color: rgb(var(--brand-600));
+  border-radius: 999px;
+  animation: google-spin .7s linear infinite;
+}
+@keyframes google-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .google-sep {
   height: 1px;
   background: rgb(226 232 240);

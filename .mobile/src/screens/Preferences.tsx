@@ -3,6 +3,7 @@ import { languages, setLanguage, t, useLanguage, type Word } from "../i18n";
 import { setTheme, useTheme } from "../runtime";
 import { Button, Card } from "../ui/kit";
 import { slate, themes } from "../ui/themes";
+import AccountCard from "./AccountCard";
 
 // Colour theme and language; both stay on this phone.
 export default function Preferences() {
@@ -10,6 +11,7 @@ export default function Preferences() {
   const { picked } = useLanguage();
   return (
     <>
+      <AccountCard />
       <Card title={t("theme")}>
         <View style={styles.row}>
           {themes.map((item) => (

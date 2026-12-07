@@ -1,6 +1,7 @@
 import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
+import { createAccount } from "./account";
 import { createApi } from "./sync/api";
 import { createEngine } from "./sync/engine";
 import { paletteOf } from "./ui/themes";
@@ -28,8 +29,23 @@ export function credentials() {
   return made;
 }
 
+// Signed in, every call carries the account's token.
+const api = createApi(API_URL, fetch, 20000, () => account.get()?.token);
+
+export const account = createAccount({
+  api,
+  store,
+  // Loaded only when used: a build without the native module still opens.
+  google: () => require("@react-native-google-signin/google-signin").GoogleSignin,
+});
+
+export const useAccount = () => {
+  useSyncExternalStore(account.subscribe, account.version);
+  return account.get();
+};
+
 export const engine = createEngine({
-  api: createApi(API_URL),
+  api,
   store,
   credentials,
   openSocket: (url) => new WebSocket(url) as any,

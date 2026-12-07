@@ -9,12 +9,12 @@ const config: ExpoConfig = {
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
   android: {
-    package: "com.noktaparantez.freeteachertools",
+    package: "com.noktaparantez.teachertooly",
     // The pairing secret must not travel to another phone with a backup.
     allowBackup: false,
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#1d5fd1" },
   },
-  ios: { bundleIdentifier: "com.noktaparantez.freeteachertools" },
+  ios: { bundleIdentifier: "com.noktaparantez.teachertooly" },
   plugins: [
     ["expo-camera", { cameraPermission: "QR kodunu okutmak için kamera kullanılır.", recordAudioAndroid: false }],
     "expo-font",

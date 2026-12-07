@@ -99,6 +99,12 @@ class AuthClass extends Base
         }
     }
 
+    // The mobile app asks for the client ID, so it is set in one place only (it is not a secret).
+    public function api_google_client(): ResultClass
+    {
+        return $this->ok(['client_id' => (string) config('project.google_client_id')]);
+    }
+
     // Always answers the same, so nobody can find out which addresses have accounts.
     public function api_forgot(): ResultClass
     {

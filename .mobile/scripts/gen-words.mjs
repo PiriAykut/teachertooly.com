@@ -22,6 +22,7 @@ const themeIds = Object.keys(messages.en).filter((k) => /^theme\.\w+$/.test(k) &
 const shared = {
   close: "common.close", remove: "common.remove", cancel: "settings.cancel", add: "dockEdit.add",
   tools: "board.toolsLabel", theme: "settings.theme", language: "settings.language",
+  account: "acct.title", googleSignIn: "auth.googleSignIn", signOut: "acct.signOut", googleFailed: "acct.error",
   link: "dock.link", text: "dock.text", image: "dock.image", url: "link.url", badUrl: "link.invalid",
 };
 // Words of the tools' own controls, used by the remote under the web's names.

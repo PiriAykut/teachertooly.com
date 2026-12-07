@@ -1,6 +1,6 @@
 // Every call is a POST answered with { status, message, data }; fails with { error }.
 // A connection that never answers would stall syncing, so each call is given up after `limit` ms.
-export function createApi(base: string, request: typeof fetch = fetch, limit = 20000) {
+export function createApi(base: string, request: typeof fetch = fetch, limit = 20000, token: () => string | undefined = () => undefined) {
   return async <T>(path: string, body: Record<string, unknown>): Promise<T> => {
     let response: Response;
     let answer: any;
@@ -9,7 +9,7 @@ export function createApi(base: string, request: typeof fetch = fetch, limit = 2
     try {
       response = await request(`${base.replace(/\/+$/, "")}/api${path}`, {
         method: "POST",
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        headers: { Accept: "application/json", "Content-Type": "application/json", ...(token() ? { Authorization: `Bearer ${token()}` } : {}) },
         body: JSON.stringify(body),
         signal: abort.signal,
       });

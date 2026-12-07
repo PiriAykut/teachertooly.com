@@ -222,7 +222,7 @@ Otomatik: eşitleme motoru ve sınıflandırıcı için birim testleri; web ile 
 
 | Konu | Öneri |
 | --- | --- |
-| Paket kimliği | `com.noktaparantez.freeteachertools` |
+| Paket kimliği | `com.noktaparantez.teachertooly` |
 | Çoklu medya bileşeni | Evet (aşama 3) |
 | Dosya sınırı | 25 MB; Pro planına bağlanıp bağlanmayacağı sizde |
 | Platform sırası | Önce Android |

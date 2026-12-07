@@ -33,9 +33,33 @@ export default function GoogleButton({ mode = "signIn", onDone }) {
   const { t, lang } = useI18n();
   const box = useRef(null);
   const [error, setError] = useState(false);
+  // "choosing": Google's account window is open. "signing": the account is chosen and the site
+  // is signing in.
+  const [stage, setStage] = useState("idle");
+  const root = useRef(null);
   const done = useRef(onDone);
   done.current = onDone;
   const client = googleClient();
+
+  // Google does not say when the teacher closes its window without choosing, so "choosing"
+  // ends when they are back on the page (focus or a press elsewhere), or after a minute.
+  useEffect(() => {
+    if (stage !== "choosing") return undefined;
+    const stop = () => setStage((now) => (now === "choosing" ? "idle" : now));
+    let soon;
+    // Chosen accounts arrive just after the window closes: wait a moment first.
+    const back = () => { soon = setTimeout(stop, 2000); };
+    const press = (event) => { if (!root.current?.contains(event.target)) stop(); };
+    const late = setTimeout(stop, 60000);
+    window.addEventListener("focus", back);
+    document.addEventListener("pointerdown", press, true);
+    return () => {
+      clearTimeout(soon);
+      clearTimeout(late);
+      window.removeEventListener("focus", back);
+      document.removeEventListener("pointerdown", press, true);
+    };
+  }, [stage]);
 
   useEffect(() => {
     if (!client) return undefined;
@@ -44,23 +68,35 @@ export default function GoogleButton({ mode = "signIn", onDone }) {
       if (gone || !box.current) return;
       window.google.accounts.id.initialize({
         client_id: client,
+        // Where the browser can (Chrome), the account is chosen in its own modal dialog on
+        // this page; elsewhere Google opens its small window.
+        use_fedcm_for_button: true,
         callback: ({ credential }) => {
           setError(false);
-          loginWithGoogle(credential, lang).then(() => done.current(), () => setError(true));
+          setStage("signing");
+          loginWithGoogle(credential, lang).then(() => done.current(), () => {
+            setError(true);
+            setStage("idle");
+          });
         },
       });
       // Google's button is at most 400 px wide: it covers the site's button, which is as wide.
       const width = Math.min(400, Math.round(box.current.offsetWidth)) || 280;
-      window.google.accounts.id.renderButton(box.current, { type: "standard", theme: "outline", size: "large", text: "continue_with", width, locale: lang });
+      window.google.accounts.id.renderButton(box.current, { type: "standard", theme: "outline", size: "large", text: "continue_with", width, locale: lang,
+        click_listener: () => {
+          setError(false);
+          setStage("choosing");
+        },
+      });
     }).catch(() => {});
     return () => { gone = true; };
   }, [client, lang]);
 
   if (!client) return null;
   return (
-    <div className="google-auth">
-      <div className="google-btn">
-        <GoogleG />
+    <div className="google-auth" ref={root}>
+      <div className="google-btn" data-stage={stage} aria-busy={stage !== "idle"}>
+        {stage === "idle" ? <GoogleG /> : <span className="google-spin" role="progressbar" />}
         <span>{t(mode === "signUp" ? "auth.googleSignUp" : "auth.googleSignIn")}</span>
         <div ref={box} className="google-btn-cover" aria-hidden={false} />
       </div>
