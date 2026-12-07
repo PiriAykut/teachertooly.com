@@ -145,6 +145,7 @@ Cihazların aynı ağda olması gerekmez; her şey API üzerinden geçer. Hız i
 - Tanımsız araç kodu `tools` tablosuna otomatik eklenir (en çok 300); yönetim panelinden adlandırılır.
 - Konum sırası: CDN başlıkları (`FTT_GEO_HEADERS=true`, yalnızca Cloudflare arkasında), `storage/app/GeoLite2-City.mmdb` (MaxMind'den ayrıca indirilir), yoksa saat diliminden yalnızca ülke. IP'ler dış servise gönderilmez.
 - Kayıtlar IP içerir: `FTT_LOG_DAYS` (365) günden eskileri `ftt:prune-logs` siler. Bunun için sunucuda cron gerekir: `* * * * * php artisan schedule:run`.
+- Lisans süre takibi (`ftt:licenses`, saatte bir) aynı cron ile çalışır: bitişten 7 gün ve 1 gün önce hatırlatma, bitişte ücretsiz plana geçiş ve bildirim e-postası.
 - KVKK/GDPR: sitede IP ve kullanım kaydı tutulduğunu anlatan bir gizlilik bildirimi yayınlanmalı.
 - Raporlardaki gün sınırları UTC'dir.
 

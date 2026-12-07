@@ -19,6 +19,8 @@ import {
   accountsEnabled, changeEmail, changePassword, deleteAccount, forgotPassword, initialOf, limitsEnabled, refreshAccount, signOut, updateProfile, useAccount, usePlan,
 } from "../account";
 import { PasswordField, useSubmit } from "./Auth";
+import { checkoutWords } from "./checkoutWords";
+import { daysLeft } from "../utils/day";
 
 // The signed-in teacher's own page: who they are, their plan, and the way
 // out (sign out, delete the account). The name and the password are changed in small
@@ -202,7 +204,12 @@ export default function Profile() {
           <p className="pf-plan-name">{t(isPro ? "acct.pro" : "acct.free")}</p>
           {isPro ? (
             <>
-              {user.pro_until && <p className="pf-muted">{t("profile.proUntil", { date: date(user.pro_until) })}</p>}
+              {user.pro_until && (
+                <>
+                  <p className="pf-muted">{t("profile.proUntil", { date: date(user.pro_until) })} · {checkoutWords(lang)("daysLeft", { n: daysLeft(user.pro_until) })}</p>
+                  <Link className="secondary-button" to="/checkout?plan=pro">{checkoutWords(lang)("renew")}</Link>
+                </>
+              )}
               <ul className="pf-list">
                 <li><PiCheckBold aria-hidden="true" />{t("plans.proKeep")}</li>
                 <li><PiCheckBold aria-hidden="true" />{t("pro.f6")}</li>

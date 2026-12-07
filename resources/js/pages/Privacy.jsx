@@ -27,7 +27,7 @@ const notice = {
         "Hesap açarsanız e-posta adresiniz, adınız (yazdıysanız), şifrenizin geri çevrilemez özeti, diliniz, plan ve lisans bilgileriniz, IP adresiniz, ülke ve şehriniz ile son görülme zamanınız saklanır.",
         "Giriş yaptığınızda dil, tema ve araç çubuğu ayarları, yoklama, ders programı, ders akışı ve oyun listeleri hesabınızla eşitlenir. Kaydettiğiniz sınıflar da hesabınızda tutulur. Bunlar öğrenci adları içerebilir.",
         "Profil sayfasından bilgilerinizi düzeltebilir veya hesabınızı silebilirsiniz. Hesap silinince hesaba bağlı kayıtlar da silinir.",
-        "Şifre sıfırlama gibi işlemler için e-posta adresinize ileti gönderilir.",
+        "Şifre sıfırlama gibi işlemler için ve Pro süreniz bitmeden önce ve bittiğinde e-posta adresinize ileti gönderilir.",
         "Yeni bir hesap açıldığında sitenin yöneticilerine adınız, e-posta adresiniz, diliniz, IP adresiniz ve kayıt zamanı e-postayla bildirilir.",
       ]],
       ["Satın alma ve fatura bilgileri", [
@@ -77,7 +77,7 @@ const notice = {
         "If you make an account we store your e-mail address, your name (if given), a one-way hash of your password, your language, plan and licence details, your IP address, country and city, and when you were last seen.",
         "While you are signed in, language, theme and toolbar settings, attendance, timetable, lesson flow and game lists are synced with your account. Classes you save are kept with it too. These may contain student names.",
         "You can correct your details or delete your account on the profile page. Deleting the account also deletes the records tied to it.",
-        "We send e-mail to your address for things such as resetting your password.",
+        "We send e-mail to your address for things such as resetting your password, and before and when your Pro ends.",
         "When an account is made, the site's administrators are told your name, e-mail address, language, IP address and the time by e-mail.",
       ]],
       ["Purchases and billing details", [

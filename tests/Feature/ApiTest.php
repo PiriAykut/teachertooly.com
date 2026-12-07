@@ -400,7 +400,7 @@ class ApiTest extends TestCase
         $shown = fn () => $this->flushHeaders()->postJson('/api/plans/info')->assertJsonPath('status', true);
         $pro = fn (int $days, float $yearly) => $this->as($admin, 'admin/price_save', ['plan' => 'pro', 'start_date' => $day($days), 'monthly' => 5, 'yearly' => $yearly])->assertJsonPath('status', true);
 
-        $shown()->assertJsonPath('data.pro.yearly', 29)->assertJsonPath('data.corporate.max_users', 50)->assertJsonPath('data.corporate.tiers.3.price', 12);
+        $shown()->assertJsonPath('data.pro.yearly', 29)->assertJsonPath('data.corporate.min_users', 5)->assertJsonPath('data.corporate.max_users', 50)->assertJsonPath('data.corporate.tiers.3.price', 12);
         $pro(-10, 40);
         $pro(10, 50);
         $shown()->assertJsonPath('data.pro.yearly', 40);
@@ -409,10 +409,10 @@ class ApiTest extends TestCase
         $this->travelBack();
 
         $tiers = [['upto' => 5, 'price' => 25], ['upto' => 15, 'price' => 20], ['upto' => 99, 'price' => 12]];
-        $save = fn (array $tiers) => $this->as($admin, 'admin/price_save', ['plan' => 'corporate', 'start_date' => $day(0), 'max_users' => 40, 'tiers' => $tiers]);
+        $save = fn (array $tiers) => $this->as($admin, 'admin/price_save', ['plan' => 'corporate', 'start_date' => $day(0), 'min_users' => 4, 'max_users' => 40, 'tiers' => $tiers]);
         $save($tiers)->assertJsonPath('status', true);
         // The last step takes everyone above the one before.
-        $shown()->assertJsonPath('data.corporate.max_users', 40)->assertJsonPath('data.corporate.tiers.2.upto', null);
+        $shown()->assertJsonPath('data.corporate.min_users', 4)->assertJsonPath('data.corporate.max_users', 40)->assertJsonPath('data.corporate.tiers.2.upto', null);
         $save([['upto' => 15, 'price' => 25], ['upto' => 5, 'price' => 20], ['price' => 12]])->assertJsonPath('message', 'bad_tiers');
 
         $discount = fn (string $name, int $percent, string $plan, int $from, int $to) => $this->as($admin, 'admin/discount_save', ['name' => $name, 'percent' => $percent, 'plan' => $plan, 'start_date' => $day($from), 'end_date' => $day($to)])->assertJsonPath('status', true);

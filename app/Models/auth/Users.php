@@ -135,7 +135,7 @@ class Users extends Authenticatable
     }
 
     // The account's plan follows the licences that are running.
-    private function refreshPlan(?int $by): void
+    public function refreshPlan(?int $by): void
     {
         $running = $this->runningLicenses()->get();
         $this->plan = $running->isEmpty() ? 'free' : 'pro';

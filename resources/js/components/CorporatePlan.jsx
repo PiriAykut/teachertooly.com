@@ -11,8 +11,8 @@ export default function CorporatePlan() {
   const corporate = usePricing().corporate;
   const [chosen, setChosen] = useState(10);
   if (!corporate) return null;
-  const { tiers, max_users: max, discount } = corporate;
-  const users = Math.min(chosen, max);
+  const { tiers, min_users: min = 5, max_users: max, discount } = corporate;
+  const users = Math.max(min, Math.min(chosen, max));
   // The first step's price is the usual one; more users and a campaign bring it down.
   const usual = tiers[0].price;
   const unit = finalPrice(unitOf(tiers, users), discount);
@@ -26,7 +26,7 @@ export default function CorporatePlan() {
       <p className="pf-muted">{t("plans.corpLead")}</p>
       <label className="corp-range">
         <span>{t("plans.corpUsers")}<output>{users}</output></span>
-        <input type="range" min="1" max={max} value={users} style={{ "--fill": `${max > 1 ? ((users - 1) / (max - 1)) * 100 : 100}%` }}
+        <input type="range" min={min} max={max} value={users} style={{ "--fill": `${max > min ? ((users - min) / (max - min)) * 100 : 100}%` }}
           onChange={(event) => setChosen(Number(event.target.value))} />
       </label>
       <div className="pro-price pro-price-center">

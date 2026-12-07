@@ -4,40 +4,44 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { formatPrice } from "../../account";
 import { useI18n } from "../../i18n";
+import { daysLeft } from "../../utils/day";
 import { api } from "./api";
 
 // Orders waiting for the money (bank transfers have a view of their own), and the ways to
 // pay: which of the four are open and the account a transfer goes to.
 const words = {
   tr: {
-    transfers: "Havale/EFT talepleri", all: "Tüm siparişler", settings: "Ödeme yöntemleri", pending: "Onay bekleyen", approved: "Onaylanan", rejected: "Reddedilen", cancelled: "İptal", any: "Hepsi",
+    transfers: "Havale/EFT talepleri", all: "Tüm siparişler", settings: "Ödeme ayarları", pending: "Onay bekleyen", approved: "Onaylanan", rejected: "Reddedilen", cancelled: "İptal", any: "Hepsi",
     pro: "Pro", corporate: "Kurumsal", users: "{n} kullanıcı", monthly: "aylık", yearly: "yıllık", apple_pay: "Apple Pay", google_pay: "Google Pay", card: "Kredi kartı", transfer: "Havale/EFT",
-    approve: "Onayla", reject: "Reddet", revoke: "İptal et", ended: "Süresi doldu", billing: "Fatura bilgileri", members: "Kurum kullanıcıları ({n})", waiting: "kayıt bekliyor", until: "{date} tarihine kadar",
+    approve: "Onayla", reject: "Reddet", revoke: "İptal et", ended: "Süresi doldu", billing: "Fatura bilgileri", members: "Kurum kullanıcıları ({n})", waiting: "kayıt bekliyor", until: "{date} tarihine kadar", left: "{n} gün kaldı",
     approveTitle: "Sipariş onaylansın mı?", approveText: "Ödemenin hesaba geçtiğinden emin olun. Paket hemen açılır ve alıcıya e-posta gider.",
     rejectTitle: "Sipariş reddedilsin mi?", rejectText: "Paket açılmaz.", cancelTitle: "Onaylı sipariş iptal edilsin mi?", cancelText: "Bu siparişle açılan Pro lisansları kapanır.",
     empty: "Sipariş yok.", page: "Sayfa {page} / {pages}", prev: "Önceki", next: "Sonraki", close: "Vazgeç", done: "Kaydedildi", failed: "İşlem yapılamadı. Yeniden deneyin.",
-    methods: "Ödeme sayfasında açık yöntemler", bank: "Havale/EFT hesabı", bank_name: "Banka adı", bank_holder: "Hesap sahibi", bank_iban: "IBAN", bank_note: "Ek not (isteğe bağlı)", save: "Kaydet",
+    methods: "Ödeme sayfasında açık yöntemler", bank: "Havale/EFT hesabı", bank_name: "Banka adı", bank_holder: "Hesap adı (hesap sahibi)", bank_iban: "IBAN", bank_swift: "SWIFT / BIC kodu", bank_note: "Ek not (İsteğe bağlı)", save: "Kaydet",
+    periods: "Satışa açık süreler (Pro)", monthlyPeriod: "Aylık", yearlyPeriod: "Yıllık", periodsHint: "Lisans bitişi seçilen süreye göre hesaplanır: onaydan itibaren 1 ay veya 1 yıl. Kurumsal paket her zaman yıllıktır.",
     integration: "Kart, Apple Pay ve Google Pay için ödeme kuruluşu henüz bağlı değil: bu yöntemlerle gelen siparişlerde ücret çekilmez, onay sizden beklenir.",
     noIban: "IBAN girilmedi: alıcıya banka bilgisinin e-postayla gönderileceği yazılır.",
   },
   en: {
-    transfers: "Bank transfers", all: "All orders", settings: "Payment methods", pending: "Waiting", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled", any: "Any",
+    transfers: "Bank transfers", all: "All orders", settings: "Payment settings", pending: "Waiting", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled", any: "Any",
     pro: "Pro", corporate: "School", users: "{n} users", monthly: "monthly", yearly: "yearly", apple_pay: "Apple Pay", google_pay: "Google Pay", card: "Credit card", transfer: "Bank transfer",
-    approve: "Approve", reject: "Reject", revoke: "Cancel", ended: "Ended", billing: "Billing details", members: "School users ({n})", waiting: "waiting for sign-up", until: "until {date}",
+    approve: "Approve", reject: "Reject", revoke: "Cancel", ended: "Ended", billing: "Billing details", members: "School users ({n})", waiting: "waiting for sign-up", until: "until {date}", left: "{n} days left",
     approveTitle: "Approve this order?", approveText: "Make sure the money has arrived. The package opens at once and the buyer gets an e-mail.",
     rejectTitle: "Reject this order?", rejectText: "The package is not opened.", cancelTitle: "Cancel this approved order?", cancelText: "The Pro licences this order opened are closed.",
     empty: "No orders.", page: "Page {page} of {pages}", prev: "Previous", next: "Next", close: "Back", done: "Saved", failed: "That didn't work. Try again.",
-    methods: "Methods open on the payment page", bank: "Account for transfers", bank_name: "Bank name", bank_holder: "Account holder", bank_iban: "IBAN", bank_note: "Extra note (optional)", save: "Save",
+    methods: "Methods open on the payment page", bank: "Account for transfers", bank_name: "Bank name", bank_holder: "Account name (holder)", bank_iban: "IBAN", bank_swift: "SWIFT / BIC code", bank_note: "Extra note (optional)", save: "Save",
+    periods: "Periods on sale (Pro)", monthlyPeriod: "Monthly", yearlyPeriod: "Yearly", periodsHint: "A licence ends by the period chosen: 1 month or 1 year from approval. The school package is always yearly.",
     integration: "No payment provider is connected for cards, Apple Pay and Google Pay yet: nothing is charged for those orders and they wait for your approval.",
     noIban: "No IBAN entered: the buyer is told the bank details will be e-mailed.",
   },
 };
 const METHODS = ["apple_pay", "google_pay", "card", "transfer"];
-const BANK = ["bank_name", "bank_holder", "bank_iban", "bank_note"];
+const PERIODS = ["monthly", "yearly"];
+const BANK = ["bank_name", "bank_holder", "bank_iban", "bank_swift", "bank_note"];
 
 function Settings({ w }) {
   const [form, setForm] = useState(null);
-  const load = (data) => setForm({ methods: data.methods, ...data.bank });
+  const load = (data) => setForm({ methods: data.methods, periods: data.periods, ...data.bank });
   useEffect(() => {
     api("/admin/payments").then(load).catch(() => toast.error(w("failed")));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -57,11 +61,21 @@ function Settings({ w }) {
         </label>
       ))}
       <p className="tool-hint">{w("integration")}</p>
+      <h3 className="pf-card-title mt-3">{w("periods")}</h3>
+      {PERIODS.map((id) => (
+        <label key={id} className="adm-check">
+          {/* One of the two always stays open. */}
+          <input type="checkbox" checked={form.periods.includes(id)} disabled={form.periods.length === 1 && form.periods.includes(id)}
+            onChange={(event) => setForm({ ...form, periods: event.target.checked ? [...form.periods, id] : form.periods.filter((p) => p !== id) })} />
+          {w(`${id}Period`)}
+        </label>
+      ))}
+      <p className="tool-hint">{w("periodsHint")}</p>
       <h3 className="pf-card-title mt-3">{w("bank")}</h3>
       {BANK.map((name) => (
         <label key={name} className="auth-field">
           <span className="field-label">{w(name)}</span>
-          <input className="tool-input w-full" maxLength={190} dir={name === "bank_iban" ? "ltr" : "auto"} value={form[name] ?? ""}
+          <input className="tool-input w-full" maxLength={190} dir={name === "bank_iban" || name === "bank_swift" ? "ltr" : "auto"} value={form[name] ?? ""}
             onChange={(event) => setForm({ ...form, [name]: event.target.value })} />
         </label>
       ))}
@@ -115,6 +129,7 @@ function List({ w, transfers, onCounts }) {
               {order.plan === "pro" ? `${w("pro")}, ${w(order.period)}` : `${w("corporate")}, ${w("users", { n: order.seats })}`}
               {" · "}{w(order.method)} · {date(order.created_at)}
               {order.status === "approved" && order.end && ` · ${w("until", { date: date(order.end) })}`}
+              {order.running && order.end && ` · ${w("left", { n: daysLeft(order.end) })}`}
             </p>
             <details>
               <summary className="cursor-pointer font-semibold">{w("billing")}</summary>

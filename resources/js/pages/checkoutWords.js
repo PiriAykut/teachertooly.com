@@ -14,6 +14,7 @@ const en = {
   orders: "My orders", pending: "Waiting for approval", approved: "Active", ended: "Ended", rejected: "Not approved", cancelled: "Cancelled", validUntil: "Valid until {date}", withdraw: "Cancel order",
   members: "School users", membersLead: "Write your teachers' e-mail addresses; each gets an e-mail saying what to do. A removed or changed address goes back to Free. Add your own too if you will use Pro.",
   member: "E-mail {n}", save: "Save list", saved: "The list was saved", active: "Active", waiting: "Waiting for sign-up", badEmail: "{email} is not a valid e-mail address.",
+  swift: "SWIFT / BIC", transferNext: "Press the button below to place the order, then send the total to this account with your order number in the description.", daysLeft: "{n} days left", renew: "Renew",
 };
 
 const tr = {
@@ -24,11 +25,12 @@ const tr = {
   needAccount: "Satın almak için önce giriş yapın veya hesap açın.", closed: "Satın alma şu an kapalı. Lütfen bize yazın.",
   received: "Siparişiniz alındı", orderNo: "Sipariş numarası", notOpen: "Bu yöntemle çevrimiçi ödeme henüz açık değil. Siparişiniz kaydedildi, sizden ücret çekilmedi.",
   transferLead: "Tutarı bu hesaba gönderin ve açıklamaya sipariş numarasını yazın. Ödeme ulaşınca siparişi onaylayacağız.", noBank: "Banka bilgilerini e-posta adresinize göndereceğiz.",
-  bank: "Banka", holder: "Hesap sahibi", iban: "IBAN", note: "Not", toProfile: "Profilime git",
+  bank: "Banka", holder: "Hesap adı", iban: "IBAN", note: "Not", toProfile: "Profilime git",
   badBilling: "Lütfen gerekli alanları doldurun.", badMethod: "Bu ödeme yöntemi şu an kapalı. Başka bir yöntem seçin.", tooMany: "Onay bekleyen birkaç siparişiniz zaten var.",
   orders: "Siparişlerim", pending: "Onay bekliyor", approved: "Aktif", ended: "Süresi doldu", rejected: "Onaylanmadı", cancelled: "İptal edildi", validUntil: "{date} tarihine kadar geçerli", withdraw: "Siparişi İptal et",
   members: "Kurum kullanıcıları", membersLead: "Öğretmenlerin e-posta adreslerini yazın; her birine ne yapacağını anlatan bir e-posta gider. Sildiğiniz veya değiştirdiğiniz adres ücretsiz pakete döner. Pro'yu siz de kullanacaksanız kendi adresinizi de ekleyin.",
   member: "{n}. e-posta", save: "Listeyi kaydet", saved: "Liste kaydedildi", active: "Aktif", waiting: "Kayıt bekleniyor", badEmail: "{email} geçerli bir e-posta adresi değil.",
+  swift: "SWIFT / BIC", transferNext: "Aşağıdaki düğmeyle siparişi verin, sonra tutarı açıklamaya sipariş numarasını yazarak bu hesaba gönderin.", daysLeft: "{n} gün kaldı", renew: "Süreyi uzat",
 };
 
 const es = {
@@ -44,6 +46,7 @@ const es = {
   orders: "Mis pedidos", pending: "Pendiente de aprobación", approved: "Activo", ended: "Caducado", rejected: "No aprobado", cancelled: "Cancelado", validUntil: "Válido hasta el {date}", withdraw: "Cancelar pedido",
   members: "Usuarios de la escuela", membersLead: "Escribe los correos de tus profesores; cada uno recibe un correo con las instrucciones. Una dirección eliminada o cambiada vuelve al plan gratuito. Añade también la tuya si vas a usar Pro.",
   member: "Correo {n}", save: "Guardar lista", saved: "Lista guardada", active: "Activo", waiting: "Pendiente de registro", badEmail: "{email} no es un correo válido.",
+  swift: "SWIFT / BIC", transferNext: "Haz el pedido con el botón de abajo y envía el importe a esta cuenta indicando el número de pedido.", daysLeft: "Quedan {n} días", renew: "Renovar",
 };
 
 const de = {
@@ -59,6 +62,7 @@ const de = {
   orders: "Meine Bestellungen", pending: "Wartet auf Freigabe", approved: "Aktiv", ended: "Abgelaufen", rejected: "Nicht freigegeben", cancelled: "Storniert", validUntil: "Gültig bis {date}", withdraw: "Bestellung stornieren",
   members: "Nutzer der Schule", membersLead: "Tragen Sie die E-Mail-Adressen Ihrer Lehrkräfte ein; jede erhält eine Anleitung per E-Mail. Entfernte oder geänderte Adressen fallen auf Free zurück. Tragen Sie auch Ihre eigene ein, wenn Sie Pro nutzen.",
   member: "E-Mail {n}", save: "Liste speichern", saved: "Liste gespeichert", active: "Aktiv", waiting: "Wartet auf Registrierung", badEmail: "{email} ist keine gültige E-Mail-Adresse.",
+  swift: "SWIFT / BIC", transferNext: "Bestellen Sie mit der Schaltfläche unten und überweisen Sie dann den Betrag mit der Bestellnummer auf dieses Konto.", daysLeft: "Noch {n} Tage", renew: "Verlängern",
 };
 
 const fr = {
@@ -74,6 +78,7 @@ const fr = {
   orders: "Mes commandes", pending: "En attente de validation", approved: "Active", ended: "Expirée", rejected: "Refusée", cancelled: "Annulée", validUntil: "Valable jusqu'au {date}", withdraw: "Annuler la commande",
   members: "Utilisateurs de l'établissement", membersLead: "Saisissez les adresses de vos enseignants ; chacun reçoit un e-mail d'explication. Une adresse retirée ou modifiée repasse en gratuit. Ajoutez la vôtre si vous utilisez Pro.",
   member: "E-mail {n}", save: "Enregistrer la liste", saved: "Liste enregistrée", active: "Actif", waiting: "En attente d'inscription", badEmail: "{email} n'est pas une adresse valide.",
+  swift: "SWIFT / BIC", transferNext: "Passez la commande avec le bouton ci-dessous, puis virez le montant sur ce compte avec le numéro de commande.", daysLeft: "Encore {n} jours", renew: "Renouveler",
 };
 
 const pt = {
@@ -89,6 +94,7 @@ const pt = {
   orders: "Meus pedidos", pending: "Aguardando aprovação", approved: "Ativo", ended: "Expirado", rejected: "Não aprovado", cancelled: "Cancelado", validUntil: "Válido até {date}", withdraw: "Cancelar pedido",
   members: "Usuários da escola", membersLead: "Escreva os e-mails dos professores; cada um recebe uma mensagem com instruções. Um endereço removido ou trocado volta ao plano grátis. Adicione o seu se for usar o Pro.",
   member: "E-mail {n}", save: "Salvar lista", saved: "Lista salva", active: "Ativo", waiting: "Aguardando cadastro", badEmail: "{email} não é um e-mail válido.",
+  swift: "SWIFT / BIC", transferNext: "Faça o pedido no botão abaixo e envie o valor a esta conta com o número do pedido na descrição.", daysLeft: "Faltam {n} dias", renew: "Renovar",
 };
 
 const ru = {
@@ -104,6 +110,7 @@ const ru = {
   orders: "Мои заказы", pending: "Ждёт подтверждения", approved: "Активен", ended: "Истёк", rejected: "Отклонён", cancelled: "Отменён", validUntil: "Действует до {date}", withdraw: "Отменить заказ",
   members: "Пользователи школы", membersLead: "Укажите адреса учителей: каждый получит письмо с инструкцией. Удалённый или изменённый адрес вернётся на бесплатный план. Добавьте и свой, если будете пользоваться Pro.",
   member: "E-mail {n}", save: "Сохранить список", saved: "Список сохранён", active: "Активен", waiting: "Ждёт регистрации", badEmail: "{email} — неверный адрес.",
+  swift: "SWIFT / BIC", transferNext: "Оформите заказ кнопкой ниже и переведите сумму на этот счёт, указав номер заказа.", daysLeft: "Осталось дней: {n}", renew: "Продлить",
 };
 
 const ar = {
@@ -119,6 +126,7 @@ const ar = {
   orders: "طلباتي", pending: "بانتظار الموافقة", approved: "مفعّل", ended: "منتهٍ", rejected: "مرفوض", cancelled: "ملغى", validUntil: "صالح حتى {date}", withdraw: "إلغاء الطلب",
   members: "مستخدمو المدرسة", membersLead: "اكتب عناوين بريد المعلمين؛ تصل لكل منهم رسالة بالخطوات. العنوان المحذوف أو المغيَّر يعود إلى المجاني. أضف عنوانك أيضًا إن كنت ستستخدم Pro.",
   member: "البريد {n}", save: "حفظ القائمة", saved: "حُفظت القائمة", active: "مفعّل", waiting: "بانتظار التسجيل", badEmail: "{email} ليس بريدًا صالحًا.",
+  swift: "SWIFT / BIC", transferNext: "أرسل الطلب بالزر أدناه ثم حوّل المبلغ إلى هذا الحساب مع كتابة رقم الطلب.", daysLeft: "بقي {n} يومًا", renew: "تجديد",
 };
 
 const hi = {
@@ -134,6 +142,7 @@ const hi = {
   orders: "मेरे ऑर्डर", pending: "स्वीकृति की प्रतीक्षा", approved: "चालू", ended: "समाप्त", rejected: "अस्वीकृत", cancelled: "रद्द", validUntil: "{date} तक मान्य", withdraw: "ऑर्डर रद्द करें",
   members: "स्कूल के उपयोगकर्ता", membersLead: "शिक्षकों के ई-मेल लिखें; हर एक को निर्देश वाला ई-मेल जाएगा। हटाया या बदला गया पता मुफ़्त पर लौट जाता है। Pro आप भी इस्तेमाल करेंगे तो अपना पता भी जोड़ें।",
   member: "ई-मेल {n}", save: "सूची सहेजें", saved: "सूची सहेज ली गई", active: "चालू", waiting: "पंजीकरण की प्रतीक्षा", badEmail: "{email} सही ई-मेल पता नहीं है।",
+  swift: "SWIFT / BIC", transferNext: "नीचे के बटन से ऑर्डर दें, फिर विवरण में ऑर्डर संख्या लिखकर रकम इस खाते में भेजें।", daysLeft: "{n} दिन बाकी", renew: "नवीनीकरण करें",
 };
 
 const bn = {
@@ -149,6 +158,7 @@ const bn = {
   orders: "আমার অর্ডার", pending: "অনুমোদনের অপেক্ষায়", approved: "চালু", ended: "মেয়াদ শেষ", rejected: "অনুমোদিত হয়নি", cancelled: "বাতিল", validUntil: "{date} পর্যন্ত বৈধ", withdraw: "অর্ডার বাতিল করুন",
   members: "স্কুলের ব্যবহারকারী", membersLead: "শিক্ষকদের ই-মেইল লিখুন; প্রত্যেকে নির্দেশনার ই-মেইল পাবেন। মুছে বা বদলে ফেলা ঠিকানা ফ্রি প্ল্যানে ফিরে যায়। আপনিও Pro ব্যবহার করলে নিজের ঠিকানাও যোগ করুন।",
   member: "ই-মেইল {n}", save: "তালিকা সংরক্ষণ", saved: "তালিকা সংরক্ষিত", active: "চালু", waiting: "নিবন্ধনের অপেক্ষায়", badEmail: "{email} সঠিক ই-মেইল ঠিকানা নয়।",
+  swift: "SWIFT / BIC", transferNext: "নিচের বোতামে অর্ডার দিন, তারপর বিবরণে অর্ডার নম্বর লিখে টাকা এই অ্যাকাউন্টে পাঠান।", daysLeft: "{n} দিন বাকি", renew: "নবায়ন করুন",
 };
 
 const id = {
@@ -164,6 +174,7 @@ const id = {
   orders: "Pesanan saya", pending: "Menunggu persetujuan", approved: "Aktif", ended: "Berakhir", rejected: "Tidak disetujui", cancelled: "Dibatalkan", validUntil: "Berlaku sampai {date}", withdraw: "Batalkan pesanan",
   members: "Pengguna sekolah", membersLead: "Tulis e-mail para guru; masing-masing menerima e-mail berisi langkahnya. Alamat yang dihapus atau diganti kembali ke Gratis. Tambahkan juga alamat Anda jika akan memakai Pro.",
   member: "E-mail {n}", save: "Simpan daftar", saved: "Daftar disimpan", active: "Aktif", waiting: "Menunggu pendaftaran", badEmail: "{email} bukan alamat e-mail yang sah.",
+  swift: "SWIFT / BIC", transferNext: "Buat pesanan dengan tombol di bawah, lalu kirim jumlahnya ke rekening ini dengan nomor pesanan.", daysLeft: "Sisa {n} hari", renew: "Perpanjang",
 };
 
 const ur = {
@@ -179,6 +190,7 @@ const ur = {
   orders: "میرے آرڈر", pending: "منظوری کا انتظار", approved: "فعال", ended: "ختم", rejected: "منظور نہیں ہوا", cancelled: "منسوخ", validUntil: "{date} تک کارآمد", withdraw: "آرڈر منسوخ کریں",
   members: "اسکول کے صارفین", membersLead: "اساتذہ کے ای میل لکھیں؛ ہر ایک کو ہدایات والی ای میل جائے گی۔ ہٹایا یا بدلا گیا پتہ مفت پلان پر لوٹ جاتا ہے۔ آپ بھی Pro استعمال کریں تو اپنا پتہ بھی شامل کریں۔",
   member: "ای میل {n}", save: "فہرست محفوظ کریں", saved: "فہرست محفوظ ہو گئی", active: "فعال", waiting: "رجسٹریشن کا انتظار", badEmail: "{email} درست ای میل پتہ نہیں۔",
+  swift: "SWIFT / BIC", transferNext: "نیچے کے بٹن سے آرڈر دیں، پھر تفصیل میں آرڈر نمبر لکھ کر رقم اس اکاؤنٹ میں بھیجیں۔", daysLeft: "{n} دن باقی", renew: "تجدید کریں",
 };
 
 const ja = {
@@ -194,6 +206,7 @@ const ja = {
   orders: "注文履歴", pending: "承認待ち", approved: "有効", ended: "期限切れ", rejected: "承認されませんでした", cancelled: "キャンセル済み", validUntil: "{date} まで有効", withdraw: "注文を取り消す",
   members: "学校の利用者", membersLead: "先生方のメールアドレスを入力してください。手順を記したメールが届きます。削除や変更をしたアドレスは無料プランに戻ります。ご自身も Pro を使う場合は追加してください。",
   member: "メール {n}", save: "リストを保存", saved: "保存しました", active: "有効", waiting: "登録待ち", badEmail: "{email} は正しいメールアドレスではありません。",
+  swift: "SWIFT / BIC", transferNext: "下のボタンで注文してから、摘要に注文番号を記入してこの口座へお振り込みください。", daysLeft: "残り {n} 日", renew: "更新する",
 };
 
 const all = { en, tr, es, de, fr, pt, ru, ar, hi, bn, id, ur, ja };

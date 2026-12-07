@@ -190,11 +190,14 @@
             $year = \App\Code\Services\Pricing::final($pro['yearly'], $pro['discount']);
             $month = \App\Code\Services\Pricing::final($pro['monthly'], $pro['discount']);
             $saving = (int) round((1 - $year / ($month * 12)) * 100);
+            // Only the periods the admin sells are shown.
+            $byYear = in_array('yearly', $pricing['periods'], true);
+            $both = count($pricing['periods']) > 1;
             $corp = $pricing['corporate'];
-            $users = min(10, $corp['max_users']);
+            $users = max($corp['min_users'], min(10, $corp['max_users']));
             $unit = \App\Code\Services\Pricing::final(\App\Code\Services\Pricing::unit($corp['tiers'], $users), $corp['discount']);
             $off = (int) round((1 - $unit / $corp['tiers'][0]['price']) * 100);
-            $priceWords = ['off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save')];
+            $priceWords = ['off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save'), 'perYear' => $t('price.perYear'), 'perMonth' => $t('price.perMonth')];
         @endphp
         <section id="plans" aria-labelledby="about-plans" class="scroll-mt-24">
             <div class="ab-heading"><h2 id="about-plans">{{ $t('plans.title') }}</h2></div>
@@ -214,9 +217,9 @@
                 <div class="ab-plan" data-pro="">
                     <h3 class="ab-plan-name">{!! $i['PiCrownSimpleFill'] !!}{{ $t('acct.pro') }}</h3>
                     <div class="pro-price">
-                        <p class="pro-price-main"><s class="price-old" data-pro-old @if (!$pro['discount']) hidden @endif>{{ $money($pro['yearly']) }}</s><b data-pro-year>{{ $money($year) }}</b><span>{{ $t('price.perYear') }}</span></p>
+                        <p class="pro-price-main"><s class="price-old" data-pro-old @if (!$pro['discount']) hidden @endif>{{ $money($pro[$byYear ? 'yearly' : 'monthly']) }}</s><b data-pro-year>{{ $money($byYear ? $year : $month) }}</b><span data-pro-per>{{ $t($byYear ? 'price.perYear' : 'price.perMonth') }}</span></p>
                         <p class="price-off" data-pro-off @if (!$pro['discount']) hidden @endif>@if ($pro['discount']){{ $t('price.off', ['n' => $pro['discount']['percent']]) }} · {{ $t('price.until', ['date' => $pro['discount']['until']]) }}@endif</p>
-                        <p class="pro-price-alt"><span data-pro-month>{{ $t('price.orMonthly', ['price' => $money($month)]) }}</span><span class="pro-price-save" data-pro-save @if ($saving <= 0) hidden @endif>{{ $t('price.save', ['n' => $saving]) }}</span></p>
+                        <p class="pro-price-alt" data-pro-alt @if (!$both) hidden @endif><span data-pro-month>{{ $t('price.orMonthly', ['price' => $money($month)]) }}</span><span class="pro-price-save" data-pro-save @if ($saving <= 0) hidden @endif>{{ $t('price.save', ['n' => $saving]) }}</span></p>
                     </div>
                     <ul class="ab-plan-list">
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.proKeep') }}</li>
@@ -237,7 +240,7 @@
                     <p class="pf-muted">{{ $t('plans.corpLead') }}</p>
                     <label class="corp-range">
                         <span>{{ $t('plans.corpUsers') }}<output data-corp-users>{{ $users }}</output></span>
-                        <input type="range" min="1" max="{{ $corp['max_users'] }}" value="{{ $users }}" data-corp-range>
+                        <input type="range" min="{{ $corp['min_users'] }}" max="{{ $corp['max_users'] }}" value="{{ $users }}" data-corp-range>
                     </label>
                     <div class="pro-price">
                         <p class="pro-price-main"><s class="price-old" data-corp-old @if ($off <= 0) hidden @endif>{{ $money($corp['tiers'][0]['price']) }}</s><b data-corp-unit>{{ $money($unit) }}</b><span>{{ $t('plans.corpPerUser') }}</span></p>
@@ -374,7 +377,7 @@
                 var unit = final(tier.price, corp.discount);
                 var usual = corp.tiers[0].price;
                 var off = Math.round((1 - unit / usual) * 100);
-                range.style.setProperty('--fill', (corp.max_users > 1 ? (users - 1) / (corp.max_users - 1) * 100 : 100) + '%');
+                range.style.setProperty('--fill', (corp.max_users > corp.min_users ? (users - corp.min_users) / (corp.max_users - corp.min_users) * 100 : 100) + '%');
                 one('corp-users').textContent = users;
                 show(one('corp-old'), off > 0 ? money(usual) : '');
                 one('corp-unit').textContent = money(unit);
@@ -387,11 +390,15 @@
                 var year = final(pro.yearly, pro.discount);
                 var month = final(pro.monthly, pro.discount);
                 var saving = Math.round((1 - year / (month * 12)) * 100);
-                show(one('pro-old'), pro.discount ? money(pro.yearly) : '');
-                one('pro-year').textContent = money(year);
+                var byYear = pricing.periods.indexOf('yearly') > -1;
+                show(one('pro-old'), pro.discount ? money(byYear ? pro.yearly : pro.monthly) : '');
+                one('pro-year').textContent = money(byYear ? year : month);
+                one('pro-per').textContent = byYear ? words.perYear : words.perMonth;
+                one('pro-alt').hidden = pricing.periods.length < 2;
                 show(one('pro-off'), pro.discount ? fill(words.off, { n: pro.discount.percent }) + ' · ' + fill(words.until, { date: day(pro.discount.until) }) : '');
                 one('pro-month').textContent = fill(words.month, { price: money(month) });
                 show(one('pro-save'), saving > 0 ? fill(words.save, { n: saving }) : '');
+                range.min = pricing.corporate.min_users;
                 range.max = pricing.corporate.max_users;
                 school();
             };

@@ -11,12 +11,15 @@ class Pricing
 {
     public const CURRENCY = 'USD';
     public const PLANS = ['pro', 'corporate'];
+    // The school package's fewest users: what it is until the admin says, and the least they may say.
+    public const MIN_USERS = 5;
+    public const LOWEST_MIN_USERS = 3;
 
     // Used until the admin enters a price.
     public const DEFAULTS = [
         'pro' => ['monthly' => 3.99, 'yearly' => 29],
         // Per user and year. `upto` is a step's last number of users; the last step has none.
-        'corporate' => ['max_users' => 50, 'tiers' => [
+        'corporate' => ['min_users' => self::MIN_USERS, 'max_users' => 50, 'tiers' => [
             ['upto' => 5, 'price' => 25], ['upto' => 15, 'price' => 20], ['upto' => 30, 'price' => 15], ['upto' => null, 'price' => 12],
         ]],
     ];
@@ -31,7 +34,20 @@ class Pricing
     {
         $row = DB::table('plan_prices')->where('plan', $plan)->where('start_date', '<=', $day)->orderByDesc('start_date')->first();
 
-        return ['id' => $row?->id, 'start_date' => $row?->start_date, 'data' => $row ? json_decode($row->data, true) : self::DEFAULTS[$plan]];
+        $data = $row ? self::filled($plan, json_decode($row->data, true)) : self::DEFAULTS[$plan];
+
+        return ['id' => $row?->id, 'start_date' => $row?->start_date, 'data' => $data];
+    }
+
+    // A price saved before there was a fewest number of users gets one that fits it.
+    public static function filled(string $plan, array $data): array
+    {
+        if ($plan === 'corporate') {
+            $data['min_users'] ??= max(self::LOWEST_MIN_USERS, min(self::MIN_USERS, $data['max_users']));
+            $data['max_users'] = max($data['max_users'], $data['min_users']);
+        }
+
+        return $data;
     }
 
     // The largest discount running on that day for the plan; discounts are not added up.
@@ -45,7 +61,7 @@ class Pricing
     public static function shown(?string $day = null): array
     {
         $day ??= self::today();
-        $result = ['currency' => self::CURRENCY];
+        $result = ['currency' => self::CURRENCY, 'periods' => Payments::periods()];
         foreach (self::PLANS as $plan) {
             $discount = self::discount($plan, $day);
             $result[$plan] = self::price($plan, $day)['data'] + ['discount' => $discount ? ['percent' => (int) $discount->percent, 'until' => $discount->end_date] : null];

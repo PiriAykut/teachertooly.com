@@ -4,7 +4,8 @@ import { PiGiftDuotone, PiSquaresFourDuotone, PiShieldCheckDuotone } from "react
 import { useNavigate } from "react-router-dom";
 import { PiArrowRightBold, PiCrownSimpleFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
-import { accountsEnabled, formatPrice, limitsEnabled, openDialog, proPrices, useAccount } from "../account";
+import { accountsEnabled, formatPrice, limitsEnabled, openDialog, useAccount } from "../account";
+import { finalPrice, usePricing } from "../pricing";
 
 const seenKey = "ftt-welcome-seen";
 
@@ -73,6 +74,9 @@ export default function WelcomeDialog({ enabled, replay }) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const { user } = useAccount();
+  // The price the admin set, for the period that is sold.
+  const pricing = usePricing();
+  const byYear = pricing.periods?.includes("yearly") ?? true;
   const [open, setOpen] = useState(firstVisit);
   const dialogRef = useRef(null);
   const startRef = useRef(null);
@@ -153,8 +157,8 @@ export default function WelcomeDialog({ enabled, replay }) {
             <button type="button" className="welcome-plan" data-pro="" onClick={choosePro}>
               <span className="welcome-plan-name"><PiCrownSimpleFill aria-hidden="true" />{t("acct.pro")}</span>
               <span className="welcome-plan-price">
-                {formatPrice(proPrices.yearly, locale)}
-                <small>{t("price.perYear")}</small>
+                {formatPrice(finalPrice(pricing.pro[byYear ? "yearly" : "monthly"], pricing.pro.discount), locale)}
+                <small>{t(byYear ? "price.perYear" : "price.perMonth")}</small>
               </span>
               <span className="welcome-plan-line">{t("welcome.proLine")}</span>
               <span className="welcome-plan-go">

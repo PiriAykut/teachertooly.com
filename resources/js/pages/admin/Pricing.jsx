@@ -12,7 +12,7 @@ import { api } from "./api";
 const words = {
   tr: {
     pro: "Pro paketi", corporate: "Kurumsal paket", discounts: "İndirimler", start: "Başlangıç tarihi", end: "Bitiş tarihi (dahil)",
-    monthly: "Aylık fiyat ($)", yearly: "Yıllık fiyat ($)", maxUsers: "Seçilebilecek en fazla kullanıcı", upto: "Kaç kullanıcıya kadar", andMore: "ve üzeri", unit: "Kişi başı yıllık ($)",
+    monthly: "Aylık fiyat ($)", yearly: "Yıllık fiyat ($)", minUsers: "Seçilebilecek en az kullanıcı (en az 3)", maxUsers: "Seçilebilecek en fazla kullanıcı", upto: "Kaç kullanıcıya kadar", andMore: "ve üzeri", unit: "Kişi başı yıllık ($)",
     addTier: "Kademe ekle", removeTier: "Kademeyi sil", save: "Kaydet", saved: "Kaydedildi", cancel: "Vazgeç", edit: "Düzenle", remove: "Sil",
     priceHint: "Fiyat, başlangıç tarihinden bir sonraki tarihli fiyata kadar geçerlidir. Aynı tarihle kaydetmek o kaydı değiştirir.",
     discountHint: "İndirim yalnızca iki tarih arasında görünür. Aynı güne birden çok indirim denk gelirse en yükseği uygulanır.",
@@ -23,7 +23,7 @@ const words = {
   },
   en: {
     pro: "Pro plan", corporate: "School plan", discounts: "Discounts", start: "Starts on", end: "Last day",
-    monthly: "Monthly price ($)", yearly: "Yearly price ($)", maxUsers: "Most users that can be chosen", upto: "Up to how many users", andMore: "and more", unit: "Per user a year ($)",
+    monthly: "Monthly price ($)", yearly: "Yearly price ($)", minUsers: "Fewest users that can be chosen (3 or more)", maxUsers: "Most users that can be chosen", upto: "Up to how many users", andMore: "and more", unit: "Per user a year ($)",
     addTier: "Add a step", removeTier: "Remove step", save: "Save", saved: "Saved", cancel: "Cancel", edit: "Edit", remove: "Delete",
     priceHint: "A price holds from its start day until the next dated price. Saving with the same day replaces it.",
     discountHint: "A discount shows only between its two days. When several cover a day, the largest applies.",
@@ -64,7 +64,8 @@ function PriceForm({ w, plan, initial, onSave }) {
         </>
       ) : (
         <>
-          <Field label={w("maxUsers")} type="number" min="1" max="1000" value={form.max_users} onChange={(event) => set({ max_users: event.target.value })} />
+          <Field label={w("minUsers")} type="number" min="3" max="1000" value={form.min_users} onChange={(event) => set({ min_users: event.target.value })} />
+          <Field label={w("maxUsers")} type="number" min={form.min_users || 3} max="1000" value={form.max_users} onChange={(event) => set({ max_users: event.target.value })} />
           {form.tiers.map((row, i) => {
             const last = i === form.tiers.length - 1;
             return (
@@ -120,7 +121,7 @@ export default function Pricing() {
   if (!data) return null;
   const day = (value) => new Date(`${value}T12:00:00`).toLocaleDateString(locale, { dateStyle: "medium" });
   const summary = (value) => (value.tiers
-    ? value.tiers.map((tier, i) => `${(value.tiers[i - 1]?.upto ?? 0) + 1}${tier.upto === null ? "+" : `–${tier.upto}`}: ${formatPrice(tier.price, locale)}`).join(" · ") + ` (max ${value.max_users})`
+    ? value.tiers.map((tier, i) => `${(value.tiers[i - 1]?.upto ?? 0) + 1}${tier.upto === null ? "+" : `–${tier.upto}`}: ${formatPrice(tier.price, locale)}`).join(" · ") + ` (min ${value.min_users}, max ${value.max_users})`
     : `${w("monthly")}: ${formatPrice(value.monthly, locale)} · ${w("yearly")}: ${formatPrice(value.yearly, locale)}`);
   const tag = (state) => <span className="adm-tag" data-you={state === "active" ? undefined : ""}>{w(state)}</span>;
   const actions = (onEdit, onRemove) => (

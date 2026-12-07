@@ -65,17 +65,17 @@ trait AdminOrdersTrait
     public function api_payments(): ResultClass
     {
         try {
-            return $this->ok(['methods' => Payments::enabled(), 'bank' => Payments::bank()]);
+            return $this->ok(['methods' => Payments::enabled(), 'periods' => Payments::periods(), 'bank' => Payments::bank()]);
         } catch (\Throwable $th) {
             return $this->error($th, 'AdminClass->api_payments');
         }
     }
 
-    // {methods: [], bank_name?, bank_holder?, bank_iban?, bank_note?}
+    // {methods: [], periods?: [], bank_name?, bank_holder?, bank_iban?, bank_swift?, bank_note?}
     public function api_payments_save(): ResultClass
     {
         try {
-            $rules = ['methods' => ['present', 'array']];
+            $rules = ['methods' => ['present', 'array'], 'periods' => ['sometimes', 'array', 'min:1']];
             foreach (Payments::BANK as $name) {
                 $rules[$name] = ['nullable', 'string', 'max:190'];
             }
@@ -84,6 +84,12 @@ trait AdminOrdersTrait
             }
             $methods = array_intersect(Payments::METHODS, (array) request()->input('methods'));
             Settings::set('pay_methods', implode(',', $methods) ?: 'none');
+            if (request()->has('periods')) {
+                if (!$periods = array_intersect(Payments::PERIODS, (array) request()->input('periods'))) {
+                    return $this->fail('bad_request');
+                }
+                Settings::set('pay_periods', implode(',', $periods));
+            }
             foreach (Payments::BANK as $name) {
                 Settings::set($name, (string) Read::get($name, ''));
             }

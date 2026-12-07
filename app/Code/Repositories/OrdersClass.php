@@ -4,6 +4,7 @@ namespace App\Code\Repositories;
 
 use App\Code\Services\OrderService;
 use App\Code\Services\Payments;
+use App\Code\Services\Pricing;
 use App\Code\Tools\General;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
@@ -17,7 +18,7 @@ class OrdersClass extends Base
     public function api_quote(): ResultClass
     {
         try {
-            if (!$quote = $this->wanted()) {
+            if (!$quote = $this->wanted(true)) {
                 return $this->fail('bad_request');
             }
             $last = Orders::where('user_id', $this->user()->id)->orderByDesc('id')->first();
@@ -25,6 +26,7 @@ class OrdersClass extends Base
             return $this->ok([
                 'quote' => $quote,
                 'methods' => Payments::enabled(),
+                'periods' => $quote['plan'] === 'pro' ? Payments::periods() : ['yearly'],
                 'bank' => Payments::bank(),
                 'billing' => $last?->billing,
             ]);
@@ -120,7 +122,9 @@ class OrdersClass extends Base
         }
     }
 
-    private function wanted(): ?array
+    // For a price, a number of users outside the package's limits is brought inside them
+    // (an old link, a limit changed since); an order with such a number is refused.
+    private function wanted(bool $fit = false): ?array
     {
         $plan = (string) Read::get('plan', '');
         $period = (string) Read::get('period', 'yearly');
@@ -128,7 +132,20 @@ class OrdersClass extends Base
             return null;
         }
 
-        return OrderService::quote($plan, $period, (int) Read::get('seats', 1));
+        // A period that is closed is refused for an order; for a price an open one is taken.
+        if ($plan === 'pro' && !in_array($period, Payments::periods(), true)) {
+            if (!$fit) {
+                return null;
+            }
+            $period = Payments::periods()[0];
+        }
+        $seats = (int) Read::get('seats', 1);
+        if ($fit && $plan === 'corporate') {
+            $limits = Pricing::price($plan, Pricing::today())['data'];
+            $seats = max($limits['min_users'], min($limits['max_users'], $seats));
+        }
+
+        return OrderService::quote($plan, $period, $seats);
     }
 
     private function order(): ?Orders

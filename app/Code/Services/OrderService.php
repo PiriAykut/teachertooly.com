@@ -25,7 +25,7 @@ class OrderService
         $discount = $discount ? ['percent' => (int) $discount->percent, 'until' => $discount->end_date] : null;
         $data = Pricing::price($plan, $day)['data'];
         if ($plan === 'corporate') {
-            if ($seats < 1 || $seats > $data['max_users']) {
+            if ($seats < $data['min_users'] || $seats > $data['max_users']) {
                 return null;
             }
             $usual = (float) $data['tiers'][0]['price'];

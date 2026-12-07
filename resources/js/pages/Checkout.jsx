@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { PiBankDuotone, PiCheckCircleFill, PiCreditCardDuotone } from "react-icons/pi";
-import { SiApplepay, SiGooglepay } from "react-icons/si";
+import { FaApple } from "react-icons/fa";
+import { FcGoogle } from "react-icons/fc";
 import { useI18n } from "../i18n";
 import { accountsEnabled, api, formatPrice, useAccount } from "../account";
 import { checkoutWords } from "./checkoutWords";
+import SearchSelect from "../components/SearchSelect";
 
 // Buying Pro or the school package: choose a way to pay and give the billing address.
 // No card number is asked here: when a payment provider is connected, its own secure page
@@ -36,14 +38,14 @@ function countryNames(locale) {
 }
 
 export function BankDetails({ bank, words }) {
-  const rows = [["bank", bank.bank_name], ["holder", bank.bank_holder], ["iban", bank.bank_iban], ["note", bank.bank_note]].filter(([, value]) => value);
+  const rows = [["bank", bank.bank_name], ["holder", bank.bank_holder], ["iban", bank.bank_iban], ["swift", bank.bank_swift], ["note", bank.bank_note]].filter(([, value]) => value);
   if (!bank.bank_iban) return <p className="pf-muted">{words("noBank")}</p>;
   return (
     <dl className="pay-bank">
       {rows.map(([key, value]) => (
         <div key={key}>
           <dt>{words(key)}</dt>
-          <dd dir={key === "iban" ? "ltr" : "auto"}>{value}</dd>
+          <dd dir={key === "iban" || key === "swift" ? "ltr" : "auto"}>{value}</dd>
         </div>
       ))}
     </dl>
@@ -58,7 +60,7 @@ export default function Checkout() {
   const { user } = useAccount();
   const [params, setParams] = useSearchParams();
   const plan = params.get("plan") === "corporate" ? "corporate" : "pro";
-  const period = params.get("period") === "monthly" && plan === "pro" ? "monthly" : "yearly";
+  const wanted = params.get("period") === "monthly" && plan === "pro" ? "monthly" : "yearly";
   const seats = plan === "corporate" ? Math.max(1, Number(params.get("users")) || 10) : 1;
 
   const [info, setInfo] = useState(null); // { quote, methods, bank }, or false when it failed
@@ -72,7 +74,7 @@ export default function Checkout() {
   useEffect(() => {
     if (!user) return undefined;
     let stale = false;
-    api("/orders/quote", { plan, period, seats }).then((data) => {
+    api("/orders/quote", { plan, period: wanted, seats }).then((data) => {
       if (stale) return;
       setInfo(data);
       setMethod((chosen) => (data.methods.includes(chosen) ? chosen : data.methods[0] ?? ""));
@@ -81,7 +83,7 @@ export default function Checkout() {
       if (data.billing?.tax_number) setTax(true);
     }).catch(() => { if (!stale) setInfo(false); });
     return () => { stale = true; };
-  }, [user?.id, plan, period, seats]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.id, plan, wanted, seats]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!accountsEnabled) return <Navigate to="/board" replace />;
 
@@ -95,7 +97,7 @@ export default function Checkout() {
     const { company, tax_office: office, tax_number: number, ...address } = billing;
     try {
       const data = await api("/orders/create", {
-        plan, period, seats, method, billing: tax ? { ...address, company, tax_office: office, tax_number: number } : address,
+        plan, period: info.quote.period, seats: info.quote.seats, method, billing: tax ? { ...address, company, tax_office: office, tax_number: number } : address,
       });
       setDone(data);
       window.scrollTo(0, 0);
@@ -113,16 +115,15 @@ export default function Checkout() {
     </label>
   );
   const choose = (key, options) => (
-    <label className="auth-field">
-      <span className="field-label">{words(key)}</span>
-      <select className="tool-input w-full" required value={billing[key]} onChange={(event) => setBilling({ ...billing, [key]: event.target.value })}>
-        <option value="">{words("choose")}</option>
-        {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select>
-    </label>
+    // Not a <label> around it: a press in the open list would count as a press on the box.
+    <div className="auth-field">
+      <label className="field-label" htmlFor={`pay-${key}`}>{words(key)}</label>
+      <SearchSelect id={`pay-${key}`} required placeholder={words("choose")} options={options} value={billing[key]}
+        onChange={(value) => setBilling((typed) => ({ ...typed, [key]: value }))} />
+    </div>
   );
-  const way = (id, children, label) => info.methods.includes(id) && (
-    <button type="button" className={id === "apple_pay" || id === "google_pay" ? "pay-express" : "pay-way"} aria-pressed={method === id} aria-label={label}
+  const way = (id, children) => info.methods.includes(id) && (
+    <button type="button" className={id === "apple_pay" || id === "google_pay" ? "pay-express" : "pay-way"} aria-pressed={method === id}
       onClick={() => setMethod(id)}>
       {children}
     </button>
@@ -169,11 +170,14 @@ export default function Checkout() {
           <section className="pf-card pay-summary">
             <h2 className="pf-card-title">{words(plan === "pro" ? "pro" : "corp")}</h2>
             {plan === "pro" ? (
-              <div className="adm-filter" role="group" aria-label={words("pro")}>
-                {["monthly", "yearly"].map((id) => (
-                  <button key={id} type="button" aria-pressed={period === id} onClick={() => setParams({ plan, period: id }, { replace: true })}>{words(id)}</button>
-                ))}
-              </div>
+              // A choice only when the admin has both periods open.
+              info.periods.length > 1 ? (
+                <div className="adm-filter" role="group" aria-label={words("pro")}>
+                  {info.periods.map((id) => (
+                    <button key={id} type="button" aria-pressed={info.quote.period === id} onClick={() => setParams({ plan, period: id }, { replace: true })}>{words(id)}</button>
+                  ))}
+                </div>
+              ) : <p className="pf-muted">{words(info.quote.period)}</p>
             ) : (
               <p className="pf-muted">{words("users", { n: info.quote.seats })} · {money(info.quote.unit_price)} {words("perUser")}</p>
             )}
@@ -192,8 +196,8 @@ export default function Checkout() {
                 <>
                   <p className="field-label">{words("payWith")}</p>
                   <div className="pay-expresses">
-                    {way("apple_pay", <SiApplepay aria-hidden="true" />, "Apple Pay")}
-                    {way("google_pay", <SiGooglepay aria-hidden="true" />, "Google Pay")}
+                    {way("apple_pay", <><FaApple aria-hidden="true" /><span>Apple Pay</span></>)}
+                    {way("google_pay", <><FcGoogle aria-hidden="true" /><span>Google Pay</span></>)}
                   </div>
                   {(info.methods.includes("card") || info.methods.includes("transfer")) && <p className="pay-or"><span>{words("or")}</span></p>}
                 </>
@@ -201,6 +205,12 @@ export default function Checkout() {
               {way("card", <><PiCreditCardDuotone aria-hidden="true" />{words("card")}</>)}
               {way("transfer", <><PiBankDuotone aria-hidden="true" />{words("transfer")}</>)}
               {method === "card" && <p className="tool-hint">{words("cardLater")}</p>}
+              {method === "transfer" && (
+                <>
+                  <BankDetails bank={info.bank} words={words} />
+                  {info.bank.bank_iban && <p className="tool-hint">{words("transferNext")}</p>}
+                </>
+              )}
 
               <h2 className="pf-card-title mt-3">{words("billing")}</h2>
               {field("name", { autoComplete: "name", maxLength: 120 })}

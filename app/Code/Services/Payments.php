@@ -10,7 +10,16 @@ use App\Code\Tools\Settings;
 class Payments
 {
     public const METHODS = ['apple_pay', 'google_pay', 'card', 'transfer'];
-    public const BANK = ['bank_name', 'bank_holder', 'bank_iban', 'bank_note'];
+    public const BANK = ['bank_name', 'bank_holder', 'bank_iban', 'bank_swift', 'bank_note'];
+
+    public const PERIODS = ['monthly', 'yearly'];
+
+    // How long Pro can be bought for. Yearly only until the admin says otherwise. The school
+    // package is always by the year.
+    public static function periods(): array
+    {
+        return array_values(array_intersect(self::PERIODS, explode(',', Settings::get('pay_periods', 'yearly')))) ?: ['yearly'];
+    }
 
     public static function enabled(): array
     {

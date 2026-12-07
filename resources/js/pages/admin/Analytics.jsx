@@ -10,6 +10,7 @@ import words from "./words";
 import Activity from "./Activity";
 import { RangePicker, buckets, fill, useRange } from "./range";
 import { Bars, Card, Columns, Heatmap } from "./charts";
+import SearchSelect from "../../components/SearchSelect";
 
 // The API's times are UTC without a zone mark.
 const utc = (text) => new Date(`${text.replace(" ", "T")}Z`);
@@ -264,14 +265,8 @@ export default function Analytics({ tab }) {
         <div className="adm-filter" role="group">
           {[["all", "everyone"], ["guest", "guest"], ["user", "member"]].map(([value, key]) => <button key={value} type="button" aria-pressed={audience === value} onClick={() => setAudience(value)}>{w(key)}</button>)}
         </div>
-        <select className="tool-input" aria-label={w("countries")} value={country} onChange={(event) => setCountry(event.target.value)}>
-          <option value="">{w("allCountries")}</option>
-          {options.countries.map((code) => <option key={code} value={code}>{region(code)}</option>)}
-        </select>
-        <select className="tool-input" aria-label={w("tools")} value={tool} onChange={(event) => setTool(event.target.value)}>
-          <option value="">{w("allTools")}</option>
-          {options.tools.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-        </select>
+        <SearchSelect aria-label={w("countries")} value={country} onChange={setCountry} options={[["", w("allCountries")], ...options.countries.map((code) => [code, region(code)])]} />
+        <SearchSelect aria-label={w("tools")} value={tool} onChange={setTool} options={[["", w("allTools")], ...options.tools]} />
         <button type="button" className="secondary-button adm-icon" title={w("refresh")} aria-label={w("refresh")} onClick={() => setStamp((n) => n + 1)}><PiArrowClockwiseBold aria-hidden="true" /></button>
       </div>
 

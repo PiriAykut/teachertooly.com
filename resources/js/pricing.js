@@ -7,6 +7,7 @@ import { api, proPrices } from "./account";
 // Shown until the server answers, or when it cannot be reached.
 const fallback = {
   currency: proPrices.currency,
+  periods: ["yearly"],
   pro: { monthly: proPrices.monthly, yearly: proPrices.yearly, discount: null },
   corporate: null,
 };

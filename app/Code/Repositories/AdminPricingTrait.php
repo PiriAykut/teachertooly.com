@@ -31,7 +31,7 @@ trait AdminPricingTrait
             'id' => $row->id,
             'plan' => $row->plan,
             'start_date' => $row->start_date,
-            'data' => json_decode($row->data, true),
+            'data' => Pricing::filled($row->plan, json_decode($row->data, true)),
             'state' => $row->id === $current[$row->plan]['id'] ? 'active' : ($row->start_date > $today ? 'upcoming' : 'past'),
         ]);
         $discounts = DB::table('discounts')->orderByDesc('start_date')->orderByDesc('id')->get()->map(fn (object $row) => [
@@ -47,7 +47,7 @@ trait AdminPricingTrait
         return $this->ok(['today' => $today, 'current' => $current, 'prices' => $prices, 'discounts' => $discounts]);
     }
 
-    // {plan, start_date, monthly, yearly} or {plan, start_date, max_users, tiers: [{upto, price}]}.
+    // {plan, start_date, monthly, yearly} or {plan, start_date, min_users, max_users, tiers: [{upto, price}]}.
     // A price already starting that day is replaced.
     public function api_price_save(): ResultClass
     {
@@ -57,7 +57,8 @@ trait AdminPricingTrait
             $rules = ['start_date' => ['required', 'date_format:Y-m-d']] + match ($plan) {
                 'pro' => ['monthly' => $money, 'yearly' => $money],
                 'corporate' => [
-                    'max_users' => ['required', 'integer', 'min:1', 'max:1000'],
+                    'min_users' => ['required', 'integer', 'min:' . Pricing::LOWEST_MIN_USERS, 'max:1000'],
+                    'max_users' => ['required', 'integer', 'gte:min_users', 'max:1000'],
                     'tiers' => ['required', 'array', 'min:1', 'max:20'],
                     'tiers.*.upto' => ['nullable', 'integer', 'min:1', 'max:1000'],
                     'tiers.*.price' => $money,
@@ -84,7 +85,7 @@ trait AdminPricingTrait
                     $last = $upto ?? $last;
                     $tiers[] = ['upto' => $upto, 'price' => round((float) $tier['price'], 2)];
                 }
-                $data = ['max_users' => (int) $input['max_users'], 'tiers' => $tiers];
+                $data = ['min_users' => (int) $input['min_users'], 'max_users' => (int) $input['max_users'], 'tiers' => $tiers];
             }
             DB::table('plan_prices')->updateOrInsert(
                 ['plan' => $plan, 'start_date' => $input['start_date']],
