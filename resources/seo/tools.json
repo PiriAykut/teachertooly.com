@@ -56,7 +56,7 @@
         "id": "attendance",
         "slug": "attendance",
         "name": "Attendance",
-        "description": "Tap to mark who is present, absent or late; every day is kept, with a report and CSV.",
+        "description": "Tap to mark who is present, absent or late; every day is kept, with a report and Excel.",
         "window": true
       },
       {

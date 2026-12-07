@@ -544,6 +544,59 @@ class PairClass extends Base
         return $found ? Storage::disk('local')->response($found, null, ['Content-Type' => 'application/pdf']) : $result;
     }
 
+    // Whose account an attendance taken on this device belongs to. A board connected by a
+    // teacher: that teacher's. A signed-in device: its own. A board whose code a signed-in
+    // teacher entered (the phone app): the first such teacher's.
+    private function keeper(PairDevices $device): ?Users
+    {
+        if ($device->via === 'managed') {
+            $id = $device->manager_id;
+        } else {
+            $id = $this->account()?->id ?? (!$device->is_owner ? null : $device->room->devices()
+                ->where('status', 1)->where('is_owner', false)->where('via', '!=', 'managed')
+                ->whereNotNull('user_id')->orderBy('id')->value('user_id'));
+        }
+        $user = $id ? Users::find($id) : null;
+
+        return $user && (int) $user->status === 1 ? $user : null;
+    }
+
+    // {action: list|save|delete, ...as /api/attendance}: a paired board needs no sign-in of
+    // its own. `list` gives one class only (the one asked for, else the teacher's active one)
+    // and says whose account it is.
+    public function api_attendance(): ResultClass
+    {
+        return $this->run_device(function (array $credentials) {
+            $device = $this->member($credentials);
+            $keeper = $device ? $this->keeper($device) : null;
+            $action = (string) Read::get('action', '');
+            if ($action === 'list') {
+                if (!$keeper) {
+                    return $this->ok(['account' => null, 'class' => null, 'days' => []]);
+                }
+                $classes = $keeper->classrooms()->get();
+                $asked = (string) Read::get('class_id', '');
+                $class = $asked !== '' ? $classes->firstWhere('uid', $asked) : $classes->firstWhere('is_active', true);
+
+                return $this->ok([
+                    'account' => $keeper->name ?: $keeper->email,
+                    'class' => $class ? ['id' => $class->uid, 'name' => $class->name] : null,
+                    'days' => (new AttendanceClass($keeper))->days($class?->uid ?? ($asked ?: 'board')),
+                ]);
+            }
+            if (!$keeper) {
+                return $this->fail('login_required');
+            }
+            $attendance = new AttendanceClass($keeper);
+
+            return match ($action) {
+                'save' => $attendance->api_save(),
+                'delete' => $attendance->api_delete(),
+                default => $this->fail('bad_request'),
+            };
+        }, 'PairClass->api_attendance');
+    }
+
     // {since, changes?: [{key, value: string|null}]}: sends this device's changes and
     // answers with what the others changed after `since`.
     public function api_sync(): ResultClass

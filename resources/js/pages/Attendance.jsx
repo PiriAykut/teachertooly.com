@@ -1,26 +1,30 @@
-import { useEffect, useMemo, useState } from "react";
-import { PiArrowLeftBold, PiCaretLeftBold, PiCaretRightBold, PiChartBarBold, PiCheckBold, PiDownloadSimpleBold, PiEraserBold, PiPencilSimpleBold } from "react-icons/pi";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
+import { PiArrowLeftBold, PiCaretLeftBold, PiCaretRightBold, PiChartBarBold, PiCheckBold, PiCheckCircleFill, PiEraserBold, PiFileXlsDuotone, PiFlagCheckeredBold, PiPencilSimpleBold, PiUserCircleDuotone } from "react-icons/pi";
 import { useI18n } from "../i18n";
+import { useAccount } from "../account";
 import ClassListBar from "../components/ClassListBar";
+import ConfirmDialog from "../components/ConfirmDialog";
+import AttendanceReport from "../components/AttendanceReport";
 import useClassList, { parseNames, useRoster } from "../hooks/useClassList";
+import { dayKey, dotted, downloadAttendance, fromKey, markKey, marks, namesOf, percent, removeFromAccount, saveToAccount, summary, useAttendanceHistory, useAttendanceSource } from "../utils/attendance";
 import { loadSaved, save } from "../utils/words";
-import { useShare } from "../pair";
+import { usePair, useShare } from "../pair";
 
-// Yoklama: the class list as cards. A tap marks a pupil present, then absent, then late,
-// then unmarked again. Each day is kept per class, and the report adds the days up.
+// Yoklama: each pupil is marked present, absent or late; Finish closes the day (whoever is
+// left unmarked was there). Days are kept per class on the device and with a teacher's
+// account, where the profile page reports on them too: the account signed in here, or the
+// one that connected this board.
 
 const storageKey = "ftt-attendance";
-const marks = ["p", "a", "l"];
-const markKey = { p: "at.present", a: "at.absent", l: "at.late" };
-
-const dayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-const fromKey = (key) => {
-  const [y, m, d] = key.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
 
 export default function Attendance() {
-  const { locale, t } = useI18n();
+  const { locale, lang, t } = useI18n();
+  const { user } = useAccount();
+  const { room } = usePair();
+  const source = useAttendanceSource();
   const [list, setList] = useClassList();
   useShare("tool:list", { list }, { list: setList });
   const roster = useRoster();
@@ -28,29 +32,79 @@ export default function Attendance() {
   const [editing, setEditing] = useState(() => !names.length);
   const [report, setReport] = useState(false);
   const [records, setRecords] = useState(() => loadSaved(storageKey).records ?? {});
+  // "classId|date" → "open" (being changed here) or "done" (finished)
+  const [states, setStates] = useState(() => loadSaved(storageKey).states ?? {});
   const [date, setDate] = useState(() => dayKey(new Date()));
-  useShare("tool:attendance", { editing, report, records, date }, { editing: setEditing, report: setReport, records: setRecords, date: setDate });
+  const [clearing, setClearing] = useState(false);
+  // The class being taken, shared with paired devices: a board without a sign-in learns it
+  // from the teacher's device.
+  const [klass, setKlass] = useState(() => loadSaved(storageKey).klass);
+  useShare("tool:attendance", { editing, report, records, states, date, klass }, { editing: setEditing, report: setReport, records: setRecords, states: setStates, date: setDate, klass: setKlass });
 
-  useEffect(() => save(storageKey, { records }), [records]);
+  useEffect(() => save(storageKey, { records, states, klass }), [records, states, klass]);
 
-  const classId = roster.active?.id ?? "board";
-  const classRecords = records[classId] ?? {};
-  const day = classRecords[date] ?? {};
+  // A signed-in teacher's own active class, unless someone else's connected this board.
+  const mine = roster.active && !room?.manager ? roster.active : null;
+  const mineName = mine ? mine.name || t("classes.default", { n: roster.classes.indexOf(mine) + 1 }) : "";
+  useEffect(() => {
+    if (mine) setKlass({ id: mine.id, name: mineName });
+  }, [mine?.id, mineName]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setDay = (next) => setRecords((all) => {
-    const mine = { ...(all[classId] ?? {}) };
-    if (Object.keys(next).length) mine[date] = next;
-    else delete mine[date];
-    return { ...all, [classId]: mine };
-  });
-  const cycle = (name) => {
-    const at = marks.indexOf(day[name]);
+  const known = mine ? { id: mine.id, name: mineName } : room ? klass : null;
+  // Asked again when another device says this day was finished.
+  const history = useAttendanceHistory(source, known?.id ?? "", states[`${known?.id ?? "board"}|${date}`] === "done" ? date : "");
+  const current = known ?? history.klass;
+  const classId = current?.id ?? "board";
+  const className = current?.name ?? "";
+  // This class's days: what is on the device, and what the account has unless the day is
+  // being changed here.
+  const days = useMemo(() => {
+    const all = { ...(records[classId] ?? {}) };
+    for (const [key, item] of history.days) {
+      if (item.class_id === classId && states[key] !== "open") all[item.date] = Object.fromEntries(item.marks.map((entry) => [entry.name, entry.mark]));
+    }
+    return all;
+  }, [records, states, history, classId]);
+  const day = days[date] ?? {};
+  const id = `${classId}|${date}`;
+  const marked = names.filter((name) => day[name]).length;
+  const inAccount = history.days.has(id);
+  const done = marked > 0 && states[id] !== "open" && (history.linked ? inAccount : states[id] === "done");
+  // Reports count finished days, not one still being marked.
+  const finished = Object.fromEntries(Object.entries(days).filter(([key]) => states[`${classId}|${key}`] !== "open"));
+
+  const setDay = (next, state = "open") => {
+    setRecords((all) => {
+      const mine = { ...(all[classId] ?? {}) };
+      if (Object.keys(next).length) mine[date] = next;
+      else delete mine[date];
+      return { ...all, [classId]: mine };
+    });
+    setStates((all) => ({ ...all, [id]: state }));
+  };
+  const choose = (name, mark) => {
     const next = { ...day };
-    if (at === marks.length - 1) delete next[name];
-    else next[name] = marks[at + 1];
+    if (next[name] === mark) delete next[name];
+    else next[name] = mark;
     setDay(next);
   };
   const allPresent = () => setDay(Object.fromEntries(names.map((name) => [name, day[name] ?? "p"])));
+  const savedWords = (kept) => {
+    if (!kept) return t("at.savedDevice");
+    return history.account ? t("at.savedTo", { account: history.account }) : t("at.savedAccount");
+  };
+  const finish = () => {
+    const full = Object.fromEntries(names.map((name) => [name, day[name] ?? "p"]));
+    setDay(full, "done");
+    if (history.linked) saveToAccount(source, { class_id: classId, class_name: className.slice(0, 60), date, marks: names.map((name) => ({ name: name.slice(0, 120), mark: full[name] })) });
+    toast.success(savedWords(history.linked));
+  };
+  const clear = () => {
+    if (inAccount) removeFromAccount(source, classId, date);
+    setDay({});
+    setClearing(false);
+  };
+  const keep = useCallback(() => setClearing(false), []);
   const shift = (by) => {
     const next = fromKey(date);
     next.setDate(next.getDate() + by);
@@ -77,75 +131,28 @@ export default function Attendance() {
     );
   }
 
-  const dates = Object.keys(classRecords).sort();
-  const count = (mark) => names.filter((name) => day[name] === mark).length;
-  const className = roster.active ? roster.active.name || t("classes.default", { n: roster.classes.indexOf(roster.active) + 1 }) : "";
-
   if (report) {
-    const rows = names.map((name) => {
-      const totals = { p: 0, a: 0, l: 0 };
-      for (const key of dates) {
-        const mark = classRecords[key][name];
-        if (mark) totals[mark] += 1;
-      }
-      const marked = totals.p + totals.a + totals.l;
-      return { name, ...totals, rate: marked ? Math.round(((totals.p + totals.l) / marked) * 100) : null };
-    });
-    const download = () => {
-      const quote = (value) => `"${String(value).replaceAll('"', '""')}"`;
-      const head = [t("at.student"), ...dates, t("at.present"), t("at.absent"), t("at.late")];
-      const lines = rows.map((row) => [row.name, ...dates.map((key) => (classRecords[key][row.name] ? t(markKey[classRecords[key][row.name]]) : "")), row.p, row.a, row.l]);
-      const csv = "﻿" + [head, ...lines].map((line) => line.map(quote).join(",")).join("\r\n");
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      link.download = `${t("tool.attendance")}${className ? ` - ${className}` : ""}.csv`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    };
     return (
       <div className="tool-stack">
-        <p className="tool-hint">{className && <b>{className} · </b>}{t("at.days", { n: dates.length })}</p>
-        {dates.length ? (
-          <div className="tt-scroll">
-            <table className="at-report">
-              <thead>
-                <tr>
-                  <th scope="col">{t("at.student")}</th>
-                  <th scope="col" data-mark="p">{t("at.present")}</th>
-                  <th scope="col" data-mark="a">{t("at.absent")}</th>
-                  <th scope="col" data-mark="l">{t("at.late")}</th>
-                  <th scope="col">{t("at.rate")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.name}>
-                    <th scope="row">{row.name}</th>
-                    <td>{row.p}</td>
-                    <td data-high={row.a >= 3 || undefined}>{row.a}</td>
-                    <td>{row.l}</td>
-                    <td>{row.rate === null ? "—" : new Intl.NumberFormat(locale, { style: "percent" }).format(row.rate / 100)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : <p className="at-empty">{t("at.noRecords")}</p>}
+        {className && <p className="tool-hint"><b>{className}</b></p>}
+        <AttendanceReport days={finished} names={namesOf(finished, names)} className={className} />
         <div className="tool-actions">
           <button type="button" className="secondary-button" onClick={() => setReport(false)}>
             <PiArrowLeftBold className="rtl-flip" aria-hidden="true" />
             {t("at.back")}
-          </button>
-          <button type="button" className="primary-button" disabled={!dates.length} onClick={download}>
-            <PiDownloadSimpleBold aria-hidden="true" />
-            {t("at.download")}
           </button>
         </div>
       </div>
     );
   }
 
+  const count = (mark) => names.filter((name) => day[name] === mark).length;
+  const past = summary(finished, names);
+  const absentees = past.students.filter((student) => student.a).sort((a, b) => b.a - a.a).slice(0, 3);
   const isToday = date === dayKey(new Date());
+  const downloadDay = () => downloadAttendance({ days: { [date]: day }, names: namesOf({ [date]: day }, names), className, label: dotted(date), lang, locale, t })
+    .catch(() => toast.error(t("acct.error")));
+
   return (
     <div className="tool-stack">
       <div className="at-head">
@@ -164,43 +171,84 @@ export default function Attendance() {
         )}
       </div>
 
+      {past.dates.length > 0 && (
+        <button type="button" className="at-glance" onClick={() => setReport(true)}>
+          <PiChartBarBold aria-hidden="true" />
+          <span>
+            {t("at.days", { n: past.dates.length })} · {t("at.average")} <b>{percent(past.rate, locale)}</b>
+            {absentees.length > 0 && <small>{t("at.mostAbsent")}: {absentees.map((student) => `${student.name} (${student.a})`).join(", ")}</small>}
+          </span>
+        </button>
+      )}
+
       <ul className="at-counts" aria-live="polite">
         <li data-mark="p">{t("at.present")} <b>{count("p")}</b></li>
         <li data-mark="a">{t("at.absent")} <b>{count("a")}</b></li>
         <li data-mark="l">{t("at.late")} <b>{count("l")}</b></li>
-        <li>{t("at.unmarked")} <b>{names.length - count("p") - count("a") - count("l")}</b></li>
+        <li>{t("at.unmarked")} <b>{names.length - marked}</b></li>
       </ul>
 
       <ul className="at-grid">
         {names.map((name) => (
-          <li key={name}>
-            <button type="button" className="at-card" data-mark={day[name]} onClick={() => cycle(name)}
-              aria-label={`${name}: ${day[name] ? t(markKey[day[name]]) : t("at.unmarked")}`}>
-              <b>{name}</b>
-              <small>{day[name] ? t(markKey[day[name]]) : "—"}</small>
-            </button>
+          <li key={name} className="at-card" data-mark={day[name]}>
+            <b title={name}>{name}</b>
+            <span className="at-choose" role="group" aria-label={name}>
+              {marks.map((mark) => (
+                <button key={mark} type="button" data-choice={mark} aria-pressed={day[name] === mark} onClick={() => choose(name, mark)}>
+                  {t(markKey[mark])}
+                </button>
+              ))}
+            </span>
           </li>
         ))}
       </ul>
-      <p className="tool-hint">{t("at.tapHint")}</p>
+
+      {done ? (
+        <p className="at-saved" role="status">
+          <PiCheckCircleFill aria-hidden="true" />
+          {history.waiting.has(id) ? t("at.waiting") : savedWords(history.linked)}
+        </p>
+      ) : (
+        <>
+          <button type="button" className="primary-button at-finish" onClick={finish}>
+            <PiFlagCheckeredBold aria-hidden="true" />
+            {t("at.finish")}
+          </button>
+          <p className="tool-hint">{t("at.finishHint")}</p>
+        </>
+      )}
+      {!user && !history.linked && roster.enabled && (
+        <Link to="/login" className="roster-bar roster-link">
+          <PiUserCircleDuotone aria-hidden="true" />
+          {t("at.signIn")}
+        </Link>
+      )}
 
       <div className="tool-actions">
-        <button type="button" className="primary-button" onClick={allPresent}>
+        <button type="button" className="secondary-button" disabled={marked === names.length} onClick={allPresent}>
           <PiCheckBold aria-hidden="true" />
           {t("at.allPresent")}
         </button>
-        <button type="button" className="secondary-button" disabled={!Object.keys(day).length} onClick={() => setDay({})}>
-          <PiEraserBold aria-hidden="true" />
-          {t("at.clear")}
+        <button type="button" className="secondary-button" disabled={!marked} onClick={downloadDay}>
+          <PiFileXlsDuotone aria-hidden="true" />
+          {t("at.excel")}
         </button>
         <button type="button" className="secondary-button" onClick={() => setReport(true)}>
           <PiChartBarBold aria-hidden="true" />
           {t("at.report")}
         </button>
+        <button type="button" className="secondary-button px-3" aria-label={t("at.clear")} title={t("at.clear")} disabled={!marked}
+          onClick={() => (inAccount ? setClearing(true) : setDay({}))}>
+          <PiEraserBold aria-hidden="true" />
+        </button>
         <button type="button" className="secondary-button px-3" aria-label={t("list.edit")} title={t("list.edit")} onClick={() => setEditing(true)}>
           <PiPencilSimpleBold aria-hidden="true" />
         </button>
       </div>
+      {clearing && createPortal(
+        <ConfirmDialog open title={t("at.clear")} message={t("at.clearSaved")} confirmLabel={t("at.clear")} cancelLabel={t("settings.cancel")} onCancel={keep} onConfirm={clear} />,
+        document.fullscreenElement ?? document.body,
+      )}
     </div>
   );
 }

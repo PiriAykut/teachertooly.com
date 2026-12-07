@@ -6964,27 +6964,75 @@
 .at-counts [data-mark="p"], .at-report th[data-mark="p"] { background: #dcfce7; color: #166534; }
 .at-counts [data-mark="a"], .at-report th[data-mark="a"] { background: #fee2e2; color: #991b1b; }
 .at-counts [data-mark="l"], .at-report th[data-mark="l"] { background: #fef3c7; color: #92400e; }
-.at-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.45rem; }
+.at-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.45rem; }
 .at-card {
   display: grid;
-  width: 100%;
-  gap: 0.1rem;
+  gap: 0.35rem;
+  min-width: 0;
   border-radius: 0.9rem;
-  background: #fff;
-  padding: 0.55rem 0.7rem;
-  text-align: start;
+  background: #f8fafc;
+  padding: 0.5rem;
+  text-align: center;
   box-shadow: inset 0 0 0 1px #e2e8f0;
-  transition: background-color 150ms, box-shadow 150ms, transform 120ms;
 }
-.at-card:active { transform: scale(0.97); }
 .at-card b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; color: #1e293b; }
-.at-card small { font-size: 0.78rem; font-weight: 700; color: #94a3b8; }
 .at-card[data-mark="p"] { background: #dcfce7; box-shadow: inset 0 0 0 2px #22c55e; }
-.at-card[data-mark="p"] small { color: #15803d; }
 .at-card[data-mark="a"] { background: #fee2e2; box-shadow: inset 0 0 0 2px #ef4444; }
-.at-card[data-mark="a"] small { color: #b91c1c; }
 .at-card[data-mark="l"] { background: #fef3c7; box-shadow: inset 0 0 0 2px #f59e0b; }
-.at-card[data-mark="l"] small { color: #b45309; }
+.at-choose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.2rem; }
+.at-choose button {
+  overflow: hidden;
+  min-height: 2.1rem;
+  border-radius: 0.55rem;
+  background: #fff;
+  padding: 0 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  box-shadow: inset 0 0 0 1px #cbd5e1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.at-choose button[aria-pressed="true"] { color: #fff; box-shadow: none; }
+.at-choose button[data-choice="p"][aria-pressed="true"] { background: #15803d; }
+.at-choose button[data-choice="a"][aria-pressed="true"] { background: #dc2626; }
+.at-choose button[data-choice="l"][aria-pressed="true"] { background: #b45309; }
+.at-finish { width: 100%; }
+.at-saved { display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-weight: 700; color: #15803d; }
+.at-glance {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 0.9rem;
+  background: #eff6ff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  color: #1e3a8a;
+  text-align: start;
+}
+.at-glance > svg { flex: none; font-size: 1.3rem; }
+.at-glance small { display: block; font-size: 0.8rem; color: #b91c1c; }
+.at-past { display: grid; gap: 0.75rem; min-width: 0; }
+.at-filter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+.at-title { font-weight: 800; color: #1e293b; }
+.at-days { display: grid; gap: 0.3rem; max-height: 18rem; overflow-y: auto; }
+.at-days li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  border-radius: 0.7rem;
+  background: #f8fafc;
+  padding: 0.4rem 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.at-days small { grid-column: 1 / 4; grid-row: 2; color: #64748b; }
+.at-bar { height: 0.5rem; overflow: hidden; border-radius: 999px; background: #fee2e2; }
+.at-bar i { display: block; height: 100%; background: #22c55e; }
+.at-rate { min-width: 3rem; text-align: end; font-weight: 700; }
+.at-get { grid-column: 4; grid-row: 1 / 3; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 0.6rem; background: #fff; box-shadow: inset 0 0 0 1px #cbd5e1; }
+.pf-attendance { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.pf-attendance > select { justify-self: start; }
 .at-report { width: 100%; border-collapse: separate; border-spacing: 0 0.25rem; font-size: 0.92rem; }
 .at-report th, .at-report td { padding: 0.35rem 0.6rem; text-align: center; font-variant-numeric: tabular-nums; }
 .at-report thead th { border-radius: 0.5rem; background: #f1f5f9; font-size: 0.8rem; color: #475569; }

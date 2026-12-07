@@ -345,6 +345,8 @@ const call = async (action, body = {}) => {
   return data.room;
 };
 export const refreshPair = () => call("info", { title: deviceTitle() });
+// A call made as this device that changes nothing about the pairing itself.
+export const pairRequest = (action, body = {}) => api(`/pair/${action}`, { ...device(), ...body });
 export const createPair = (title) => call("create", { title });
 export const joinPair = (code, title) => call("join", { code, title, manage: true });
 export const setActive = (id, active) => call("active", { id, active });

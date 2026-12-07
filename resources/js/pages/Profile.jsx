@@ -13,6 +13,7 @@ import GoPro from "../components/GoPro";
 import ProPrice from "../components/ProPrice";
 import CorporatePlan from "../components/CorporatePlan";
 import MyOrders from "../components/MyOrders";
+import AttendanceReports from "../components/AttendanceReports";
 import Modal from "../components/Modal";
 import { useI18n } from "../i18n";
 import {
@@ -241,6 +242,7 @@ export default function Profile() {
         </section>
       </div>
 
+      <AttendanceReports />
       <MyOrders />
       <CorporatePlan />
 

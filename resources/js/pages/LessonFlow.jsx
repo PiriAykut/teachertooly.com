@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PiArrowCounterClockwiseBold, PiCheckBold, PiFlagCheckeredBold, PiPauseFill, PiPencilSimpleBold, PiPlayFill } from "react-icons/pi";
+import { PiArrowCounterClockwiseBold, PiArrowRightBold, PiCheckBold, PiFlagCheckeredBold, PiPauseFill, PiPencilSimpleBold, PiPlayFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { loadSaved, save } from "../utils/words";
 import { playEffect } from "../utils/sounds";
@@ -153,17 +153,25 @@ export default function LessonFlow() {
             <PiFlagCheckeredBold aria-hidden="true" />
             {t("lf.finish")}
           </button>
-        ) : timed && (endsAt ? (
-          <button type="button" className="secondary-button" onClick={pause}>
-            <PiPauseFill aria-hidden="true" />
-            {t("lf.pause")}
-          </button>
         ) : (
-          <button type="button" className="secondary-button" disabled={over} onClick={start}>
-            <PiPlayFill aria-hidden="true" />
-            {t("lf.timer")}
-          </button>
-        ))}
+          <>
+            <button type="button" className="primary-button" onClick={() => toggle(current)}>
+              <PiArrowRightBold className="rtl-flip" aria-hidden="true" />
+              {t("lf.next")}
+            </button>
+            {timed && (endsAt ? (
+              <button type="button" className="secondary-button" onClick={pause}>
+                <PiPauseFill aria-hidden="true" />
+                {t("lf.pause")}
+              </button>
+            ) : (
+              <button type="button" className="secondary-button" disabled={over} onClick={start}>
+                <PiPlayFill aria-hidden="true" />
+                {t("lf.timer")}
+              </button>
+            ))}
+          </>
+        )}
         <button type="button" className="secondary-button px-3" aria-label={t("list.edit")} title={t("list.edit")} onClick={() => setEditing(true)}>
           <PiPencilSimpleBold aria-hidden="true" />
         </button>

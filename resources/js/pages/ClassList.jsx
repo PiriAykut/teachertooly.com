@@ -10,7 +10,7 @@ import GoPro from "../components/GoPro";
 import { useI18n } from "../i18n";
 import { accountsEnabled, limitsEnabled, useAccount, usePlan } from "../account";
 import { parseNames, useRoster } from "../hooks/useClassList";
-import { classTemplate, readClassFile } from "../utils/classFile";
+import { classTemplate, downloadXlsx, readClassFile } from "../utils/classFile";
 
 // The signed-in teacher's classes: on one side the classes, on the other the chosen
 // class's name and students. The class marked "on the board" is the one the tools
@@ -109,11 +109,7 @@ export default function ClassList() {
   };
   const downloadTemplate = async () => {
     const { name: fileName, bytes } = await classTemplate(lang);
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-    link.download = fileName;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    downloadXlsx(fileName, bytes);
   };
   const add = () => setChosen(roster.add(t("classes.default", { n: roster.classes.length + 1 })));
   const save = () => {

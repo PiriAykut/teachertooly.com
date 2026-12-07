@@ -159,27 +159,55 @@ export async function readClassFile(file) {
   }
 }
 
-const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// The empty template: the two titles in bold and nothing else, so no sample student can end
-// up in a class by mistake. Gives back { name, bytes }.
-export async function classTemplate(lang) {
+// "A", "B", … "Z", "AA" for the column at this place (from 0).
+const columnName = (index) => (index < 26 ? "" : columnName(Math.floor(index / 26) - 1)) + String.fromCharCode(65 + (index % 26));
+
+// A one-sheet .xlsx file. `rows[0]` is the title row (bold, stays while scrolling, as do the
+// first `fixed` columns); numbers stay numbers. `widths` are the column widths.
+export async function xlsxBytes(rows, widths, fixed = 0) {
   const { zipSync, strToU8 } = await import("fflate");
-  const [number, full, file] = TEMPLATE[lang] ?? TEMPLATE.en;
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
   const rels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   const type = "application/vnd.openxmlformats-officedocument.spreadsheetml";
   const links = (items) => `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items
     .map(([kind, target], i) => `<Relationship Id="rId${i + 1}" Type="${rels}/${kind}" Target="${target}"/>`).join("")}</Relationships>`;
-  const cell = (ref, text) => `<c r="${ref}" t="inlineStr" s="1"><is><t>${escape(text)}</t></is></c>`;
+  const cell = (value, column, row) => {
+    const ref = `${columnName(column)}${row + 1}`;
+    const style = row === 0 ? ' s="1"' : "";
+    if (typeof value === "number") return `<c r="${ref}"${style}><v>${value}</v></c>`;
+    return value === "" || value == null ? "" : `<c r="${ref}" t="inlineStr"${style}><is><t>${escape(value)}</t></is></c>`;
+  };
+  const pane = fixed ? ` xSplit="${fixed}" ySplit="1" topLeftCell="${columnName(fixed)}2" activePane="bottomRight"` : ' ySplit="1" topLeftCell="A2" activePane="bottomLeft"';
+  const cols = widths.map((width, i) => `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`).join("");
+  const data = rows.map((row, r) => `<row r="${r + 1}">${row.map((value, c) => cell(value, c, r)).join("")}</row>`).join("");
   const files = {
     "[Content_Types].xml": `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${type}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/></Types>`,
     "_rels/.rels": links([["officeDocument", "xl/workbook.xml"]]),
     "xl/workbook.xml": `${head}<workbook xmlns="${main}" xmlns:r="${rels}"><sheets><sheet name="TeacherTooly" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     "xl/_rels/workbook.xml.rels": links([["worksheet", "worksheets/sheet1.xml"], ["styles", "styles.xml"]]),
     "xl/styles.xml": `${head}<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-    "xl/worksheets/sheet1.xml": `${head}<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="40" customWidth="1"/></cols><sheetData><row r="1">${cell("A1", number)}${cell("B1", full)}</row></sheetData></worksheet>`,
+    "xl/worksheets/sheet1.xml": `${head}<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane${pane} state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${data}</sheetData></worksheet>`,
   };
-  return { name: `${file}.xlsx`, bytes: zipSync(Object.fromEntries(Object.entries(files).map(([path, text]) => [path, strToU8(text)]))) };
+  return zipSync(Object.fromEntries(Object.entries(files).map(([path, text]) => [path, strToU8(text)])));
+}
+
+export function downloadXlsx(name, bytes) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// The "school number" and "full name" titles in the page's language.
+export const studentTitles = (lang) => (TEMPLATE[lang] ?? TEMPLATE.en).slice(0, 2);
+
+// The empty template: the two titles in bold and nothing else, so no sample student can end
+// up in a class by mistake. Gives back { name, bytes }.
+export async function classTemplate(lang) {
+  const [number, full, file] = TEMPLATE[lang] ?? TEMPLATE.en;
+  return { name: `${file}.xlsx`, bytes: await xlsxBytes([[number, full]], [18, 40]) };
 }
