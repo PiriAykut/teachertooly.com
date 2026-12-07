@@ -26,6 +26,7 @@ return [
         'privacy' => ['title' => 'Privacy', 'description' => 'What TeacherTooly stores, where it is stored and why.', 'index' => true],
         'licenses' => ['title' => 'Licences', 'description' => 'The open source software and artwork TeacherTooly uses.', 'index' => true],
         'pair' => ['title' => 'Pair devices', 'index' => false],
+        'checkout' => ['title' => 'Payment', 'index' => false],
         'class' => ['title' => 'My classes', 'index' => false],
         'login' => ['title' => 'Sign in', 'index' => false],
         'register' => ['title' => 'Create an account', 'index' => false],

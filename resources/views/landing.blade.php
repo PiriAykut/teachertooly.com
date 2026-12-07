@@ -99,46 +99,81 @@
 
         <section id="features" aria-labelledby="about-highlights" class="scroll-mt-24">
             <div class="ab-heading lp-center"><h2 id="about-highlights">{{ $t('about.highlightsTitle') }}</h2></div>
-            <ul class="lp-features">
+            <ul class="lp-why">
                 @foreach ($data['highlights'] as $item)
-                <li class="lp-feature">
-                    <span class="lp-feature-icon" aria-hidden="true">{!! $item['icon'] !!}</span>
-                    <span>{{ $t("about.hl.{$item['id']}", ['n' => $languages]) }}</span>
+                <li style="--hue: {{ [145, 217, 190, 28, 265, 345][$loop->index % 6] }}">
+                    <span class="lp-why-icon" aria-hidden="true">{!! $item['icon'] !!}</span>
+                    <h3>{{ $t("about.hl.{$item['id']}", ['n' => $languages]) }}</h3>
+                    <p>{{ $t("about.hl.{$item['id']}.text", ['n' => $languages]) }}</p>
+                    @if ($item['id'] === 'languages')
+                    <p class="lp-why-hello" aria-hidden="true">
+                        @foreach ($data['languages'] as $code => $other)<span lang="{{ $code }}">{{ $other['greeting'] }}</span>@endforeach
+                    </p>
+                    @elseif ($item['id'] === 'themes')
+                    <p class="lp-why-themes" aria-hidden="true">
+                        @foreach ($data['themeColors'] as $colors)<i style="background: rgb({{ $colors['--brand-600'] }})"></i>@endforeach
+                    </p>
+                    @endif
                 </li>
                 @endforeach
             </ul>
         </section>
 
-        <section id="second-screen" aria-labelledby="lp-pair" class="scroll-mt-24">
-            <div class="ab-heading lp-center"><h2 id="lp-pair">{{ $t('land.pair.title') }}</h2></div>
-            <p class="lp-pair-lead">{{ $t('land.pair.lead') }}</p>
-            <ul class="lp-features">
-                @foreach (['join' => 'PiQrCodeDuotone', 'same' => 'PiDevicesDuotone', 'video' => 'PiPlayPauseDuotone', 'pause' => 'PiPauseCircleDuotone'] as $key => $icon)
-                <li class="lp-feature">
-                    <span class="lp-feature-icon" aria-hidden="true">{!! $i[$icon] !!}</span>
-                    <span>{{ $t("land.pair.$key") }}</span>
-                </li>
-                @endforeach
-            </ul>
-            <p class="lp-pair-action"><a href="/pair" class="secondary-button">{{ $t('land.pair.cta') }}</a></p>
+        <section id="second-screen" aria-labelledby="lp-pair" class="lp-second scroll-mt-24">
+            <div class="lp-second-text">
+                <div class="lp-second-head">
+                    <h2 id="lp-pair">{{ $t('land.pair.title') }}</h2>
+                    <p>{{ $t('land.pair.lead') }}</p>
+                </div>
+                <ul class="lp-second-list">
+                    @foreach (['join' => 'PiQrCodeDuotone', 'same' => 'PiDevicesDuotone', 'video' => 'PiPlayPauseDuotone', 'pause' => 'PiPauseCircleDuotone'] as $key => $icon)
+                    <li><span aria-hidden="true">{!! $i[$icon] !!}</span><p>{{ $t("land.pair.$key") }}</p></li>
+                    @endforeach
+                </ul>
+                <a href="/pair" class="hero-button lp-second-cta">{{ $t('land.pair.cta') }}{!! $i['PiArrowRightBold'] !!}</a>
+            </div>
+            {{-- The same lesson on the board and on a phone. --}}
+            <div class="lp-mirror" aria-hidden="true" dir="ltr">
+                <div class="lp-mirror-board">
+                    <div class="lp-mirror-note">7 × 8 = 56</div>
+                    <div class="lp-mirror-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span>04:32</span></div>
+                    <svg viewBox="0 0 320 90" fill="none"><path d="M14 62c26-52 52-56 70-20s42 26 60-8 46-38 70-12 40 22 92-8" /></svg>
+                </div>
+                <span class="lp-mirror-stand"></span>
+                <div class="lp-mirror-link">{!! $i['PiDevicesDuotone'] !!}<i></i><i></i><i></i></div>
+                <div class="lp-mirror-phone">
+                    <div class="lp-mirror-note">7 × 8 = 56</div>
+                    <div class="lp-mirror-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span>04:32</span></div>
+                    <svg viewBox="0 0 320 90" fill="none"><path d="M14 62c26-52 52-56 70-20s42 26 60-8 46-38 70-12 40 22 92-8" /></svg>
+                </div>
+                <div class="lp-mirror-qr">{!! $i['PiQrCodeDuotone'] !!}</div>
+            </div>
         </section>
 
         <section id="modules" aria-labelledby="about-modules" class="scroll-mt-24">
-            <div class="ab-heading"><h2 id="about-modules">{{ $t('about.modulesTitle') }} <span class="ab-heading-count">{{ $count }}</span></h2></div>
-            <div class="flex flex-col gap-4">
+            <div class="ab-heading lp-center"><h2 id="about-modules">{{ $t('about.modulesTitle') }} <span class="ab-heading-count">{{ $count }}</span></h2></div>
+            {{-- Shows one group or all of them. Without the script every group is on the page. --}}
+            <div class="lp-kinds" role="group" aria-labelledby="about-modules" data-kinds hidden>
                 @foreach ($data['sections'] as $section)
-                <div class="ab-group" style="--hue: {{ $section['hue'] }}">
-                    <div class="ab-group-head">
-                        <span class="ab-group-badge" aria-hidden="true">{!! $section['icon'] !!}</span>
-                        <h3 class="ab-group-title">{{ $t("about.section.{$section['id']}") }}</h3>
-                        <span class="ab-group-count">{{ count($section['items']) }}</span>
+                <button type="button" aria-pressed="false" data-kind="{{ $section['id'] }}" style="--hue: {{ $section['hue'] }}">
+                    {!! $section['icon'] !!}<span>{{ $t("about.section.{$section['id']}") }}</span><b>{{ count($section['items']) }}</b>
+                </button>
+                @endforeach
+            </div>
+            <div class="lp-kits">
+                @foreach ($data['sections'] as $section)
+                <div class="lp-kit" style="--hue: {{ $section['hue'] }}" data-group="{{ $section['id'] }}">
+                    <div class="lp-kit-head">
+                        <span class="lp-kit-badge" aria-hidden="true">{!! $section['icon'] !!}</span>
+                        <h3>{{ $t("about.section.{$section['id']}") }}</h3>
+                        <span class="lp-kit-count">{{ count($section['items']) }}</span>
                     </div>
-                    <ul class="ab-tools lp-tools">
+                    <ul class="lp-kit-tools">
                         @foreach ($section['items'] as $item)
                         <li>
-                            <a href="{{ ($item['tool'] ?? false) ? '/board?tool=' . $item['id'] : '/board' }}" class="ab-tool">
-                                <span class="ab-tool-icon" aria-hidden="true">{!! $item['icon'] !!}</span>
-                                <span class="ab-tool-name">{{ $t($item['label'] ?? "tool.{$item['id']}") }}</span>
+                            <a href="{{ ($item['tool'] ?? false) ? '/board?tool=' . $item['id'] : '/board' }}">
+                                <span aria-hidden="true">{!! $item['icon'] !!}</span>
+                                <b>{{ $t($item['label'] ?? "tool.{$item['id']}") }}</b>
                             </a>
                         </li>
                         @endforeach
@@ -159,7 +194,7 @@
             $users = min(10, $corp['max_users']);
             $unit = \App\Code\Services\Pricing::final(\App\Code\Services\Pricing::unit($corp['tiers'], $users), $corp['discount']);
             $off = (int) round((1 - $unit / $corp['tiers'][0]['price']) * 100);
-            $priceWords = ['off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save'), 'subject' => $t('plans.corpSubject'), 'message' => $t('plans.corpMessage')];
+            $priceWords = ['off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save')];
         @endphp
         <section id="plans" aria-labelledby="about-plans" class="scroll-mt-24">
             <div class="ab-heading"><h2 id="about-plans">{{ $t('plans.title') }}</h2></div>
@@ -192,8 +227,8 @@
                     </ul>
                     <div class="mt-auto">
                         <a href="/register" class="hero-button w-full" data-guest>{{ $t('auth.register') }}</a>
-                        {{-- A member pays at the checkout when there is one, otherwise asks from the profile page. --}}
-                        <a href="{{ config('seo.pro_url') ?: '/profile' }}" class="hero-button w-full" data-upgrade hidden>{!! $i['PiCrownSimpleFill'] !!}{{ $t('acct.goPro') }}</a>
+                        {{-- A member pays on the payment page, or at an outside checkout when one is set. --}}
+                        <a href="{{ config('seo.pro_url') ?: '/checkout?plan=pro' }}" class="hero-button w-full" data-upgrade hidden>{!! $i['PiCrownSimpleFill'] !!}{{ $t('acct.goPro') }}</a>
                         <p class="pro-have" data-have hidden>{{ $t('pro.have') }}</p>
                     </div>
                 </div>
@@ -213,7 +248,7 @@
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.corp1') }}</li>
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.corp2') }}</li>
                     </ul>
-                    <a href="#contact" class="secondary-button mt-auto w-full" data-corp-ask>{{ $t('plans.corpAsk') }}</a>
+                    <a href="/checkout?plan=corporate&users={{ $users }}" class="secondary-button mt-auto w-full" data-corp-buy>{{ $t('plans.corpBuy') }}</a>
                 </div>
             </div>
         </section>
@@ -294,6 +329,17 @@
             document.querySelector(user.plan === 'pro' ? '[data-have]' : '[data-upgrade]').hidden = false;
         }
 
+        // The tool groups: pressing one shows it alone, pressing it again shows all.
+        var kinds = document.querySelector('[data-kinds]');
+        kinds.hidden = false;
+        kinds.addEventListener('click', function (event) {
+            var pressed = event.target.closest('button');
+            if (!pressed) return;
+            var only = pressed.getAttribute('aria-pressed') === 'true' ? null : pressed.dataset.kind;
+            all('[data-kind]').forEach(function (e) { e.setAttribute('aria-pressed', String(e.dataset.kind === only)); });
+            all('[data-group]').forEach(function (e) { e.hidden = only !== null && e.dataset.group !== only; });
+        });
+
         var more = document.querySelector('[data-more]');
         var older = all('[data-older]');
         var show = function (open) {
@@ -320,7 +366,6 @@
             var day = function (date) { return new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(date + 'T12:00:00')); };
             var show = function (element, text) { element.hidden = !text; element.textContent = text; };
             var range = one('corp-range');
-            var chosen = {};
 
             var school = function () {
                 var corp = pricing.corporate;
@@ -329,13 +374,13 @@
                 var unit = final(tier.price, corp.discount);
                 var usual = corp.tiers[0].price;
                 var off = Math.round((1 - unit / usual) * 100);
-                chosen = { n: users, unit: money(unit), total: money(Math.round(unit * users * 100) / 100) };
                 range.style.setProperty('--fill', (corp.max_users > 1 ? (users - 1) / (corp.max_users - 1) * 100 : 100) + '%');
                 one('corp-users').textContent = users;
                 show(one('corp-old'), off > 0 ? money(usual) : '');
-                one('corp-unit').textContent = chosen.unit;
+                one('corp-unit').textContent = money(unit);
                 show(one('corp-off'), off > 0 ? fill(words.off, { n: off }) + (corp.discount ? ' · ' + fill(words.until, { date: day(corp.discount.until) }) : '') : '');
-                one('corp-total').textContent = chosen.total;
+                one('corp-total').textContent = money(Math.round(unit * users * 100) / 100);
+                one('corp-buy').href = '/checkout?plan=corporate&users=' + users;
             };
             var draw = function () {
                 var pro = pricing.pro;
@@ -352,12 +397,6 @@
             };
 
             range.addEventListener('input', school);
-            // Asking for the package writes the choice into the contact form below.
-            one('corp-ask').addEventListener('click', function () {
-                var form = one('contact');
-                form.elements.subject.value = fill(words.subject, chosen);
-                form.elements.message.value = fill(words.message, chosen);
-            });
             draw();
             var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
             fetch('/api/plans/info', { method: 'POST', headers: { Accept: 'application/json', 'X-Timezone': zone } })

@@ -1,17 +1,15 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { PiBuildingsDuotone } from "react-icons/pi";
-import ContactDialog from "./ContactDialog";
 import { useI18n } from "../i18n";
 import { formatPrice } from "../account";
 import { finalPrice, lastDay, unitOf, usePricing } from "../pricing";
 
-// The school package: choose how many users, see the price per user and the total. Asking
-// for it opens the contact form with the choice written in.
+// The school package: choose how many users, see the price per user and the total, buy.
 export default function CorporatePlan() {
   const { t, locale } = useI18n();
   const corporate = usePricing().corporate;
   const [chosen, setChosen] = useState(10);
-  const [asking, setAsking] = useState(false);
   if (!corporate) return null;
   const { tiers, max_users: max, discount } = corporate;
   const users = Math.min(chosen, max);
@@ -42,11 +40,7 @@ export default function CorporatePlan() {
         )}
         <p className="corp-total">{t("plans.corpTotal")}: <b>{money(total)}</b></p>
       </div>
-      <button type="button" className="primary-button w-full justify-center" onClick={() => setAsking(true)}>{t("plans.corpAsk")}</button>
-      {asking && (
-        <ContactDialog onClose={() => setAsking(false)}
-          start={{ subject: t("plans.corpSubject", { n: users }), message: t("plans.corpMessage", { n: users, unit: money(unit), total: money(total) }) }} />
-      )}
+      <Link className="primary-button w-full justify-center" to={`/checkout?plan=corporate&users=${users}`}>{t("plans.corpBuy")}</Link>
     </section>
   );
 }

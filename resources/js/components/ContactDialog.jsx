@@ -11,11 +11,11 @@ import { useI18n } from "../i18n";
 // Kept while the window is closed, so a tap outside it loses nothing.
 let draft = { subject: "", message: "" };
 
-export default function ContactDialog({ onClose, start }) {
+export default function ContactDialog({ onClose }) {
   const { t, locale, lang } = useI18n();
   const { user } = useAccount();
   const [view, setView] = useState("write");
-  const [form, setForm] = useState({ name: user?.name ?? "", email: user?.email ?? "", website: "", ...draft, ...start });
+  const [form, setForm] = useState({ name: user?.name ?? "", email: user?.email ?? "", website: "", ...draft });
   const [state, setState] = useState(null); // "sending" | "sent" | an error's key
   const [messages, setMessages] = useState(null);
 
@@ -109,6 +109,4 @@ export default function ContactDialog({ onClose, start }) {
 
 ContactDialog.propTypes = {
   onClose: PropTypes.func.isRequired,
-  // A subject and message to begin with.
-  start: PropTypes.shape({ subject: PropTypes.string, message: PropTypes.string }),
 };

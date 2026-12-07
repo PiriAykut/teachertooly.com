@@ -12,6 +12,7 @@ use App\Models\Licenses;
 use App\Models\Students;
 use App\Code\Services\ClientTime;
 use App\Code\Services\NewUserNotice;
+use App\Code\Services\OrderService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
@@ -20,6 +21,7 @@ class AdminClass extends Base
 {
     use AdminAnalyticsTrait;
     use AdminContactTrait;
+    use AdminOrdersTrait;
     use AdminPricingTrait;
 
     // Who is signed in to the panel.
@@ -242,6 +244,7 @@ class AdminClass extends Base
             $plan = Read::get('plan', 'free');
             $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id);
             NewUserNotice::send($user, 'admin');
+            OrderService::claim($user);
 
             return $this->ok(['user' => $this->row($user)]);
         } catch (\Throwable $th) {
@@ -381,7 +384,7 @@ class AdminClass extends Base
             if (!$license || !in_array($license->state(), ['active', 'expiring'], true)) {
                 return $this->fail('not_found');
             }
-            $license->user->setPlan('free', null, 'admin', $this->user()->id);
+            $license->user->revoke($license, $this->user()->id);
 
             return $this->ok();
         } catch (\Throwable $th) {

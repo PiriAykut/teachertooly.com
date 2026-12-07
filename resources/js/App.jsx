@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound";
 const Licenses = lazy(() => import("./pages/Licenses"));
 import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth";
 import Profile from "./pages/Profile";
+import Checkout from "./pages/Checkout";
 import Pair from "./pages/Pair";
 import Privacy from "./pages/Privacy";
 import ClassList from "./pages/ClassList";
@@ -63,6 +64,7 @@ const App = () => {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/checkout" element={<Checkout />} />
               <Route path="/class" element={<ClassList />} />
               <Route path="/pair" element={<Pair />} />
               <Route path="/privacy" element={<Privacy />} />

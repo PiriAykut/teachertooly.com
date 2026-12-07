@@ -126,12 +126,6 @@ export async function deleteAccount() {
   }
   signedOut();
 }
-// "I want Pro", for when there is no checkout link: the admin sees it and turns Pro on.
-export async function requestPro() {
-  const { user } = await api("/profile/pro_request");
-  write("ftt-user", user);
-  set({ user });
-}
 export async function updateProfile(patch) {
   const { user } = await api("/profile/save", patch);
   write("ftt-user", user);

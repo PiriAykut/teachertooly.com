@@ -30,6 +30,11 @@ const notice = {
         "Şifre sıfırlama gibi işlemler için e-posta adresinize ileti gönderilir.",
         "Yeni bir hesap açıldığında sitenin yöneticilerine adınız, e-posta adresiniz, diliniz, IP adresiniz ve kayıt zamanı e-postayla bildirilir.",
       ]],
+      ["Satın alma ve fatura bilgileri", [
+        "Paket sipariş ederseniz adınız, fatura adresiniz, yazdıysanız firma adı ve vergi bilgileriniz, seçtiğiniz paket ve ödeme yöntemi, tutar, IP adresiniz ve sipariş zamanı saklanır. Sitenin yöneticileri bunları görür ve siparişi e-postayla öğrenir. Kart bilgisi bizde alınmaz ve saklanmaz.",
+        "Kurumsal pakette yazdığınız e-posta adresleri saklanır ve her birine davet e-postası gönderilir. Bu adresleri eklemeye yetkiniz olmalıdır.",
+        "Hesabınızı silerseniz siparişleriniz de silinir. Yasaların saklamamızı istediği fatura kayıtları ayrıca tutulabilir.",
+      ]],
       ["İletişim formu", [
         "İletişim formundan yazarsanız adınız, e-posta adresiniz, konu, mesajınız, diliniz, IP adresiniz ve verdiğimiz yanıtlar saklanır. Sitenin yöneticileri bunları görebilir ve mesajınızı e-postayla alır. Bir yönetici silene kadar saklanır. Giriş yapmışken yazdığınız mesaj hesabınıza bağlanır: mesajı ve yanıtları tahtadan izleyebilirsiniz, yöneticiler de hesap bilgilerinizi mesajla birlikte görür.",
       ]],
@@ -74,6 +79,11 @@ const notice = {
         "You can correct your details or delete your account on the profile page. Deleting the account also deletes the records tied to it.",
         "We send e-mail to your address for things such as resetting your password.",
         "When an account is made, the site's administrators are told your name, e-mail address, language, IP address and the time by e-mail.",
+      ]],
+      ["Purchases and billing details", [
+        "If you order a package we store your name, billing address, company name and tax details if you give them, the package and payment method you chose, the amount, your IP address and the time. The site's administrators see them and are told about the order by e-mail. Card details are not taken or stored by us.",
+        "For a school package the e-mail addresses you enter are stored and each receives an invitation. You must be allowed to add them.",
+        "Deleting your account also deletes your orders. Invoice records the law requires us to keep may be held separately.",
       ]],
       ["Contact form", [
         "If you write to us with the contact form we store your name, e-mail address, subject, message, language and IP address, and our answers. The site's administrators can see them and receive your message by e-mail. They are kept until an administrator deletes them. A message written while signed in is tied to your account: you can follow it and its answers on the board, and the administrators see your account details with it.",

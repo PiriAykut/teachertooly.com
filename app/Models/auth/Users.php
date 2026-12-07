@@ -91,6 +91,61 @@ class Users extends Authenticatable
         });
     }
 
+    // A bought or shared licence, beside whatever else is running: closing one later must not
+    // take the others with it.
+    public function grant(string $source, ?\DateTimeInterface $until, ?int $by = null): Licenses
+    {
+        return DB::transaction(function () use ($source, $until, $by) {
+            // Pro from before there were licences gets one, so that it is not lost.
+            if ($this->isPro() && !$this->runningLicenses()->exists()) {
+                $this->addLicense('admin', $this->pro_until, $by);
+            }
+            $license = $this->addLicense($source, $until, $by);
+            $this->refreshPlan($by);
+
+            return $license;
+        });
+    }
+
+    // Closes one licence; the account stays Pro while another one is running.
+    public function revoke(Licenses $license, ?int $by = null): void
+    {
+        DB::transaction(function () use ($license, $by) {
+            $license->forceFill(['status' => 0, 'cancel_date' => now(), 'cancel_user_id' => $by])->save();
+            $this->refreshPlan($by);
+        });
+    }
+
+    private function runningLicenses(): HasMany
+    {
+        return $this->licenses()->where('status', 1)->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>', now()));
+    }
+
+    private function addLicense(string $source, ?\DateTimeInterface $until, ?int $by): Licenses
+    {
+        return $this->licenses()->create([
+            'license_key' => Licenses::newKey(),
+            'source' => $source,
+            'start_date' => now(),
+            'end_date' => $until,
+            'status' => 1,
+            'create_user_id' => $by,
+            'create_date' => now(),
+        ]);
+    }
+
+    // The account's plan follows the licences that are running.
+    private function refreshPlan(?int $by): void
+    {
+        $running = $this->runningLicenses()->get();
+        $this->plan = $running->isEmpty() ? 'free' : 'pro';
+        $this->pro_until = $running->isEmpty() || $running->contains(fn (Licenses $l) => $l->end_date === null)
+            ? null : $running->max('end_date');
+        $this->update_date = now();
+        $this->update_user_id = $by;
+        $this->save();
+    }
+
     public function licenses(): HasMany
     {
         return $this->hasMany(Licenses::class, 'user_id');

@@ -110,12 +110,12 @@ export function useSubmit(action, { stay = false } = {}) {
   return { busy, error, submit };
 }
 
-// Where signing in leads: the board, or back to pairing when that sent the person here.
+// Where signing in leads: the board, or back to pairing or buying when that sent the person here.
 // Nothing else is accepted, so a link cannot send people to another site.
 function useNext() {
   const next = useSearchParams()[0].get("next") ?? "";
-  const pairing = /^\/pair(\?code=\d{8})?$/.test(next);
-  return { to: pairing ? next : "/board", search: pairing ? `?next=${encodeURIComponent(next)}` : "" };
+  const known = /^\/pair(\?code=\d{8})?$/.test(next) || /^\/checkout\?plan=(pro|corporate)(&users=\d{1,4})?$/.test(next);
+  return { to: known ? next : "/board", search: known ? `?next=${encodeURIComponent(next)}` : "" };
 }
 
 // Pages for people who are signed out; with an account (or without an API) there is
@@ -161,7 +161,9 @@ export function Register() {
   const navigate = useNavigate();
   const { to, search } = useNext();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  // An invitation's link carries the address it was sent to.
+  const invited = useSearchParams()[0].get("email") ?? "";
+  const [email, setEmail] = useState(invited);
   const [password, setPassword] = useState("");
   const { busy, error, submit } = useSubmit(async () => {
     await register(name.trim(), email.trim(), password, lang);

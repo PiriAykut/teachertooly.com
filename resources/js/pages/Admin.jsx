@@ -15,6 +15,7 @@ import analyticsWords from "./admin/words";
 import Licenses from "./admin/Licenses";
 import Sync from "./admin/Sync";
 import Pricing from "./admin/Pricing";
+import Orders from "./admin/Orders";
 import Messages from "./admin/Messages";
 import Login from "./admin/Login";
 import Profile from "./admin/Profile";
@@ -28,7 +29,7 @@ import { dayOf } from "../utils/day";
 // in the thirteen language files.
 const words = {
   tr: {
-    details: "Kullanıcı ayrıntıları", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
+    details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
     joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Açık oturum", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
@@ -45,7 +46,7 @@ const words = {
     requests: "Pro isteği", wants: "Pro istiyor", done: "Tamam", planSaved: "Plan güncellendi", signedOut: "Oturumlar kapatıldı", removed: "Hesap silindi",
   },
   en: {
-    details: "User details", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
+    details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
     title: "Admin", lead: "Usage analytics, tools and accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
     joined: "Joined", seen: "Last seen", never: "Never", devices: "Sessions", noEnd: "No end date", until: "until {date}",
@@ -64,7 +65,7 @@ const words = {
   },
 };
 
-const TABS = ["overview", "tools", "geography", "audience", "logs", "users", "messages", "licenses", "pricing", "sync"];
+const TABS = ["overview", "tools", "geography", "audience", "logs", "users", "messages", "orders", "licenses", "pricing", "sync"];
 
 // A password that is easy to read out: no look-alike letters or digits.
 const makePassword = () => {
@@ -380,10 +381,11 @@ export default function Admin() {
         ))}
       </nav>
 
-      {!["users", "messages", "licenses", "pricing", "sync"].includes(tab) && <Analytics tab={tab} />}
+      {!["users", "messages", "orders", "licenses", "pricing", "sync"].includes(tab) && <Analytics tab={tab} />}
       {tab === "sync" && <Sync />}
       {tab === "messages" && <Messages />}
       {tab === "licenses" && <Licenses />}
+      {tab === "orders" && <Orders />}
       {tab === "pricing" && <Pricing />}
 
       {tab === "users" && (<>

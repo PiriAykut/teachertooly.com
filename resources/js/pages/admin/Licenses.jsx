@@ -9,15 +9,15 @@ const words = {
   tr: {
     active: "Etkin", expiring: "30 gün içinde bitecek", expired: "Süresi dolan", cancelled: "İptal / değiştirilen", all: "Tümü",
     search: "Lisans anahtarı, ad ya da e-posta ara", key: "Lisans", user: "Kullanıcı", state: "Durum", start: "Başlangıç", end: "Bitiş", noEnd: "Süresiz",
-    source: "Veren", admin: "Panel", hook: "Ödeme", console: "Sunucu", cancel: "İptal et", cancelTitle: "Lisans iptal edilsin mi?",
-    cancelText: "{email} ücretsiz plana döner.", keep: "Vazgeç", empty: "Lisans yok.", failed: "İşlem yapılamadı. Yeniden deneyin.",
+    source: "Veren", admin: "Panel", hook: "Ödeme", console: "Sunucu", order: "Sipariş", corp: "Kurumsal paket", cancel: "İptal et", cancelTitle: "Lisans iptal edilsin mi?",
+    cancelText: "{email} için bu lisans kapanır; başka etkin lisansı yoksa ücretsiz plana döner.", keep: "Vazgeç", empty: "Lisans yok.", failed: "İşlem yapılamadı. Yeniden deneyin.",
     found: "{n} lisans", page: "Sayfa {page} / {pages}", prev: "Önceki", next: "Sonraki", hint: "Yeni lisans, Kullanıcılar sekmesindeki “Plan” düğmesiyle verilir.",
   },
   en: {
     active: "Active", expiring: "Ending in 30 days", expired: "Expired", cancelled: "Cancelled / replaced", all: "All",
     search: "Search licence key, name or e-mail", key: "Licence", user: "User", state: "State", start: "Start", end: "End", noEnd: "No end",
-    source: "Given by", admin: "Panel", hook: "Payment", console: "Server", cancel: "Cancel licence", cancelTitle: "Cancel this licence?",
-    cancelText: "{email} goes back to the free plan.", keep: "Keep it", empty: "No licences.", failed: "That didn't work. Try again.",
+    source: "Given by", admin: "Panel", hook: "Payment", console: "Server", order: "Order", corp: "School package", cancel: "Cancel licence", cancelTitle: "Cancel this licence?",
+    cancelText: "This licence of {email} is closed; without another active one they go back to the free plan.", keep: "Keep it", empty: "No licences.", failed: "That didn't work. Try again.",
     found: "{n} licences", page: "Page {page} of {pages}", prev: "Previous", next: "Next", hint: "A new licence is given with the “Plan” button on the Users tab.",
   },
 };

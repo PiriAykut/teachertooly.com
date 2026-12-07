@@ -3,6 +3,7 @@
 namespace App\Code\Repositories;
 
 use App\Code\Services\NewUserNotice;
+use App\Code\Services\OrderService;
 use App\Code\Tools\General;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
@@ -43,6 +44,7 @@ class AuthClass extends Base
             }
             $user = Users::add($email, Read::raw('password'), (string) Read::get('name', ''), (string) Read::get('locale', 'en'));
             NewUserNotice::send($user, 'form');
+            OrderService::claim($user);
 
             return $this->general_login($user);
         } catch (\Throwable $th) {
@@ -96,6 +98,7 @@ class AuthClass extends Base
             if (!$user) {
                 $user = Users::add($email, Str::random(40), (string) ($info['name'] ?? ''), (string) Read::get('locale', 'en'));
                 NewUserNotice::send($user, 'google');
+                OrderService::claim($user);
             }
             $user->approve_date ??= now();
 

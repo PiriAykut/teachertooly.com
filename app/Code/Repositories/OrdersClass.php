@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Code\Repositories;
+
+use App\Code\Services\OrderService;
+use App\Code\Services\Payments;
+use App\Code\Tools\General;
+use App\Code\Tools\Read;
+use App\Code\Tools\ResultClass;
+use App\Models\Orders;
+use Illuminate\Support\Facades\Validator;
+
+// Buying a package and, for a school, saying who gets it. Signed-in teachers only.
+class OrdersClass extends Base
+{
+    // {plan, period?, seats?}: today's price, the ways to pay and the billing details last used.
+    public function api_quote(): ResultClass
+    {
+        try {
+            if (!$quote = $this->wanted()) {
+                return $this->fail('bad_request');
+            }
+            $last = Orders::where('user_id', $this->user()->id)->orderByDesc('id')->first();
+
+            return $this->ok([
+                'quote' => $quote,
+                'methods' => Payments::enabled(),
+                'bank' => Payments::bank(),
+                'billing' => $last?->billing,
+            ]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_quote');
+        }
+    }
+
+    // {plan, period?, seats?, method, billing: {name, country, line1, line2?, postal, district, city?, company?, tax_office?, tax_number?}}
+    public function api_create(): ResultClass
+    {
+        try {
+            if (!$quote = $this->wanted()) {
+                return $this->fail('bad_request');
+            }
+            $method = (string) Read::get('method', '');
+            if (!in_array($method, Payments::enabled(), true)) {
+                return $this->fail('bad_method');
+            }
+            $text = fn (int $max, bool $required = true) => [$required ? 'required' : 'nullable', 'string', "max:$max"];
+            $validator = Validator::make((array) request()->input('billing'), [
+                'name' => $text(120), 'country' => ['required', 'string', 'regex:/^[A-Z]{2}$/'], 'line1' => $text(190), 'line2' => $text(190, false),
+                'postal' => $text(20), 'district' => $text(80), 'city' => $text(80, false),
+                'company' => $text(150, false), 'tax_office' => $text(80, false), 'tax_number' => $text(30, false),
+            ]);
+            if ($validator->fails()) {
+                return $this->fail('bad_billing');
+            }
+            // A few unanswered orders are enough; more is a mistake or a robot.
+            if (Orders::where('user_id', $this->user()->id)->where('status', 'pending')->count() >= 5) {
+                return $this->fail('too_many_pending');
+            }
+            $order = OrderService::create($this->user(), $quote, $method, array_filter($validator->validated()));
+
+            return $this->ok(['order' => $order->toApi(), 'bank' => Payments::bank()]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_create');
+        }
+    }
+
+    public function api_mine(): ResultClass
+    {
+        try {
+            return $this->mine();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_mine');
+        }
+    }
+
+    // {id}: the buyer takes back an order nobody has decided yet.
+    public function api_withdraw(): ResultClass
+    {
+        try {
+            $order = $this->order();
+            if (!$order || $order->status !== 'pending') {
+                return $this->fail('not_found');
+            }
+            $order->update(['status' => 'cancelled', 'decide_user_id' => $this->user()->id, 'decide_date' => now()]);
+
+            return $this->mine();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_withdraw');
+        }
+    }
+
+    // {id, emails: [], locale?}: the whole list of a running school package.
+    public function api_members(): ResultClass
+    {
+        try {
+            $order = $this->order();
+            if (!$order || $order->plan !== 'corporate' || !$order->running()) {
+                return $this->fail('not_found');
+            }
+            $emails = [];
+            foreach ((array) request()->input('emails') as $email) {
+                $email = mb_strtolower(trim(is_string($email) ? $email : ''));
+                if ($email === '') {
+                    continue;
+                }
+                if (!General::MailControl($email) || mb_strlen($email) > 190) {
+                    return $this->fail('bad_email', ['email' => $email]);
+                }
+                $emails[$email] = $email;
+            }
+            if (count($emails) > $order->seats) {
+                return $this->fail('too_many_members');
+            }
+            OrderService::members($order, array_values($emails), (string) Read::get('locale', $this->user()->langcode));
+
+            return $this->mine();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_members');
+        }
+    }
+
+    private function wanted(): ?array
+    {
+        $plan = (string) Read::get('plan', '');
+        $period = (string) Read::get('period', 'yearly');
+        if (!in_array($plan, ['pro', 'corporate'], true) || !in_array($period, ['monthly', 'yearly'], true)) {
+            return null;
+        }
+
+        return OrderService::quote($plan, $period, (int) Read::get('seats', 1));
+    }
+
+    private function order(): ?Orders
+    {
+        return Orders::where('user_id', $this->user()->id)->find((int) Read::get('id', 0));
+    }
+
+    private function mine(): ResultClass
+    {
+        $orders = Orders::with('members.license')->where('user_id', $this->user()->id)->orderByDesc('id')->limit(20)->get();
+
+        // The account too: a buyer who adds their own address gets Pro right away.
+        return $this->ok(['orders' => $orders->map->toApi()->all(), 'bank' => Payments::bank(), 'user' => $this->user()->fresh()->toApi()]);
+    }
+}

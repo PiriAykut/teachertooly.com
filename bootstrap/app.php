@@ -43,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     Route::prefix('profile')->group(base_path('routes/api/profile.php'));
                     Route::prefix('classes')->group(base_path('routes/api/classes.php'));
                     Route::prefix('sync')->group(base_path('routes/api/sync.php'));
+                    Route::prefix('orders')->group(base_path('routes/api/orders.php'));
                 });
             });
 
