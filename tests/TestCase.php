@@ -14,16 +14,19 @@ abstract class TestCase extends BaseTestCase
 
     private static bool $migrated = false;
 
-    protected function setUp(): void
+    // The tables are made before the transaction of the test begins: in MySQL, creating a table
+    // saves whatever is open, and the first test's rows would stay behind.
+    protected function setUpTraits()
     {
-        parent::setUp();
-
+        // Checked first: nothing may touch the database without the prefix.
         if (config('database.connections.' . config('database.default') . '.prefix') !== 'test_') {
             $this->fail('Tests run only on the test_ tables: DB_PREFIX must be test_.');
         }
         if (!self::$migrated) {
-            $this->artisan('migrate', ['--force' => true]);
+            $this->artisan('migrate', ['--force' => true])->run();
             self::$migrated = true;
         }
+
+        return parent::setUpTraits();
     }
 }

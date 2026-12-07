@@ -936,6 +936,8 @@ export default {
   "auth.resetDone": "आपका पासवर्ड बदल गया। बोर्ड पर ले जा रहे हैं…",
   "auth.noAccount": "अभी खाता नहीं है?",
   "auth.haveAccount": "पहले से खाता है?",
+  "auth.googleSignIn": "Google से साइन इन करें",
+  "auth.googleSignUp": "Google से साइन अप करें",
   "auth.backToLogin": "साइन इन पर वापस",
   "auth.wrongLogin": "ई-मेल या पासवर्ड गलत है।",
   "auth.emailTaken": "इस ई-मेल से पहले ही खाता है।",

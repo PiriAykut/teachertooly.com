@@ -936,6 +936,8 @@ export default {
   "auth.resetDone": "Ihr Passwort wurde geändert. Es geht zur Tafel…",
   "auth.noAccount": "Noch kein Konto?",
   "auth.haveAccount": "Schon ein Konto?",
+  "auth.googleSignIn": "Mit Google anmelden",
+  "auth.googleSignUp": "Mit Google registrieren",
   "auth.backToLogin": "Zurück zur Anmeldung",
   "auth.wrongLogin": "E-Mail oder Passwort falsch.",
   "auth.emailTaken": "Mit dieser E-Mail gibt es bereits ein Konto.",

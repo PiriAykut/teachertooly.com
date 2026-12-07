@@ -936,6 +936,8 @@ export default {
   "auth.resetDone": "Tu contraseña ha cambiado. Te llevamos a la pizarra…",
   "auth.noAccount": "¿Aún no tienes cuenta?",
   "auth.haveAccount": "¿Ya tienes una cuenta?",
+  "auth.googleSignIn": "Iniciar sesión con Google",
+  "auth.googleSignUp": "Registrarse con Google",
   "auth.backToLogin": "Volver a iniciar sesión",
   "auth.wrongLogin": "Correo o contraseña incorrectos.",
   "auth.emailTaken": "Ya existe una cuenta con ese correo.",

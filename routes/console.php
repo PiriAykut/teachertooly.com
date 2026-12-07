@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-// Console commands live in app/Console/Commands (ftt:plan, ftt:admin, ftt:prune-logs).
+// Console commands live in app/Console/Commands (ftt:plan, ftt:admin, ftt:mail-test, ftt:prune-logs).
 Schedule::command('ftt:prune-logs')->daily();
 Schedule::call(function () {
     \App\Models\PairRooms::where('update_date', '<', now()->subDays(90))

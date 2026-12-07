@@ -936,6 +936,8 @@ export default {
   "auth.resetDone": "Kata sandi Anda sudah diubah. Menuju papan…",
   "auth.noAccount": "Belum punya akun?",
   "auth.haveAccount": "Sudah punya akun?",
+  "auth.googleSignIn": "Masuk dengan Google",
+  "auth.googleSignUp": "Daftar dengan Google",
   "auth.backToLogin": "Kembali ke halaman masuk",
   "auth.wrongLogin": "E-mail atau kata sandi salah.",
   "auth.emailTaken": "Sudah ada akun dengan e-mail itu.",

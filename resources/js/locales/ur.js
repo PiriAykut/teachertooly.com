@@ -937,6 +937,8 @@ export default {
   "auth.resetDone": "آپ کا پاس ورڈ بدل گیا۔ بورڈ پر لے جا رہے ہیں…",
   "auth.noAccount": "ابھی اکاؤنٹ نہیں ہے؟",
   "auth.haveAccount": "پہلے سے اکاؤنٹ ہے؟",
+  "auth.googleSignIn": "Google کے ساتھ سائن ان کریں",
+  "auth.googleSignUp": "Google کے ساتھ سائن اپ کریں",
   "auth.backToLogin": "سائن اِن پر واپس",
   "auth.wrongLogin": "ای میل یا پاس ورڈ غلط ہے۔",
   "auth.emailTaken": "اس ای میل سے پہلے ہی اکاؤنٹ موجود ہے۔",

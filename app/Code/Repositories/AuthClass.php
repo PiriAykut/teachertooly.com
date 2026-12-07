@@ -9,7 +9,9 @@ use App\Mail\ResetPasswordMail;
 use App\Models\auth\Users;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 // Accounts with an e-mail address and a password. Signing in answers with a token.
 class AuthClass extends Base
@@ -57,6 +59,43 @@ class AuthClass extends Base
             return $this->general_login($user);
         } catch (\Throwable $th) {
             return $this->error($th, 'AuthClass->api_login');
+        }
+    }
+
+    // {credential, locale?, device?}: the ID token that Google's button gives the page. Google
+    // checks the signature; this checks it was made for this site and the address is verified.
+    // An existing account with that address signs in, otherwise one is made (with a password
+    // nobody knows; "forgot password" sets one).
+    public function api_google(): ResultClass
+    {
+        try {
+            $client = (string) config('project.google_client_id');
+            $credential = Read::raw('credential');
+            if ($client === '' || $credential === '' || mb_strlen($credential) > 4096) {
+                return $this->fail('bad_request');
+            }
+            $answer = Http::timeout(8)->get('https://oauth2.googleapis.com/tokeninfo', ['id_token' => $credential]);
+            $info = $answer->successful() ? $answer->json() : null;
+            if (!is_array($info) || ($info['aud'] ?? null) !== $client
+                || !in_array($info['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true)
+                || (int) ($info['exp'] ?? 0) < time()
+                || filter_var($info['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN) !== true) {
+                return $this->fail('google_failed');
+            }
+            $email = mb_strtolower(trim((string) ($info['email'] ?? '')));
+            if (!General::MailControl($email)) {
+                return $this->fail('bad_email');
+            }
+            $user = Users::where('email', $email)->first();
+            if ($user && $user->status !== Users::STATUS_ACTIVE) {
+                return $this->fail('google_failed');
+            }
+            $user ??= Users::add($email, Str::random(40), (string) ($info['name'] ?? ''), (string) Read::get('locale', 'en'));
+            $user->approve_date ??= now();
+
+            return $this->general_login($user);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AuthClass->api_google');
         }
     }
 

@@ -938,6 +938,8 @@ export default {
   "auth.resetDone": "تم تغيير كلمة المرور. جارٍ الانتقال إلى السبورة…",
   "auth.noAccount": "ليس لديك حساب؟",
   "auth.haveAccount": "لديك حساب بالفعل؟",
+  "auth.googleSignIn": "تسجيل الدخول باستخدام Google",
+  "auth.googleSignUp": "إنشاء حساب باستخدام Google",
   "auth.backToLogin": "العودة لتسجيل الدخول",
   "auth.wrongLogin": "البريد أو كلمة المرور غير صحيحة.",
   "auth.emailTaken": "يوجد حساب بهذا البريد بالفعل.",

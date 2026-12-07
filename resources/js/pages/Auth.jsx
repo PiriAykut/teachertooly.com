@@ -8,6 +8,7 @@ import {
 } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { BoardPicture } from "../components/WelcomeDialog";
+import GoogleButton from "../components/GoogleButton";
 import { accountsEnabled, forgotPassword, limitsEnabled, login, register, resetPassword, useAccount } from "../account";
 
 // The account pages: sign in, register, forgot password and new password. They share one
@@ -15,6 +16,7 @@ import { accountsEnabled, forgotPassword, limitsEnabled, login, register, resetP
 
 const errorKey = {
   wrong_login: "auth.wrongLogin",
+  google_failed: "acct.error",
   email_taken: "auth.emailTaken",
   bad_email: "profile.badEmail",
   weak_password: "auth.weakPassword",
@@ -128,6 +130,7 @@ export function Login() {
   if (gate && !busy) return gate;
   return (
     <Frame Icon={PiUserCircleDuotone} title={t("acct.signIn")}>
+      <GoogleButton mode="signIn" onDone={() => navigate("/board")} />
       <form className="auth-form" onSubmit={submit}>
         <EmailField value={email} onChange={setEmail} />
         <PasswordField value={password} onChange={setPassword} label={t("auth.password")} autoComplete="current-password" />
@@ -157,6 +160,7 @@ export function Register() {
   if (gate && !busy) return gate;
   return (
     <Frame Icon={PiUserPlusDuotone} title={t("auth.registerTitle")} lead={t(limitsEnabled ? "auth.leadFree" : "acct.lead")}>
+      <GoogleButton mode="signUp" onDone={() => navigate("/board")} />
       <form className="auth-form" onSubmit={submit}>
         <label className="auth-field">
           <span className="field-label">{t("auth.name")}</span>

@@ -937,6 +937,8 @@ export default {
   "auth.resetDone": "Пароль изменён. Переходим к доске…",
   "auth.noAccount": "Ещё нет аккаунта?",
   "auth.haveAccount": "Уже есть аккаунт?",
+  "auth.googleSignIn": "Войти через Google",
+  "auth.googleSignUp": "Зарегистрироваться через Google",
   "auth.backToLogin": "Назад ко входу",
   "auth.wrongLogin": "Неверный e-mail или пароль.",
   "auth.emailTaken": "Аккаунт с таким e-mail уже есть.",

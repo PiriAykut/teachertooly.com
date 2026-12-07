@@ -936,6 +936,8 @@ export default {
   "auth.resetDone": "Sua senha foi alterada. Indo para a lousa…",
   "auth.noAccount": "Ainda não tem conta?",
   "auth.haveAccount": "Já tem uma conta?",
+  "auth.googleSignIn": "Entrar com o Google",
+  "auth.googleSignUp": "Cadastrar-se com o Google",
   "auth.backToLogin": "Voltar para entrar",
   "auth.wrongLogin": "E-mail ou senha incorretos.",
   "auth.emailTaken": "Já existe uma conta com esse e-mail.",

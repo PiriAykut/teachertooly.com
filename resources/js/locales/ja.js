@@ -936,6 +936,8 @@ export default {
   "auth.resetDone": "パスワードを変更しました。ボードに移動します…",
   "auth.noAccount": "アカウントをお持ちでない方",
   "auth.haveAccount": "すでにアカウントをお持ちの方",
+  "auth.googleSignIn": "Googleでログイン",
+  "auth.googleSignUp": "Googleで登録",
   "auth.backToLogin": "ログインに戻る",
   "auth.wrongLogin": "メールアドレスまたはパスワードが違います。",
   "auth.emailTaken": "このメールアドレスのアカウントはすでにあります。",

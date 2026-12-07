@@ -102,6 +102,12 @@ export async function login(email, password) {
   const { token, user } = await api("/auth/login", { email, password, device: device() });
   signedIn(token, user);
 }
+// The ID token from Google's button (components/GoogleButton.jsx).
+export async function loginWithGoogle(credential, locale) {
+  const { token, user } = await api("/auth/google", { credential, locale, device: device() });
+  signedIn(token, user);
+}
+export const googleClient = () => document.querySelector('meta[name="ftt-google-client"]')?.content || "";
 export const forgotPassword = (email, locale) => api("/auth/forgot", { email, locale });
 export async function resetPassword(email, resetToken, password) {
   const { token, user } = await api("/auth/reset", { email, token: resetToken, password, device: device() });

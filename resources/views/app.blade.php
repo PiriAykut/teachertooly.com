@@ -13,6 +13,9 @@
         .sr-until-noscript { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     </style>
     <noscript><style>.app-loading { display: none; } .sr-until-noscript { position: static; width: auto; height: auto; clip-path: none; }</style></noscript>
+    @if (config('project.google_client_id'))
+    <meta name="ftt-google-client" content="{{ config('project.google_client_id') }}">
+    @endif
     @viteReactRefresh
     @vite('resources/js/main.jsx')
 </head>

@@ -7,6 +7,11 @@ return [
     // Shared secret for POST /api/subscriptionhook/plan.
     'billing_secret' => env('FTT_BILLING_SECRET'),
 
+    // "Sign in with Google": the OAuth client ID (Google Cloud Console > Credentials > OAuth client
+    // ID, type Web, with the site's address among the authorized JavaScript origins). Empty
+    // hides the button and closes /api/auth/google.
+    'google_client_id' => env('FTT_GOOGLE_CLIENT_ID'),
+
     // Deploy webhook (/noktaupdate): the shared secret, and what runs when it is right.
     'deploy_secret' => env('FTT_DEPLOY_WEBHOOK_SECRET'),
     'deploy_command' => 'export PATH=$PATH:/usr/local/bin && sudo ' . escapeshellarg(base_path('update_project.sh')),
