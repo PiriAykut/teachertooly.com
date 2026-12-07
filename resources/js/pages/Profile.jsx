@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
 import GoPro from "../components/GoPro";
 import ProPrice from "../components/ProPrice";
+import CorporatePlan from "../components/CorporatePlan";
 import Modal from "../components/Modal";
 import { useI18n } from "../i18n";
 import {
@@ -231,6 +232,8 @@ export default function Profile() {
           )}
         </section>
       </div>
+
+      <CorporatePlan />
 
       <Link to="/pair" className="secondary-button pair-link">
         <PiDevicesDuotone aria-hidden="true" />

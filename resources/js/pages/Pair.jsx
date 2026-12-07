@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { PiCheckBold, PiCopyBold, PiDevicesDuotone, PiInfoBold, PiPencilSimpleBold, PiTrashDuotone } from "react-icons/pi";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -23,6 +23,7 @@ const words = {
     bad_code: "Bu kodla bir eşleşme yok.", room_full: "Bu eşleşmede en çok 20 cihaz olabilir.", offlineError: "Sunucuya ulaşılamıyor.", too_many: "Çok fazla deneme. Bir dakika bekleyin.", failed: "İşlem yapılamadı. Yeniden deneyin.", login_required: "Başka bir cihaza bağlanmak için giriş yapın.",
     busy: "Bu cihaz şu anda başka bir cihazı yönetiyor ya da yönetiliyor.", managed: "Bu cihaz yönetilirken başka cihaz yönetemez.",
     active: "Aktif", passive: "Pasif", system: "Sistem", deviceName: "Cihazın adı", managedBy: "Bu cihazı yöneten", connectedTo: "Bağlı olduğunuz cihaz", person: "Kullanıcı adı", email: "E-posta", ownName: "Bu cihazın adı", ownNameHint: "Örn. UBPC. Bağlandığınız cihazlarda görünür.", saved: "Kaydedildi",
+    connecting: "Bağlanılıyor…", linked: "{name} bağlandı.", joinedMe: "Bir cihaz bağlandı.", autoName: "(boş bırakılırsa otomatik verilir)",
     pausedNote: "Bu cihazda eşitleme duraklatıldı.", resume: "Eşitlemeyi sürdür", locked: "Cihaz yönettiğiniz için bu cihaza bağlanılamaz. Bağlanılabilmesi için aşağıdaki cihazları pasife alın.",
   },
   en: {
@@ -36,6 +37,7 @@ const words = {
     bad_code: "There is no pairing with that code.", room_full: "A pairing holds at most 20 devices.", offlineError: "The server cannot be reached.", too_many: "Too many tries. Wait a minute.", failed: "That didn't work. Try again.", login_required: "Sign in to connect to another device.",
     busy: "That device is managing another, or is being managed.", managed: "A managed device cannot manage others.",
     active: "On", passive: "Off", system: "System", deviceName: "Device name", managedBy: "This device is managed by", connectedTo: "You are connected to", person: "User name", email: "E-mail", ownName: "Name of this device", ownNameHint: "e.g. UBPC. Shown on the devices you pair with.", saved: "Saved",
+    connecting: "Connecting…", linked: "{name} is connected.", joinedMe: "A device is connected.", autoName: "(left empty, it is named for you)",
     pausedNote: "Syncing is paused on this device.", resume: "Resume syncing", locked: "No one can connect to this device while it manages others. Switch the devices below off to allow it.",
   },
 };
@@ -51,6 +53,9 @@ function QrImage({ code, label }) {
   }, [code]);
   return image ? <img className="pair-qr" src={image} alt={label} /> : <div className="pair-qr" />;
 }
+
+// Someone else's device came to this one: it is managed now, or one entered its code.
+const reached = (room) => Boolean(room) && (!room.is_owner || (room.targets ?? []).some((row) => !row.managed));
 
 // Browser and system from what the device sent. A web page cannot learn the computer's name.
 function systemOf(agent) {
@@ -139,21 +144,34 @@ export default function Pair() {
   const { user } = useAccount();
   const [search] = useSearchParams();
   const [code, setCode] = useState(() => (search.get("code") ?? "").replace(/\D/g, "").slice(0, 8));
+  // The code a scanned QR brought: it connects without another tap.
+  const [scanned] = useState(() => (code.length === 8 ? code : null));
+  const navigate = useNavigate();
   // The name given here to the device being added.
   const [title, setTitle] = useState("");
   const [ownName, setOwnName] = useState(getDeviceName);
   const [confirm, setConfirm] = useState(null); // { title, text, yes, run }
   const [busy, setBusy] = useState(false);
 
-  // The device list is kept fresh while this page is open.
+  // The device list is kept fresh while this page is open, quicker while the QR waits.
   const paired = Boolean(room);
+  const joined = reached(room);
+  // What the server said first, so only a connection made while the page is open counts.
+  const before = useRef(null);
   useEffect(() => {
     if (!paired) return undefined;
-    const refresh = () => refreshPair().catch(() => {});
+    const refresh = () => refreshPair().then((found) => { before.current ??= reached(found); }).catch(() => {});
     refresh();
-    const timer = setInterval(refresh, 5000);
+    const timer = setInterval(refresh, joined ? 5000 : 2000);
     return () => clearInterval(timer);
-  }, [paired]);
+  }, [paired, joined]);
+  // Someone scanned this screen's QR: on to the board, ready to use.
+  useEffect(() => {
+    if (!joined || before.current !== false) return;
+    before.current = true;
+    toast.success(w("joinedMe"), { id: "pair-joined", duration: 6000 });
+    navigate("/board");
+  }, [joined, navigate, w]);
 
   const run = async (work) => {
     setBusy(true);
@@ -166,12 +184,26 @@ export default function Pair() {
     }
   };
   const create = () => run(() => createPair(deviceTitle()));
+  const connected = useRef(false);
+  useEffect(() => {
+    if (!scanned || !user || connected.current || !accountsEnabled) return;
+    connected.current = true;
+    run(async () => {
+      const found = await joinPair(scanned, "");
+      const target = found?.targets?.at(-1);
+      toast.success(w("linked", { name: target?.title || w("unnamed") }), { id: "pair-joined", duration: 6000 });
+      navigate("/board");
+    });
+    // Once, when the scanned code meets a signed-in teacher.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanned, user]);
   // This device's own code is there as soon as the page opens, and stays.
   const asked = useRef(false);
   useEffect(() => {
     if (asked.current || !accountsEnabled) return;
     asked.current = true;
-    if (!room?.code) create();
+    // Connecting makes this device's own code itself.
+    if (!room?.code && !(scanned && user)) create();
     // Once, on opening the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -209,6 +241,7 @@ export default function Pair() {
         </div>
       </header>
       {!online && <p className="tool-error mb-3" role="alert">{w("offlineError")}</p>}
+      {scanned && user && busy && <p className="pf-muted mb-3" role="status">{w("connecting")}</p>}
       {paused && isPaired(room) && (
         <p className="tool-error mb-3 flex flex-wrap items-center justify-between gap-2" role="status">
           {w("pausedNote")}
@@ -216,8 +249,8 @@ export default function Pair() {
         </p>
       )}
 
-      <div className="grid w-full gap-4">
-        <div className="grid w-full items-stretch gap-4 md:grid-cols-2">
+      <div className="grid w-full grid-cols-1 gap-4">
+        <div className="grid w-full grid-cols-1 items-stretch gap-4 md:grid-cols-2">
         <section className="pf-card pair-card pair-code">
           <h2 className="pf-card-title">{w("yourCode")}</h2>
           {room?.code && (
@@ -254,7 +287,7 @@ export default function Pair() {
         </section>
 
         {user ? (
-          <form className="pf-card pair-card" onSubmit={join}>
+          <form className={`pf-card pair-card ${scanned ? "order-first" : ""}`} onSubmit={join}>
             <h2 className="pf-card-title">{w("join")}</h2>
             <label className="pair-field">
               <span>{w("code")} <small>{w("codeNote")}</small></span>
@@ -262,13 +295,13 @@ export default function Pair() {
                 onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 8))} />
             </label>
             <label className="pair-field">
-              <span>{w("name")}</span>
+              <span>{w("name")} <small>{w("autoName")}</small></span>
               <input className="tool-input w-full" maxLength={60} placeholder={w("namePlaceholder")} value={title} onChange={(event) => setTitle(event.target.value)} />
             </label>
             <button className="primary-button w-full justify-center" disabled={busy || code.length !== 8 || code === room?.code || Boolean(room?.manager)}>{w("connect")}</button>
           </form>
         ) : (
-          <section className="pf-card pair-card">
+          <section className={`pf-card pair-card ${scanned ? "order-first" : ""}`}>
             <h2 className="pf-card-title">{w("join")}</h2>
             <p className="pf-muted">{w("login_required")}</p>
             <Link to={`/login${back}`} className="primary-button w-full justify-center">{t("acct.signIn")}</Link>

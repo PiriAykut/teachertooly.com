@@ -314,6 +314,28 @@ class PairClass extends Base
         }, 'PairClass->api_join');
     }
 
+    // What to call a newly connected device when nobody typed a name: the name given on it,
+    // else its system and browser, numbered when that is taken. The owner may rename it.
+    private function nameFor(PairDevices $other, PairRooms $room): ?string
+    {
+        $agent = (string) $other->user_agent;
+        $first = fn (array $known) => collect($known)->first(fn (string $found) => preg_match($found, $agent));
+        $kind = fn (array $known) => array_search($first($known), $known, true) ?: null;
+        $name = $other->device_name ?: implode(' · ', array_filter([
+            $kind(['Android' => '/Android/', 'iOS' => '/iPhone|iPad/', 'Windows' => '/Windows/', 'macOS' => '/Mac OS X/', 'ChromeOS' => '/CrOS/', 'Linux' => '/Linux/']),
+            $kind(['Edge' => '/Edg\//', 'Opera' => '/OPR\//', 'Samsung' => '/SamsungBrowser\//', 'Firefox' => '/Firefox\//', 'Chrome' => '/Chrome\//', 'Safari' => '/Safari\//']),
+        ])) ?: $other->title;
+        if (!$name) {
+            return null;
+        }
+        $taken = $room->devices()->where('status', 1)->where('device_key', '!=', $other->device_key)->pluck('title')->all();
+        for ($next = $name, $n = 2; in_array($next, $taken, true); $n++) {
+            $next = "$name $n";
+        }
+
+        return $next;
+    }
+
     private function manage(array $credentials, PairDevices $other, int $user): ResultClass
     {
         if ($this->managedElsewhere($credentials)) {
@@ -336,7 +358,7 @@ class PairClass extends Base
             $other->room->states()->delete();
             $link->fill([
                 'secret_hash' => $other->secret_hash,
-                'title' => $this->title() ?? $link->title ?? $other->title,
+                'title' => $this->title() ?? $link->title ?? $this->nameFor($other, $home->room),
                 'is_owner' => false,
                 'via' => 'managed',
                 'status' => 1,

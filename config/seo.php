@@ -7,6 +7,8 @@ return [
     'slogan' => 'Everything a teacher needs. One place.',
     'description' => 'A free interactive smartboard for the classroom: draw, add notes and open timers, name pickers, polls, games and more. No sign-up needed.',
     'image' => '/banner.png',
+    // The address shown to visitors (the app's copy is in resources/js/contact.js).
+    'contact_email' => 'info@teachertooly.com',
 
     // Loaded on the live site only (APP_ENV=production). Leave a value empty to turn it off.
     'google_verification' => env('SEO_GOOGLE_VERIFICATION', 'kSqfU9m49ZqedOsdtqhhkvZF8lVVq6nTGG_ReplWyeA'),

@@ -4057,6 +4057,9 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+@media (min-width: 1000px) {
+  .ab-plans { grid-template-columns: repeat(3, 1fr); }
+}
 .ab-plan {
   display: flex;
   flex-direction: column;
@@ -7456,7 +7459,7 @@ td .an-hint { margin: 0; }
 /* Pairing page: the cards, the join form's fields and the "unpair" buttons. */
 .pair-card { display: flex; flex-direction: column; gap: 0.9rem; }
 .pair-card.pair-code { align-items: center; }
-.pair-field { display: grid; gap: 0.35rem; width: 100%; font-size: 0.875rem; font-weight: 600; color: rgb(71 85 105); }
+.pair-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; width: 100%; font-size: 0.875rem; font-weight: 600; color: rgb(71 85 105); }
 .pair-unpair { flex: none; gap: 0.35rem; color: rgb(185 28 28); }
 @media (max-width: 479px) {
   .pair-device { gap: 0.4rem; }
@@ -7553,3 +7556,30 @@ td .an-hint { margin: 0; }
 
 /* The admin's user details: room for tables. */
 .dialog.adm-dialog.adm-dialog-wide { width: min(68rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100vh - 2rem); overflow: auto; }
+
+/* Prices under a discount, and the school package's slider. */
+.price-old { font-size: 1.25rem; font-weight: 600; color: rgb(100 116 139); }
+.ab-plan[data-pro] .price-old { color: rgb(var(--brand-200)); }
+.price-off { width: fit-content; border-radius: 999px; background: rgb(220 252 231); padding: 0.1rem 0.65rem; font-size: 0.8rem; font-weight: 700; color: rgb(21 128 61); }
+.price-off[hidden], .price-old[hidden], .pro-price-save[hidden] { display: none; }
+.ab-plan[data-pro] .price-off { background: rgb(var(--sun)); color: rgb(var(--sun-ink)); }
+.pro-price-main { flex-wrap: wrap; }
+.corp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; margin-top: 1rem; text-align: center; }
+.corp > .pf-card-title { justify-content: center; margin-bottom: 0; }
+.corp-range { display: grid; gap: 0.4rem; text-align: start; }
+.corp-range span { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; font-size: 0.9rem; font-weight: 600; color: rgb(71 85 105); }
+.corp-range output { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: rgb(15 23 42); }
+.corp-range input { width: 100%; height: 2rem; appearance: none; background: transparent; cursor: pointer; --fill: 0%; }
+.corp-range input::-webkit-slider-runnable-track { height: 0.6rem; border-radius: 999px; background: linear-gradient(to right, rgb(var(--brand-600)) var(--fill), rgb(226 232 240) var(--fill)); }
+[dir="rtl"] .corp-range input::-webkit-slider-runnable-track { background: linear-gradient(to left, rgb(var(--brand-600)) var(--fill), rgb(226 232 240) var(--fill)); }
+.corp-range input::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 1.5rem; margin-top: -0.45rem; border: 3px solid rgb(var(--brand-600)); border-radius: 999px; background: #fff; box-shadow: 0 2px 6px rgb(15 23 42 / .25); }
+.corp-range input::-moz-range-track { height: 0.6rem; border-radius: 999px; background: rgb(226 232 240); }
+.corp-range input::-moz-range-progress { height: 0.6rem; border-radius: 999px; background: rgb(var(--brand-600)); }
+.corp-range input::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border: 3px solid rgb(var(--brand-600)); border-radius: 999px; background: #fff; }
+.corp-total { font-size: 1rem; font-weight: 600; color: rgb(71 85 105); }
+.corp-total b { font-size: 1.35rem; font-weight: 800; color: rgb(15 23 42); }
+
+/* The admin's price lists. */
+.adm-prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start; }
+.adm-prices > section { min-width: 0; }
+.adm-tier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 0.5rem; }

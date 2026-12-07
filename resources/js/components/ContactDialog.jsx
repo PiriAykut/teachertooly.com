@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import Modal from "./Modal";
 import { api, useAccount } from "../account";
+import { CONTACT_EMAIL } from "../contact";
 import { useI18n } from "../i18n";
 
 // The contact form on the board. Anyone may write; a signed-in teacher also sees what they
@@ -10,11 +11,11 @@ import { useI18n } from "../i18n";
 // Kept while the window is closed, so a tap outside it loses nothing.
 let draft = { subject: "", message: "" };
 
-export default function ContactDialog({ onClose }) {
+export default function ContactDialog({ onClose, start }) {
   const { t, locale, lang } = useI18n();
   const { user } = useAccount();
   const [view, setView] = useState("write");
-  const [form, setForm] = useState({ name: user?.name ?? "", email: user?.email ?? "", website: "", ...draft });
+  const [form, setForm] = useState({ name: user?.name ?? "", email: user?.email ?? "", website: "", ...draft, ...start });
   const [state, setState] = useState(null); // "sending" | "sent" | an error's key
   const [messages, setMessages] = useState(null);
 
@@ -62,7 +63,10 @@ export default function ContactDialog({ onClose }) {
       )}
       {view === "write" ? (
         <form className="adm-form" onSubmit={send}>
-          <p className="pf-muted">{t("land.contact.lead")}</p>
+          <p className="pf-muted">
+            {t("land.contact.lead")}{" "}
+            <a className="font-semibold text-brand-700 underline" dir="ltr" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          </p>
           {field("name", { maxLength: 80, autoComplete: "name" })}
           {field("email", { type: "email", maxLength: 190, autoComplete: "email", dir: "ltr", readOnly: Boolean(user) })}
           {field("subject", { maxLength: 150 })}
@@ -103,4 +107,8 @@ export default function ContactDialog({ onClose }) {
   );
 }
 
-ContactDialog.propTypes = { onClose: PropTypes.func.isRequired };
+ContactDialog.propTypes = {
+  onClose: PropTypes.func.isRequired,
+  // A subject and message to begin with.
+  start: PropTypes.shape({ subject: PropTypes.string, message: PropTypes.string }),
+};

@@ -25,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 // Device pairing: with or without an account.
                 Route::prefix('pair')->middleware('throttle:pair')->group(base_path('routes/api/pair.php'));
 
+                // What the plans cost today.
+                Route::prefix('plans')->middleware('throttle:60,1')->group(base_path('routes/api/plans.php'));
+
                 // The contact form: no account, and only a few messages from one address.
                 Route::prefix('contact')->middleware('throttle:contact')->group(base_path('routes/api/contact.php'));
 

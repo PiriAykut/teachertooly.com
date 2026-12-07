@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Code\Services\Pricing;
 use Illuminate\Http\Response;
 
 // The site's pages: the React app's one page, the tool pages written for search engines and
@@ -56,6 +57,8 @@ class SiteController extends Controller
                 ])->all(),
             ]],
             'limits' => config('seo.pro_limits'),
+            // Today's prices (UTC here; the page asks again with the visitor's own day).
+            'pricing' => Pricing::shown(),
         ]);
     }
 

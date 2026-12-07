@@ -377,6 +377,56 @@ class ApiTest extends TestCase
         $this->as($teacher, 'pair/release', $body('other'))->assertJsonCount(0, 'data.room.targets')->assertJsonPath('data.room.code', $codes['other']);
     }
 
+    public function test_a_connected_device_is_named_without_asking(): void
+    {
+        $teacher = $this->teacher();
+        $body = fn (string $name, string $given = '') => ['device_id' => str_pad($name, 20, '0'), 'secret' => str_repeat($name[0], 32), 'device_name' => $given];
+        $windows = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/158.0 Safari/537.36';
+        $code = fn (string $name, string $given = '') => $this->withHeader('User-Agent', $windows)->postJson('/api/pair/create', $body($name, $given))->json('data.room.code');
+        $connect = fn (string $code) => $this->as($teacher, 'pair/join', ['code' => $code, 'manage' => true] + $body('phone'));
+
+        $connect($code('board'))->assertJsonPath('data.room.targets.0.title', 'Windows · Chrome');
+        $connect($code('second'))->assertJsonPath('data.room.targets.1.title', 'Windows · Chrome 2');
+        $third = $connect($code('third', 'SINIF-PC'))->assertJsonPath('data.room.targets.2.title', 'SINIF-PC');
+        // The name given later in the list stays, also after connecting again.
+        $this->as($teacher, 'pair/rename', ['id' => $third->json('data.room.targets.2.id'), 'title' => 'Tahta'] + $body('phone'));
+        $connect($code('third', 'SINIF-PC'))->assertJsonPath('data.room.targets.2.title', 'Tahta');
+    }
+
+    public function test_a_price_starts_on_its_day_and_a_discount_runs_between_two(): void
+    {
+        $admin = $this->teacher('admin@example.com', 'free', true);
+        $day = fn (int $days) => now()->addDays($days)->toDateString();
+        $shown = fn () => $this->flushHeaders()->postJson('/api/plans/info')->assertJsonPath('status', true);
+        $pro = fn (int $days, float $yearly) => $this->as($admin, 'admin/price_save', ['plan' => 'pro', 'start_date' => $day($days), 'monthly' => 5, 'yearly' => $yearly])->assertJsonPath('status', true);
+
+        $shown()->assertJsonPath('data.pro.yearly', 29)->assertJsonPath('data.corporate.max_users', 50)->assertJsonPath('data.corporate.tiers.3.price', 12);
+        $pro(-10, 40);
+        $pro(10, 50);
+        $shown()->assertJsonPath('data.pro.yearly', 40);
+        $this->travelTo(now()->addDays(10));
+        $shown()->assertJsonPath('data.pro.yearly', 50);
+        $this->travelBack();
+
+        $tiers = [['upto' => 5, 'price' => 25], ['upto' => 15, 'price' => 20], ['upto' => 99, 'price' => 12]];
+        $save = fn (array $tiers) => $this->as($admin, 'admin/price_save', ['plan' => 'corporate', 'start_date' => $day(0), 'max_users' => 40, 'tiers' => $tiers]);
+        $save($tiers)->assertJsonPath('status', true);
+        // The last step takes everyone above the one before.
+        $shown()->assertJsonPath('data.corporate.max_users', 40)->assertJsonPath('data.corporate.tiers.2.upto', null);
+        $save([['upto' => 15, 'price' => 25], ['upto' => 5, 'price' => 20], ['price' => 12]])->assertJsonPath('message', 'bad_tiers');
+
+        $discount = fn (string $name, int $percent, string $plan, int $from, int $to) => $this->as($admin, 'admin/discount_save', ['name' => $name, 'percent' => $percent, 'plan' => $plan, 'start_date' => $day($from), 'end_date' => $day($to)])->assertJsonPath('status', true);
+        $discount('over', 50, 'all', -9, -1);
+        $discount('later', 60, 'all', 1, 9);
+        $shown()->assertJsonPath('data.pro.discount', null);
+        $discount('now', 10, 'all', 0, 0);
+        $discount('schools', 20, 'corporate', -1, 1);
+        $shown()->assertJsonPath('data.pro.discount.percent', 10)->assertJsonPath('data.corporate.discount.percent', 20);
+        // Only the panel changes prices.
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders()->postJson('/api/admin/price_save', ['plan' => 'pro'])->assertJsonMissingPath('data.prices');
+    }
+
     public function test_devices_pair_and_share_the_screen(): void
     {
         $device = fn (string $name) => ['device_id' => str_pad($name, 20, '0'), 'secret' => str_pad($name, 32, 's'), 'title' => $name];

@@ -1,10 +1,10 @@
 import { Helmet } from "react-helmet-async";
 import { PiShieldCheckDuotone } from "react-icons/pi";
 import { useI18n } from "../i18n";
+import { CONTACT_EMAIL } from "../contact";
 
 // The privacy notice, in Turkish and English. It describes what the code does: change it
 // together with what is collected (track.js, sync.js, pair.js, index.html, the API).
-const contact = "temhaangelio@gmail.com";
 
 const notice = {
   tr: {
@@ -124,7 +124,7 @@ export default function Privacy() {
           </ul>
         </section>
       ))}
-      <p className="mt-3"><a className="font-semibold text-brand-700 underline" href={`mailto:${contact}`}>{contact}</a></p>
+      <p className="mt-3"><a className="font-semibold text-brand-700 underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
     </article>
   );
 }

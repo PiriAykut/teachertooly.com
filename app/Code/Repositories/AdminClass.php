@@ -20,6 +20,7 @@ class AdminClass extends Base
 {
     use AdminAnalyticsTrait;
     use AdminContactTrait;
+    use AdminPricingTrait;
 
     // Who is signed in to the panel.
     public function api_me(): ResultClass

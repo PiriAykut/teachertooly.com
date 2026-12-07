@@ -3,6 +3,7 @@
 <section id="contact" aria-labelledby="lp-contact" class="lp-wrap scroll-mt-24 py-10">
     <div class="ab-heading lp-center"><h2 id="lp-contact">{{ $t('land.contact.title') }}</h2></div>
     <p class="lp-pair-lead">{{ $t('land.contact.lead') }}</p>
+    <p class="mb-4 text-center"><a class="font-semibold text-brand-700 underline" dir="ltr" href="mailto:{{ config('seo.contact_email') }}">{{ config('seo.contact_email') }}</a></p>
     <form class="pf-card mx-auto grid max-w-xl gap-3" data-contact
         data-sent="{{ $t('land.contact.sent') }}" data-failed="{{ $t('land.contact.failed') }}"
         data-invalid="{{ $t('land.contact.invalid') }}" data-many="{{ $t('land.contact.many') }}">

@@ -148,6 +148,19 @@
             </div>
         </section>
 
+        @php
+            // The same rules as the script below and the app (Pricing::final and ::unit).
+            $money = fn (float $amount) => \App\Code\Services\Pricing::format($amount, $lang);
+            $pro = $pricing['pro'];
+            $year = \App\Code\Services\Pricing::final($pro['yearly'], $pro['discount']);
+            $month = \App\Code\Services\Pricing::final($pro['monthly'], $pro['discount']);
+            $saving = (int) round((1 - $year / ($month * 12)) * 100);
+            $corp = $pricing['corporate'];
+            $users = min(10, $corp['max_users']);
+            $unit = \App\Code\Services\Pricing::final(\App\Code\Services\Pricing::unit($corp['tiers'], $users), $corp['discount']);
+            $off = (int) round((1 - $unit / $corp['tiers'][0]['price']) * 100);
+            $priceWords = ['off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save'), 'subject' => $t('plans.corpSubject'), 'message' => $t('plans.corpMessage')];
+        @endphp
         <section id="plans" aria-labelledby="about-plans" class="scroll-mt-24">
             <div class="ab-heading"><h2 id="about-plans">{{ $t('plans.title') }}</h2></div>
             <div class="ab-plans">
@@ -166,8 +179,9 @@
                 <div class="ab-plan" data-pro="">
                     <h3 class="ab-plan-name">{!! $i['PiCrownSimpleFill'] !!}{{ $t('acct.pro') }}</h3>
                     <div class="pro-price">
-                        <p class="pro-price-main"><b>{{ $page['prices']['yearly'] }}</b><span>{{ $t('price.perYear') }}</span></p>
-                        <p class="pro-price-alt">{{ $t('price.orMonthly', ['price' => $page['prices']['monthly']]) }}<span class="pro-price-save">{{ $t('price.save', ['n' => $data['yearlySaving']]) }}</span></p>
+                        <p class="pro-price-main"><s class="price-old" data-pro-old @if (!$pro['discount']) hidden @endif>{{ $money($pro['yearly']) }}</s><b data-pro-year>{{ $money($year) }}</b><span>{{ $t('price.perYear') }}</span></p>
+                        <p class="price-off" data-pro-off @if (!$pro['discount']) hidden @endif>@if ($pro['discount']){{ $t('price.off', ['n' => $pro['discount']['percent']]) }} · {{ $t('price.until', ['date' => $pro['discount']['until']]) }}@endif</p>
+                        <p class="pro-price-alt"><span data-pro-month>{{ $t('price.orMonthly', ['price' => $money($month)]) }}</span><span class="pro-price-save" data-pro-save @if ($saving <= 0) hidden @endif>{{ $t('price.save', ['n' => $saving]) }}</span></p>
                     </div>
                     <ul class="ab-plan-list">
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.proKeep') }}</li>
@@ -182,6 +196,24 @@
                         <a href="{{ config('seo.pro_url') ?: '/profile' }}" class="hero-button w-full" data-upgrade hidden>{!! $i['PiCrownSimpleFill'] !!}{{ $t('acct.goPro') }}</a>
                         <p class="pro-have" data-have hidden>{{ $t('pro.have') }}</p>
                     </div>
+                </div>
+                <div class="ab-plan" data-corp>
+                    <h3 class="ab-plan-name">{{ $t('plans.corp') }}</h3>
+                    <p class="pf-muted">{{ $t('plans.corpLead') }}</p>
+                    <label class="corp-range">
+                        <span>{{ $t('plans.corpUsers') }}<output data-corp-users>{{ $users }}</output></span>
+                        <input type="range" min="1" max="{{ $corp['max_users'] }}" value="{{ $users }}" data-corp-range>
+                    </label>
+                    <div class="pro-price">
+                        <p class="pro-price-main"><s class="price-old" data-corp-old @if ($off <= 0) hidden @endif>{{ $money($corp['tiers'][0]['price']) }}</s><b data-corp-unit>{{ $money($unit) }}</b><span>{{ $t('plans.corpPerUser') }}</span></p>
+                        <p class="price-off" data-corp-off @if ($off <= 0) hidden @endif>{{ $t('price.off', ['n' => $off]) }}</p>
+                        <p class="corp-total">{{ $t('plans.corpTotal') }}: <b data-corp-total>{{ $money($unit * $users) }}</b></p>
+                    </div>
+                    <ul class="ab-plan-list">
+                        <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.corp1') }}</li>
+                        <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.corp2') }}</li>
+                    </ul>
+                    <a href="#contact" class="secondary-button mt-auto w-full" data-corp-ask>{{ $t('plans.corpAsk') }}</a>
                 </div>
             </div>
         </section>
@@ -231,7 +263,7 @@
             <span class="lp-brand">@include('seo.logo', ['size' => 'h-7 w-7'])<span>TeacherTooly</span></span>
             <p id="about-contact" class="lp-footer-contact">
                 {!! $i['PiEnvelopeSimpleDuotone'] !!}<span>{{ $t('about.contactTitle') }}</span>
-                <a href="mailto:temhaangelio@gmail.com">temhaangelio@gmail.com</a>
+                <a href="mailto:{{ config('seo.contact_email') }}">{{ config('seo.contact_email') }}</a>
             </p>
             <a href="/tools{{ $query }}">{{ $t('land.navTools') }}</a>
             <a href="/licenses">{{ $t('licenses.title') }}</a>
@@ -272,6 +304,67 @@
         more.hidden = false;
         show(false);
         more.addEventListener('click', function () { show(more.getAttribute('aria-expanded') !== 'true'); });
+
+        // Prices: drawn from what the server sent, then from the visitor's own day.
+        (function () {
+            var pricing = @json($pricing);
+            var words = @json($priceWords);
+            var lang = document.documentElement.lang;
+            var one = function (name) { return document.querySelector('[data-' + name + ']'); };
+            var fill = function (text, values) { return Object.keys(values).reduce(function (out, key) { return out.replace('{' + key + '}', values[key]); }, text); };
+            var money = function (amount) {
+                var digits = amount % 1 ? 2 : 0;
+                return new Intl.NumberFormat(lang, { style: 'currency', currency: pricing.currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
+            };
+            var final = function (price, discount) { return Math.round(price * (100 - (discount ? discount.percent : 0))) / 100; };
+            var day = function (date) { return new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(date + 'T12:00:00')); };
+            var show = function (element, text) { element.hidden = !text; element.textContent = text; };
+            var range = one('corp-range');
+            var chosen = {};
+
+            var school = function () {
+                var corp = pricing.corporate;
+                var users = Number(range.value);
+                var tier = corp.tiers.filter(function (t) { return t.upto === null || users <= t.upto; })[0] || corp.tiers[corp.tiers.length - 1];
+                var unit = final(tier.price, corp.discount);
+                var usual = corp.tiers[0].price;
+                var off = Math.round((1 - unit / usual) * 100);
+                chosen = { n: users, unit: money(unit), total: money(Math.round(unit * users * 100) / 100) };
+                range.style.setProperty('--fill', (corp.max_users > 1 ? (users - 1) / (corp.max_users - 1) * 100 : 100) + '%');
+                one('corp-users').textContent = users;
+                show(one('corp-old'), off > 0 ? money(usual) : '');
+                one('corp-unit').textContent = chosen.unit;
+                show(one('corp-off'), off > 0 ? fill(words.off, { n: off }) + (corp.discount ? ' · ' + fill(words.until, { date: day(corp.discount.until) }) : '') : '');
+                one('corp-total').textContent = chosen.total;
+            };
+            var draw = function () {
+                var pro = pricing.pro;
+                var year = final(pro.yearly, pro.discount);
+                var month = final(pro.monthly, pro.discount);
+                var saving = Math.round((1 - year / (month * 12)) * 100);
+                show(one('pro-old'), pro.discount ? money(pro.yearly) : '');
+                one('pro-year').textContent = money(year);
+                show(one('pro-off'), pro.discount ? fill(words.off, { n: pro.discount.percent }) + ' · ' + fill(words.until, { date: day(pro.discount.until) }) : '');
+                one('pro-month').textContent = fill(words.month, { price: money(month) });
+                show(one('pro-save'), saving > 0 ? fill(words.save, { n: saving }) : '');
+                range.max = pricing.corporate.max_users;
+                school();
+            };
+
+            range.addEventListener('input', school);
+            // Asking for the package writes the choice into the contact form below.
+            one('corp-ask').addEventListener('click', function () {
+                var form = one('contact');
+                form.elements.subject.value = fill(words.subject, chosen);
+                form.elements.message.value = fill(words.message, chosen);
+            });
+            draw();
+            var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+            fetch('/api/plans/info', { method: 'POST', headers: { Accept: 'application/json', 'X-Timezone': zone } })
+                .then(function (response) { return response.json(); })
+                .then(function (result) { if (result.status) { pricing = result.data; draw(); } })
+                .catch(function () {});
+        })();
 
         // The saved color theme, as the app applies it.
         var themes = @json($data['themeColors']);
