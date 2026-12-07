@@ -26,7 +26,12 @@ export default defineConfig(({ command }) => ({
     outDir: "public/build",
     emptyOutDir: true,
     manifest: "manifest.json",
-    rollupOptions: { input: ["resources/js/main.jsx", "resources/js/index.css"] },
+    rollupOptions: {
+      input: ["resources/js/main.jsx", "resources/js/index.css"],
+      // Many web servers do not know .mjs and send it as a plain download, which the browser
+      // refuses to run (the PDF worker): such files are written as .js.
+      output: { assetFileNames: ({ name, names }) => ((names?.[0] ?? name)?.endsWith(".mjs") ? "assets/[name]-[hash].js" : "assets/[name]-[hash][extname]") },
+    },
   },
   plugins: [
     react(),

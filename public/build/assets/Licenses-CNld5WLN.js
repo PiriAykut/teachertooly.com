@@ -1,4 +1,4 @@
-import{u as l,j as e,H as O,P as R,a as N,b as A,c as d,d as T,e as p,f as s}from"./boot-CHH_K7ZG.js";import"./main-CJ3Cmt4c.js";const h=[{name:"@remix-run/router",version:"1.16.1",license:"MIT",url:"https://github.com/remix-run/react-router",copyright:["Copyright (c) React Training LLC 2015-2019","Copyright (c) Remix Software Inc. 2020-2021","Copyright (c) Shopify Inc. 2022-2023"],text:`MIT License
+import{u as l,j as e,H as O,P as R,a as N,b as A,c as d,d as T,e as p,f as s}from"./boot-E-gLpH0f.js";import"./main-DzfnfDBN.js";const h=[{name:"@remix-run/router",version:"1.16.1",license:"MIT",url:"https://github.com/remix-run/react-router",copyright:["Copyright (c) React Training LLC 2015-2019","Copyright (c) Remix Software Inc. 2020-2021","Copyright (c) Shopify Inc. 2022-2023"],text:`MIT License
 
 Copyright (c) React Training LLC 2015-2019
 Copyright (c) Remix Software Inc. 2020-2021

@@ -61,16 +61,21 @@ function systemOf(agent) {
   return [system, browser].filter(Boolean).join(" · ") || null;
 }
 
-// Who is on the other side and with what: the person, the computer, its system and address.
-function Identity({ w, who }) {
+// What is on the other side: the computer, its system and address, and with `account` the
+// person signed in there. `name` is what to call the computer.
+function Identity({ w, who, name = who.name, account = false }) {
   return (
     <dl className="pair-info">
-      <dt>{w("person")}</dt>
-      <dd dir="auto">{who.person || w("unknown")}</dd>
-      <dt>{w("email")}</dt>
-      <dd dir="ltr">{who.email || w("unknown")}</dd>
+      {account && (
+        <>
+          <dt>{w("person")}</dt>
+          <dd dir="auto">{who.person || w("unknown")}</dd>
+          <dt>{w("email")}</dt>
+          <dd dir="ltr">{who.email || w("unknown")}</dd>
+        </>
+      )}
       <dt>{w("deviceName")}</dt>
-      <dd dir="auto">{who.name || w("unknown")}</dd>
+      <dd dir="auto">{name || w("unknown")}</dd>
       <dt>{w("system")}</dt>
       <dd dir="ltr">{systemOf(who.user_agent) || w("unknown")}</dd>
       <dt>{w("ip")}</dt>
@@ -116,7 +121,7 @@ function DeviceRow({ w, row, run, onRemove }) {
           </button>
         </>
       )}
-      <Identity w={w} who={row} />
+      <Identity w={w} who={row} name={row.title || row.name} />
       {details && (
         <dl className="pair-info">
           <dt>{w("agent")}</dt>
@@ -269,7 +274,7 @@ export default function Pair() {
         {room && !room.is_owner && (
           <section className="pf-card pair-card w-full">
             <h2 className="pf-card-title">{w(room.manager ? "managedBy" : "connectedTo")}</h2>
-            {room.manager || room.host ? <Identity w={w} who={room.manager ?? room.host} /> : <p className="pf-muted">{w("member")}</p>}
+            {room.manager || room.host ? <Identity w={w} who={room.manager ?? room.host} account /> : <p className="pf-muted">{w("member")}</p>}
             <button type="button" className="secondary-button pair-unpair" disabled={busy} onClick={() => setConfirm({ title: w("leave"), text: w("leaveText"), yes: w("leave"), run: leavePair })}>
               <PiTrashDuotone aria-hidden="true" />
               {w("leave")}

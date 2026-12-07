@@ -32,6 +32,8 @@ export default function useBoardWidget(initialPosition, resize) {
     if (!gesture.current || !event.isPrimary) return;
     const { resizing, offsetX, offsetY } = gesture.current;
     const board = ref.current.offsetParent;
+    // On the whole screen there is no board to move or size it on.
+    if (!board) return;
     const bounds = board.getBoundingClientRect();
     if (resizing) {
       const rect = ref.current.getBoundingClientRect();

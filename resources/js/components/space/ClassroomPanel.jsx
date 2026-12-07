@@ -1,11 +1,11 @@
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PiArrowsOutSimpleBold, PiXBold } from "react-icons/pi";
+import { PiArrowsInSimpleBold, PiArrowsOutSimpleBold, PiCornersOutBold, PiXBold } from "react-icons/pi";
 import useBoardWidget from "../../hooks/useBoardWidget";
 import { useI18n } from "../../i18n";
 import { useMirror } from "../../pair";
 
-export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 368, tall = false, index, inset, layout, layer, front, onFocus, onClose, children }) {
+export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 368, tall = false, fullscreen = false, index, inset, layout, layer, front, onFocus, onClose, children }) {
   const { t } = useI18n();
   const [width, setWidth] = useState(initialWidth);
   // Panels open side by side so one never hides another; extra rows step down
@@ -20,14 +20,32 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
     return { x: left + 16 + (index % columns) * 384 + (row % 2) * 24, y: tall ? 88 : Math.min(88 + row * 60, Math.max(88, window.innerHeight - 640)) };
   });
   const [maxHeight, setMaxHeight] = useState(null);
-  const { position, setPosition, widgetProps, startResize } = useBoardWidget(start, (next) => {
+  // Only a panel resized by hand has a height of its own; until then it fits its content.
+  const [height, setHeight] = useState(null);
+  const { position, setPosition, widgetProps, startResize } = useBoardWidget(start, (next, tallness) => {
     setWidth(Math.max(280, next));
+    setHeight(Math.max(180, Math.round(tallness)));
+    setMaxHeight(null);
   });
+  // The tool alone on the whole screen (a video, a page, a PDF).
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const follow = () => setFull(document.fullscreenElement === widgetProps.ref.current);
+    document.addEventListener("fullscreenchange", follow);
+    return () => document.removeEventListener("fullscreenchange", follow);
+    // widgetProps.ref is a stable ref object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const toggleFull = () => {
+    if (full) document.exitFullscreen().catch(() => {});
+    else widgetProps.ref.current.requestFullscreen().catch(() => {});
+  };
 
   // Paired devices keep each tool in the same place and size.
-  useMirror(shareKey, { x: position.x, y: position.y, w: width }, (shared) => {
+  useMirror(shareKey, { x: position.x, y: position.y, w: width, h: height }, (shared) => {
     setPosition({ x: shared.x, y: shared.y });
     setWidth(shared.w);
+    setHeight(shared.h ?? null);
   });
 
   // "Arrange tools" hands every open panel a tile; each one moves and sizes itself to it.
@@ -35,6 +53,7 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
     if (!layout) return;
     setPosition({ x: layout.x, y: layout.y });
     setWidth(layout.w);
+    setHeight(null);
     setMaxHeight(layout.h);
     // Only a new arrangement (a new version number) should move the panel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,7 +113,10 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
       data-front={front}
       data-idle={idle}
       data-bare={idle && bare}
-      style={{ "--panel-x": `${position.x}px`, "--panel-y": `${position.y}px`, "--panel-w": `${width}px`, zIndex: layer, ...(maxHeight ? { maxHeight } : {}) }}
+      data-sized={height !== null}
+      style={{ "--panel-x": `${position.x}px`, "--panel-y": `${position.y}px`, "--panel-w": `${width}px`, "--panel-h": `${height}px`,
+        // One made big by hand lies over the dock, so its own buttons and corner stay in reach.
+        zIndex: front && height !== null ? 51 : layer, ...(maxHeight ? { maxHeight } : {}) }}
       onPointerDownCapture={(event) => {
         onFocus();
         if (event.pointerType !== "mouse") wake(4000);
@@ -125,6 +147,12 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
         <Icon className="shrink-0 text-2xl text-brand-600" aria-hidden="true" />
         <h2 className={idle && bare ? "min-w-0 truncate font-semibold" : "sr-only"}>{label}</h2>
         <span className="panel-grip" aria-hidden="true" />
+        {fullscreen && document.fullscreenEnabled && (
+          <button type="button" className="icon-button" aria-pressed={full} aria-label={t(full ? "board.exitFullscreen" : "board.fullscreen")}
+            title={t(full ? "board.exitFullscreen" : "board.fullscreen")} onClick={toggleFull}>
+            {full ? <PiArrowsInSimpleBold aria-hidden="true" /> : <PiCornersOutBold aria-hidden="true" />}
+          </button>
+        )}
         <button type="button" className="icon-button" aria-label={t("common.closeNamed", { name: label })} title={t("common.close")} onClick={onClose}>
           <PiXBold aria-hidden="true" />
         </button>
@@ -143,6 +171,7 @@ ClassroomPanel.propTypes = {
   Icon: PropTypes.elementType.isRequired,
   initialWidth: PropTypes.number,
   tall: PropTypes.bool,
+  fullscreen: PropTypes.bool,
   index: PropTypes.number.isRequired,
   inset: PropTypes.shape({ left: PropTypes.number, right: PropTypes.number }),
   layout: PropTypes.shape({ x: PropTypes.number, y: PropTypes.number, w: PropTypes.number, h: PropTypes.number, version: PropTypes.number }),

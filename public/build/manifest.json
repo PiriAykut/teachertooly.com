@@ -1,26 +1,45 @@
 {
+  "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs": {
+    "file": "assets/pdf.min-VbSDxkHg.js",
+    "name": "pdf.min",
+    "src": "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
+    "isDynamicEntry": true
+  },
+  "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs": {
+    "file": "assets/pdf.worker.min-rsCePomN.js",
+    "src": "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
+  },
+  "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url": {
+    "file": "assets/pdf.worker.min-BsYRphLT.js",
+    "name": "pdf.worker.min",
+    "src": "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/pdf.worker.min-rsCePomN.js"
+    ]
+  },
   "_boot-!~{003}~.js": {
-    "file": "assets/index-C4TA3URE.css",
+    "file": "assets/index-CqkJgG2g.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_boot-CHH_K7ZG.js": {
-    "file": "assets/boot-CHH_K7ZG.js",
+  "_boot-E-gLpH0f.js": {
+    "file": "assets/boot-E-gLpH0f.js",
     "name": "boot",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
-      "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
-      "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+      "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
+      "D:/HomeStead/NoktaParantez/Web/freeteachertools.com/teachertooly.com/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
       "_browser-r_pDzzCF.js",
       "_browser-r_pDzzCF.js",
       "resources/js/pages/Licenses.jsx",
       "resources/js/pages/Admin.jsx"
     ],
     "css": [
-      "assets/index-C4TA3URE.css"
+      "assets/index-CqkJgG2g.css"
     ]
   },
   "_browser-r_pDzzCF.js": {
@@ -28,56 +47,37 @@
     "name": "browser",
     "isDynamicEntry": true
   },
-  "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs": {
-    "file": "assets/pdf.min-VbSDxkHg.js",
-    "name": "pdf.min",
-    "src": "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
-    "isDynamicEntry": true
-  },
-  "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs": {
-    "file": "assets/pdf.worker.min-rsCePomN.mjs",
-    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
-  },
-  "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url": {
-    "file": "assets/pdf.worker.min-CITh4UxG.js",
-    "name": "pdf.worker.min",
-    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
-    "isDynamicEntry": true,
-    "assets": [
-      "assets/pdf.worker.min-rsCePomN.mjs"
-    ]
-  },
   "resources/js/index.css": {
-    "file": "assets/index-C4TA3URE.css",
+    "file": "assets/index-CqkJgG2g.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-CJ3Cmt4c.js",
+    "file": "assets/main-DzfnfDBN.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
     "dynamicImports": [
-      "_boot-CHH_K7ZG.js"
+      "_boot-E-gLpH0f.js"
     ]
   },
   "resources/js/pages/Admin.jsx": {
-    "file": "assets/Admin-DjUj9tSA.js",
+    "file": "assets/Admin-Cl-DwSEq.js",
     "name": "Admin",
     "src": "resources/js/pages/Admin.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_boot-CHH_K7ZG.js",
+      "_boot-E-gLpH0f.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-Bnx9m3ji.js",
+    "file": "assets/Licenses-CNld5WLN.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_boot-CHH_K7ZG.js",
+      "_boot-E-gLpH0f.js",
       "resources/js/main.jsx"
     ]
   }

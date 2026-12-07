@@ -153,7 +153,29 @@ import { languages, useI18n } from "../i18n";
 import { setTheme, themes, useTheme } from "../theme";
 import Logo from "../components/Logo";
 import { hasUnseenUpdate } from "../updates";
-import { useShare } from "../pair";
+import { publish, useShare } from "../pair";
+
+// What a pairing remembers of a tool's last use (a link, a question, a running count). A tool
+// added again starts empty, so these are let go. Lists the teacher keeps (classes, word
+// lists, timetable, notes) are saved work and stay.
+const lastUse = {
+  timer: ["tool:timer"],
+  stopwatch: ["tool:stopwatch"],
+  randomnames: ["tool:spin"],
+  groupmaker: ["tool:groups"],
+  poll: ["tool:poll"],
+  dicecoin: ["tool:dice", "tool:coin", "tool:dicecoin"],
+  brainbreak: ["tool:breathe", "tool:move", "tool:break"],
+  calculator: ["tool:calculator"],
+  soundboard: ["tool:sound"],
+  videoplayer: ["tool:video", "play:tool"],
+  webembed: ["tool:web"],
+  qrcode: ["tool:qr"],
+  musicplayer: ["tool:music", "play:music"],
+};
+const startEmpty = (id) => lastUse[id]?.forEach((key) => publish(key, null));
+// Tools that can take the whole screen (local media has its own button for it).
+const fullscreenTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer"]);
 
 const dockSides = ["bottom", "left", "right"];
 
@@ -749,6 +771,7 @@ const SpaceBoard = ({ active }) => {
   const drawing = tray === "draw";
 
   const bringToFront = (id) => {
+    if (!panels.includes(id)) startEmpty(id);
     setPanels((items) => items.at(-1) === id ? items : [...items.filter((item) => item !== id), id]);
   };
 
@@ -792,6 +815,7 @@ const SpaceBoard = ({ active }) => {
     if (classTools.some((tool) => tool.id === id)) {
       trackOpen(id);
       linked.current = { id, at: Date.now() };
+      if (!latest.current.panels.includes(id)) startEmpty(id);
       setPanels((items) => [...items.filter((item) => item !== id), id]);
       setStarted(true);
       navigate("/board", { replace: true });
@@ -1876,6 +1900,7 @@ const SpaceBoard = ({ active }) => {
                 Icon={Icon}
                 initialWidth={width}
                 tall={tall}
+                fullscreen={fullscreenTools.has(id)}
                 index={index}
                 inset={dockSide === "left" ? { left: 112, right: 0 } : dockSide === "right" ? { left: 0, right: 112 } : undefined}
                 layout={layout.tiles[id] ? { ...layout.tiles[id], version: layout.version } : undefined}

@@ -7527,3 +7527,45 @@ td .an-hint { margin: 0; }
   #second-screen .lp-features { grid-template-columns: 1fr; }
   .lp-nav .lp-nav-cta { display: none; }
 }
+
+/* A panel sized by hand, or on the whole screen: it may reach the bottom of the board, and a
+   video, page, PDF or camera picture inside takes all the room there is. */
+.board-shell .classroom-panel[data-sized="true"] {
+  height: min(var(--panel-h), 100% - var(--panel-top) - 0.5rem);
+  max-height: calc(100% - var(--panel-top) - 0.5rem);
+}
+/* What the dock and the header open stays over such a panel. */
+.board-shell .board-popover {
+  z-index: 55;
+}
+.classroom-panel:fullscreen {
+  border-radius: 0;
+}
+.classroom-panel:fullscreen .classroom-panel-resize {
+  display: none;
+}
+.classroom-panel:is([data-sized="true"], :fullscreen) .classroom-panel-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.classroom-panel:is([data-sized="true"], :fullscreen) .classroom-panel-content > .tool-stack {
+  flex: 1 0 auto;
+}
+.classroom-panel:is([data-sized="true"], :fullscreen) .classroom-panel-content > .tool-stack:has(> :is(iframe, .web-frame, .pdf-frame, .camera-frame, .lm-stage)) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.classroom-panel:is([data-sized="true"], :fullscreen) .classroom-panel-content > .tool-stack > :is(iframe, .web-frame, .pdf-frame, .camera-frame, .lm-stage) {
+  aspect-ratio: auto;
+  flex: 1 1 0;
+  height: auto;
+  max-height: none;
+  min-height: 6rem;
+}
+.classroom-panel:is([data-sized="true"], :fullscreen) .camera-frame video {
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}

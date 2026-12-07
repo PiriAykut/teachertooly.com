@@ -253,6 +253,7 @@ export default function TableTool() {
           title={t("table.clearTitle")}
           message={t("table.clearMessage")}
           confirmLabel={t("table.clear")}
+          cancelLabel={t("settings.cancel")}
           onConfirm={() => {
             setTable(fresh());
             setActive({ r: 0, c: 0 });
