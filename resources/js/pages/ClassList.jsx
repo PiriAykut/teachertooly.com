@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "react-router-dom";
 import {
-  PiArrowRightBold, PiChalkboardTeacherDuotone, PiCheckBold, PiCheckCircleFill, PiLockSimpleDuotone, PiPlusBold, PiPresentationChartDuotone, PiTrashDuotone, PiUsersThreeDuotone,
+  PiArrowRightBold, PiChalkboardTeacherDuotone, PiFileXlsDuotone, PiCheckBold, PiCheckCircleFill, PiLockSimpleDuotone, PiPlusBold, PiPresentationChartDuotone, PiTrashDuotone, PiUsersThreeDuotone,
 } from "react-icons/pi";
+import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
 import GoPro from "../components/GoPro";
 import { useI18n } from "../i18n";
 import { accountsEnabled, limitsEnabled, useAccount, usePlan } from "../account";
 import { parseNames, useRoster } from "../hooks/useClassList";
+import { readClassFile } from "../utils/classFile";
 
 // The signed-in teacher's classes: on one side the classes, on the other the chosen
 // class's name and students. The class marked "on the board" is the one the tools
@@ -24,6 +26,7 @@ export default function ClassList() {
   const [name, setName] = useState(current?.name ?? "");
   const [names, setNames] = useState(current?.names ?? "");
   const [removing, setRemoving] = useState(false);
+  const picker = useRef(null);
   const currentId = current?.id;
   // Another class chosen: its name and students go into the form.
   useEffect(() => {
@@ -86,6 +89,24 @@ export default function ClassList() {
   const count = parseNames(names).length;
   const unchanged = Boolean(current) && name === current.name && names === current.names;
   const onBoard = Boolean(current) && roster.active?.id === current.id;
+  // The file's students are added under the ones already written; nothing is saved until
+  // the teacher presses Save.
+  const importFile = async (event) => {
+    const file = event.target.files[0];
+    event.target.value = ""; // the same file can be picked again
+    if (!file) return;
+    try {
+      const found = await readClassFile(file);
+      if (!found.length) return toast.error(t("classes.importNone"));
+      const have = new Set(parseNames(names));
+      const fresh = found.filter((line) => !have.has(line));
+      setNames((old) => [old.trimEnd(), ...fresh].filter(Boolean).join("\n"));
+      toast.success(t("classes.imported", { n: fresh.length }), { duration: 6000 });
+    } catch (problem) {
+      toast.error(t(problem.message === "old" ? "classes.importOld" : "classes.importBad"), { duration: 8000 });
+    }
+    return undefined;
+  };
   const add = () => setChosen(roster.add(t("classes.default", { n: roster.classes.length + 1 })));
   const save = () => {
     // The class on the board: the board follows what was just saved.
@@ -156,6 +177,14 @@ export default function ClassList() {
               <textarea className="tool-input cl-names w-full" placeholder={t("names.placeholder")}
                 value={names} onChange={(event) => setNames(event.target.value)} />
             </label>
+            <div className="cl-import">
+              <input ref={picker} type="file" hidden accept=".xlsx,.xls,.csv" onChange={importFile} />
+              <button type="button" className="secondary-button" onClick={() => picker.current.click()}>
+                <PiFileXlsDuotone aria-hidden="true" />
+                {t("classes.import")}
+              </button>
+              <p className="tool-hint">{t("classes.importHint")}</p>
+            </div>
             <div className="cl-actions">
               <button type="button" className="primary-button" disabled={unchanged} onClick={save}>{t("classes.save")}</button>
               {unchanged && current.names.trim() && <p className="pf-ok" role="status"><PiCheckCircleFill aria-hidden="true" />{t("classes.saved")}</p>}

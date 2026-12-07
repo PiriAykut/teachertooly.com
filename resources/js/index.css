@@ -7716,3 +7716,7 @@ td .an-hint { margin: 0; }
 .ss-list li[data-active] { background: rgb(var(--brand-500) / .14); }
 .ss-list li[aria-selected="true"] { font-weight: 700; }
 .ss-list li.ss-none { cursor: default; color: #64748b; }
+
+/* Class list: the Excel upload under the students box */
+.cl-import { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .6rem; }
+.cl-import > p { flex: 1; min-width: 14rem; }

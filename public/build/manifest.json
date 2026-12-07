@@ -9,19 +9,25 @@
     "isDynamicEntry": true
   },
   "_index-!~{004}~.js": {
-    "file": "assets/index-DF_Isp4Y.css",
+    "file": "assets/index-D8ko29Ep.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-Dor5zXdZ.js": {
-    "file": "assets/index-Dor5zXdZ.js",
+  "_index-DxOebJFX.js": {
+    "file": "assets/index-DxOebJFX.js",
     "name": "index",
     "imports": [
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "css": [
-      "assets/index-DF_Isp4Y.css"
+      "assets/index-D8ko29Ep.css"
     ]
+  },
+  "node_modules/fflate/esm/browser.js": {
+    "file": "assets/browser-nHJXeaim.js",
+    "name": "browser",
+    "src": "node_modules/fflate/esm/browser.js",
+    "isDynamicEntry": true
   },
   "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs": {
     "file": "assets/pdf.min-VbSDxkHg.js",
@@ -43,22 +49,22 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-DdU0R-Zl.js",
+    "file": "assets/admin-EW_3wqag.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-Dor5zXdZ.js",
+      "_index-DxOebJFX.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-ookL1x90.js",
+    "file": "assets/boot-D87yLARn.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-Dor5zXdZ.js",
+      "_index-DxOebJFX.js",
       "resources/js/main.jsx",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
@@ -67,16 +73,17 @@
       "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
       "_browser-r_pDzzCF.js",
       "_browser-r_pDzzCF.js",
+      "node_modules/fflate/esm/browser.js",
       "resources/js/pages/Licenses.jsx"
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-DF_Isp4Y.css",
+    "file": "assets/index-D8ko29Ep.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-CNOhjruo.js",
+    "file": "assets/main-CMZ4YNmQ.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -88,12 +95,12 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-CMkCxfg5.js",
+    "file": "assets/Licenses-CW1GiC2K.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-Dor5zXdZ.js",
+      "_index-DxOebJFX.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   }
