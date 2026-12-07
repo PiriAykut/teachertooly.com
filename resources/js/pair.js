@@ -33,7 +33,14 @@ const device = () => {
   }
   return { device_id: found.id, secret: found.secret };
 };
-export const deviceTitle = () => navigator.userAgentData?.platform || navigator.platform || "browser";
+const platform = () => navigator.userAgentData?.platform || navigator.platform || "browser";
+// The name the user gave this device. A web page cannot read the computer's own name.
+export const getDeviceName = () => read("ftt-device-name") ?? "";
+export const setDeviceName = (name) => {
+  write("ftt-device-name", name || null);
+  return refreshPair();
+};
+export const deviceTitle = () => getDeviceName() || platform();
 
 // `paused`: still paired, but this device neither sends nor receives for now.
 let state = { room: accountsEnabled ? read("ftt-pair") : null, online: true, live: false, paused: read("ftt-pair-paused") === true };
@@ -247,7 +254,7 @@ async function tick() {
   const hidden = document.visibilityState === "hidden";
   let wait = hidden ? 5000 : 1000;
   try {
-    const data = await api("/pair/sync", { ...device(), room: roomId, since, all: !ready, changes: batch });
+    const data = await api("/pair/sync", { ...device(), device_name: getDeviceName(), room: roomId, since, all: !ready, changes: batch });
     if (state.room?.id !== roomId || generation !== started) return;
     batch.forEach(({ key, value }) => {
       if (outbox.get(key) === value) outbox.delete(key);
@@ -321,7 +328,7 @@ export async function fetchFile(file) {
 let actions = 0;
 const call = async (action, body = {}) => {
   const asked = action === "info" ? actions : ++actions;
-  const data = await api(`/pair/${action}`, { ...device(), ...body });
+  const data = await api(`/pair/${action}`, { ...device(), device_name: getDeviceName(), ...body });
   if (action === "info" && asked !== actions) return state.room;
   takeRoom(data.room);
   return data.room;

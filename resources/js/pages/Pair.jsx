@@ -7,7 +7,7 @@ import { PiCheckBold, PiCopyBold, PiDevicesDuotone, PiInfoBold, PiPencilSimpleBo
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useI18n } from "../i18n";
 import { accountsEnabled, useAccount } from "../account";
-import { createPair, deviceTitle, joinPair, leavePair, newPairCode, refreshPair, releasePair, removeDevice, renameDevice, setActive, usePair } from "../pair";
+import { createPair, deviceTitle, getDeviceName, joinPair, leavePair, newPairCode, refreshPair, releasePair, removeDevice, renameDevice, setActive, setDeviceName, usePair } from "../pair";
 
 // Pairing devices: this device's 8 digit code and its QR, joining with another device's
 // code, and the list of paired devices. Turkish and English, like the admin page.
@@ -22,7 +22,7 @@ const words = {
     note: "Tahta ve araçların içindeki işlemler eşitlenir; kamera, mikrofon, ses kaydı, PDF ve cihazdaki dosyalar eşitlenmez. Tahtanın köşesindeki ekran düğmesiyle eşitlemeyi duraklatabilirsiniz; yeniden açtığınızda o cihazın ekranı diğerlerine yansır.",
     bad_code: "Bu kodla bir eşleşme yok.", room_full: "Bu eşleşmede en çok 20 cihaz olabilir.", offlineError: "Sunucuya ulaşılamıyor.", too_many: "Çok fazla deneme. Bir dakika bekleyin.", failed: "İşlem yapılamadı. Yeniden deneyin.", login_required: "Başka bir cihaza bağlanmak için giriş yapın.",
     busy: "Bu cihaz şu anda başka bir cihazı yönetiyor ya da yönetiliyor.", managed: "Bu cihaz yönetilirken başka cihaz yönetemez.",
-    active: "Aktif", passive: "Pasif", system: "Sistem", deviceName: "Cihazın adı", managedBy: "Bu cihazı yöneten", person: "Adı", email: "E-posta",
+    active: "Aktif", passive: "Pasif", system: "Sistem", deviceName: "Cihazın adı", managedBy: "Bu cihazı yöneten", connectedTo: "Bağlı olduğunuz cihaz", person: "Kullanıcı adı", email: "E-posta", ownName: "Bu cihazın adı", ownNameHint: "Örn. UBPC. Bağlandığınız cihazlarda görünür.", saved: "Kaydedildi",
     locked: "Cihaz yönettiğiniz için bu cihaza bağlanılamaz. Bağlanılabilmesi için aşağıdaki cihazları pasife alın.",
   },
   en: {
@@ -35,7 +35,7 @@ const words = {
     note: "The board and what you do inside tools are mirrored; the camera, microphone, sound recording, PDF and files on a device are not. The screen button in the board's corner pauses syncing; when you turn it back on, that device's screen is shown on the others.",
     bad_code: "There is no pairing with that code.", room_full: "A pairing holds at most 20 devices.", offlineError: "The server cannot be reached.", too_many: "Too many tries. Wait a minute.", failed: "That didn't work. Try again.", login_required: "Sign in to connect to another device.",
     busy: "That device is managing another, or is being managed.", managed: "A managed device cannot manage others.",
-    active: "On", passive: "Off", system: "System", deviceName: "Device name", managedBy: "This device is managed by", person: "Name", email: "E-mail",
+    active: "On", passive: "Off", system: "System", deviceName: "Device name", managedBy: "This device is managed by", connectedTo: "You are connected to", person: "User name", email: "E-mail", ownName: "Name of this device", ownNameHint: "e.g. UBPC. Shown on the devices you pair with.", saved: "Saved",
     locked: "No one can connect to this device while it manages others. Switch the devices below off to allow it.",
   },
 };
@@ -61,6 +61,24 @@ function systemOf(agent) {
   return [system, browser].filter(Boolean).join(" · ") || null;
 }
 
+// Who is on the other side and with what: the person, the computer, its system and address.
+function Identity({ w, who }) {
+  return (
+    <dl className="pair-info">
+      <dt>{w("person")}</dt>
+      <dd dir="auto">{who.person || w("unknown")}</dd>
+      <dt>{w("email")}</dt>
+      <dd dir="ltr">{who.email || w("unknown")}</dd>
+      <dt>{w("deviceName")}</dt>
+      <dd dir="auto">{who.name || w("unknown")}</dd>
+      <dt>{w("system")}</dt>
+      <dd dir="ltr">{systemOf(who.user_agent) || w("unknown")}</dd>
+      <dt>{w("ip")}</dt>
+      <dd dir="ltr">{who.ip || w("unknown")}</dd>
+    </dl>
+  );
+}
+
 function DeviceRow({ w, row, run, onRemove }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(row.title ?? "");
@@ -76,7 +94,7 @@ function DeviceRow({ w, row, run, onRemove }) {
       ) : (
         <span className="min-w-0 flex-1">
           <b>{row.title || w("unnamed")}</b>
-          <small dir="auto">{[systemOf(row.user_agent), row.ip, w(row.online ? "online" : "offline")].filter(Boolean).join(" · ")}</small>
+          <small dir="auto">{w(row.online ? "online" : "offline")}</small>
         </span>
       )}
       {!editing && (
@@ -98,14 +116,9 @@ function DeviceRow({ w, row, run, onRemove }) {
           </button>
         </>
       )}
+      <Identity w={w} who={row} />
       {details && (
         <dl className="pair-info">
-          <dt>{w("deviceName")}</dt>
-          <dd dir="auto">{row.name || w("unknown")}</dd>
-          <dt>{w("system")}</dt>
-          <dd dir="ltr">{systemOf(row.user_agent) || w("unknown")}</dd>
-          <dt>{w("ip")}</dt>
-          <dd dir="ltr">{row.ip || w("unknown")}</dd>
           <dt>{w("agent")}</dt>
           <dd dir="ltr">{row.user_agent || w("unknown")}</dd>
         </dl>
@@ -123,6 +136,7 @@ export default function Pair() {
   const [code, setCode] = useState(() => (search.get("code") ?? "").replace(/\D/g, "").slice(0, 8));
   // The name given here to the device being added.
   const [title, setTitle] = useState("");
+  const [ownName, setOwnName] = useState(getDeviceName);
   const [confirm, setConfirm] = useState(null); // { title, text, yes, run }
   const [busy, setBusy] = useState(false);
 
@@ -209,6 +223,20 @@ export default function Pair() {
               </div>
             </>
           )}
+          <form className="pair-field" onSubmit={(event) => {
+            event.preventDefault();
+            run(async () => {
+              await setDeviceName(ownName.trim());
+              toast.success(w("saved"));
+            });
+          }}>
+            <label htmlFor="pair-own-name">{w("ownName")}</label>
+            <span className="flex gap-2">
+              <input id="pair-own-name" className="tool-input min-w-0 flex-1" maxLength={60} value={ownName} onChange={(event) => setOwnName(event.target.value)} />
+              <button className="secondary-button" disabled={busy || ownName.trim() === getDeviceName()}>{w("save")}</button>
+            </span>
+            <small>{w("ownNameHint")}</small>
+          </form>
           {!room?.code && (busy ? <p className="pf-muted" role="status">{w("preparing")}</p> : (
             <button type="button" className="primary-button" onClick={create}>{w("show")}</button>
           ))}
@@ -240,17 +268,8 @@ export default function Pair() {
 
         {room && !room.is_owner && (
           <section className="pf-card pair-card w-full">
-            <h2 className="pf-card-title">{w(room.manager ? "managedBy" : "devices")}</h2>
-            {room.manager ? (
-              <dl className="pair-info">
-                <dt>{w("person")}</dt>
-                <dd dir="auto">{room.manager.name || w("unknown")}</dd>
-                <dt>{w("email")}</dt>
-                <dd dir="ltr">{room.manager.email || w("unknown")}</dd>
-                <dt>{w("ip")}</dt>
-                <dd dir="ltr">{room.manager.ip || w("unknown")}</dd>
-              </dl>
-            ) : <p className="pf-muted">{w("member")}</p>}
+            <h2 className="pf-card-title">{w(room.manager ? "managedBy" : "connectedTo")}</h2>
+            {room.manager || room.host ? <Identity w={w} who={room.manager ?? room.host} /> : <p className="pf-muted">{w("member")}</p>}
             <button type="button" className="secondary-button pair-unpair" disabled={busy} onClick={() => setConfirm({ title: w("leave"), text: w("leaveText"), yes: w("leave"), run: leavePair })}>
               <PiTrashDuotone aria-hidden="true" />
               {w("leave")}

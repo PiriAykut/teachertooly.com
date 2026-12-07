@@ -56,7 +56,28 @@ class PairClass extends Base
 
     private function client(): array
     {
-        return ['user_agent' => mb_substr((string) request()->userAgent(), 0, 300) ?: null, 'ip' => request()->ip()];
+        $client = [
+            'user_agent' => mb_substr((string) request()->userAgent(), 0, 300) ?: null,
+            'ip' => request()->ip(),
+            // Whoever is signed in on the device now; nobody after signing out.
+            'user_id' => $this->account()?->id,
+        ];
+        // The name the device was given by its user; a browser cannot read the computer's own.
+        if (request()->has('device_name')) {
+            $client['device_name'] = mb_substr(trim((string) Read::get('device_name', '')), 0, 60) ?: null;
+        }
+
+        return $client;
+    }
+
+    // Notes that the device is still here, and at once when its user or name changes.
+    private function heard(PairDevices $device): void
+    {
+        $device->fill($this->client());
+        if ($device->isDirty(['user_id', 'device_name']) || $device->last_seen_date->lt(now()->subSeconds(8))) {
+            $device->last_seen_date = now();
+            $device->save();
+        }
     }
 
     // The room this device is in now.
@@ -128,22 +149,32 @@ class PairClass extends Base
         return $device->last_seen_date->gt(now()->subSeconds(20));
     }
 
-    // Who manages this device: the account that connected it, and where from.
-    private function manager(PairDevices $device): ?array
+    // The person and the device behind a row, as last heard from.
+    private function identity(PairDevices $seen, ?int $user): array
     {
-        if ($device->via !== 'managed') {
-            return null;
-        }
-        $user = Users::find($device->manager_id);
-        $owner = $device->room->devices()->where('is_owner', true)->first();
-        $seen = $owner ? $this->latest($owner) : null;
+        $person = $user ? Users::find($user) : null;
 
         return [
-            'name' => $user?->name,
-            'email' => $user?->email,
-            'ip' => $seen?->ip,
-            'online' => $seen && $this->online($seen),
+            'person' => $person?->name,
+            'email' => $person?->email,
+            // What the device is called: the name given on it, else what it reported itself.
+            'name' => $seen->device_name ?: PairDevices::where('device_key', $seen->device_key)->where('secret_hash', $seen->secret_hash)->where('is_owner', true)->value('title'),
+            'user_agent' => $seen->user_agent,
+            'ip' => $seen->ip,
+            'online' => $this->online($seen),
         ];
+    }
+
+    // What this device is connected to: the account that connected it (or the code owner's),
+    // and the device at the other end.
+    private function peer(PairDevices $device): ?array
+    {
+        if ($device->is_owner || !$owner = $device->room->devices()->where('is_owner', true)->first()) {
+            return null;
+        }
+        $seen = $this->latest($owner);
+
+        return $this->identity($seen, $device->via === 'managed' ? $device->manager_id : $seen->user_id);
     }
 
     private function view(array $credentials): array
@@ -178,17 +209,15 @@ class PairClass extends Base
 
                 return [
                     'id' => $d->id,
+                    // The name given to it here; `name` is what the device is called.
                     'title' => $d->title,
-                    // What the device calls itself, as against the name given to it here.
-                    'name' => PairDevices::where('device_key', $d->device_key)->where('secret_hash', $d->secret_hash)->where('is_owner', true)->value('title'),
                     'managed' => $d->via === 'managed',
                     'active' => $d->active,
-                    'online' => $this->online($seen),
-                    'user_agent' => $seen->user_agent,
-                    'ip' => $seen->ip,
-                ];
+                ] + $this->identity($seen, $seen->user_id);
             }),
-            'manager' => $this->manager($device),
+            'manager' => $device->via === 'managed' ? $this->peer($device) : null,
+            // The same, for a device that entered another's code without being managed.
+            'host' => $device->via === 'managed' ? null : $this->peer($device),
         ]];
     }
 
@@ -209,7 +238,9 @@ class PairClass extends Base
     public function api_info(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
-            $device = $this->member($credentials);
+            if ($device = $this->member($credentials)) {
+                $this->heard($device);
+            }
             if ($user = $this->account()) {
                 $room = PairRooms::where('user_id', $user->id)->first();
                 if ($device && !$room && $device->is_owner && $device->room->user_id === null) {
@@ -313,6 +344,8 @@ class PairClass extends Base
                 'manager_id' => $user,
                 'user_agent' => $other->user_agent,
                 'ip' => $other->ip,
+                'device_name' => $other->device_name,
+                'user_id' => $other->user_id,
                 'last_seen_date' => $other->last_seen_date,
                 'create_date' => $link->create_date ?? now(),
             ])->save();
@@ -530,9 +563,7 @@ class PairClass extends Base
                     return $locked;
                 });
             }
-            if ($device->last_seen_date->lt(now()->subSeconds(8))) {
-                $device->update(['last_seen_date' => now()] + $this->client());
-            }
+            $this->heard($device);
 
             $since = (int) Read::get('since', 0);
             // A device does not need its own changes back, except when it starts over.

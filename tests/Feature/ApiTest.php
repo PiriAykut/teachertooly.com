@@ -234,6 +234,20 @@ class ApiTest extends TestCase
         return $answer;
     }
 
+    public function test_behind_cloudflare_the_visitors_own_address_is_kept(): void
+    {
+        $device = ['device_id' => str_repeat('a', 32), 'secret' => str_repeat('b', 64)];
+        $this->withServerVariables(['REMOTE_ADDR' => '172.70.47.194'])->withHeader('X-Forwarded-For', '203.0.113.7')
+            ->postJson('/api/pair/create', $device)->assertJsonPath('status', true);
+        $this->assertDatabaseHas('pair_devices', ['ip' => '203.0.113.7']);
+
+        // Anyone else cannot claim another address.
+        $other = ['device_id' => str_repeat('c', 32), 'secret' => str_repeat('d', 64)];
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.9'])->withHeader('X-Forwarded-For', '203.0.113.8')
+            ->postJson('/api/pair/create', $other)->assertJsonPath('status', true);
+        $this->assertDatabaseHas('pair_devices', ['ip' => '198.51.100.9']);
+    }
+
     public function test_joining_a_code_needs_an_account(): void
     {
         $owner = ['device_id' => str_repeat('a', 32), 'secret' => str_repeat('b', 64)];
@@ -426,5 +440,26 @@ class ApiTest extends TestCase
         $this->withHeader('X-Timezone', 'Europe/Istanbul')->as($admin, 'admin/user_plan', ['id' => $member->id, 'plan' => 'pro', 'pro_until' => '2026-12-31'])
             ->assertJsonPath('status', true);
         $this->assertSame('2027-01-01 04:59:59', $member->fresh()->pro_until->format('Y-m-d H:i:s'));
+    }
+
+    // Each side of a pairing sees who is at the other: name, e-mail, device, system, address.
+    public function test_each_side_of_a_pairing_sees_who_is_at_the_other(): void
+    {
+        $teacher = $this->teacher('ayse@example.com');
+        $teacher->forceFill(['name' => 'Ayşe'])->save();
+        $body = fn (string $name, string $computer) => ['device_id' => str_pad($name, 16, '-'), 'secret' => str_repeat($name[0], 32), 'device_name' => $computer];
+
+        $code = $this->postJson('/api/pair/create', $body('board', 'SINIF-PC'))->json('data.room.code');
+        $this->as($teacher, 'pair/join', ['code' => $code, 'manage' => true, 'title' => 'Tahta'] + $body('laptop', 'UBPC'))
+            ->assertJsonPath('data.room.targets.0.title', 'Tahta')
+            ->assertJsonPath('data.room.targets.0.name', 'SINIF-PC')
+            ->assertJsonPath('data.room.targets.0.email', null);
+
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders()->postJson('/api/pair/info', $body('board', 'SINIF-PC'))
+            ->assertJsonPath('data.room.manager.person', 'Ayşe')
+            ->assertJsonPath('data.room.manager.email', 'ayse@example.com')
+            ->assertJsonPath('data.room.manager.name', 'UBPC')
+            ->assertJsonPath('data.room.manager.ip', '127.0.0.1');
     }
 }

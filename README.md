@@ -164,7 +164,7 @@ Sitede `.env.local` içine `VITE_API_URL=http://127.0.0.1:8000` yazın.
 5. Kontrol: `/api/health`
 6. Sitede (Vercel) `VITE_API_URL` değerini bu adrese ayarlayın.
 
-Vekil sunucu ya da CDN arkasında yayınlanacaksa güvenilen vekiller `TRUSTED_PROXIES` ile tanımlanmalı; aksi halde IP bazlı hız sınırı tüm kullanıcılar için ortak olur.
+Cloudflare adresleri kendiliğinden güvenilir sayılır. Başka bir vekil sunucu ya da CDN kullanılacaksa güvenilen vekiller `TRUSTED_PROXIES` ile tanımlanmalı; aksi halde IP bazlı hız sınırı tüm kullanıcılar için ortak olur.
 
 **`APP_KEY` yedeklenmeli.** Öğrenci adları bu anahtarla şifreli saklanır; anahtar kaybolur ya da değişirse okunamaz. Bu sunucu tarafı şifrelemedir, uçtan uca değildir.
 

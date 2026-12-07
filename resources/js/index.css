@@ -665,7 +665,7 @@
   /* ---------- Confirm dialog ---------- */
 
   .dialog-backdrop {
-    @apply absolute inset-0 z-[70] grid place-items-center p-4;
+    @apply fixed inset-0 z-[70] grid place-items-center p-4;
     background: rgb(var(--brand-950) / .5);
   }
 

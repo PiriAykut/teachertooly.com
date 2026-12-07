@@ -3,14 +3,28 @@
 namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // MySQL only. Laravel adds its own SQLite connection to the list: take it out.
+        $connections = config('database.connections');
+        unset($connections['sqlite']);
+        config(['database.connections' => $connections]);
+    }
+
     public function boot(): void
     {
+        // Behind a proxy or CDN the real client address comes from its headers. Set here, from
+        // config: .env is not read again once the config is cached.
+        $proxies = (string) config('project.trusted_proxies');
+        TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+
         // Signing in, registering, reset links: a handful of tries per address and per network.
         // Guessing codes is slow; a paired device in use asks a few times a second, and a classroom
         // shares one address.

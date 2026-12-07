@@ -8,7 +8,7 @@ const contact = "temhaangelio@gmail.com";
 
 const notice = {
   tr: {
-    title: "Gizlilik bildirimi", updated: "Son güncelleme: 2 Aralık 2026",
+    title: "Gizlilik bildirimi", updated: "Son güncelleme: 7 Aralık 2026",
     lead: "Bu sayfa TeacherTooly'un hangi bilgileri topladığını, nerede tuttuğunu ve ne kadar sakladığını anlatır.",
     sections: [
       ["Cihazınızda kalanlar", [
@@ -34,7 +34,7 @@ const notice = {
       ]],
       ["Cihaz eşleştirme", [
         "Yalnızca eşleştirme sayfasını açarsanız (cihaza bir kod verilir) ya da bir koda bağlanırsanız çalışır.",
-        "Eşleştirilen tahta (çizimler, yazılar, notlar, resimler dahil) ve araçların içerikleri (listeler, yoklama, ders programı, oyunlar, zamanlayıcı, anket gibi; öğrenci adları dahil olabilir) sunucuya gönderilir ve şifreli saklanır. Cihazınızın verdiğiniz adı, tarayıcı bilgisi (user agent), IP adresi ve son bağlantı zamanı da tutulur; tarayıcı bilgisini ve IP adresini kodun sahibi görebilir.",
+        "Eşleştirilen tahta (çizimler, yazılar, notlar, resimler dahil) ve araçların içerikleri (listeler, yoklama, ders programı, oyunlar, zamanlayıcı, anket gibi; öğrenci adları dahil olabilir) sunucuya gönderilir ve şifreli saklanır. Cihazınıza verdiğiniz ad, tarayıcı bilgisi (user agent), IP adresi, giriş yaptıysanız hesabınız ve son bağlantı zamanı da tutulur. Eşleştiğiniz cihaz; adınızı, e-posta adresinizi, cihazınızın adını, tarayıcı ve işletim sistemi bilgisini ve IP adresinizi görür.",
         "Kodu bilen herkes eşleşmeye katılabilir ve paylaşılanları görebilir. Kodu yalnızca güvendiğiniz kişilerle paylaşın.",
         "Kod sahibi eşleştirmeyi bitirince sunucudaki kopya silinir. 90 gün kullanılmayan eşleşmeler de silinir. Cihazlardaki kopyalar kendi tarayıcılarında kalır.",
       ]],
@@ -52,7 +52,7 @@ const notice = {
     ],
   },
   en: {
-    title: "Privacy notice", updated: "Last updated: 2 December 2026",
+    title: "Privacy notice", updated: "Last updated: 7 December 2026",
     lead: "This page explains what TeacherTooly collects, where it is kept and for how long.",
     sections: [
       ["What stays on your device", [
@@ -78,7 +78,7 @@ const notice = {
       ]],
       ["Device pairing", [
         "It only runs if you open the pairing page (which makes a code for the device) or join with a code.",
-        "The paired board (including drawings, text, notes and pictures) and what is in the tools (such as lists, attendance, timetable, games, timer and poll, which may include student names) are sent to the server and stored encrypted. The name you give a device, its browser details (user agent), its IP address and when it last connected are kept too; the code owner can see the browser details and IP address.",
+        "The paired board (including drawings, text, notes and pictures) and what is in the tools (such as lists, attendance, timetable, games, timer and poll, which may include student names) are sent to the server and stored encrypted. The name you give your device, its browser details (user agent), its IP address, your account if you are signed in and when it last connected are kept too. The device you pair with sees your name, e-mail address, device name, browser and system, and IP address.",
         "Anyone who knows the code can join and see what is shared. Share it only with people you trust.",
         "When the code's owner ends the pairing, the server's copy is deleted. Pairings unused for 90 days are deleted too. Copies on the devices stay in their browsers.",
       ]],

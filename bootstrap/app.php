@@ -45,11 +45,6 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Behind a proxy or CDN the real client address comes from its headers.
-        if ($proxies = env('TRUSTED_PROXIES')) {
-            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
-        }
-
         // The deploy webhook is called from outside, without a session; its secret is the check.
         $middleware->validateCsrfTokens(except: ['noktaupdate']);
 

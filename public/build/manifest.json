@@ -1,11 +1,11 @@
 {
   "_boot-!~{003}~.js": {
-    "file": "assets/index-wTYKtSkP.css",
+    "file": "assets/index-C4TA3URE.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_boot-CjsxjiDA.js": {
-    "file": "assets/boot-CjsxjiDA.js",
+  "_boot-CHH_K7ZG.js": {
+    "file": "assets/boot-CHH_K7ZG.js",
     "name": "boot",
     "isDynamicEntry": true,
     "imports": [
@@ -20,7 +20,7 @@
       "resources/js/pages/Admin.jsx"
     ],
     "css": [
-      "assets/index-wTYKtSkP.css"
+      "assets/index-C4TA3URE.css"
     ]
   },
   "_browser-r_pDzzCF.js": {
@@ -48,36 +48,36 @@
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-wTYKtSkP.css",
+    "file": "assets/index-C4TA3URE.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-CZp99Y89.js",
+    "file": "assets/main-CJ3Cmt4c.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
     "dynamicImports": [
-      "_boot-CjsxjiDA.js"
+      "_boot-CHH_K7ZG.js"
     ]
   },
   "resources/js/pages/Admin.jsx": {
-    "file": "assets/Admin-B6oKZf_u.js",
+    "file": "assets/Admin-DjUj9tSA.js",
     "name": "Admin",
     "src": "resources/js/pages/Admin.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_boot-CjsxjiDA.js",
+      "_boot-CHH_K7ZG.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-CJQrpqyV.js",
+    "file": "assets/Licenses-Bnx9m3ji.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_boot-CjsxjiDA.js",
+      "_boot-CHH_K7ZG.js",
       "resources/js/main.jsx"
     ]
   }
