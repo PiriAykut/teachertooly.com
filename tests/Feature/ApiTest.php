@@ -224,10 +224,76 @@ class ApiTest extends TestCase
         $this->as($teacher, 'profile/email', ['email' => 'New@Example.com', 'current_password' => 'gizli-sifre'])->assertJsonPath('data.user.email', 'new@example.com');
     }
 
+    // Joining a code needs an account; the other calls of these tests stay signed out.
+    private function join(array $body)
+    {
+        $answer = $this->as(Users::where('email', 'joiner@example.com')->first() ?? $this->teacher('joiner@example.com'), 'pair/join', $body);
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+
+        return $answer;
+    }
+
+    public function test_joining_a_code_needs_an_account(): void
+    {
+        $owner = ['device_id' => str_repeat('a', 32), 'secret' => str_repeat('b', 64)];
+        $guest = ['device_id' => str_repeat('c', 32), 'secret' => str_repeat('d', 64)];
+        $code = $this->postJson('/api/pair/create', $owner)->assertJsonPath('status', true)->json('data.room.code');
+        $this->postJson('/api/pair/join', $guest + ['code' => $code])->assertJsonPath('message', 'login_required');
+        $this->join($guest + ['code' => $code])->assertJsonCount(2, 'data.room.devices');
+    }
+
+    public function test_a_signed_in_device_manages_others(): void
+    {
+        $body = fn (string $name) => ['device_id' => str_pad($name, 20, '0'), 'secret' => str_pad($name, 32, 's'), 'title' => $name];
+        $codes = [];
+        foreach (['laptop', 'board', 'wall', 'other'] as $name) {
+            $codes[$name] = $this->postJson('/api/pair/create', $body($name))->json('data.room.code');
+        }
+        $teacher = $this->teacher();
+        $connect = fn (string $from, string $to, string $label = '') => $this->as($teacher, 'pair/join', ['code' => $codes[$to], 'manage' => true, 'title' => $label] + $body($from));
+        $out = function () {
+            $this->app['auth']->forgetGuards();
+            $this->flushHeaders();
+        };
+
+        $connect('laptop', 'board', '5-A')->assertJsonPath('data.room.targets.0.title', '5-A')->assertJsonPath('data.room.targets.0.name', 'board')
+            ->assertJsonPath('data.room.code', $codes['laptop'])->assertJsonPath('data.room.is_owner', true);
+        $connect('laptop', 'wall')->assertJsonCount(2, 'data.room.targets');
+        $out();
+
+        // The managed device keeps its code, learns who manages it, and shares both ways.
+        $seen = $this->postJson('/api/pair/info', $body('board'))->assertJsonPath('data.room.code', $codes['board'])
+            ->assertJsonPath('data.room.manager.email', $teacher->email)->assertJsonPath('data.room.manager.ip', '127.0.0.1');
+        $room = $seen->json('data.room.id');
+        $this->postJson('/api/pair/sync', $body('laptop') + ['since' => 0, 'changes' => [['key' => 'notes:1', 'value' => '"a"']]]);
+        $this->postJson('/api/pair/sync', $body('board') + ['since' => 0, 'room' => $room])->assertJsonPath('data.changes.0.value', '"a"');
+        $this->postJson('/api/pair/sync', $body('board') + ['since' => 0, 'room' => $room, 'changes' => [['key' => 'notes:2', 'value' => '"b"']]]);
+        $this->postJson('/api/pair/sync', $body('laptop') + ['since' => 1])->assertJsonPath('data.changes.0.value', '"b"');
+        $this->postJson('/api/pair/sync', $body('wall') + ['since' => 0])->assertJsonCount(2, 'data.changes');
+
+        // A managing device cannot be connected to, and a managed one is taken.
+        $connect('other', 'laptop')->assertJsonPath('message', 'busy');
+        $connect('other', 'board')->assertJsonPath('message', 'busy');
+
+        // Switched off, the device is on its own again; what it meant for the manager is refused.
+        $ids = collect($this->as($teacher, 'pair/info', $body('laptop'))->json('data.room.targets'))->pluck('id');
+        $this->as($teacher, 'pair/active', ['id' => $ids[0], 'active' => false] + $body('laptop'))->assertJsonPath('data.room.targets.0.active', false);
+        $out();
+        $this->postJson('/api/pair/sync', $body('board') + ['since' => 0, 'room' => $room, 'changes' => [['key' => 'notes:3', 'value' => '"c"']]])->assertJsonPath('message', 'room_changed');
+        $this->postJson('/api/pair/info', $body('board'))->assertJsonPath('data.room.is_owner', true)->assertJsonPath('data.room.manager', null);
+
+        // With everything switched off, the manager can be connected to.
+        $this->as($teacher, 'pair/active', ['id' => $ids[1], 'active' => false] + $body('laptop'));
+        $connect('other', 'laptop')->assertJsonPath('status', true);
+        $this->as($teacher, 'pair/active', ['id' => $ids[1], 'active' => true] + $body('laptop'))->assertJsonPath('message', 'managed');
+        $this->as($teacher, 'pair/release', $body('other'))->assertJsonCount(0, 'data.room.targets')->assertJsonPath('data.room.code', $codes['other']);
+    }
+
     public function test_devices_pair_and_share_the_screen(): void
     {
         $device = fn (string $name) => ['device_id' => str_pad($name, 20, '0'), 'secret' => str_pad($name, 32, 's'), 'title' => $name];
-        $pair = fn (string $action, string $name, array $body = []) => $this->postJson("/api/pair/$action", $body + $device($name));
+        $pair = fn (string $action, string $name, array $body = []) => $action === 'join' ? $this->join($body + $device($name)) : $this->postJson("/api/pair/$action", $body + $device($name));
 
         $code = $pair('create', 'board')->assertJsonPath('data.room.is_owner', true)->json('data.room.code');
         $this->assertMatchesRegularExpression('/^\d{8}$/', $code);
@@ -261,7 +327,7 @@ class ApiTest extends TestCase
         $phone = ['device_id' => str_repeat('c', 32), 'secret' => str_repeat('d', 64)];
         $stranger = ['device_id' => str_repeat('e', 32), 'secret' => str_repeat('f', 64)];
         $code = $this->postJson('/api/pair/create', $board)->json('data.room.code');
-        $this->postJson('/api/pair/join', $phone + ['code' => $code]);
+        $this->join($phone + ['code' => $code]);
         $this->postJson('/api/pair/create', $stranger);
 
         $upload = fn (array $device, string $content) => $this->post('/api/pair/upload', $device + ['file' => UploadedFile::fake()->createWithContent('a.pdf', $content)]);
@@ -284,7 +350,7 @@ class ApiTest extends TestCase
         $owner = ['device_id' => str_repeat('c', 32), 'secret' => str_repeat('d', 64)];
         $guest = ['device_id' => str_repeat('e', 32), 'secret' => str_repeat('f', 64)];
         $code = $this->postJson('/api/pair/create', $owner)->json('data.room.code');
-        $this->withHeader('User-Agent', 'GuestBrowser/1')->postJson('/api/pair/join', $guest + ['code' => $code])
+        $this->withHeader('User-Agent', 'GuestBrowser/1')->join($guest + ['code' => $code])
             ->assertJsonPath('data.room.devices.1.ip', null)->assertJsonPath('data.room.devices.1.user_agent', null);
         $this->postJson('/api/pair/info', $owner)
             ->assertJsonPath('data.room.devices.1.user_agent', 'GuestBrowser/1')->assertJsonPath('data.room.devices.1.ip', '127.0.0.1');

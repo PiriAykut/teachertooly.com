@@ -10,7 +10,7 @@ import { clearAllBoards, listLibrary, removeFromLibrary } from "./boardStore";
 
 const limitsOn = import.meta.env.VITE_PRO_LIMITS === "true";
 // The account itself, and what has already been shown once, are not "saved work".
-const keep = new Set(["ftt-token", "ftt-user", "ftt-welcome-seen", "ftt-seen-update", "ftt-visitor", "ftt-track", "ftt-device", "ftt-pair", "ftt-pair-board", "ftt-pair-backup", "ftt-pair-paused"]);
+const keep = new Set(["ftt-token", "ftt-user", "ftt-welcome-seen", "ftt-seen-update", "ftt-visitor", "ftt-track", "ftt-device", "ftt-pair", "ftt-pair-board", "ftt-pair-mirrors", "ftt-pair-backup", "ftt-pair-paused"]);
 
 const isPro = () => {
   try {

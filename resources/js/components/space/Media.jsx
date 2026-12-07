@@ -21,7 +21,7 @@ const Media = ({ inputRef, images, onAdd, onChange, onDelete }) => (
     />
     {images.map((image) => (
       <DraggableResizableImage
-        key={image.id}
+        key={`${image.id}-${image.rev ?? 0}`}
         src={image.url}
         initialPosition={{ x: image.x, y: image.y }}
         initialSize={image.size}

@@ -110,27 +110,36 @@ export function useSubmit(action, { stay = false } = {}) {
   return { busy, error, submit };
 }
 
+// Where signing in leads: the board, or back to pairing when that sent the person here.
+// Nothing else is accepted, so a link cannot send people to another site.
+function useNext() {
+  const next = useSearchParams()[0].get("next") ?? "";
+  const pairing = /^\/pair(\?code=\d{8})?$/.test(next);
+  return { to: pairing ? next : "/board", search: pairing ? `?next=${encodeURIComponent(next)}` : "" };
+}
+
 // Pages for people who are signed out; with an account (or without an API) there is
 // nothing to do here.
 function useGate() {
   const { user } = useAccount();
-  return !accountsEnabled || user ? <Navigate to="/board" replace /> : null;
+  const { to } = useNext();
+  return !accountsEnabled || user ? <Navigate to={to} replace /> : null;
 }
 
 export function Login() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { to, search } = useNext();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { busy, error, submit } = useSubmit(async () => {
     await login(email.trim(), password);
-    navigate("/board");
+    navigate(to);
   });
   const gate = useGate();
   if (gate && !busy) return gate;
   return (
     <Frame Icon={PiUserCircleDuotone} title={t("acct.signIn")}>
-      <GoogleButton mode="signIn" onDone={() => navigate("/board")} />
       <form className="auth-form" onSubmit={submit}>
         <EmailField value={email} onChange={setEmail} />
         <PasswordField value={password} onChange={setPassword} label={t("auth.password")} autoComplete="current-password" />
@@ -141,7 +150,8 @@ export function Login() {
           <PiArrowRightBold className="rtl-flip" aria-hidden="true" />
         </button>
       </form>
-      <p className="auth-switch">{t("auth.noAccount")} <Link to="/register" className="auth-link">{t("auth.register")}</Link></p>
+      <GoogleButton mode="signIn" onDone={() => navigate(to)} />
+      <p className="auth-switch">{t("auth.noAccount")} <Link to={`/register${search}`} className="auth-link">{t("auth.register")}</Link></p>
     </Frame>
   );
 }
@@ -149,18 +159,18 @@ export function Login() {
 export function Register() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
+  const { to, search } = useNext();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { busy, error, submit } = useSubmit(async () => {
     await register(name.trim(), email.trim(), password, lang);
-    navigate("/board");
+    navigate(to);
   });
   const gate = useGate();
   if (gate && !busy) return gate;
   return (
     <Frame Icon={PiUserPlusDuotone} title={t("auth.registerTitle")} lead={t(limitsEnabled ? "auth.leadFree" : "acct.lead")}>
-      <GoogleButton mode="signUp" onDone={() => navigate("/board")} />
       <form className="auth-form" onSubmit={submit}>
         <label className="auth-field">
           <span className="field-label">{t("auth.name")}</span>
@@ -176,7 +186,8 @@ export function Register() {
           <PiArrowRightBold className="rtl-flip" aria-hidden="true" />
         </button>
       </form>
-      <p className="auth-switch">{t("auth.haveAccount")} <Link to="/login" className="auth-link">{t("acct.signIn")}</Link></p>
+      <GoogleButton mode="signUp" onDone={() => navigate(to)} />
+      <p className="auth-switch">{t("auth.haveAccount")} <Link to={`/login${search}`} className="auth-link">{t("acct.signIn")}</Link></p>
     </Frame>
   );
 }

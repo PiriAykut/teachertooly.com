@@ -143,7 +143,7 @@ class PairSocket
     {
         $body = json_decode($payload, true);
         $device = is_array($body) && is_string($body['device_id'] ?? null) && is_string($body['secret'] ?? null)
-            ? PairDevices::where('device_key', $body['device_id'])->where('secret_hash', hash('sha256', $body['secret']))->where('status', 1)->first()
+            ? PairDevices::current($body['device_id'], hash('sha256', $body['secret']))
             : null;
         if (!$device || Settings::get('sync_method') !== 'websocket') {
             $this->drop($id);

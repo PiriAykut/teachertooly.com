@@ -3928,9 +3928,6 @@
   flex-direction: column;
   align-items: stretch;
   gap: 1.25rem;
-  margin-top: 1.75rem;
-}
-.google-auth + .auth-form {
   margin-top: 1.25rem;
 }
 .google-btn {

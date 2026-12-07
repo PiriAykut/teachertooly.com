@@ -247,7 +247,7 @@ async function tick() {
   const hidden = document.visibilityState === "hidden";
   let wait = hidden ? 5000 : 1000;
   try {
-    const data = await api("/pair/sync", { ...device(), since, all: !ready, changes: batch });
+    const data = await api("/pair/sync", { ...device(), room: roomId, since, all: !ready, changes: batch });
     if (state.room?.id !== roomId || generation !== started) return;
     batch.forEach(({ key, value }) => {
       if (outbox.get(key) === value) outbox.delete(key);
@@ -272,6 +272,8 @@ async function tick() {
     if (data.more || outbox.size || again) wait = GAP;
   } catch (error) {
     if (error.error === "not_paired") takeRoom(null);
+    // A manager connected this device, or let it go: learn which room it is in now.
+    else if (error.error === "room_changed") await refreshPair().catch(() => {});
     else {
       if (state.online) set({ online: false });
       wait = 3000;
@@ -326,7 +328,9 @@ const call = async (action, body = {}) => {
 };
 export const refreshPair = () => call("info", { title: deviceTitle() });
 export const createPair = (title) => call("create", { title });
-export const joinPair = (code, title) => call("join", { code, title });
+export const joinPair = (code, title) => call("join", { code, title, manage: true });
+export const setActive = (id, active) => call("active", { id, active });
+export const releasePair = () => call("release");
 export const renameDevice = (id, title) => call("rename", { id, title });
 export const removeDevice = (id) => call("remove", { id });
 export const newPairCode = () => call("new_code");
@@ -367,9 +371,10 @@ export function startPairing() {
   };
   check();
   window.addEventListener("ftt-signed-in", check);
-  // A shared computer: signing out also ends a pairing that came with the account.
+  // A shared computer: signing out also lets go of managed devices and joined pairings.
   window.addEventListener("ftt-signed-out", () => {
-    if (state.room?.via === "account") leavePair().catch(() => takeRoom(null));
+    if (state.room?.targets?.length) releasePair().catch(() => {});
+    else if (state.room && !state.room.is_owner && state.room.via !== "managed") leavePair().catch(() => takeRoom(null));
   });
 }
 

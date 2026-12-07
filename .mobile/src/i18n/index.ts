@@ -42,4 +42,4 @@ export const t = (key: Word, values: Record<string, string | number> = {}) => {
   return Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, String(value)), words[key]);
 };
 export const errorText = (error: any) =>
-  t((error?.error === "offline" ? "offlineError" : ["bad_code", "room_full", "too_many"].includes(error?.error) ? error.error : "failed") as Word);
+  t((error?.error === "offline" ? "offlineError" : ["bad_code", "room_full", "too_many", "login_required"].includes(error?.error) ? error.error : "failed") as Word);

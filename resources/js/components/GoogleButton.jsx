@@ -95,13 +95,13 @@ export default function GoogleButton({ mode = "signIn", onDone }) {
   if (!client) return null;
   return (
     <div className="google-auth" ref={root}>
+      <span className="google-sep" aria-hidden="true" />
       <div className="google-btn" data-stage={stage} aria-busy={stage !== "idle"}>
         {stage === "idle" ? <GoogleG /> : <span className="google-spin" role="progressbar" />}
         <span>{t(mode === "signUp" ? "auth.googleSignUp" : "auth.googleSignIn")}</span>
         <div ref={box} className="google-btn-cover" aria-hidden={false} />
       </div>
       {error && <p className="tool-error" role="alert">{t("acct.error")}</p>}
-      <span className="google-sep" aria-hidden="true" />
     </div>
   );
 }

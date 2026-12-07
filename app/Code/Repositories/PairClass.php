@@ -7,6 +7,7 @@ use App\Code\Tools\ResultClass;
 use App\Code\Tools\Settings;
 use App\Models\PairDevices;
 use App\Models\PairRooms;
+use App\Models\auth\Users;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -14,9 +15,12 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-// Pairing devices and mirroring their screen. No account is needed: a device proves who it
-// is with its own id and secret. With an account, the room belongs to it, and every device
-// signed in to it joins by itself.
+// Pairing devices and mirroring their screen. Every device has its own code, shown without an
+// account. Signed in, a device connects to another's code and manages it: the other one joins
+// the manager's room and shows the manager's board, and both send their changes to it. A
+// manager may have several; each can be switched off. The phone app joins the other way
+// round (no `manage`): it enters the board's room. A device proves who it is with its own id
+// and secret.
 //
 // Every call: {device_id, secret, title?}
 class PairClass extends Base
@@ -58,16 +62,22 @@ class PairClass extends Base
     // The room this device is in now.
     private function member(array $credentials): ?PairDevices
     {
-        [$key, $hash] = $credentials;
+        return PairDevices::current(...$credentials);
+    }
 
-        return PairDevices::with('room')->where('device_key', $key)->where('secret_hash', $hash)->where('status', 1)->first();
+    // The row of this device's own room, which holds its code and what it manages.
+    private function home(array $credentials): ?PairDevices
+    {
+        return PairDevices::of(...$credentials)->where('is_owner', true)->first();
     }
 
     private function enter(PairRooms $room, array $credentials, bool $owner, string $via): PairDevices
     {
         [$key, $hash] = $credentials;
-        // One room at a time.
-        PairDevices::where('device_key', $key)->where('secret_hash', $hash)->where('room_id', '!=', $room->id)->update(['status' => 0]);
+        // One room besides its own.
+        if (!$owner) {
+            PairDevices::of($key, $hash)->where('room_id', '!=', $room->id)->where('is_owner', false)->update(['status' => 0]);
+        }
         $device = PairDevices::firstOrNew(['room_id' => $room->id, 'device_key' => $key]);
         $device->fill($this->client() + [
             'secret_hash' => $hash,
@@ -75,6 +85,7 @@ class PairClass extends Base
             'is_owner' => $owner,
             'via' => $via,
             'status' => 1,
+            'active' => true,
             'last_seen_date' => now(),
             'create_date' => $device->create_date ?? now(),
         ])->save();
@@ -82,17 +93,71 @@ class PairClass extends Base
         return $device->setRelation('room', $room);
     }
 
-    private function view(?PairDevices $device): array
+    private function newRoom(array $credentials): PairDevices
     {
-        if (!$device) {
+        $user = $this->account();
+        // An account keeps one room; further devices of it get an ordinary one.
+        $owner = $user && !PairRooms::where('user_id', $user->id)->exists() ? $user->id : null;
+        $room = PairRooms::create(['code' => PairRooms::newCode(), 'user_id' => $owner, 'seq' => 0, 'create_date' => now(), 'update_date' => now()]);
+
+        return $this->enter($room, $credentials, true, 'code');
+    }
+
+    // Whether this device manages others right now.
+    private function manages(?PairDevices $home): bool
+    {
+        return $home && $home->room->devices()->where('via', 'managed')->where('status', 1)->where('active', true)->exists();
+    }
+
+    // Whether someone else manages this device right now.
+    private function managedElsewhere(array $credentials, ?int $room = null): bool
+    {
+        return PairDevices::of(...$credentials)->where('via', 'managed')->where('active', true)
+            ->when($room, fn ($q) => $q->where('room_id', '!=', $room))->exists();
+    }
+
+    // Where a device was heard from last, whichever of its rooms that was.
+    private function latest(PairDevices $device): PairDevices
+    {
+        return PairDevices::where('device_key', $device->device_key)->where('secret_hash', $device->secret_hash)
+            ->orderByDesc('last_seen_date')->first();
+    }
+
+    private function online(PairDevices $device): bool
+    {
+        return $device->last_seen_date->gt(now()->subSeconds(20));
+    }
+
+    // Who manages this device: the account that connected it, and where from.
+    private function manager(PairDevices $device): ?array
+    {
+        if ($device->via !== 'managed') {
+            return null;
+        }
+        $user = Users::find($device->manager_id);
+        $owner = $device->room->devices()->where('is_owner', true)->first();
+        $seen = $owner ? $this->latest($owner) : null;
+
+        return [
+            'name' => $user?->name,
+            'email' => $user?->email,
+            'ip' => $seen?->ip,
+            'online' => $seen && $this->online($seen),
+        ];
+    }
+
+    private function view(array $credentials): array
+    {
+        if (!$device = $this->member($credentials)) {
             return ['room' => null];
         }
         $room = $device->room;
+        $home = $this->home($credentials);
 
         return ['room' => [
             'id' => $room->id,
-            // Only the owner hands the code out.
-            'code' => $device->is_owner ? $room->code : null,
+            // A device's own code stays in view whatever it is connected to.
+            'code' => $home?->room->code,
             'is_owner' => $device->is_owner,
             'via' => $device->via,
             'me' => $device->id,
@@ -101,12 +166,29 @@ class PairClass extends Base
                 'id' => $d->id,
                 'title' => $d->title,
                 'is_owner' => $d->is_owner,
-                'online' => $d->last_seen_date->gt(now()->subSeconds(20)),
+                'online' => $this->online($d),
                 'last_seen' => $d->last_seen_date->toIso8601String(),
                 // Only the code's owner learns what the others are.
                 'user_agent' => $device->is_owner ? $d->user_agent : null,
                 'ip' => $device->is_owner ? $d->ip : null,
             ]),
+            // What is connected to this device's own room, with what is known of each now.
+            'targets' => !$home ? [] : $home->room->devices()->where('status', 1)->where('is_owner', false)->orderBy('id')->get()->map(function (PairDevices $d) {
+                $seen = $this->latest($d);
+
+                return [
+                    'id' => $d->id,
+                    'title' => $d->title,
+                    // What the device calls itself, as against the name given to it here.
+                    'name' => PairDevices::where('device_key', $d->device_key)->where('secret_hash', $d->secret_hash)->where('is_owner', true)->value('title'),
+                    'managed' => $d->via === 'managed',
+                    'active' => $d->active,
+                    'online' => $this->online($seen),
+                    'user_agent' => $seen->user_agent,
+                    'ip' => $seen->ip,
+                ];
+            }),
+            'manager' => $this->manager($device),
         ]];
     }
 
@@ -123,7 +205,7 @@ class PairClass extends Base
         }
     }
 
-    // The room of this device; a signed in device joins its account's room.
+    // The room of this device; a signed in device with none joins its account's room.
     public function api_info(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
@@ -137,61 +219,149 @@ class PairClass extends Base
                     // A device the owner removed does not come back by itself.
                     $removed = $room->devices()->where('device_key', $credentials[0])->where('status', 0)->exists();
                     if (!$removed && $room->devices()->where('status', 1)->count() < self::MAX_DEVICES) {
-                        $device = $this->enter($room, $credentials, false, 'account');
+                        $this->enter($room, $credentials, false, 'account');
                     }
                 }
             }
 
-            return $this->ok($this->view($device));
+            return $this->ok($this->view($credentials));
         }, 'PairClass->api_info');
     }
 
-    // A new room with this device as the owner of its code.
+    // This device's own room and code, made if it has none.
     public function api_create(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
-            if ($device = $this->member($credentials)) {
-                return $this->ok($this->view($device));
+            if (!$this->home($credentials)) {
+                $this->newRoom($credentials);
             }
-            $user = $this->account();
-            $room = $user ? PairRooms::where('user_id', $user->id)->first() : null;
-            if ($room) {
-                return $this->ok($this->view($this->enter($room, $credentials, false, 'account')));
-            }
-            $room = PairRooms::create(['code' => PairRooms::newCode(), 'user_id' => $user?->id, 'seq' => 0, 'create_date' => now(), 'update_date' => now()]);
 
-            return $this->ok($this->view($this->enter($room, $credentials, true, 'code')));
+            return $this->ok($this->view($credentials));
         }, 'PairClass->api_create');
     }
 
-    // {code}
+    // {code, manage?, title?}: signed in devices only. With `manage` the code's device joins
+    // this one's room (`title` names it here); without, this device enters the code's room.
     public function api_join(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
+            if (!$user = $this->account()) {
+                return $this->fail('login_required');
+            }
             $code = preg_replace('/\D/', '', (string) Read::get('code', ''));
             $room = strlen($code) === 8 ? PairRooms::where('code', $code)->first() : null;
-            if (!$room) {
+            $other = $room?->devices()->where('is_owner', true)->where('status', 1)->first();
+            if (!$other) {
                 return $this->fail('bad_code');
             }
+            $manage = (bool) Read::get('manage');
             $current = $this->member($credentials);
-            if ($current && $current->room_id === $room->id) {
-                return $this->ok($this->view($current));
+            if (!$manage && $current && $current->room_id === $room->id) {
+                return $this->ok($this->view($credentials));
+            }
+            if ($manage && $other->device_key === $credentials[0]) {
+                return $this->fail('bad_code');
+            }
+            // A device that is managing others cannot be connected to.
+            if ($this->manages($other->setRelation('room', $room))) {
+                return $this->fail('busy');
+            }
+            if ($manage) {
+                return $this->manage($credentials, $other, $user->id);
             }
             if ($room->devices()->where('status', 1)->count() >= self::MAX_DEVICES) {
                 return $this->fail('room_full');
             }
-
             // The owner moving to another code ends its own pairing; an account's room is kept
             // while other devices are in it.
             if ($current && $current->is_owner && ($current->room->user_id === null || $current->room->devices()->where('status', 1)->count() === 1)) {
                 $current->room->delete();
             }
+            $this->enter($room, $credentials, false, 'code');
 
-            return $this->ok($this->view($this->enter($room, $credentials, false, 'code')));
+            return $this->ok($this->view($credentials));
         }, 'PairClass->api_join');
     }
 
-    // {id?, title}: a device's own title; the owner may name any device.
+    private function manage(array $credentials, PairDevices $other, int $user): ResultClass
+    {
+        if ($this->managedElsewhere($credentials)) {
+            return $this->fail('managed');
+        }
+        $home = $this->home($credentials) ?? $this->newRoom($credentials);
+        $theirs = [$other->device_key, $other->secret_hash];
+        if ($this->managedElsewhere($theirs, $home->room_id)) {
+            return $this->fail('busy');
+        }
+        $link = PairDevices::firstOrNew(['room_id' => $home->room_id, 'device_key' => $other->device_key]);
+        if ((!$link->exists || !$link->status) && $home->room->devices()->where('status', 1)->count() >= self::MAX_DEVICES) {
+            return $this->fail('room_full');
+        }
+        DB::transaction(function () use ($credentials, $theirs, $home, $other, $link, $user) {
+            // The manager shows its own board, not one it had joined.
+            PairDevices::of(...$credentials)->where('is_owner', false)->update(['status' => 0]);
+            PairDevices::of(...$theirs)->where('is_owner', false)->where('room_id', '!=', $home->room_id)->update(['status' => 0]);
+            // What the other device had shared from its own room is not brought back later.
+            $other->room->states()->delete();
+            $link->fill([
+                'secret_hash' => $other->secret_hash,
+                'title' => $this->title() ?? $link->title ?? $other->title,
+                'is_owner' => false,
+                'via' => 'managed',
+                'status' => 1,
+                'active' => true,
+                'manager_id' => $user,
+                'user_agent' => $other->user_agent,
+                'ip' => $other->ip,
+                'last_seen_date' => $other->last_seen_date,
+                'create_date' => $link->create_date ?? now(),
+            ])->save();
+        });
+
+        return $this->ok($this->view($credentials));
+    }
+
+    // {id, active}: switches a managed device on or off.
+    public function api_active(): ResultClass
+    {
+        return $this->run_device(function (array $credentials) {
+            if (!$home = $this->home($credentials)) {
+                return $this->fail('not_paired');
+            }
+            $link = $home->room->devices()->where('id', (int) Read::get('id', 0))->where('via', 'managed')->where('status', 1)->first();
+            if (!$link) {
+                return $this->fail('forbidden');
+            }
+            $active = (bool) Read::get('active');
+            if ($active) {
+                if (!$this->account()) {
+                    return $this->fail('login_required');
+                }
+                if ($this->managedElsewhere($credentials)) {
+                    return $this->fail('managed');
+                }
+                $theirs = [$link->device_key, $link->secret_hash];
+                if ($this->managedElsewhere($theirs, $home->room_id) || $this->manages($this->home($theirs))) {
+                    return $this->fail('busy');
+                }
+            }
+            $link->update(['active' => $active]);
+
+            return $this->ok($this->view($credentials));
+        }, 'PairClass->api_active');
+    }
+
+    // Disconnects everything from this device's own room; its code stays.
+    public function api_release(): ResultClass
+    {
+        return $this->run_device(function (array $credentials) {
+            $this->home($credentials)?->room->devices()->where('is_owner', false)->update(['status' => 0]);
+
+            return $this->ok($this->view($credentials));
+        }, 'PairClass->api_release');
+    }
+
+    // {id?, title}: a device's own title; the owner may name any device in its room.
     public function api_rename(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
@@ -199,12 +369,16 @@ class PairClass extends Base
                 return $this->fail('not_paired');
             }
             $id = (int) Read::get('id', $device->id);
-            if ($id !== $device->id && !$device->is_owner) {
+            $home = $this->home($credentials);
+            if ($id === $device->id) {
+                $device->update(['title' => $this->title()]);
+            } elseif (!$home || !$home->room->devices()->where('id', $id)->exists()) {
                 return $this->fail('forbidden');
+            } else {
+                $home->room->devices()->where('id', $id)->update(['title' => $this->title()]);
             }
-            $device->room->devices()->where('id', $id)->update(['title' => $this->title()]);
 
-            return $this->ok($this->view($device->refresh()->load('room')));
+            return $this->ok($this->view($credentials));
         }, 'PairClass->api_rename');
     }
 
@@ -212,16 +386,17 @@ class PairClass extends Base
     public function api_remove(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
-            if (!$device = $this->member($credentials)) {
+            if (!$this->member($credentials)) {
                 return $this->fail('not_paired');
             }
+            $home = $this->home($credentials);
             $id = (int) Read::get('id', 0);
-            if (!$device->is_owner || $id === $device->id) {
+            if (!$home || $id === $home->id) {
                 return $this->fail('forbidden');
             }
-            $device->room->devices()->where('id', $id)->update(['status' => 0]);
+            $home->room->devices()->where('id', $id)->update(['status' => 0]);
 
-            return $this->ok($this->view($device));
+            return $this->ok($this->view($credentials));
         }, 'PairClass->api_remove');
     }
 
@@ -229,22 +404,22 @@ class PairClass extends Base
     public function api_new_code(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
-            if (!$device = $this->member($credentials)) {
+            if (!$this->member($credentials)) {
                 return $this->fail('not_paired');
             }
-            if (!$device->is_owner) {
+            if (!$home = $this->home($credentials)) {
                 return $this->fail('forbidden');
             }
-            DB::transaction(function () use ($device) {
-                $device->room->devices()->where('id', '!=', $device->id)->update(['status' => 0]);
-                $device->room->update(['code' => PairRooms::newCode(), 'update_date' => now()]);
+            DB::transaction(function () use ($home) {
+                $home->room->devices()->where('id', '!=', $home->id)->update(['status' => 0]);
+                $home->room->update(['code' => PairRooms::newCode(), 'update_date' => now()]);
             });
 
-            return $this->ok($this->view($device));
+            return $this->ok($this->view($credentials));
         }, 'PairClass->api_new_code');
     }
 
-    // Leaving; when the owner leaves, the whole pairing ends.
+    // Leaving what this device is in; when the owner leaves its own room, the pairing ends.
     public function api_leave(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
@@ -257,7 +432,7 @@ class PairClass extends Base
                 }
             }
 
-            return $this->ok(['room' => null]);
+            return $this->ok($this->view($credentials));
         }, 'PairClass->api_leave');
     }
 
@@ -332,6 +507,10 @@ class PairClass extends Base
                 return $this->fail('not_paired');
             }
             $room = $device->room;
+            // Connected or disconnected meanwhile: these changes belong to the other room.
+            if (Read::get('room') && (int) Read::get('room') !== $room->id) {
+                return $this->fail('room_changed');
+            }
             // Strings must stay exactly as sent: middleware would turn '' into null.
             $changes = request()->input('changes', []);
             if ($changes) {

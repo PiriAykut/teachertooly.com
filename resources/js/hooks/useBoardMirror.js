@@ -16,13 +16,33 @@ const rest = () => new Promise((resolve) => setTimeout(resolve, 800));
 const COMMAND_AGE = 30000;
 
 const dataUrls = new WeakMap();
+const asText = (blob) => new Promise((resolve) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.readAsDataURL(blob);
+});
+// Shared entries are limited in size: a large picture (a photo) is sent smaller.
+const FITS = 1300000;
+async function shareable(blob) {
+  const text = await asText(blob);
+  if (text.length <= FITS) return text;
+  const picture = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  for (let edge = 1600; ; edge = Math.round(edge * 0.7)) {
+    const scale = Math.min(1, edge / Math.max(picture.width, picture.height));
+    canvas.width = Math.max(1, Math.round(picture.width * scale));
+    canvas.height = Math.max(1, Math.round(picture.height * scale));
+    canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+    // WebP keeps transparency; a browser without it answers with PNG, so go on shrinking.
+    const smaller = canvas.toDataURL("image/webp", 0.85);
+    if (smaller.length <= FITS || edge < 200) return smaller;
+  }
+}
 // A picture as text. Reading it takes a moment: until then, undefined.
 const urlOf = (blob) => {
   if (!dataUrls.has(blob)) {
     dataUrls.set(blob, undefined);
-    const reader = new FileReader();
-    reader.onload = () => dataUrls.set(blob, reader.result);
-    reader.readAsDataURL(blob);
+    shareable(blob).then((text) => dataUrls.set(blob, text)).catch(() => {});
   }
   return dataUrls.get(blob);
 };
@@ -32,6 +52,15 @@ const blobOf = (url) => {
   const blob = new Blob([bytes], { type: head.slice(5, head.indexOf(";")) });
   dataUrls.set(blob, url);
   return blob;
+};
+
+// Which board of this device showed each room, so connecting again does not add another.
+const mirrors = () => {
+  try {
+    return JSON.parse(localStorage.getItem("ftt-pair-mirrors")) ?? {};
+  } catch {
+    return {};
+  }
 };
 
 const readStored = () => {
@@ -205,6 +234,13 @@ export default function useBoardMirror(board) {
       if (!target || !now.boardIds().includes(target)) {
         // The owner shares the board in view; a device joining gets a board of its own,
         // so nothing it had is replaced.
+        const before = !room.is_owner && mirrors()[room.id];
+        if (before && now.boardIds().includes(before)) {
+          bind(before);
+          applied = false;
+          now.showBoard(before);
+          return;
+        }
         binding = !room.is_owner && keys().length > 0;
         // The owner deleted the shared board: the one now in view takes its place as it
         // is, without receiving what was on the deleted one.
@@ -212,6 +248,7 @@ export default function useBoardMirror(board) {
         if (applied) now.inkDirty.current = true;
         target = binding ? now.newBoard() : now.activeBoard.current;
         bind(target);
+        if (binding) localStorage.setItem("ftt-pair-mirrors", JSON.stringify({ ...mirrors(), [room.id]: target }));
         if (binding) setTimeout(() => { binding = false; }, 800);
         return;
       }
