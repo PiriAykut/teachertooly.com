@@ -13,8 +13,8 @@
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-Dhrpi2v2.js": {
-    "file": "assets/index-Dhrpi2v2.js",
+  "_index-DnSQU6NC.js": {
+    "file": "assets/index-DnSQU6NC.js",
     "name": "index",
     "imports": [
       "__commonjsHelpers-Cpj98o6Y.js"
@@ -43,22 +43,22 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-5v4Z9pTO.js",
+    "file": "assets/admin-D8eppKTQ.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-Dhrpi2v2.js",
+      "_index-DnSQU6NC.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-JaUEQi2r.js",
+    "file": "assets/boot-CYydguFw.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-Dhrpi2v2.js",
+      "_index-DnSQU6NC.js",
       "resources/js/main.jsx",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
@@ -76,7 +76,7 @@
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-B15vCdt9.js",
+    "file": "assets/main-6k-SMQI3.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -88,12 +88,12 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-DlKDtLj6.js",
+    "file": "assets/Licenses-CCrV7MdB.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-Dhrpi2v2.js",
+      "_index-DnSQU6NC.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   }

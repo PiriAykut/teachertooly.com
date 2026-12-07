@@ -7,7 +7,7 @@ import { PiCheckBold, PiCopyBold, PiDevicesDuotone, PiInfoBold, PiPencilSimpleBo
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useI18n } from "../i18n";
 import { accountsEnabled, useAccount } from "../account";
-import { createPair, deviceTitle, getDeviceName, joinPair, leavePair, newPairCode, refreshPair, releasePair, removeDevice, renameDevice, setActive, setDeviceName, usePair } from "../pair";
+import { createPair, deviceTitle, getDeviceName, isPaired, joinPair, leavePair, newPairCode, refreshPair, releasePair, removeDevice, renameDevice, setActive, setDeviceName, setPaused, usePair } from "../pair";
 
 // Pairing devices: this device's 8 digit code and its QR, joining with another device's
 // code, and the list of paired devices. Turkish and English, like the admin page.
@@ -23,7 +23,7 @@ const words = {
     bad_code: "Bu kodla bir eşleşme yok.", room_full: "Bu eşleşmede en çok 20 cihaz olabilir.", offlineError: "Sunucuya ulaşılamıyor.", too_many: "Çok fazla deneme. Bir dakika bekleyin.", failed: "İşlem yapılamadı. Yeniden deneyin.", login_required: "Başka bir cihaza bağlanmak için giriş yapın.",
     busy: "Bu cihaz şu anda başka bir cihazı yönetiyor ya da yönetiliyor.", managed: "Bu cihaz yönetilirken başka cihaz yönetemez.",
     active: "Aktif", passive: "Pasif", system: "Sistem", deviceName: "Cihazın adı", managedBy: "Bu cihazı yöneten", connectedTo: "Bağlı olduğunuz cihaz", person: "Kullanıcı adı", email: "E-posta", ownName: "Bu cihazın adı", ownNameHint: "Örn. UBPC. Bağlandığınız cihazlarda görünür.", saved: "Kaydedildi",
-    locked: "Cihaz yönettiğiniz için bu cihaza bağlanılamaz. Bağlanılabilmesi için aşağıdaki cihazları pasife alın.",
+    pausedNote: "Bu cihazda eşitleme duraklatıldı.", resume: "Eşitlemeyi sürdür", locked: "Cihaz yönettiğiniz için bu cihaza bağlanılamaz. Bağlanılabilmesi için aşağıdaki cihazları pasife alın.",
   },
   en: {
     title: "Pair devices", lead: "Paired devices see the same screen at the same time.",
@@ -36,7 +36,7 @@ const words = {
     bad_code: "There is no pairing with that code.", room_full: "A pairing holds at most 20 devices.", offlineError: "The server cannot be reached.", too_many: "Too many tries. Wait a minute.", failed: "That didn't work. Try again.", login_required: "Sign in to connect to another device.",
     busy: "That device is managing another, or is being managed.", managed: "A managed device cannot manage others.",
     active: "On", passive: "Off", system: "System", deviceName: "Device name", managedBy: "This device is managed by", connectedTo: "You are connected to", person: "User name", email: "E-mail", ownName: "Name of this device", ownNameHint: "e.g. UBPC. Shown on the devices you pair with.", saved: "Saved",
-    locked: "No one can connect to this device while it manages others. Switch the devices below off to allow it.",
+    pausedNote: "Syncing is paused on this device.", resume: "Resume syncing", locked: "No one can connect to this device while it manages others. Switch the devices below off to allow it.",
   },
 };
 
@@ -135,7 +135,7 @@ function DeviceRow({ w, row, run, onRemove }) {
 export default function Pair() {
   const { lang, t } = useI18n();
   const w = useCallback((key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), (words[lang] ?? words.en)[key] ?? key), [lang]);
-  const { room, online } = usePair();
+  const { room, online, paused } = usePair();
   const { user } = useAccount();
   const [search] = useSearchParams();
   const [code, setCode] = useState(() => (search.get("code") ?? "").replace(/\D/g, "").slice(0, 8));
@@ -209,6 +209,12 @@ export default function Pair() {
         </div>
       </header>
       {!online && <p className="tool-error mb-3" role="alert">{w("offlineError")}</p>}
+      {paused && isPaired(room) && (
+        <p className="tool-error mb-3 flex flex-wrap items-center justify-between gap-2" role="status">
+          {w("pausedNote")}
+          <button type="button" className="secondary-button" onClick={() => setPaused(false)}>{w("resume")}</button>
+        </p>
+      )}
 
       <div className="grid w-full gap-4">
         <div className="grid w-full items-stretch gap-4 md:grid-cols-2">
@@ -282,6 +288,7 @@ export default function Pair() {
           </section>
         )}
 
+        {(!room || room.is_owner || targets.length > 0) && (
         <section className="pf-card pair-card w-full">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="pf-card-title !mb-0">{w("devices")} ({targets.length})</h2>
@@ -299,6 +306,7 @@ export default function Pair() {
             </ul>
           )}
         </section>
+        )}
       </div>
       <p className="pf-muted mt-4">
         {w("note")} <Link to="/privacy" className="underline">{t("privacy.link")}</Link>

@@ -41,7 +41,7 @@ export default function UserDetail({ id, onClose }) {
   const facts = user && [
     ["toolName", user.name], ["email", user.email], ["plan", user.plan === "pro" ? "Pro" : w("freePlan")],
     ["joined", user.created_at && when(user.created_at)], ["lastSeen", user.last_seen ? when(user.last_seen) : w("never")],
-    ["devices", number(user.devices)], ["place", [user.city, region(user.country_code)].filter(Boolean).join(", ")],
+    ["openSessions", number(user.devices)], ["place", [user.city, region(user.country_code)].filter(Boolean).join(", ")],
     ["ip", user.last_ip], ["languages", user.locale], ["timezone", user.timezone],
   ];
 

@@ -142,6 +142,23 @@ class ApiTest extends TestCase
         $this->assertDatabaseCount('documents', 0);
     }
 
+    public function test_the_panel_counts_sessions_and_last_seen_the_same_everywhere(): void
+    {
+        $admin = $this->teacher('admin@example.com', 'free', true);
+        $login = fn (string $path, string $email) => $this->postJson("/api/$path", ['email' => $email, 'password' => 'gizli-sifre']);
+        $login('adminauth/login', 'admin@example.com');
+        $teacher = $this->teacher();
+        $token = $login('auth/login', 'ayse@example.com')->json('data.token');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/authprivate/logout')->assertJsonPath('status', true);
+
+        // Signed out: no session left, but still seen.
+        $row = $this->as($admin, 'admin/user_detail', ['id' => $teacher->id])->assertJsonPath('data.user.devices', 0);
+        $this->assertNotNull($row->json('data.user.last_seen'));
+        // The panel's own sign-in is not one of the admin's app sessions (the test's token is).
+        $this->assertSame($admin->tokens()->where('name', 'test')->count() + 1, $this->as($admin, 'admin/user_detail', ['id' => $admin->id])->json('data.user.devices'));
+    }
+
     public function test_the_admins_are_told_of_a_new_account(): void
     {
         Mail::fake();

@@ -10,7 +10,7 @@ import { useI18n } from "../../i18n";
 // close it or delete it.
 const words = {
   tr: {
-    member: "Üye", account: "Hesap", freePlan: "Ücretsiz", joined: "Kayıt", lastSeen: "Son görülme", devices: "Cihaz", details: "Kullanıcı ayrıntıları", visitorNote: "Giriş yapmadan yazılmış.", new: "Yeni", open: "Okundu", answered: "Yanıtlandı", closed: "Kapatıldı", all: "Tümü", search: "Ad, e-posta, konu ya da metin ara",
+    member: "Üye", account: "Hesap", freePlan: "Ücretsiz", joined: "Kayıt", lastSeen: "Son görülme", devices: "Açık oturum", details: "Kullanıcı ayrıntıları", visitorNote: "Giriş yapmadan yazılmış.", new: "Yeni", open: "Okundu", answered: "Yanıtlandı", closed: "Kapatıldı", all: "Tümü", search: "Ad, e-posta, konu ya da metin ara",
     from: "Gönderen", subject: "Konu", state: "Durum", date: "Tarih", empty: "Mesaj yok.", failed: "İşlem yapılamadı. Yeniden deneyin.",
     read: "Aç", reply: "Yanıtınız", send: "E-postayla yanıtla", sending: "Gönderiliyor…", sent: "Yanıt gönderildi",
     mailFailed: "E-posta gönderilemedi; yanıt kaydedilmedi. Sunucunun posta ayarlarını denetleyin.",
@@ -19,7 +19,7 @@ const words = {
     found: "{n} mesaj", page: "Sayfa {page} / {pages}", prev: "Önceki", next: "Sonraki",
   },
   en: {
-    member: "Member", account: "Account", freePlan: "Free", joined: "Joined", lastSeen: "Last seen", devices: "Devices", details: "User details", visitorNote: "Written without signing in.", new: "New", open: "Read", answered: "Answered", closed: "Closed", all: "All", search: "Search name, e-mail, subject or text",
+    member: "Member", account: "Account", freePlan: "Free", joined: "Joined", lastSeen: "Last seen", devices: "Sessions", details: "User details", visitorNote: "Written without signing in.", new: "New", open: "Read", answered: "Answered", closed: "Closed", all: "All", search: "Search name, e-mail, subject or text",
     from: "From", subject: "Subject", state: "State", date: "Date", empty: "No messages.", failed: "That didn't work. Try again.",
     read: "Open", reply: "Your answer", send: "Answer by e-mail", sending: "Sending…", sent: "Answer sent",
     mailFailed: "The e-mail could not be sent, so the answer was not saved. Check the server's mail settings.",

@@ -72,7 +72,8 @@ class AdminClass extends Base
 
     private function row(Users $user): array
     {
-        $seen = $user->tokens()->max('last_used_at');
+        // Kept on the account, so signing out does not turn a teacher into "never seen".
+        $seen = $user->last_seen_date ?? $user->tokens()->max('last_used_at');
 
         return [
             'id' => $user->id,
@@ -88,7 +89,8 @@ class AdminClass extends Base
             'documents' => $user->documents()->count(),
             'classes' => $user->classrooms()->count(),
             'students' => Students::whereIn('classroom_id', $user->classrooms()->select('id'))->count(),
-            'devices' => $user->tokens()->count(),
+            // Open sign-ins to the app; the admin panel's own are not one.
+            'devices' => $user->tokens()->where('name', '!=', 'admin-panel')->count(),
             'country_code' => $user->country_code,
             'city' => $user->city,
             'last_ip' => $user->last_ip,
@@ -173,12 +175,12 @@ class AdminClass extends Base
     public function api_users(): ResultClass
     {
         try {
-            $query = Users::query()->withMax('tokens', 'last_used_at');
+            $query = Users::query();
             match (Read::get('sort')) {
                 'oldest' => $query->orderBy('id'),
                 'email' => $query->orderBy('email'),
                 'email_desc' => $query->orderByDesc('email'),
-                'seen' => $query->orderByDesc('tokens_max_last_used_at')->orderByDesc('id'),
+                'seen' => $query->orderByDesc('last_seen_date')->orderByDesc('id'),
                 default => $query->orderByDesc('id'),
             };
             if ($search = (string) Read::get('search', '')) {
@@ -202,7 +204,8 @@ class AdminClass extends Base
                 'stats' => [
                     'total' => Users::count(),
                     'pro' => $this->pro(Users::query())->count(),
-                    'week' => Users::where('create_date', '>=', now()->subDays(7))->count(),
+                    // The same seven days as "Last 7 days" in the analyses, on the admin's clock.
+                    'week' => Users::where('create_date', '>=', now(ClientTime::zone())->subDays(6)->startOfDay()->utc())->count(),
                     'requests' => $this->requested(Users::query())->count(),
                     'admins' => Users::where('type_id', Users::TYPE_ADMIN)->count(),
                 ],

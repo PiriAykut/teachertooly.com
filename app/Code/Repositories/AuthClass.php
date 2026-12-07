@@ -20,6 +20,7 @@ class AuthClass extends Base
     private function general_login(Users $user): ResultClass
     {
         $user->last_login_date = now();
+        $user->last_seen_date = now();
         $user->last_ip = request()->ip();
         $user->save();
         $token = $user->createToken(mb_substr((string) Read::get('device', 'browser'), 0, 64))->plainTextToken;

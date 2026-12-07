@@ -42,6 +42,10 @@ export const setDeviceName = (name) => {
 };
 export const deviceTitle = () => getDeviceName() || platform();
 
+// The one answer to "is this device paired?", for the board and the pairing page alike. Only
+// having a code is not, and neither is a managed device that has been switched off.
+export const isPaired = (room) => Boolean(room) && (!room.is_owner || (room.targets ?? []).some((row) => !row.managed || row.active));
+
 // `paused`: still paired, but this device neither sends nor receives for now.
 let state = { room: accountsEnabled ? read("ftt-pair") : null, online: true, live: false, paused: read("ftt-pair-paused") === true };
 const listeners = new Set();
@@ -206,6 +210,13 @@ function takeRoom(room) {
     write("ftt-pair-board", null);
     // A new pairing starts out syncing.
     write("ftt-pair-paused", null);
+    set({ paused: false });
+  }
+  // With nobody left to sync with there is nothing to keep paused.
+  if (room && state.paused && !isPaired(room)) {
+    write("ftt-pair-paused", null);
+    reset();
+    takeover = true;
     set({ paused: false });
   }
   write("ftt-pair", room);

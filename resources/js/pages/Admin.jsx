@@ -29,7 +29,7 @@ const words = {
   tr: {
     details: "Kullanıcı ayrıntıları", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
-    joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Cihaz", noEnd: "Süresiz", until: "{date} tarihine kadar",
+    joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Açık oturum", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
     changePlan: "Planı değiştir", planFor: "{email} için plan", ends: "Pro ne zaman bitsin?", month: "1 ay", quarter: "3 ay", year: "1 yıl",
     endDate: "Bitiş tarihi", save: "Kaydet", cancel: "Vazgeç", close: "Kapat",
@@ -47,7 +47,7 @@ const words = {
     details: "User details", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
     title: "Admin", lead: "Usage analytics, tools and accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
-    joined: "Joined", seen: "Last seen", never: "Never", devices: "Devices", noEnd: "No end date", until: "until {date}",
+    joined: "Joined", seen: "Last seen", never: "Never", devices: "Sessions", noEnd: "No end date", until: "until {date}",
     none: "No account matches.", found: "{n} accounts", sort: "Sort by {name}",
     changePlan: "Change plan", planFor: "Plan for {email}", ends: "When should Pro end?", month: "1 month", quarter: "3 months", year: "1 year",
     endDate: "End date", save: "Save", cancel: "Cancel", close: "Close",

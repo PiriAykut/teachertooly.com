@@ -22,6 +22,11 @@ class ProjectAuth
                 $request->user()->forceFill(['timezone' => $zone])->save();
             }
 
+            // "Last seen" in the admin panel; written at most every five minutes.
+            if (!$request->user()->last_seen_date?->gt(now()->subMinutes(5))) {
+                $request->user()->forceFill(['last_seen_date' => now()])->save();
+            }
+
             return $next($request);
         }
 
