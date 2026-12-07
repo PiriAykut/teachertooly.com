@@ -14,7 +14,8 @@ class ProjectAuth
     public function handle(Request $request, Closure $next): Response
     {
         // A passive account's old token is of no use either.
-        if ((int) $request->user()?->status === Users::STATUS_ACTIVE) {
+        // An admin panel token is not a sign-in to the app.
+        if ((int) $request->user()?->status === Users::STATUS_ACTIVE && !$request->user()->onPanel()) {
             // Kept for what happens while the teacher is away, such as when Pro ends.
             $zone = ClientTime::valid($request->header('X-Timezone'));
             if ($zone && $zone !== $request->user()->timezone) {

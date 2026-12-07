@@ -29,7 +29,10 @@ class ApiTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withToken($user->createToken('test')->plainTextToken)->postJson("/api/$path", $body);
+        // The admin panel has tokens of its own.
+        $abilities = str_starts_with($path, 'admin/') ? [Users::PANEL] : ['*'];
+
+        return $this->withToken($user->createToken('test', $abilities)->plainTextToken)->postJson("/api/$path", $body);
     }
 
     public function test_health(): void
@@ -136,6 +139,31 @@ class ApiTest extends TestCase
         $this->as($pro, 'sync/list')->assertJsonCount(1, 'data.documents');
         $this->as($pro, 'sync/delete', ['key' => 'settings'])->assertJsonPath('status', true);
         $this->assertDatabaseCount('documents', 0);
+    }
+
+    public function test_the_admin_panel_has_a_sign_in_of_its_own(): void
+    {
+        $this->teacher('admin@example.com', 'free', true);
+        $this->teacher();
+        $login = fn (string $path, string $email) => $this->postJson("/api/$path", ['email' => $email, 'password' => 'gizli-sifre']);
+        $with = function (string $token, string $path) {
+            $this->app['auth']->forgetGuards();
+
+            return $this->withToken($token)->postJson("/api/$path");
+        };
+
+        $login('adminauth/login', 'ayse@example.com')->assertJsonPath('message', 'wrong_login');
+        $panel = $login('adminauth/login', 'admin@example.com')->assertJsonPath('status', true)->json('data.token');
+        $app = $login('auth/login', 'admin@example.com')->json('data.token');
+
+        $with($panel, 'admin/me')->assertJsonPath('data.user.email', 'admin@example.com');
+        $with($panel, 'profile/info')->assertJsonPath('message', 'login_required');
+        $with($app, 'admin/users')->assertJsonPath('message', 'forbidden');
+        $with($app, 'profile/info')->assertJsonPath('status', true);
+
+        $with($panel, 'admin/logout')->assertJsonPath('status', true);
+        $with($panel, 'admin/me')->assertJsonPath('message', 'login_required');
+        $this->get('/admin')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function test_admin(): void

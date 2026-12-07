@@ -8,8 +8,6 @@ import NotFound from "./pages/NotFound";
 
 // The licence texts are only downloaded when someone opens that page.
 const Licenses = lazy(() => import("./pages/Licenses"));
-// So is the owner's admin page.
-const Admin = lazy(() => import("./pages/Admin"));
 import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth";
 import Profile from "./pages/Profile";
 import Pair from "./pages/Pair";
@@ -68,7 +66,6 @@ const App = () => {
               <Route path="/class" element={<ClassList />} />
               <Route path="/pair" element={<Pair />} />
               <Route path="/privacy" element={<Privacy />} />
-              <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
               <Route path="*" element={<NotFound />} />
             </Route>
             {["classclock", "stopwatch", "timer", "randomnames", "soundrecording", "volumemeter"].map((tool) => (

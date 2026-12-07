@@ -31,12 +31,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 // Usage logs: with or without an account.
                 Route::prefix('track')->middleware('throttle:120,1')->group(base_path('routes/api/track.php'));
 
+                // The admin panel, apart from the app: its own sign-in and its own tokens.
+                Route::prefix('adminauth')->middleware('throttle:adminauth')->group(base_path('routes/api/adminauth.php'));
+                Route::prefix('admin')->middleware(['auth:sanctum', 'project.admin', 'throttle:api'])->group(base_path('routes/api/admin.php'));
+
                 Route::middleware(['auth:sanctum', 'project.auth', 'throttle:api'])->group(function () {
                     Route::prefix('authprivate')->group(base_path('routes/api/authprivate.php'));
                     Route::prefix('profile')->group(base_path('routes/api/profile.php'));
                     Route::prefix('classes')->group(base_path('routes/api/classes.php'));
                     Route::prefix('sync')->group(base_path('routes/api/sync.php'));
-                    Route::prefix('admin')->middleware('project.admin')->group(base_path('routes/api/admin.php'));
                 });
             });
 

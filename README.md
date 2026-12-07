@@ -90,6 +90,8 @@ Yüklenen PDF'ler `storage/app/private/pair/<oda>` altındadır ve oda silinince
 
 Plan her değiştiğinde (panel, ödeme kancası, `ftt:plan`) `licenses` tablosuna kayıt düşer: önceki lisans kapanır, Pro ise yenisi açılır. Yönetici `admin/user_add` içinde `is_admin` ile ya da `admin/user_role` ile tanımlanır; kimse kendi yetkisini kaldıramaz. İlk yönetici `ftt:admin` komutuyla yapılır.
 
+**Yönetim paneli uygulamadan ayrıdır:** `/admin` kendi sayfasını ve paketini (`resources/js/admin.jsx`) yükler; içinde tahta, ziyaret kaydı, eşleştirme, reklam ve Google girişi yoktur. Kendi giriş ekranı vardır (`adminauth/login`, yalnız e-posta ve şifre; 10 dakikada 5 deneme). Aldığı anahtar 12 saat geçerlidir, yalnız `admin/*` adreslerinde çalışır; uygulamanın anahtarı da panelde çalışmaz. Girişler ve reddedilen denemeler log dosyasına yazılır.
+
 ## İletişim formu
 
 - Tanıtım sayfasındaki form `contact_messages` tablosuna yazılır; etkin her yöneticiye ayrı bir e-posta gider (yanıt adresi gönderen kişidir). E-posta gitmese de mesaj kayıtlı kalır, hata günlüğe düşer.
@@ -171,7 +173,8 @@ Cloudflare adresleri kendiliğinden güvenilir sayılır. Başka bir vekil sunuc
 ## Komutlar
 
 ```bash
-php artisan ftt:admin siz@ornek.com            # yönetici yap (--remove ile geri al)
+php artisan ftt:admin siz@ornek.com            # yönetici yap, hesap yoksa açar (--remove ile geri al)
+php artisan ftt:admin siz@ornek.com --password # panel şifresini belirle
 php artisan ftt:plan ogretmen@okul.com pro --until=2027-12-31
 php artisan ftt:prune-logs --days=365
 ```

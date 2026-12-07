@@ -22,7 +22,7 @@ class ContactTest extends TestCase
             $user->save();
         }
 
-        return [$user, $user->createToken('test')->plainTextToken];
+        return [$user, $user->createToken('test', [Users::PANEL])->plainTextToken];
     }
 
     private function as(string $token, string $path, array $body = [])

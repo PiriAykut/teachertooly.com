@@ -19,6 +19,21 @@ class AdminClass extends Base
     use AdminAnalyticsTrait;
     use AdminContactTrait;
 
+    // Who is signed in to the panel.
+    public function api_me(): ResultClass
+    {
+        $user = $this->user();
+
+        return $this->ok(['user' => ['id' => $user->id, 'email' => $user->email, 'name' => $user->name]]);
+    }
+
+    public function api_logout(): ResultClass
+    {
+        $this->user()->currentAccessToken()->delete();
+
+        return $this->ok();
+    }
+
     // How paired devices sync, and whether the WebSocket server answers.
     private function syncView(): array
     {

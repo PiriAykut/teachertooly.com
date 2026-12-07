@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   PiArrowDownBold, PiArrowUpBold, PiCaretLeftBold, PiCaretRightBold, PiCheckCircleFill, PiCopyBold, PiCrownSimpleFill,
@@ -15,16 +15,17 @@ import analyticsWords from "./admin/words";
 import Licenses from "./admin/Licenses";
 import Sync from "./admin/Sync";
 import Messages from "./admin/Messages";
-import { accountsEnabled, api, initialOf, refreshAccount, useAccount } from "../account";
+import Login from "./admin/Login";
+import { api, initialOf, signOut, useAdmin } from "./admin/api";
 import { dayOf } from "../utils/day";
 
 // The site owner's page: every account, its plan, and the few things an admin may do to
-// it. Only admins get here (php artisan ftt:admin in the API), and the API checks again.
+// it. Only admins get here (php artisan ftt:admin), signed in on its own screen; the API checks again.
 // Its words are for one or two people, so they live here (Turkish and English) instead of
 // in the thirteen language files.
 const words = {
   tr: {
-    sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
+    logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
     joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Cihaz", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
@@ -41,7 +42,7 @@ const words = {
     requests: "Pro isteği", wants: "Pro istiyor", done: "Tamam", planSaved: "Plan güncellendi", signedOut: "Oturumlar kapatıldı", removed: "Hesap silindi",
   },
   en: {
-    sync: "Syncing", messages: "Messages", admins: "Admins",
+    logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
     title: "Admin", lead: "Usage analytics, tools and accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
     joined: "Joined", seen: "Last seen", never: "Never", devices: "Devices", noEnd: "No end date", until: "until {date}",
@@ -273,7 +274,8 @@ export default function Admin() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "overview";
   const setTab = (id) => setParams({ tab: id }, { replace: true });
-  const { user } = useAccount();
+  const session = useAdmin();
+  const user = session?.user;
   const [search, setSearch] = useState("");
   const [plan, setPlan] = useState("");
   const [sort, setSort] = useState("newest");
@@ -285,15 +287,9 @@ export default function Admin() {
   const [resetting, setResetting] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [roling, setRoling] = useState(null);
-  const allowed = accountsEnabled && Boolean(user?.is_admin);
-  // What the browser remembers about the account may be older than the admin right, so
-  // the API is asked once before anyone is turned away.
-  const [checked, setChecked] = useState(false);
-  const signedIn = Boolean(user);
-  useEffect(() => {
-    if (!accountsEnabled || !signedIn) return;
-    refreshAccount().catch(() => {}).finally(() => setChecked(true));
-  }, [signedIn]);
+  const allowed = Boolean(session);
+  // A kept session may have ended: the API is asked once, and refusal shows the sign-in.
+  useEffect(() => { if (allowed) api("/admin/me").catch(() => {}); }, [allowed]);
 
   const load = useCallback(async () => {
     try {
@@ -310,9 +306,7 @@ export default function Admin() {
     return () => clearTimeout(timer);
   }, [allowed, load]);
 
-  if (!accountsEnabled) return <Navigate to="/board" replace />;
-  if (!user) return <Navigate to="/login" replace />;
-  if (!allowed) return checked ? <Navigate to="/board" replace /> : null;
+  if (!allowed) return <Login />;
 
   const act = async (request, doneKey) => {
     try {
@@ -350,7 +344,7 @@ export default function Admin() {
   };
 
   return (
-    <div className="adm">
+    <main className="adm mx-auto w-full max-w-[100rem] px-4 py-8 sm:px-6">
       <Helmet>
         <title>{`${w("title")} | TeacherTooly`}</title>
         <meta name="robots" content="noindex" />
@@ -364,6 +358,10 @@ export default function Admin() {
         <button type="button" className="primary-button adm-add" onClick={() => setAdding(true)}>
           <PiUserPlusBold aria-hidden="true" />
           {w("add")}
+        </button>
+        <button type="button" className="secondary-button" title={user.email} onClick={signOut}>
+          <PiSignOutBold className="rtl-flip" aria-hidden="true" />
+          {w("logout")}
         </button>
       </header>
 
@@ -524,6 +522,6 @@ export default function Admin() {
         confirmLabel={w("removeYes")} cancelLabel={w("cancel")}
         onCancel={() => setRemoving(null)}
         onConfirm={() => { const { id } = removing; setRemoving(null); act(() => api("/admin/user_delete", { id }), "removed"); }} />
-    </div>
+    </main>
   );
 }

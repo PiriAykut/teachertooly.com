@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { PiArrowClockwiseBold, PiDownloadSimpleBold, PiPencilSimpleBold, PiPlusBold, PiTrashDuotone } from "react-icons/pi";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import Modal from "../../components/Modal";
-import { api } from "../../account";
+import { api } from "./api";
 import { useI18n } from "../../i18n";
 import words from "./words";
 import { dayOf as day } from "../../utils/day";

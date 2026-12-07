@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { api } from "../../account";
+import { api } from "./api";
 import { useI18n } from "../../i18n";
 
 // How paired devices learn about each other's changes. They pick a change up within a few

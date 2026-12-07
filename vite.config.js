@@ -27,7 +27,7 @@ export default defineConfig(({ command }) => ({
     emptyOutDir: true,
     manifest: "manifest.json",
     rollupOptions: {
-      input: ["resources/js/main.jsx", "resources/js/index.css"],
+      input: ["resources/js/main.jsx", "resources/js/admin.jsx", "resources/js/index.css"],
       // Many web servers do not know .mjs and send it as a plain download, which the browser
       // refuses to run (the PDF worker): such files are written as .js.
       output: { assetFileNames: ({ name, names }) => ((names?.[0] ?? name)?.endsWith(".mjs") ? "assets/[name]-[hash].js" : "assets/[name]-[hash][extname]") },
@@ -51,7 +51,7 @@ export default defineConfig(({ command }) => ({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         runtimeCaching: [{
-          urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/$|^\/(api|up|tools|about)(\/|$)|\.\w+$/.test(url.pathname),
+          urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/$|^\/(api|up|tools|about|admin)(\/|$)|\.\w+$/.test(url.pathname),
           handler: "NetworkOnly",
           options: { precacheFallback: { fallbackURL: "/board" } },
         }],

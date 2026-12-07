@@ -19,6 +19,9 @@ class Users extends Authenticatable
     public const STATUS_ACTIVE = 1;
     public const TYPE_TEACHER = 1;
     public const TYPE_ADMIN = 2;
+    // The one ability of an admin panel token. The panel has its own sign-in: its tokens do
+    // nothing in the app, and the app's tokens do nothing in the panel.
+    public const PANEL = 'panel';
 
     protected $table = 'users';
     public $timestamps = false;
@@ -110,6 +113,12 @@ class Users extends Authenticatable
     public function classrooms(): HasMany
     {
         return $this->hasMany(Classrooms::class, 'user_id')->orderBy('position');
+    }
+
+    // Whether this request came with an admin panel token.
+    public function onPanel(): bool
+    {
+        return ($this->currentAccessToken()?->abilities ?? null) === [self::PANEL];
     }
 
     public function isAdmin(): bool

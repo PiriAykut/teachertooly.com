@@ -30,7 +30,6 @@ return [
         'forgot-password' => ['title' => 'Forgot password', 'index' => false],
         'reset-password' => ['title' => 'Reset password', 'index' => false],
         'profile' => ['title' => 'Profile', 'index' => false],
-        'admin' => ['title' => 'Admin', 'index' => false],
         // Old short addresses: the app moves them to the board with that tool open.
         'classclock' => ['index' => false],
         'stopwatch' => ['index' => false],

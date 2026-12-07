@@ -4204,25 +4204,6 @@
   font-size: 0.875rem;
   color: rgb(255 255 255 / .75);
 }
-.pf-admin {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-inline-start: auto;
-  border-radius: 999px;
-  background: #fff;
-  padding: 0.55rem 1.1rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: rgb(var(--brand-800));
-  box-shadow: 0 6px 16px -8px rgb(0 0 0 / .5);
-}
-.pf-admin svg {
-  font-size: 1.2rem;
-}
-.pf-admin:hover {
-  background: rgb(var(--brand-50));
-}
 .pf-grid {
   display: grid;
   gap: 1rem;

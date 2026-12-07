@@ -58,6 +58,12 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // The admin panel's sign-in: fewer tries than the app's.
+        RateLimiter::for('adminauth', fn (Request $request) => [
+            Limit::perMinutes(10, 5)->by('admin-email:' . mb_strtolower((string) $request->input('email'))),
+            Limit::perMinutes(10, 20)->by('admin-ip:' . $request->ip()),
+        ]);
+
         // The contact form stores and e-mails what it gets.
         RateLimiter::for('contact', fn (Request $request) => [
             Limit::perMinutes(10, 5)->by('contact|' . $request->ip()),

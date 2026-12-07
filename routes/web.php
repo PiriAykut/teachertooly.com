@@ -33,5 +33,8 @@ Route::get('smartboard', fn (Request $request) => redirect()->to('/board' . ($re
 Route::get('tools', [SiteController::class, 'tools'])->name('tools');
 Route::get('tools/{slug}', [SiteController::class, 'tools'])->where('slug', '[a-z0-9-]+');
 
+// The admin panel: a page and a bundle of its own, with nothing of the board in it.
+Route::get('admin/{path?}', fn () => response()->view('admin')->header('X-Robots-Tag', 'noindex, nofollow'))->where('path', '.*');
+
 // Every other address opens the app. Unknown API addresses and files stay "not found".
 Route::get('{path?}', [SiteController::class, 'app'])->where('path', '(?!(api|build)(/|$))[^.]*');

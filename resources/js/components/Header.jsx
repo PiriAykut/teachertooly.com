@@ -1,13 +1,12 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { PiArrowLeftBold } from "react-icons/pi";
 import Logo from "./Logo";
 import { useI18n } from "../i18n";
 
 export default function Header() {
   const { t } = useI18n();
-  const { pathname } = useLocation();
   return (
-    <header className={`mx-auto flex w-full ${/^\/admin\/?$/.test(pathname) ? "max-w-[100rem]" : "max-w-5xl"} items-center justify-between gap-3 px-4 pt-4 sm:px-6`}>
+    <header className={`mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6`}>
       <a href="/" className="min-w-0 rounded-xl" aria-label="TeacherTooly">
         <Logo />
       </a>

@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   PiCheckBold, PiCloudCheckDuotone, PiDevicesDuotone, PiCrownSimpleFill, PiEnvelopeSimpleDuotone,
-  PiIdentificationCardDuotone, PiKeyDuotone, PiPencilSimpleBold, PiShieldCheckDuotone, PiSignOutBold, PiTrashDuotone,
+  PiIdentificationCardDuotone, PiKeyDuotone, PiPencilSimpleBold, PiSignOutBold, PiTrashDuotone,
   PiUserCircleDuotone,
 } from "react-icons/pi";
 import toast from "react-hot-toast";
@@ -151,12 +151,6 @@ export default function Profile() {
             {user.created_at && t("profile.since", { date: date(user.created_at) })}
           </p>
         </div>
-        {user.is_admin && (
-          <Link to="/admin" className="pf-admin">
-            <PiShieldCheckDuotone aria-hidden="true" />
-            {lang === "tr" ? "Yönetim" : "Admin"}
-          </Link>
-        )}
       </header>
 
       <div className="pf-grid">
