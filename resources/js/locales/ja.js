@@ -986,6 +986,7 @@ export default {
   "classes.default": "クラス {n}",
   "classes.students": "児童・生徒（1行に1人）",
   "classes.import": "Excel から読み込む",
+  "classes.template": "テンプレートをダウンロード",
   "classes.importHint": "生徒の氏名が入った .xlsx または .csv ファイル。学籍番号の列は任意です。",
   "classes.imported": "{n} 名を追加しました。「保存」を押すと保存されます。",
   "classes.importNone": "ファイルに氏名が見つかりません。",

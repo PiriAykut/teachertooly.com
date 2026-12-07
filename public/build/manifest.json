@@ -9,22 +9,22 @@
     "isDynamicEntry": true
   },
   "_index-!~{004}~.js": {
-    "file": "assets/index-D8ko29Ep.css",
+    "file": "assets/index-9ghcjIet.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-DxOebJFX.js": {
-    "file": "assets/index-DxOebJFX.js",
+  "_index-Dhl_DzK3.js": {
+    "file": "assets/index-Dhl_DzK3.js",
     "name": "index",
     "imports": [
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "css": [
-      "assets/index-D8ko29Ep.css"
+      "assets/index-9ghcjIet.css"
     ]
   },
   "node_modules/fflate/esm/browser.js": {
-    "file": "assets/browser-nHJXeaim.js",
+    "file": "assets/browser-igZ1KgeZ.js",
     "name": "browser",
     "src": "node_modules/fflate/esm/browser.js",
     "isDynamicEntry": true
@@ -49,22 +49,22 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-EW_3wqag.js",
+    "file": "assets/admin-fbZIJcKc.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-DxOebJFX.js",
+      "_index-Dhl_DzK3.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-D87yLARn.js",
+    "file": "assets/boot-mMvbRsEz.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-DxOebJFX.js",
+      "_index-Dhl_DzK3.js",
       "resources/js/main.jsx",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
@@ -74,16 +74,17 @@
       "_browser-r_pDzzCF.js",
       "_browser-r_pDzzCF.js",
       "node_modules/fflate/esm/browser.js",
+      "node_modules/fflate/esm/browser.js",
       "resources/js/pages/Licenses.jsx"
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-D8ko29Ep.css",
+    "file": "assets/index-9ghcjIet.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-CMZ4YNmQ.js",
+    "file": "assets/main-ChaYdPwM.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -95,12 +96,12 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-CW1GiC2K.js",
+    "file": "assets/Licenses-D6ATg6xg.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-DxOebJFX.js",
+      "_index-Dhl_DzK3.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   }

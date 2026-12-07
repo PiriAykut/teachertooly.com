@@ -986,6 +986,7 @@ export default {
   "classes.default": "ক্লাস {n}",
   "classes.students": "শিক্ষার্থী, প্রতি লাইনে একজন",
   "classes.import": "Excel থেকে আপলোড",
+  "classes.template": "টেমপ্লেট ডাউনলোড",
   "classes.importHint": "শিক্ষার্থীদের নামসহ .xlsx বা .csv ফাইল; স্কুল নম্বরের কলাম ঐচ্ছিক।",
   "classes.imported": "{n} জন শিক্ষার্থী যোগ হয়েছে। রাখতে সংরক্ষণ চাপুন।",
   "classes.importNone": "ফাইলে কোনো নাম পাওয়া যায়নি।",

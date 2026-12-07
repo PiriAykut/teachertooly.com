@@ -986,6 +986,7 @@ export default {
   "classes.default": "Kelas {n}",
   "classes.students": "Siswa, satu per baris",
   "classes.import": "Unggah dari Excel",
+  "classes.template": "Unduh templat",
   "classes.importHint": "Berkas .xlsx atau .csv berisi nama siswa; kolom nomor induk bersifat opsional.",
   "classes.imported": "{n} siswa ditambahkan. Tekan Simpan untuk menyimpannya.",
   "classes.importNone": "Tidak ada nama di dalam berkas.",

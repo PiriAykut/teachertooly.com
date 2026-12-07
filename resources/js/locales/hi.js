@@ -986,6 +986,7 @@ export default {
   "classes.default": "कक्षा {n}",
   "classes.students": "विद्यार्थी, हर पंक्ति में एक",
   "classes.import": "Excel से अपलोड करें",
+  "classes.template": "टेम्पलेट डाउनलोड करें",
   "classes.importHint": "छात्रों के नाम वाली .xlsx या .csv फ़ाइल; स्कूल नंबर का कॉलम वैकल्पिक है।",
   "classes.imported": "{n} छात्र जोड़े गए। रखने के लिए सहेजें दबाएँ।",
   "classes.importNone": "फ़ाइल में कोई नाम नहीं मिला।",

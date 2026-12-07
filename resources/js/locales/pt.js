@@ -986,6 +986,7 @@ export default {
   "classes.default": "Turma {n}",
   "classes.students": "Alunos, um por linha",
   "classes.import": "Enviar do Excel",
+  "classes.template": "Baixar modelo",
   "classes.importHint": "Um arquivo .xlsx ou .csv com os nomes; a coluna do número escolar é opcional.",
   "classes.imported": "{n} alunos adicionados. Toque em Salvar para mantê-los.",
   "classes.importNone": "Nenhum nome encontrado no arquivo.",

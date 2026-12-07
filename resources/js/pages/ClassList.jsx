@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate } from "react-router-dom";
 import {
-  PiArrowRightBold, PiChalkboardTeacherDuotone, PiFileXlsDuotone, PiCheckBold, PiCheckCircleFill, PiLockSimpleDuotone, PiPlusBold, PiPresentationChartDuotone, PiTrashDuotone, PiUsersThreeDuotone,
+  PiArrowRightBold, PiChalkboardTeacherDuotone, PiFileXlsDuotone, PiCheckBold, PiCheckCircleFill, PiDownloadSimpleBold, PiLockSimpleDuotone, PiPlusBold, PiPresentationChartDuotone, PiTrashDuotone, PiUsersThreeDuotone,
 } from "react-icons/pi";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -10,14 +10,14 @@ import GoPro from "../components/GoPro";
 import { useI18n } from "../i18n";
 import { accountsEnabled, limitsEnabled, useAccount, usePlan } from "../account";
 import { parseNames, useRoster } from "../hooks/useClassList";
-import { readClassFile } from "../utils/classFile";
+import { classTemplate, readClassFile } from "../utils/classFile";
 
 // The signed-in teacher's classes: on one side the classes, on the other the chosen
 // class's name and students. The class marked "on the board" is the one the tools
 // (Name Picker, Group Maker, the seating plan) start from. Kept on this device for this
 // account; see useClassList.
 export default function ClassList() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAccount();
   const { isPro, limits } = usePlan();
   const roster = useRoster();
@@ -107,6 +107,14 @@ export default function ClassList() {
     }
     return undefined;
   };
+  const downloadTemplate = async () => {
+    const { name: fileName, bytes } = await classTemplate(lang);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    link.download = fileName;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
   const add = () => setChosen(roster.add(t("classes.default", { n: roster.classes.length + 1 })));
   const save = () => {
     // The class on the board: the board follows what was just saved.
@@ -182,6 +190,10 @@ export default function ClassList() {
               <button type="button" className="secondary-button" onClick={() => picker.current.click()}>
                 <PiFileXlsDuotone aria-hidden="true" />
                 {t("classes.import")}
+              </button>
+              <button type="button" className="auth-link cl-template" onClick={() => downloadTemplate().catch(() => toast.error(t("acct.error")))}>
+                <PiDownloadSimpleBold aria-hidden="true" />
+                {t("classes.template")}
               </button>
               <p className="tool-hint">{t("classes.importHint")}</p>
             </div>

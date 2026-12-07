@@ -987,6 +987,7 @@ export default {
   "classes.default": "Класс {n}",
   "classes.students": "Ученики, по одному в строке",
   "classes.import": "Загрузить из Excel",
+  "classes.template": "Скачать шаблон",
   "classes.importHint": "Файл .xlsx или .csv с именами; столбец с номером ученика необязателен.",
   "classes.imported": "Добавлено учеников: {n}. Нажмите «Сохранить».",
   "classes.importNone": "В файле не найдено имён.",

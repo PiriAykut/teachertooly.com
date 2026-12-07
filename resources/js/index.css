@@ -7719,4 +7719,6 @@ td .an-hint { margin: 0; }
 
 /* Class list: the Excel upload under the students box */
 .cl-import { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .6rem; }
-.cl-import > p { flex: 1; min-width: 14rem; }
+.cl-import > p { flex: 1 1 100%; }
+/* A link rather than a second button: it is only for who has no list of their own yet. */
+.cl-template { display: inline-flex; align-items: center; gap: .4rem; text-decoration: underline; text-underline-offset: 3px; }

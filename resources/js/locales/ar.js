@@ -988,6 +988,7 @@ export default {
   "classes.default": "الصف {n}",
   "classes.students": "الطلاب، اسم في كل سطر",
   "classes.import": "تحميل من Excel",
+  "classes.template": "تنزيل القالب",
   "classes.importHint": "ملف ‎.xlsx أو ‎.csv بأسماء الطلاب؛ عمود الرقم المدرسي اختياري.",
   "classes.imported": "أضيف {n} طالبًا. اضغط حفظ للإبقاء عليهم.",
   "classes.importNone": "لم يُعثر على أسماء في الملف.",

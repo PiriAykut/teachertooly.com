@@ -987,6 +987,7 @@ export default {
   "classes.default": "کلاس {n}",
   "classes.students": "طلبہ، ہر سطر میں ایک",
   "classes.import": "Excel سے اپ لوڈ کریں",
+  "classes.template": "سانچہ ڈاؤن لوڈ کریں",
   "classes.importHint": "طلبہ کے ناموں والی ‎.xlsx یا ‎.csv فائل؛ اسکول نمبر کا کالم اختیاری ہے۔",
   "classes.imported": "{n} طلبہ شامل ہوئے۔ محفوظ رکھنے کے لیے محفوظ کریں دبائیں۔",
   "classes.importNone": "فائل میں کوئی نام نہیں ملا۔",
