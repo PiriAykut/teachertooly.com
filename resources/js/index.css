@@ -6997,6 +6997,9 @@
 .lf-list { display: grid; gap: 0.4rem; }
 .lf-step {
   display: flex;
+  width: 100%;
+  cursor: pointer;
+  text-align: start;
   align-items: center;
   gap: 0.75rem;
   border-radius: 1rem;
@@ -7019,7 +7022,19 @@
 .lf-title { flex: 1; min-width: 0; font-size: clamp(1rem, 3.2cqw, 1.35rem); font-weight: 700; color: #1e293b; overflow-wrap: anywhere; }
 .lf-minutes { flex: none; font-weight: 600; color: #94a3b8; }
 .lf-step[data-state="done"] { opacity: 0.6; }
-.lf-step[data-state="done"] .lf-mark { background: #22c55e; color: #fff; }
+.lf-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  background: #fff;
+  font-size: 1.15rem;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px #94a3b8;
+}
+.lf-step[data-state="done"] .lf-check { background: #22c55e; box-shadow: none; }
 .lf-step[data-state="done"] .lf-title { text-decoration: line-through; color: #64748b; }
 .lf-step[data-state="now"] { background: #2563eb; box-shadow: 0 10px 22px -14px #1e3a8a; }
 .lf-step[data-state="now"] .lf-mark { background: #fff; color: #2563eb; }
