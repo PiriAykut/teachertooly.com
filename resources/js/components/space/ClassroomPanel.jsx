@@ -126,6 +126,7 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
       {...panelProps}
       aria-label={label}
       className="classroom-panel"
+      data-tool={shareKey.replace("panel:", "")}
       data-front={front}
       data-idle={idle}
       data-bare={idle && bare}

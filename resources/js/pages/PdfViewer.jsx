@@ -7,7 +7,9 @@ import {
   PiMagnifyingGlassMinusBold,
   PiMagnifyingGlassPlusBold,
 } from "react-icons/pi";
+import Loading from "../components/Loading";
 import { useI18n } from "../i18n";
+import { painted, readBytes } from "../utils/files";
 import { ZOOMS, loadPdfjs, usePdfPage } from "../utils/pdf";
 
 export default function PdfViewer() {
@@ -17,6 +19,7 @@ export default function PdfViewer() {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(0);
   const [status, setStatus] = useState("idle");
+  const [part, setPart] = useState(null);
   const inputRef = useRef(null);
   const frameRef = useRef(null);
   const canvasRef = useRef(null);
@@ -24,9 +27,12 @@ export default function PdfViewer() {
   const open = async (file) => {
     if (!file) return;
     setStatus("loading");
+    setPart(0);
     try {
-      const lib = await loadPdfjs();
-      const loaded = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      const [lib, data] = await Promise.all([loadPdfjs(), readBytes(file, setPart)]);
+      setPart(null);
+      await painted();
+      const loaded = await lib.getDocument({ data }).promise;
       doc?.destroy();
       setDoc(loaded);
       setName(file.name);
@@ -55,7 +61,7 @@ export default function PdfViewer() {
     return (
       <div className="tool-stack">
         {picker}
-        <button type="button" className="pdf-drop" disabled={status === "loading"}
+        {status === "loading" ? <Loading label={t("pdf.loading")} part={part} /> : <button type="button" className="pdf-drop"
           onClick={() => inputRef.current.click()}
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
@@ -63,9 +69,9 @@ export default function PdfViewer() {
             open(event.dataTransfer.files?.[0]);
           }}>
           <PiFilePdfBold aria-hidden="true" />
-          <span>{status === "loading" ? t("pdf.loading") : t("pdf.choose")}</span>
+          <span>{t("pdf.choose")}</span>
           <span className="text-sm font-normal text-slate-500">{t("pdf.dropHint")}</span>
-        </button>
+        </button>}
         {status === "error" && <p className="tool-error" role="alert">{t("pdf.error")}</p>}
       </div>
     );
@@ -76,6 +82,7 @@ export default function PdfViewer() {
   return (
     <div className="tool-stack">
       {picker}
+      {status === "loading" && <Loading label={t("pdf.loading")} part={part} />}
       <div ref={frameRef} className="pdf-frame" tabIndex={0} aria-label={name}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight" || event.key === "PageDown") setPage((p) => Math.min(pages, p + 1));

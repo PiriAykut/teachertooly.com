@@ -19,7 +19,7 @@ import Poll from "./Poll";
 import PdfViewer from "./PdfViewer";
 import ChartTool from "./ChartTool";
 import MathPad from "./MathPad";
-import Documents from "./Documents";
+import { ExcelFile, PowerPointFile, WordFile } from "./Documents";
 import WebEmbed from "./WebEmbed";
 import CalendarTool from "./CalendarTool";
 import QrCode from "./QrCode";
@@ -71,7 +71,7 @@ import { toJpeg, toPng } from "html-to-image";
 import { useAlarmRinger } from "../utils/alarms";
 import { normalizeUrl } from "../utils/url";
 import { emojiSrc } from "../utils/emoji";
-import {
+import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
   PiGearSixDuotone,
   PiPaletteDuotone, PiDevicesDuotone,
   PiCaretDownBold,
@@ -111,7 +111,7 @@ import {
   PiFilePdfDuotone,
   PiLinkDuotone,
   PiGlobeDuotone,
-  PiLayoutDuotone, PiFunctionDuotone, PiPresentationDuotone, PiNotebookDuotone,
+  PiLayoutDuotone, PiFunctionDuotone, PiNotebookDuotone,
   PiSquaresFourDuotone,
   PiPlusBold,
   PiCheckBold,
@@ -159,31 +159,56 @@ import { setTheme, themes, useTheme } from "../theme";
 import Logo from "../components/Logo";
 import ContactDialog from "../components/ContactDialog";
 import { hasUnseenUpdate } from "../updates";
-import { publish, renewShared, useShare } from "../pair";
+import { publish, renewShared, useShare, onRemote } from "../pair";
 import useLessonPlans from "../hooks/useLessonPlans";
 import PlanBar from "../components/space/PlanBar";
 import PlanDialog from "../components/space/PlanDialog";
 import { planWords } from "./planWords";
 
-// What a pairing remembers of a tool's last use (a link, a question, a running count). A tool
-// added again starts empty, so these are let go. Lists the teacher keeps (classes, word
-// lists, timetable, notes) are saved work and stay.
+// A tool added to the board starts as new: its contents, settings, size and place from the
+// last time are let go, on this device (`ownStore`) and in the pairing (`lastUse`). What is
+// not the tool's own stays: class lists, attendance records, aquarium points, the alarms
+// that ring with or without the clock.
+const ownStore = {
+  ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
+    "categoryquiz", "picturereveal", "table", "lessonflow", "chart", "mathpad", "slides", "word", "excel", "metronome",
+    "calendar", "classroom", "timetable"].map((id) => [id, [`ftt-${id}`]])),
+  dayboard: ["ftt-day", "ftt-weather-place"],
+};
+// Their records stay; only the class that was chosen is let go.
+const chosenClass = { attendance: "ftt-attendance", aquarium: "ftt-aquarium" };
 const lastUse = {
-  timer: ["tool:timer"],
-  stopwatch: ["tool:stopwatch"],
+  ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
+    "table", "lessonflow", "chart", "mathpad", "slides", "word", "excel", "metronome", "timer", "stopwatch", "poll", "calculator"].map((id) => [id, [`tool:${id}`]])),
+  categoryquiz: ["tool:quiz"],
+  calendar: ["tool:calendar"],
+  classroom: ["tool:seating"],
+  timetable: ["tool:timetable"],
+  picturereveal: ["tool:reveal"],
+  dayboard: ["tool:day"],
+  classclock: ["tool:clock"],
+  volumemeter: ["tool:noise"],
   randomnames: ["tool:spin"],
   groupmaker: ["tool:groups"],
-  poll: ["tool:poll"],
   dicecoin: ["tool:dice", "tool:coin", "tool:dicecoin"],
   brainbreak: ["tool:breathe", "tool:move", "tool:break"],
-  calculator: ["tool:calculator"],
   soundboard: ["tool:sound"],
   videoplayer: ["tool:video", "play:tool"],
   webembed: ["tool:web"],
   qrcode: ["tool:qr"],
   musicplayer: ["tool:music", "play:music"],
 };
-const startEmpty = (id) => lastUse[id]?.forEach((key) => publish(key, null));
+const forget = (id) => ownStore[id]?.forEach((key) => localStorage.removeItem(key));
+const startEmpty = (id) => {
+  forget(id);
+  try {
+    const kept = JSON.parse(localStorage.getItem(chosenClass[id]));
+    if (kept) localStorage.setItem(chosenClass[id], JSON.stringify({ ...kept, klass: undefined }));
+  } catch {
+    // Nothing readable saved.
+  }
+  lastUse[id]?.forEach((key) => publish(key, null));
+};
 // Tools that can take the whole screen (local media has its own button for it).
 const fullscreenTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer"]);
 
@@ -214,7 +239,9 @@ const searchKeywords = {
   soundrecording: "ses kayıt mikrofon record microphone audio",
   camera: "kamera webcam belge fotoğraf document camera",
   pdfviewer: "pdf belge doküman document",
-  slides: "powerpoint pptx sunum slayt word docx excel xlsx belge tablo presentation slides document spreadsheet",
+  slides: "powerpoint pptx ppt sunum slayt presentation slides",
+  word: "word docx doc belge doküman yazı document text",
+  excel: "excel xlsx xls tablo hesap sayfa çizelge spreadsheet sheet",
   chart: "grafik sütun çizgi daire pasta fonksiyon chart graph bar line pie plot function",
   mathpad: "matematik ifade formül denklem kesir kök üs math formula equation fraction root",
   videoplayer: "video youtube film",
@@ -253,7 +280,7 @@ const boardToolIds = ["background", "draw", "text", "stickers", "image", "link"]
 // The "All tools" panel, in the About page's groups: the classroom ones first, then media.
 const launcherSections = [
   { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow", "aquarium"] },
-  { id: "media", ids: ["camera", "slides", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
+  { id: "media", ids: ["camera", "slides", "word", "excel", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
   { id: "board", ids: ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "table", "chart", "mathpad", "timer", "stopwatch", "classclock", "dayboard", "calendar", "calculator", "ruler", "protractor", "dicecoin"] },
   { id: "games", ids: ["crossword", "wordsearch", "hangman", "flashcards", "matching", "bingo", "wordwheel", "namecity", "picturereveal", "categoryquiz"] },
 ];
@@ -323,7 +350,9 @@ const classTools = [
   { id: "metronome", Tool: Metronome, short: true, Icon: PiMetronomeDuotone, width: 440, tall: true },
   { id: "camera", Tool: CameraTool, short: true, Icon: PiWebcamDuotone, width: 560 },
   { id: "pdfviewer", Tool: PdfViewer, short: true, Icon: PiFilePdfDuotone, width: 560 },
-  { id: "slides", Tool: Documents, short: true, Icon: PiPresentationDuotone, width: 760, tall: true },
+  { id: "slides", Tool: PowerPointFile, short: true, Icon: PiFilePptDuotone, width: 760, tall: true },
+  { id: "word", Tool: WordFile, short: true, Icon: PiFileDocDuotone, width: 760, tall: true },
+  { id: "excel", Tool: ExcelFile, short: true, Icon: PiFileXlsDuotone, width: 760, tall: true },
   { id: "chart", Tool: ChartTool, short: true, Icon: PiChartBarDuotone, width: 620, tall: true },
   { id: "mathpad", Tool: MathPad, short: true, Icon: PiFunctionDuotone, width: 600, tall: true },
   { id: "videoplayer", Tool: VideoPlayer, Icon: PiYoutubeLogoDuotone, width: 560 },
@@ -789,10 +818,26 @@ const SpaceBoard = ({ active }) => {
   const nextStickerId = useRef(0);
   const drawing = tray === "draw";
 
-  const bringToFront = (id) => {
-    if (!panels.includes(id)) startEmpty(id);
-    setPanels((items) => items.at(-1) === id ? items : [...items.filter((item) => item !== id), id]);
+  const raise = (id) => setPanels((items) => items.at(-1) === id ? items : [...items.filter((item) => item !== id), id]);
+  // A tool's content is one per device: while another board has the tool open, it is that board's and stays.
+  // The saved boards are asked: a link can add a tool before this page has read them.
+  // `opening`: the board in view is not read yet either, so its saved copy counts too.
+  const addTool = async (id, opening = false) => {
+    const index = await loadBoardIndex();
+    const others = await Promise.all(index.ids.filter((other) => opening || other !== index.active).map((other) => loadBoard(other)));
+    if (!others.some((other) => other?.panels?.includes(id))) startEmpty(id);
+    // Its size and place too: the pairing's copy and a tile "arrange tools" gave it.
+    publish(`panel:${id}`, null);
+    setLayout((current) => (current?.tiles?.[id] ? { ...current, tiles: { ...current.tiles, [id]: undefined } } : current));
+    raise(id);
   };
+  const bringToFront = (id) => (panels.includes(id) ? raise(id) : addTool(id));
+  // A tool added from the phone: the phone lets the pairing's copy go, this board its own.
+  useEffect(() => onRemote((changes) => {
+    for (const { key, value } of changes) {
+      if (value === null) Object.keys(ownStore).filter((id) => lastUse[id]?.includes(key)).forEach(forget);
+    }
+  }), []);
 
   // Tiles the open tools into an even grid between the header and the dock.
   const arrangePanels = () => {
@@ -834,8 +879,8 @@ const SpaceBoard = ({ active }) => {
     if (classTools.some((tool) => tool.id === id)) {
       trackOpen(id);
       linked.current = { id, at: Date.now() };
-      if (!latest.current.panels.includes(id)) startEmpty(id);
-      setPanels((items) => [...items.filter((item) => item !== id), id]);
+      if (latest.current.panels.includes(id)) raise(id);
+      else addTool(id, true);
       setStarted(true);
       navigate("/board", { replace: true });
     }

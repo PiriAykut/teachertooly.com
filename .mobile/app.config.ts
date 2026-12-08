@@ -2,9 +2,12 @@ import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
   name: "TeacherTooly",
-  slug: "freeteachertools",
+  slug: "teachertooly",
   version: "1.0.0",
   scheme: "ftt",
+  // The Expo project EAS builds belong to.
+  owner: "paykut",
+  extra: { eas: { projectId: "168dc9ea-c864-4afa-ac36-2a68cd6b6e2c" } },
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",

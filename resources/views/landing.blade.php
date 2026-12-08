@@ -224,7 +224,29 @@
         </div>
     </section>
 
-    <section id="second-screen" class="lp-band lp-band-ink" aria-labelledby="lp-pair">
+    <section id="lesson-plans" class="lp-band lp-how" aria-labelledby="lp-plan">
+        <div class="lp-wrap">
+            <div class="lp-head">
+                <h2 id="lp-plan">{{ $t('land.plan.heading') }}</h2>
+                <p>{{ $t('land.plan.lead') }}</p>
+            </div>
+            <ol class="lp-flow" data-reveal>
+                @foreach ([1 => 'PiListChecksDuotone', 2 => 'PiPresentationChartDuotone', 3 => 'PiFloppyDiskDuotone'] as $step => $icon)
+                <li data-step="{{ $step }}">
+                    <div class="lp-flow-top">
+                        <span class="lp-flow-n" aria-hidden="true">{{ $step }}</span>
+                        <span class="lp-flow-icon" aria-hidden="true">{!! $i[$icon] !!}</span>
+                    </div>
+                    <h3>{{ $t("land.plan.step{$step}.title") }}</h3>
+                    <p>{{ $t("land.plan.step{$step}.text") }}</p>
+                </li>
+                @endforeach
+            </ol>
+            <p class="mt-10 text-center"><a href="/board" class="primary-button">{{ $t('land.plan.cta') }}{!! $i['PiArrowRightBold'] !!}</a></p>
+        </div>
+    </section>
+
+    <section id="second-screen"class="lp-band lp-band-ink" aria-labelledby="lp-pair">
         <div class="lp-wrap lp-second" data-reveal>
             <div class="lp-second-text">
                 <div class="lp-second-head">

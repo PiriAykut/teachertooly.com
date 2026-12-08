@@ -71,7 +71,7 @@ class LessonPlanTest extends TestCase
         // The manager's pairing moved the board into another room: take the one holding the file.
         $path = collect(Storage::disk('local')->allFiles('pair'))->first(fn (string $found) => basename($found) === $word);
         $room = PairRooms::findOrFail((int) basename(dirname($path)));
-        $room->states()->forceCreate(['room_id' => $room->id, 'state_key' => 'tool:slides', 'value' => json_encode(['file' => $word]), 'seq' => 1, 'device_id' => 0]);
+        $room->states()->forceCreate(['room_id' => $room->id, 'state_key' => 'tool:word', 'value' => json_encode(['file' => $word]), 'seq' => 1, 'device_id' => 0]);
         foreach (Storage::disk('local')->files($room->folder()) as $path) {
             touch(Storage::disk('local')->path($path), time() - 7200);
         }

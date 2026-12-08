@@ -63,6 +63,8 @@ export default function useBoardWidget(initialPosition, resize) {
     },
     startResize: (event) => {
       event.stopPropagation();
+      // Dragging the corner must not select the words on the page.
+      event.preventDefault();
       start(event, true);
     },
   };

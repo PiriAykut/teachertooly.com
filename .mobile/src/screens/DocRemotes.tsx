@@ -6,14 +6,14 @@ import { engine } from "../runtime";
 import { Button, T } from "../ui/kit";
 import { Big, Chips, ListEditor, Row, Step, get, put, styles, w } from "./bits";
 
-/** What the board read from the file it shows (`meta:slides`). */
+/** What the board read from the file a document tool shows (`meta:slides`, `meta:word`, `meta:excel`). */
 type Opened = { file: string; kind: "slides" | "doc" | "sheets"; count: number; names?: string[] };
 
-function DocumentRemote() {
-  const v = get("tool:slides", { file: null as string | null, name: "", page: 0, zoom: 1 });
-  const found = engine.get<Opened>("meta:slides");
+function DocumentRemote({ id }: { id: "slides" | "word" | "excel" }) {
+  const v = get(`tool:${id}`, { file: null as string | null, name: "", page: 0, zoom: 1 });
+  const found = engine.get<Opened>(`meta:${id}`);
   const doc = found && found.file === v.file ? found : null;
-  const set = (more: Partial<typeof v>) => put("tool:slides", { ...v, ...more });
+  const set = (more: Partial<typeof v>) => put(`tool:${id}`, { ...v, ...more });
   const at = doc ? Math.max(0, Math.min(v.page, doc.count - 1)) : 0;
   const size = (by: number) => set({ zoom: Math.round(Math.max(0.6, Math.min(2.4, v.zoom + by)) * 10) / 10 });
   if (!v.file || !doc) return <T style={styles.center}>{t("onBoard")}</T>;
@@ -88,7 +88,9 @@ function MathRemote() {
 }
 
 export const docRemotes: { [tool: string]: () => ReactNode } = {
-  slides: () => <DocumentRemote />,
+  slides: () => <DocumentRemote key="slides" id="slides" />,
+  word: () => <DocumentRemote key="word" id="word" />,
+  excel: () => <DocumentRemote key="excel" id="excel" />,
   chart: () => <ChartRemote />,
   mathpad: () => <MathRemote />,
 };

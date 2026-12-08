@@ -22,7 +22,7 @@ const text = messages.en;
 // The groups of the About page. Board items have no window of their own.
 const groups = {
   classroom: "randomnames groupmaker classroom poll traffic volumemeter brainbreak attendance timetable lessonflow aquarium",
-  media: "camera slides pdfviewer localmedia videoplayer webembed qrcode musicplayer soundboard soundrecording metronome",
+  media: "camera slides word excel pdfviewer localmedia videoplayer webembed qrcode musicplayer soundboard soundrecording metronome",
   board: "background draw text notes image stickers shapes link curtain spotlight table chart mathpad timer stopwatch classclock dayboard calendar calculator ruler protractor dicecoin",
   games: "crossword wordsearch hangman flashcards matching bingo wordwheel namecity picturereveal categoryquiz",
 };
@@ -95,7 +95,7 @@ const languages = Object.fromEntries(app.languages.map(({ id, label, dir = "ltr"
 
 const icons = Object.fromEntries(["PiArrowRightBold", "PiCheckCircleFill", "PiCheckBold", "PiCrownSimpleFill", "PiUserCircleDuotone", "PiEnvelopeSimpleDuotone",
   "PiSparkleDuotone", "PiCaretDownBold", "PiHourglassMediumDuotone", "PiChartBarDuotone", "PiSpinnerBallDuotone", "PiPresentationChartDuotone",
-  "PiSquaresFourDuotone", "PiHandPointingDuotone", "PiDevicesDuotone", "PiQrCodeDuotone", "PiPlayPauseDuotone", "PiPauseCircleDuotone", "PiTranslateDuotone"]
+  "PiSquaresFourDuotone", "PiHandPointingDuotone", "PiDevicesDuotone", "PiQrCodeDuotone", "PiPlayPauseDuotone", "PiPauseCircleDuotone", "PiTranslateDuotone", "PiListChecksDuotone", "PiFloppyDiskDuotone"]
   .map((name) => [name, svg(app.icons[name], name === "PiArrowRightBold" ? { className: "rtl-flip" } : {})]));
 
 fs.writeFileSync("resources/seo/landing.json", `${JSON.stringify({

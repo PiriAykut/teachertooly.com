@@ -1,33 +1,13 @@
-# Google Play'e yüklenecek AAB dosyasını üretir. İlk çalıştırmada yükleme anahtarını da
-# oluşturur ve şifresini size sorar.
+# Google Play'e yüklenecek AAB dosyasını bu bilgisayarda üretir. İmza anahtarı Expo'dan gelir:
+#   npx eas-cli credentials -p android
+#   -> production -> credentials.json -> "Download credentials from EAS to credentials.json"
 $ErrorActionPreference = "Stop"
 $app = Split-Path $PSScriptRoot
-$dir = Join-Path $app "keystore"
-$key = Join-Path $dir "upload.keystore"
-$secret = Join-Path $dir "password.txt"
+$credentials = Join-Path $app "credentials.json"
 $keytool = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME "bin\keytool.exe" } else { "keytool" }
 
 if (-not (Test-Path (Join-Path $app "android"))) { throw "android klasörü yok. Önce: npx expo prebuild -p android" }
-
-if (-not (Test-Path $key)) {
-    $first = Read-Host "Yeni yükleme anahtarı için şifre (en az 6 karakter, Türkçe harf olmadan)" -MaskInput
-    $again = Read-Host "Aynı şifre tekrar" -MaskInput
-    if ($first -cne $again) { throw "Şifreler aynı değil." }
-    if ($first.Length -lt 6 -or $first -cmatch "[^\x21-\x7E]") { throw "En az 6 karakter olmalı; boşluk ve Türkçe harf olmamalı." }
-    New-Item -ItemType Directory -Force $dir | Out-Null
-    # The password goes through the environment, not the command line.
-    $env:FTT_KEYPASS = $first
-    try {
-        & $keytool -genkeypair -keystore $key -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 -validity 10000 `
-            -dname "CN=TeacherTooly, O=NoktaParantez" "-storepass:env" FTT_KEYPASS "-keypass:env" FTT_KEYPASS
-        if ($LASTEXITCODE) { throw "Anahtar oluşturulamadı." }
-    } finally {
-        Remove-Item Env:FTT_KEYPASS
-    }
-    Set-Content -Path $secret -Value $first -NoNewline
-    Write-Host "Anahtar oluşturuldu: $dir"
-    Write-Host "Bu klasörü ve şifreyi güvenli bir yere yedekleyin; git'e girmez." -ForegroundColor Yellow
-}
+if (-not (Test-Path $credentials)) { throw "credentials.json yok. Önce Expo'daki anahtarı indirin: npx eas-cli credentials -p android" }
 
 $env:EXPO_PUBLIC_API_URL = "https://teachertooly.com"
 $env:NODE_ENV = "production"
@@ -42,9 +22,11 @@ try {
     Pop-Location
 }
 
-$env:FTT_KEYPASS = (Get-Content -Raw $secret).Trim()
+$key = (Get-Content -Raw $credentials | ConvertFrom-Json).android.keystore
+# The password goes through the environment, not the command line.
+$env:FTT_KEYPASS = $key.keystorePassword
 try {
-    $sha = & $keytool -list -v -keystore $key -alias upload "-storepass:env" FTT_KEYPASS | Select-String "SHA1:"
+    $sha = & $keytool -list -v -keystore (Join-Path $app $key.keystorePath) -alias $key.keyAlias "-storepass:env" FTT_KEYPASS | Select-String "SHA1:"
 } finally {
     Remove-Item Env:FTT_KEYPASS
 }

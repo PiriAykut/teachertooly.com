@@ -46,7 +46,7 @@ const toolStores = {
   lessonflow: "ftt-lessonflow", flashcards: "ftt-flashcards", crossword: "ftt-crossword", wordsearch: "ftt-wordsearch",
   hangman: "ftt-hangman", matching: "ftt-matching", bingo: "ftt-bingo", wordwheel: "ftt-wordwheel", namecity: "ftt-namecity",
   categoryquiz: "ftt-categoryquiz", picturereveal: "ftt-picturereveal", table: "ftt-table", timetable: "ftt-timetable",
-  chart: "ftt-chart", mathpad: "ftt-mathpad", slides: "ftt-slides",
+  chart: "ftt-chart", mathpad: "ftt-mathpad", slides: "ftt-slides", word: "ftt-word", excel: "ftt-excel",
 };
 export const toolKeysOf = (panels) => [...new Set(panels.map((id) => toolStores[id]).filter(Boolean))];
 
@@ -67,10 +67,12 @@ export function writeTools(tools) {
 // The files the pages and tools name.
 function fileNames(pages, tools) {
   const names = pages.flatMap((page) => (page.media ?? []).map((item) => item.file));
-  try {
-    names.push(JSON.parse(tools["ftt-slides"])?.file);
-  } catch {
-    // No presentation.
+  for (const key of ["ftt-slides", "ftt-word", "ftt-excel"]) {
+    try {
+      names.push(JSON.parse(tools[key])?.file);
+    } catch {
+      // No document.
+    }
   }
   return [...new Set(names.filter(Boolean))];
 }

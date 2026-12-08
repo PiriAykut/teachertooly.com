@@ -48,7 +48,7 @@ class PairRooms extends Model
     {
         $disk = Storage::disk('local');
         // A file is named by something on the board, or by the document tool.
-        $named = $this->states()->where(fn ($q) => $q->where('state_key', 'like', 'media:%')->orWhere('state_key', 'tool:slides'))
+        $named = $this->states()->where(fn ($q) => $q->where('state_key', 'like', 'media:%')->orWhereIn('state_key', ['tool:slides', 'tool:word', 'tool:excel']))
             ->get()->pluck('value')->implode(' ');
         foreach ($disk->files($this->folder()) as $path) {
             if (!str_contains($named, basename($path)) && $disk->lastModified($path) < time() - 3600) {

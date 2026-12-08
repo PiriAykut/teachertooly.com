@@ -1,0 +1,17 @@
+# What goes to Expo's build servers: the app only, none of the website or server code.
+# (When this file exists EAS reads it instead of .gitignore.)
+/*
+!/.mobile
+.mobile/node_modules
+.mobile/android
+.mobile/ios
+.mobile/modules/*/android/build
+.mobile/.expo
+.mobile/dist
+.mobile/store
+.mobile/credentials.json
+.mobile/credentials
+.mobile/keystore
+*.keystore
+*.jks
+.env*

@@ -3,6 +3,7 @@ import {
   PiCornersOutBold, PiFileAudioDuotone, PiFileVideoDuotone, PiPauseBold, PiPlayBold, PiPlusBold, PiRepeatBold, PiSkipBackBold,
   PiSkipForwardBold, PiSpeakerHighBold, PiSpeakerXBold, PiUploadSimpleBold, PiXBold,
 } from "react-icons/pi";
+import useFullscreen from "../hooks/useFullscreen";
 import { useI18n } from "../i18n";
 
 // Plays video and audio files from this computer: no internet needed, nothing uploaded.
@@ -40,6 +41,7 @@ export default function LocalMedia() {
   const item = list[index];
   const isVideo = item?.file.type.startsWith("video/");
 
+  const screen = useFullscreen();
   const add = (files) => {
     const usable = [...files].filter((file) => /^(audio|video)\//.test(file.type) || /\.(mp3|m4a|wav|ogg|oga|flac|aac|mp4|m4v|webm|mov|mkv)$/i.test(file.name));
     if (!usable.length) return;
@@ -171,7 +173,7 @@ export default function LocalMedia() {
   }
 
   return (
-    <div className="tool-stack" onKeyDown={(event) => {
+    <div ref={screen.ref} className="tool-stack tool-full" onKeyDown={(event) => {
       if (event.target.closest("input, textarea")) return;
       if (event.key === " ") { event.preventDefault(); toggle(); }
       if (event.key === "ArrowRight" && media.current) media.current.currentTime += 5;
@@ -229,7 +231,7 @@ export default function LocalMedia() {
         </span>
         {isVideo && (
           <button type="button" className="secondary-button lm-icon" aria-label={t("lm.fullscreen")} title={t("lm.fullscreen")}
-            onClick={() => media.current?.requestFullscreen?.()}>
+            onClick={screen.toggle}>
             <PiCornersOutBold aria-hidden="true" />
           </button>
         )}

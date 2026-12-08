@@ -130,8 +130,8 @@ export default function VolumeMeter() {
       <p className={`tool-status ${zone?.text ?? "text-slate-500"}`} role="status">
         {zone?.label ?? t("noise.off")}
       </p>
-      <div className="flex items-center gap-3">
-        <label className="flex flex-1 items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex min-w-[11rem] flex-1 items-center gap-3">
           <span className="field-label whitespace-nowrap">{t("noise.limit")}</span>
           <input type="range" min="30" max="95" step="5" value={limit} className="min-w-0 flex-1 accent-red-600"
             onChange={(event) => setLimit(Number(event.target.value))} />

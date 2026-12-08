@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   PiArrowRightBold, PiCheckCircleFill, PiEyeBold, PiImageBold, PiMagicWandBold, PiPencilSimpleBold, PiPlayFill,
 } from "react-icons/pi";
+import Loading from "../components/Loading";
 import { useI18n } from "../i18n";
+import { boardWords } from "./boardWords";
 import { addToLibrary, listLibrary } from "../boardStore";
 import { loadSaved, save, shuffled } from "../utils/words";
 import { useShare } from "../pair";
@@ -16,7 +18,7 @@ const sizes = [4, 5, 6];
 const blurSteps = [36, 26, 19, 14, 10, 7, 4, 2, 0];
 
 export default function PictureReveal() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [saved] = useState(() => loadSaved(storageKey));
   const [library, setLibrary] = useState([]);
   const [chosen, setChosen] = useState(saved.chosen ?? []);
@@ -56,14 +58,17 @@ export default function PictureReveal() {
   // 100 points while nothing is showing, down to 10 just before the end.
   const points = finished ? 0 : Math.max(10, Math.round(100 - (90 * done) / steps));
 
+  const [adding, setAdding] = useState(null);
   const add = async (files) => {
     const added = [];
-    for (const file of files) {
-      if (!file.type.startsWith("image/")) continue;
+    const wanted = files.filter((file) => file.type.startsWith("image/"));
+    for (const [at, file] of wanted.entries()) {
+      setAdding(at / wanted.length);
       const item = await addToLibrary(file);
       if (item) added.push(item.id);
     }
     await load();
+    setAdding(null);
     if (added.length) setChosen((list) => [...new Set([...list, ...added])]);
   };
   const begin = () => {
@@ -100,6 +105,7 @@ export default function PictureReveal() {
   if (!playing || !picture) {
     return (
       <div className="tool-stack">
+        {adding !== null && <Loading label={boardWords(lang)("reading")} part={adding} />}
         <input ref={input} type="file" accept="image/*" multiple hidden onChange={(event) => { add([...event.target.files]); event.target.value = ""; }} />
         <div className="flex items-baseline justify-between gap-2">
           <span className="field-label">{t("pr.choose")}</span>

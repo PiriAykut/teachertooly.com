@@ -95,9 +95,23 @@
       },
       {
         "id": "slides",
-        "slug": "slides-and-documents",
-        "name": "Slides and Documents",
-        "description": "Show PowerPoint, Word and Excel files on the board.",
+        "slug": "powerpoint",
+        "name": "PowerPoint",
+        "description": "Show a PowerPoint presentation slide by slide.",
+        "window": true
+      },
+      {
+        "id": "word",
+        "slug": "word",
+        "name": "Word",
+        "description": "Show a Word document on the board.",
+        "window": true
+      },
+      {
+        "id": "excel",
+        "slug": "excel",
+        "name": "Excel",
+        "description": "Show Excel sheets on the board.",
         "window": true
       },
       {

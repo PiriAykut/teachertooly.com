@@ -1,34 +1,35 @@
-// Signs release builds with the upload key in .mobile/keystore (upload.keystore and
-// password.txt, both outside git; scripts/build-play.ps1 makes them). Without it a release is
-// signed with the debug key, good for trying on a phone only, so the Play bundle refuses.
+// Signs release builds with the key in .mobile/credentials.json, the file `eas credentials`
+// downloads (it is outside git, as is the keystore it points to), so a local build and an EAS
+// build use the same key. Without it a release is signed with the debug key, good for trying on
+// a phone only, so the Play bundle refuses. An EAS cloud build brings its own key.
 const { withAppBuildGradle } = require("expo/config-plugins");
 
 const signing = `
-def uploadDir = rootProject.file('../keystore')
-def uploadKey = new File(uploadDir, 'upload.keystore')
-if (uploadKey.exists()) {
-    def password = new File(uploadDir, 'password.txt').getText('UTF-8').trim()
+def appDir = rootProject.file('..')
+def credentials = new File(appDir, 'credentials.json')
+if (credentials.exists()) {
+    def key = new groovy.json.JsonSlurper().parse(credentials).android.keystore
     android {
         signingConfigs {
             upload {
-                storeFile uploadKey
-                storePassword password
-                keyAlias 'upload'
-                keyPassword password
+                storeFile new File(appDir, key.keystorePath)
+                storePassword key.keystorePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
             }
         }
         buildTypes { release { signingConfig signingConfigs.upload } }
     }
 }
 gradle.taskGraph.whenReady { graph ->
-    if (!uploadKey.exists() && !project.hasProperty('allowDebugSigning') && graph.allTasks.any { it.name == 'bundleRelease' }) {
-        throw new GradleException('No upload key in .mobile/keystore. Run scripts/build-play.ps1.')
+    if (!credentials.exists() && !project.hasProperty('allowDebugSigning') && System.getenv('EAS_BUILD') != 'true' && graph.allTasks.any { it.name == 'bundleRelease' }) {
+        throw new GradleException('No .mobile/credentials.json. See scripts/build-play.ps1.')
     }
 }
 `;
 
 module.exports = (config) =>
   withAppBuildGradle(config, (mod) => {
-    if (!mod.modResults.contents.includes("uploadDir")) mod.modResults.contents += signing;
+    if (!mod.modResults.contents.includes("credentials.json")) mod.modResults.contents += signing;
     return mod;
   });

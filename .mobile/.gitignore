@@ -7,3 +7,5 @@ ios/
 *.jks
 *.keystore
 keystore/
+credentials.json
+credentials/

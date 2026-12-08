@@ -1,6 +1,6 @@
 // What the landing page (resources/views/landing.blade.php) shows. scripts/seo-data.mjs
 // turns it, with the texts of i18n.jsx, into resources/seo/landing.json.
-import {
+import { PiFileDocDuotone, PiFileXlsDuotone,
   PiCalendarDuotone,
   PiCalendarCheckDuotone,
   PiChartBarDuotone,
@@ -100,6 +100,8 @@ export const sections = [
     items: [
       { id: "camera", Icon: PiWebcamDuotone, tool: true },
       { id: "slides", Icon: PiPresentationDuotone, tool: true },
+      { id: "word", Icon: PiFileDocDuotone, tool: true },
+      { id: "excel", Icon: PiFileXlsDuotone, tool: true },
       { id: "chart", Icon: PiChartBarDuotone, tool: true },
       { id: "mathpad", Icon: PiFunctionDuotone, tool: true },
       { id: "pdfviewer", Icon: PiFilePdfDuotone, tool: true },

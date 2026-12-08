@@ -10,6 +10,7 @@ import YouTubeFrame from "./YouTubeFrame";
 import SpotifyFrame from "./SpotifyFrame";
 import { useI18n } from "../../i18n";
 import { fetchFile } from "../../pair";
+import Loading from "../Loading";
 import { ZOOMS, loadPdfjs, usePdfPage } from "../../utils/pdf";
 import { hostOf, normalizeUrl } from "../../utils/url";
 
@@ -39,6 +40,7 @@ function Pdf({ item, page, zoom, onPage, onZoom }) {
   const { t } = useI18n();
   const [doc, setDoc] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [part, setPart] = useState(null);
   const frameRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -46,7 +48,8 @@ function Pdf({ item, page, zoom, onPage, onZoom }) {
     let cancelled = false;
     let loaded = null;
     setFailed(false);
-    Promise.all([loadPdfjs(), fetchFile(item.file)])
+    setPart(null);
+    Promise.all([loadPdfjs(), fetchFile(item.file, (done) => !cancelled && setPart(done))])
       .then(([lib, data]) => lib.getDocument({ data }).promise)
       .then((found) => {
         if (cancelled) found.destroy();
@@ -69,7 +72,7 @@ function Pdf({ item, page, zoom, onPage, onZoom }) {
     if (pages && page > pages) onPage(pages);
   }, [page, pages, onPage]);
 
-  if (!doc) return <p className={failed ? "tool-error" : "board-media-note"}>{t(failed ? "pdf.error" : "pdf.loading")}</p>;
+  if (!doc) return failed ? <p className="tool-error">{t("pdf.error")}</p> : <Loading label={t("pdf.loading")} part={part} />;
 
   return (
     <>

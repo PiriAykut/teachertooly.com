@@ -27,17 +27,23 @@ const LISTS = ["texts", "stickers", "shapes", "notes", "links", "images", "media
 export type List = (typeof LISTS)[number];
 const isItem = (key: string) => (LISTS as readonly string[]).includes(key.split(":")[0]);
 
-// What a pairing remembers of a tool's last use (a link, a question, a running count). A tool
-// added again starts empty, as on the board (SmartBoard.jsx). Saved lists stay.
+// What a pairing remembers of a tool's last use. A tool added again starts empty, as on the
+// board (SmartBoard.jsx `lastUse`), with its size and place. Records that are not the tool's own stay.
 const lastUse: Record<string, string[]> = {
-  timer: ["tool:timer"],
-  stopwatch: ["tool:stopwatch"],
+  ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
+    "table", "lessonflow", "chart", "mathpad", "slides", "word", "excel", "metronome", "timer", "stopwatch", "poll", "calculator"].map((id) => [id, [`tool:${id}`]])),
+  categoryquiz: ["tool:quiz"],
+  calendar: ["tool:calendar"],
+  classroom: ["tool:seating"],
+  timetable: ["tool:timetable"],
+  picturereveal: ["tool:reveal"],
+  dayboard: ["tool:day"],
+  classclock: ["tool:clock"],
+  volumemeter: ["tool:noise"],
   randomnames: ["tool:spin"],
   groupmaker: ["tool:groups"],
-  poll: ["tool:poll"],
   dicecoin: ["tool:dice", "tool:coin", "tool:dicecoin"],
   brainbreak: ["tool:breathe", "tool:move", "tool:break"],
-  calculator: ["tool:calculator"],
   soundboard: ["tool:sound"],
   videoplayer: ["tool:video", "play:tool"],
   webembed: ["tool:web"],
@@ -366,7 +372,7 @@ export function createEngine({ api, store, credentials, openSocket, name }: Opti
     panels,
     setPanel(id: string, open: boolean) {
       if (open && !panels().includes(id)) {
-        for (const key of lastUse[id] ?? []) if (room || values.get(key)) publish(key, null);
+        for (const key of [...(lastUse[id] ?? []), `panel:${id}`]) if (room || values.get(key)) publish(key, null);
       }
       wishes.set(id, open);
       persist();

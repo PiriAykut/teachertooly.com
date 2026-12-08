@@ -61,6 +61,24 @@ export const apiRaw = (path, body = {}) => {
   });
 };
 
+// An upload that says how far it is (`fetch` cannot); gives the API's answer.
+export const apiUpload = (path, form, onPart) => new Promise((resolve, reject) => {
+  const request = new XMLHttpRequest();
+  request.open("POST", `${API}/api${path}`);
+  const headers = { Accept: "application/json", ...zone(), ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}) };
+  Object.entries(headers).forEach(([key, value]) => request.setRequestHeader(key, value));
+  request.upload.onprogress = (event) => event.lengthComputable && onPart?.(event.loaded / event.total);
+  request.onload = () => {
+    try {
+      resolve(JSON.parse(request.responseText));
+    } catch {
+      resolve({});
+    }
+  };
+  request.onerror = () => reject(new Error("offline"));
+  request.send(form);
+});
+
 // One request to the API: always a POST, answered with { status, message, data }.
 // Gives back `data`; fails with { error, data } where error is the API's short code.
 export async function api(path, body = {}) {

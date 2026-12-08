@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { accountsEnabled, api, apiRaw, apiResponse, getAccount } from "./account";
+import { accountsEnabled, api, apiRaw, apiResponse, apiUpload, getAccount } from "./account";
 import { cachedFile, keepFile } from "./utils/files";
 
 // Paired devices see the same screen. What is shared is a set of key/value entries (a
@@ -186,7 +186,7 @@ const reset = () => {
 
 // A device that joins takes the other device's lists and settings while paired. What it had
 // is put aside first and comes back when it leaves.
-const toolKeys = ["aquarium", "attendance", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "picturereveal", "slides", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
+const toolKeys = ["aquarium", "attendance", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "picturereveal", "slides", "word", "excel", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
 function keepOwn(room) {
   const kept = read("ftt-pair-backup");
   if (room && !room.is_owner && !kept) {
@@ -321,16 +321,33 @@ export function setPaused(paused) {
   if (!paused) timer = setTimeout(tick, 0);
 }
 
+// The body of an answer, saying how much has arrived when its length is known.
+async function received(response, onPart) {
+  const size = Number(response.headers.get("Content-Length"));
+  if (!onPart || !size || !response.body) return new Uint8Array(await response.arrayBuffer());
+  const reader = response.body.getReader();
+  const pieces = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    pieces.push(value);
+    got += value.length;
+    onPart(Math.min(1, got / size));
+  }
+  return new Uint8Array(await new Blob(pieces).arrayBuffer());
+}
+
 // A file another device added to the board. Kept here too, so the board still opens it
 // after the pairing ends.
-export async function fetchFile(file) {
+export async function fetchFile(file, onPart) {
   const found = await cachedFile(file);
   if (found) return found;
   if (!state.room) throw { error: "not_paired" };
   const response = await apiResponse("/pair/file", { ...device(), file });
   const type = response.headers.get("Content-Type") ?? "";
   if (!response.ok || type.startsWith("application/json")) throw { error: "not_found" };
-  const data = new Uint8Array(await response.arrayBuffer());
+  const data = await received(response, onPart);
   await keepFile(file, data);
   return data;
 }
@@ -356,10 +373,11 @@ export const pairRaw = (action, body = {}, more = {}) => {
   return apiRaw(`/pair/${action}`, body);
 };
 // Sends a PDF or an office file to the room; gives back the name the others ask for.
-export async function sendFile(blob, name = "file") {
+export async function sendFile(blob, name = "file", onPart) {
   const body = new FormData();
   body.append("file", blob, name);
-  const answer = await (await pairRaw("upload", body)).json().catch(() => ({}));
+  Object.entries(device()).forEach(([key, value]) => body.set(key, value));
+  const answer = await apiUpload("/pair/upload", body, onPart);
   if (!answer.status) throw { error: answer.message || "failed" };
   await keepFile(answer.data.file, blob);
   return answer.data.file;
