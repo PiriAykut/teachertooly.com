@@ -377,6 +377,28 @@ class ApiTest extends TestCase
         $this->as($teacher, 'pair/release', $body('other'))->assertJsonCount(0, 'data.room.targets')->assertJsonPath('data.room.code', $codes['other']);
     }
 
+    public function test_a_managed_board_takes_nobody_into_its_own_room(): void
+    {
+        $body = fn (string $name) => ['device_id' => str_pad($name, 20, '0'), 'secret' => str_pad($name, 32, 's')];
+        $teacher = $this->teacher();
+        // The board is signed in, so its room is the account's.
+        $code = $this->as($teacher, 'pair/create', $body('board'))->json('data.room.code');
+        $this->as($teacher, 'pair/join', ['code' => $code] + $body('early'))->assertJsonPath('status', true);
+        $this->as($teacher, 'pair/sync', ['since' => 0] + $body('early'))->assertJsonPath('data.away', false);
+        $link = $this->as($teacher, 'pair/join', ['code' => $code, 'manage' => true] + $body('laptop'))->json('data.room.targets.0.id');
+        // One that was already there is told the board is away.
+        $this->as($teacher, 'pair/sync', ['since' => 0] + $body('early'))->assertJsonPath('data.away', true);
+
+        // It shows the manager's board now: its own room is not on any screen.
+        $this->as($teacher, 'pair/join', ['code' => $code] + $body('phone'))->assertJsonPath('message', 'busy');
+        $this->as($teacher, 'pair/info', $body('phone'))->assertJsonPath('data.room', null);
+
+        $this->as($teacher, 'pair/active', ['id' => $link, 'active' => false] + $body('laptop'))->assertJsonPath('status', true);
+        $this->as($teacher, 'pair/info', $body('phone'))->assertJsonPath('data.room.via', 'account');
+        $this->as($teacher, 'pair/join', ['code' => $code] + $body('tablet'))->assertJsonCount(4, 'data.room.devices');
+        $this->as($teacher, 'pair/sync', ['since' => 0] + $body('early'))->assertJsonPath('data.away', false);
+    }
+
     public function test_a_connected_device_is_named_without_asking(): void
     {
         $teacher = $this->teacher();

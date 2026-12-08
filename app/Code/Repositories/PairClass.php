@@ -137,6 +137,14 @@ class PairClass extends Base
             ->when($room, fn ($q) => $q->where('room_id', '!=', $room))->exists();
     }
 
+    // Whether the room's own device shows a manager's board now, leaving this room off screen.
+    private function taken(PairRooms $room): bool
+    {
+        $owner = $room->devices()->where('is_owner', true)->where('status', 1)->first();
+
+        return $owner && $this->managedElsewhere([$owner->device_key, $owner->secret_hash]);
+    }
+
     // Where a device was heard from last, whichever of its rooms that was.
     private function latest(PairDevices $device): PairDevices
     {
@@ -249,7 +257,7 @@ class PairClass extends Base
                 } elseif (!$device && $room) {
                     // A device the owner removed does not come back by itself.
                     $removed = $room->devices()->where('device_key', $credentials[0])->where('status', 0)->exists();
-                    if (!$removed && $room->devices()->where('status', 1)->count() < self::MAX_DEVICES) {
+                    if (!$removed && !$this->taken($room) && $room->devices()->where('status', 1)->count() < self::MAX_DEVICES) {
                         $this->enter($room, $credentials, false, 'account');
                     }
                 }
@@ -299,6 +307,10 @@ class PairClass extends Base
             }
             if ($manage) {
                 return $this->manage($credentials, $other, $user->id);
+            }
+            // Nor one being managed, entered this way: its own room is not what it shows.
+            if ($this->taken($room)) {
+                return $this->fail('busy');
             }
             if ($room->devices()->where('status', 1)->count() >= self::MAX_DEVICES) {
                 return $this->fail('room_full');
@@ -561,12 +573,22 @@ class PairClass extends Base
         return $user && (int) $user->status === 1 ? $user : null;
     }
 
-    // {action: list|save|delete, ...as /api/attendance}: a paired board needs no sign-in of
-    // its own. `list` gives one class only (the one asked for, else the teacher's active one)
-    // and says whose account it is.
+    // {action: list|save|delete, ...as /api/attendance or /api/aquarium}: a paired board needs
+    // no sign-in of its own. `list` gives one class only (the one asked for, else the
+    // teacher's active one) and says whose account it is.
     public function api_attendance(): ResultClass
     {
-        return $this->run_device(function (array $credentials) {
+        return $this->classDays(AttendanceClass::class, 'PairClass->api_attendance');
+    }
+
+    public function api_aquarium(): ResultClass
+    {
+        return $this->classDays(AquariumClass::class, 'PairClass->api_aquarium');
+    }
+
+    private function classDays(string $records, string $where): ResultClass
+    {
+        return $this->run_device(function (array $credentials) use ($records) {
             $device = $this->member($credentials);
             $keeper = $device ? $this->keeper($device) : null;
             $action = (string) Read::get('action', '');
@@ -581,20 +603,20 @@ class PairClass extends Base
                 return $this->ok([
                     'account' => $keeper->name ?: $keeper->email,
                     'class' => $class ? ['id' => $class->uid, 'name' => $class->name] : null,
-                    'days' => (new AttendanceClass($keeper))->days($class?->uid ?? ($asked ?: 'board')),
+                    'days' => (new $records($keeper))->days($class?->uid ?? ($asked ?: 'board')),
                 ]);
             }
             if (!$keeper) {
                 return $this->fail('login_required');
             }
-            $attendance = new AttendanceClass($keeper);
+            $store = new $records($keeper);
 
             return match ($action) {
-                'save' => $attendance->api_save(),
-                'delete' => $attendance->api_delete(),
+                'save' => $store->api_save(),
+                'delete' => $store->api_delete(),
                 default => $this->fail('bad_request'),
             };
-        }, 'PairClass->api_attendance');
+        }, $where);
     }
 
     // {since, changes?: [{key, value: string|null}]}: sends this device's changes and
@@ -654,6 +676,8 @@ class PairClass extends Base
                 'more' => $more,
                 'socket' => Settings::socketUrl(),
                 'now' => (int) round(microtime(true) * 1000),
+                // Joined to a board that is being managed meanwhile: it shows this later.
+                'away' => !$device->is_owner && $device->via !== 'managed' && $this->taken($room),
                 'changes' => $rows->map(fn ($row) => ['key' => $row->state_key, 'value' => $row->value])->values(),
             ]);
         }, 'PairClass->api_sync');

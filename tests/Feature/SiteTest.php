@@ -108,4 +108,11 @@ class SiteTest extends TestCase
             }
         }
     }
+
+    public function test_the_account_deletion_page_is_public(): void
+    {
+        $this->get('/delete-account')->assertOk()
+            ->assertSee('TeacherTooly')->assertSee('Delete account')->assertSee('Hesabı sil')
+            ->assertSee('mailto:' . config('seo.contact_email'), false);
+    }
 }

@@ -153,6 +153,26 @@ test("a tool added again starts empty; saved lists stay", async () => {
   assert.equal(server.values.get("tool:poll"), '{"question":"new"}');
 });
 
+test("says when the joined board is being managed from elsewhere", async () => {
+  let away = true;
+  const memory = new Map<string, string>();
+  const engine = createEngine({
+    api: async <T>(path: string) => (path === "/pair/sync" ? { seq: 0, more: false, socket: null, away, changes: [] } : { room: path === "/pair/leave" ? null : room }) as T,
+    store: { get: (k) => memory.get(k) ?? null, set: (k, v) => (v === null ? memory.delete(k) : memory.set(k, v)) },
+    credentials: () => ({ device_id: "d".repeat(20), secret: "s".repeat(32) }),
+  });
+  await engine.join("12345678", "phone");
+  await engine.tick();
+  assert.equal(engine.state().away, true);
+  away = false;
+  await engine.tick();
+  assert.equal(engine.state().away, false);
+  away = true;
+  await engine.tick();
+  await engine.leave();
+  assert.equal(engine.state().away, false);
+});
+
 test("a room that changed under the phone is asked for again", async () => {
   const seen: [string, any][] = [];
   const memory = new Map<string, string>();

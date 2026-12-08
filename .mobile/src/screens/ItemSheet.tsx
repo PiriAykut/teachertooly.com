@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { newLink, newMedia, newNote, newText, normalizeUrl, noteColors } from "../board/items";
 import { classify } from "../share/classify";
 import { t, useLanguage } from "../i18n";
@@ -11,6 +12,7 @@ export type Editing = { list: "notes" | "texts" | "links" | "media"; key?: strin
 
 // Adds or edits a note, a text or a link card; adds a video, music or page window.
 export default function ItemSheet({ editing, onClose }: { editing: Editing; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   const { list, key, value } = editing;
   const { dir } = useLanguage();
   const [text, setText] = useState<string>(value?.text ?? "");
@@ -43,33 +45,35 @@ export default function ItemSheet({ editing, onClose }: { editing: Editing; onCl
   };
 
   return (
-    <Modal transparent visible animationType="slide" onRequestClose={onClose}>
+    <Modal transparent visible animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={[styles.shade, { direction: dir }]}>
         <Pressable style={{ flex: 1 }} accessibilityLabel={t("cancel")} onPress={onClose} />
-        <Card title={t(list === "notes" ? "note" : list === "texts" ? "text" : list === "media" ? "media" : "link")}>
-          {list === "links" || list === "media" ? (
-            <>
-              <Input value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder={t("url")} autoFocus />
-              <Input value={title} onChangeText={setTitle} maxLength={60} placeholder={t("title")} />
-            </>
-          ) : (
-            <Input value={text} onChangeText={setText} multiline autoFocus placeholder={t("write")} style={[styles.area, list === "notes" && { backgroundColor: color }]} />
-          )}
-          {list === "notes" ? (
+        <View style={{ paddingBottom: insets.bottom }}>
+          <Card title={t(list === "notes" ? "note" : list === "texts" ? "text" : list === "media" ? "media" : "link")}>
+            {list === "links" || list === "media" ? (
+              <>
+                <Input value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder={t("url")} autoFocus />
+                <Input value={title} onChangeText={setTitle} maxLength={60} placeholder={t("title")} />
+              </>
+            ) : (
+              <Input value={text} onChangeText={setText} multiline autoFocus placeholder={t("write")} style={[styles.area, list === "notes" && { backgroundColor: color }]} />
+            )}
+            {list === "notes" ? (
+              <View style={styles.row}>
+                {noteColors.map((c) => (
+                  <Pressable key={c} accessibilityRole="button" accessibilityLabel={c} onPress={() => setColor(c)} style={[styles.swatch, { backgroundColor: c }, c === color && styles.picked]} />
+                ))}
+              </View>
+            ) : null}
+            {error ? <T style={{ color: "#b91c1c" }}>{error}</T> : null}
             <View style={styles.row}>
-              {noteColors.map((c) => (
-                <Pressable key={c} accessibilityRole="button" accessibilityLabel={c} onPress={() => setColor(c)} style={[styles.swatch, { backgroundColor: c }, c === color && styles.picked]} />
-              ))}
+              {key ? <Button danger label={t("remove")} onPress={() => { engine.remove(key); onClose(); }} /> : null}
+              <View style={{ flex: 1 }} />
+              <Button label={t("cancel")} onPress={onClose} />
+              <Button primary label={t(key ? "save" : "add")} onPress={save} />
             </View>
-          ) : null}
-          {error ? <T style={{ color: "#b91c1c" }}>{error}</T> : null}
-          <View style={styles.row}>
-            {key ? <Button danger label={t("remove")} onPress={() => { engine.remove(key); onClose(); }} /> : null}
-            <View style={{ flex: 1 }} />
-            <Button label={t("cancel")} onPress={onClose} />
-            <Button primary label={t(key ? "save" : "add")} onPress={save} />
-          </View>
-        </Card>
+          </Card>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );

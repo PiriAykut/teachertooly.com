@@ -6,3 +6,4 @@ ios/
 .env*.local
 *.jks
 *.keystore
+keystore/

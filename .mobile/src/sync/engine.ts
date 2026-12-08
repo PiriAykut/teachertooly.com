@@ -69,6 +69,8 @@ export function createEngine({ api, store, credentials, openSocket, name }: Opti
   let offset = 0;
   let ready = false;
   let online = true;
+  // The board joined is showing a manager's board for now.
+  let away = false;
   let running = false;
   let busy = false;
   let generation = 0;
@@ -105,6 +107,7 @@ export function createEngine({ api, store, credentials, openSocket, name }: Opti
     closeSocket();
     since = 0;
     ready = false;
+    away = false;
     seen.clear();
     generation += 1;
   };
@@ -220,13 +223,14 @@ export function createEngine({ api, store, credentials, openSocket, name }: Opti
     }
     let wait = 1000;
     try {
-      const data = await api<{ now?: number; seq: number; more: boolean; socket: string | null; changes: Change[] }>("/pair/sync", {
+      const data = await api<{ away?: boolean; now?: number; seq: number; more: boolean; socket: string | null; changes: Change[] }>("/pair/sync", {
         ...credentials(), ...about(), room: roomId, since, all: !ready, changes: batch,
       });
       if (room?.id !== roomId || generation !== started) return;
       for (const { key, value } of batch) if (outbox.get(key) === value) outbox.delete(key);
       if (data.now) offset = data.now - Date.now();
       since = data.seq;
+      away = !!data.away;
       // What is still waiting to be sent stays as it is here.
       for (const { key, value } of data.changes) {
         if (!ready) seen.add(key);
@@ -317,7 +321,7 @@ export function createEngine({ api, store, credentials, openSocket, name }: Opti
     version: () => version,
     /** The server's clock, so a timer ends at the same moment on every device. */
     serverNow: () => Date.now() + offset,
-    state: () => ({ room, paused, online, ready, live, pending: outbox.size + wishes.size }),
+    state: () => ({ room, paused, online, away, ready, live, pending: outbox.size + wishes.size }),
     start() {
       running = true;
       schedule(0);

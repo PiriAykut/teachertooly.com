@@ -39,6 +39,20 @@ export function Step({ label, onLess, onMore }: { label: string; onLess: () => v
   );
 }
 
+/** A list typed on the phone. It follows the board until the teacher starts typing here. */
+export function ListEditor({ label, hint, text, action, onSave }: { label: string; hint?: string; text: string; action?: string; onSave: (text: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? text;
+  return (
+    <View style={styles.block}>
+      <T style={styles.label}>{label}</T>
+      <Input multiline value={shown} onChangeText={setDraft} autoCorrect={false} style={styles.area} />
+      {hint ? <T style={styles.hint}>{hint}</T> : null}
+      <Button label={action ?? t("save")} disabled={!shown.trim()} onPress={() => { onSave(shown); setDraft(null); }} />
+    </View>
+  );
+}
+
 /** One line of text. It follows the board until typing starts here; give it a `key` per thing edited. */
 export function Field({ label, text, max, onSave }: { label: string; text: string; max: number; onSave: (text: string) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -65,4 +79,6 @@ export const styles = StyleSheet.create({
   block: { gap: 8 },
   label: { fontFamily: font.semibold, fontSize: 14 },
   center: { textAlign: "center", color: slate[600] },
+  hint: { fontSize: 12, color: slate[500] },
+  area: { minHeight: 130, textAlignVertical: "top" },
 });

@@ -29,11 +29,24 @@ test("a stopwatch counts across a pause", () => {
 
 test("a lesson reads its steps and keeps the time left", () => {
   assert.deepEqual(lessonSteps("Warm-up | 5\n\nTalk\n| 3"), [{ title: "Warm-up", seconds: 300 }, { title: "Talk", seconds: 0 }]);
-  let v: Lesson = lesson.goTo({ text: "A | 1\nB", editing: true, current: 0, endsAt: null, left: null }, 0);
+  let v: Lesson = lesson.restart({ text: "A | 1\nB", editing: true, current: 0, endsAt: null, left: null });
   v = lesson.toggle(v, 0);
   v = lesson.toggle(v, 15000);
   assert.equal(v.left, 45);
-  assert.equal(lesson.goTo(v, 9).current, 2);
+});
+
+test("lesson steps are ticked in any order; restarting clears them all", () => {
+  let v: Lesson = { text: "A\nB\nC", editing: false, current: 0, endsAt: null, left: null };
+  v = lesson.check(v, 2);
+  assert.deepEqual([v.current, v.ahead], [0, [2]]);
+  v = lesson.check(v, 0);
+  assert.deepEqual([v.current, v.ahead], [1, [2]]);
+  v = lesson.check(v, 1);
+  assert.deepEqual([v.current, v.ahead], [3, []]);
+  v = lesson.check({ ...v, closed: true }, 2);
+  assert.deepEqual([v.current, v.closed], [2, false]);
+  v = lesson.restart({ ...v, ahead: [2], closed: true });
+  assert.deepEqual([v.current, v.ahead, v.closed], [0, [], false]);
 });
 
 test("groups hold everyone once; cards need both sides", () => {

@@ -10,6 +10,7 @@ export const themes = [
   { id: "bordo", main: "#9b2f4e", dark: "#3b0f1d", accent: "#e8b04a", ink: "#3a2600" },
   { id: "green", main: "#0f6f5c", dark: "#0a2f29", accent: "#ffc94a", ink: "#0a2f29" },
   { id: "navy", main: "#1f2a44", dark: "#111827", accent: "#f5c443", ink: "#3a2a00" },
+  { id: "lime", main: "#3f7d0e", dark: "#1c3606", accent: "#ff6b8a", ink: "#4a0a1c" },
   { id: "mono", main: "#111827", dark: "#000000", accent: "#ef4444", ink: "#ffffff" },
 ];
 

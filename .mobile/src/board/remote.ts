@@ -28,11 +28,24 @@ export const lessonSteps = (text: string) =>
     return { title: title.trim(), seconds: n > 0 && Number.isFinite(n) ? Math.round(Math.min(n, 240) * 60) : 0 };
   }).filter((step) => step.title);
 
-export type Lesson = { text: string; editing: boolean; current: number; endsAt: number | null; left: number | null };
+/** `current` is the first step not ticked; `ahead` holds those ticked after it; `closed`: Finish was pressed. */
+export type Lesson = { text: string; editing: boolean; current: number; ahead?: number[]; closed?: boolean; endsAt: number | null; left: number | null };
 export const lesson = {
   /** Seconds left of the step in hand. Its clock is the board's own (`Date.now`). */
   left: (v: Lesson, now: number) => (v.endsAt ? (v.endsAt - now) / 1000 : (v.left ?? lessonSteps(v.text)[v.current]?.seconds ?? 0)),
-  goTo: (v: Lesson, index: number): Lesson => ({ ...v, editing: false, current: Math.max(0, Math.min(index, lessonSteps(v.text).length)), endsAt: null, left: null }),
+  /** From the beginning, with nothing ticked. */
+  restart: (v: Lesson): Lesson => ({ ...v, editing: false, current: 0, ahead: [], closed: false, endsAt: null, left: null }),
+  ticked: (v: Lesson, index: number) => index < v.current || !!v.ahead?.includes(index),
+  /** Ticks a step off, or back on, as pressing it on the board does. */
+  check: (v: Lesson, index: number): Lesson => {
+    const done = new Set(lessonSteps(v.text).map((_, i) => i).filter((i) => lesson.ticked(v, i)));
+    if (!done.delete(index)) done.add(index);
+    let first = 0;
+    while (done.has(first)) first += 1;
+    // The countdown belongs to the step that was open.
+    const clock = first === v.current ? {} : { endsAt: null, left: null };
+    return { ...v, ...clock, editing: false, current: first, ahead: [...done].filter((i) => i > first), closed: false };
+  },
   toggle: (v: Lesson, now: number): Lesson =>
     v.endsAt ? { ...v, endsAt: null, left: Math.max(0, lesson.left(v, now)) } : { ...v, endsAt: now + Math.max(0, lesson.left(v, now)) * 1000, left: null },
 };

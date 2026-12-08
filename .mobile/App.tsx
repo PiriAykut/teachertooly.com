@@ -7,7 +7,7 @@ import { AppState, Image, StyleSheet, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { t, useLanguage } from "./src/i18n";
 import { parseCode } from "./src/pair/code";
-import { account, deviceTitle, engine, useEngine, useTheme } from "./src/runtime";
+import { account, aquariumDays, attendanceDays, deviceTitle, engine, useEngine, useTheme } from "./src/runtime";
 import BoardScreen from "./src/screens/BoardScreen";
 import ConnectScreen from "./src/screens/ConnectScreen";
 import DevicesScreen from "./src/screens/DevicesScreen";
@@ -36,6 +36,9 @@ export default function App() {
     const begin = () => {
       engine.start();
       joinAccount();
+      // What could not be saved to the account earlier goes now.
+      attendanceDays.flush();
+      aquariumDays.flush();
     };
     begin();
     const watch = AppState.addEventListener("change", (state) => (state === "active" ? begin() : engine.stop()));

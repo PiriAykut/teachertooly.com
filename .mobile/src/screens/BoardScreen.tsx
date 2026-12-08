@@ -1,9 +1,9 @@
 import { CaretLeftIcon, CaretRightIcon, FilePdfIcon, GlobeIcon, ImageIcon, ArrowsOutCardinalIcon, LinkIcon, NoteIcon, PlayCircleIcon, SpotifyLogoIcon, AngleIcon, EraserIcon, EyeClosedIcon, FlashlightIcon, RulerIcon, TrafficSignalIcon, YoutubeLogoIcon, ScreencastIcon, ShapesIcon, StickerIcon, TextTIcon, TrashIcon, WarningIcon } from "phosphor-react-native";
-import { useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { playRef } from "../board/remote";
 import { tools } from "../board/tools";
-import { currentLanguage, t, type Word } from "../i18n";
+import { currentLanguage, t, useLanguage, type Word } from "../i18n";
 import { engine, useEngine, useTheme } from "../runtime";
 import { pickPdf } from "../share/inbox";
 import { IconButton, T, font } from "../ui/kit";
@@ -38,10 +38,30 @@ const lamps = [["red", "#ef4444"], ["yellow", "#facc15"], ["green", "#22c55e"]] 
 // everything is a tap or two away without long scrolling.
 export default function BoardScreen() {
   const theme = useTheme();
-  const { room, paused, online, pending } = useEngine();
+  const { room, paused, online, away, pending } = useEngine();
   const lang = currentLanguage();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [section, setSection] = useState<"items" | "tools">("items");
+  // The two are pages side by side, moved by the phone's own paging so the list follows the
+  // finger. Tools lie after the items: to the right, or to the left in a right-to-left language.
+  const { dir } = useLanguage();
+  const [width, setWidth] = useState(useWindowDimensions().width);
+  const pages = dir === "ltr" ? (["items", "tools"] as const) : (["tools", "items"] as const);
+  const pager = useRef<ScrollView>(null);
+  const onBoards = useRef(false);
+  const latest = useRef({ width, pages });
+  latest.current = { width, pages };
+  const turnTo = (index: number) => pager.current?.scrollTo({ x: index * latest.current.width, animated: true });
+  // Above the list there is nothing to page, so a sideways flick there turns the page too.
+  const flick = useRef(
+    PanResponder.create({
+      // The row of boards scrolls sideways by itself.
+      onMoveShouldSetPanResponderCapture: (_, g) => !onBoards.current && Math.abs(g.dx) > 10 && Math.abs(g.dx) > Math.abs(g.dy),
+      onPanResponderRelease: (_, g) => {
+        if (Math.abs(g.dx) > 40 || Math.abs(g.vx) > 0.3) turnTo(g.dx < 0 ? 1 : 0);
+      },
+    }),
+  ).current;
   const [placing, setPlacing] = useState<string | null>(null);
   const [remote, setRemote] = useState<string | null>(null);
   const traffic = engine.get("traffic");
@@ -55,6 +75,8 @@ export default function BoardScreen() {
   const open = engine.panels();
   const items = kinds.flatMap((kind) => engine.items(kind.list).map((item) => ({ ...item, kind })));
   const down = !!room && !paused && !online;
+  const elsewhere = !!room && !paused && online && away;
+  const warn = down || elsewhere;
   const adds = [
     { label: t("note"), Icon: NoteIcon, onPress: () => setEditing({ list: "notes" }) },
     { label: t("text"), Icon: TextTIcon, onPress: () => setEditing({ list: "texts" }) },
@@ -65,41 +87,67 @@ export default function BoardScreen() {
 
   return (
     <View style={styles.screen}>
-      <Pressable
-        accessibilityRole="button"
-        disabled={!room}
-        onPress={() => engine.setPaused(!paused)}
-        style={[styles.status, down && { backgroundColor: "#fef3c7" }]}
+      <View style={styles.top} {...flick.panHandlers}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={!room}
+          onPress={() => engine.setPaused(!paused)}
+          style={[styles.status, warn && { backgroundColor: "#fef3c7" }]}
+        >
+          {warn ? <WarningIcon size={18} weight="duotone" color="#b45309" /> : <ScreencastIcon size={18} weight="duotone" color={room && !paused ? theme.brand[700] : slate[400]} />}
+          <T numberOfLines={elsewhere ? 4 : 2} style={styles.statusText}>
+            {room ? t(paused ? "paused" : down ? "down" : elsewhere ? "away" : "syncing") : t("local")}
+            {room && pending ? ` · ${t("waiting", { n: pending })}` : ""}
+          </T>
+        </Pressable>
+
+        <View onTouchStart={() => (onBoards.current = true)} onTouchEnd={() => (onBoards.current = false)} onTouchCancel={() => (onBoards.current = false)}>
+          <BoardsBar />
+        </View>
+
+        <View style={styles.row}>
+          {adds.map(({ label, Icon, onPress }) => (
+            <Pressable key={label} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.add, pressed && { backgroundColor: theme.brand[100] }]}>
+              <Icon size={26} weight="duotone" color={theme.brand[600]} />
+              <T numberOfLines={1} style={styles.addName}>{label}</T>
+            </Pressable>
+          ))}
+        </View>
+
+        <View style={styles.tabs}>
+          {([["items", t("items"), items.length], ["tools", t("tools"), open.length]] as const).map(([id, name, count]) => (
+            <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id }} onPress={() => turnTo(pages.indexOf(id))} style={[styles.tab, section === id && styles.picked]}>
+              <T numberOfLines={1} style={[styles.tabName, section === id && { color: theme.brand[800] }]}>{count ? `${name} · ${count}` : name}</T>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+
+      <ScrollView
+        ref={pager}
+        horizontal
+        pagingEnabled
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        style={styles.pager}
+        // Also puts the open page back in place when the width or the language changes.
+        onLayout={(e) => {
+          const next = e.nativeEvent.layout.width;
+          setWidth(next);
+          pager.current?.scrollTo({ x: pages.indexOf(section) * next, animated: false });
+        }}
+        onScroll={(e) => {
+          const next = pages[Math.round(e.nativeEvent.contentOffset.x / width)];
+          if (next && next !== section) setSection(next);
+        }}
       >
-        {down ? <WarningIcon size={18} weight="duotone" color="#b45309" /> : <ScreencastIcon size={18} weight="duotone" color={room && !paused ? theme.brand[700] : slate[400]} />}
-        <T numberOfLines={2} style={styles.statusText}>
-          {room ? t(paused ? "paused" : down ? "down" : "syncing") : t("local")}
-          {room && pending ? ` · ${t("waiting", { n: pending })}` : ""}
-        </T>
-      </Pressable>
-
-      <BoardsBar />
-
-      <View style={styles.row}>
-        {adds.map(({ label, Icon, onPress }) => (
-          <Pressable key={label} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.add, pressed && { backgroundColor: theme.brand[100] }]}>
-            <Icon size={26} weight="duotone" color={theme.brand[600]} />
-            <T numberOfLines={1} style={styles.addName}>{label}</T>
-          </Pressable>
-        ))}
-      </View>
-
-      <View style={styles.tabs}>
-        {([["items", t("items"), items.length], ["tools", t("tools"), open.length]] as const).map(([id, name, count]) => (
-          <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id }} onPress={() => setSection(id)} style={[styles.tab, section === id && styles.picked]}>
-            <T numberOfLines={1} style={[styles.tabName, section === id && { color: theme.brand[800] }]}>{count ? `${name} · ${count}` : name}</T>
-          </Pressable>
-        ))}
-      </View>
-
-      <ScrollView contentContainerStyle={styles.list}>
-        {section === "items" ? (
-          <>
+        {pages.map((page) => (
+          <View key={page} style={{ width, direction: dir }}>
+            <ScrollView nestedScrollEnabled contentContainerStyle={styles.list}>
+              {page === "items" ? (
+                <>
             {!items.length ? <T style={styles.empty}>{t("empty")}</T> : null}
             {items.map(({ key, value, kind }) => {
               const Icon = (kind.list === "media" && mediaIcons[value.type]) || kind.Icon;
@@ -138,9 +186,9 @@ export default function BoardScreen() {
                 </Pressable>
               );
             })}
-          </>
-        ) : (
-          <>
+                </>
+              ) : (
+                <>
             <View style={styles.grid}>
               {tools.map(({ id, Icon }) =>
                 // A tap opens the tool on the board and its remote here.
@@ -162,8 +210,11 @@ export default function BoardScreen() {
                 ))}
               </View>
             ) : null}
-          </>
-        )}
+                </>
+              )}
+            </ScrollView>
+          </View>
+        ))}
       </ScrollView>
       {placing ? <PlaceSheet itemKey={placing} onClose={() => setPlacing(null)} /> : null}
       {remote ? <RemoteSheet tool={remote} onClose={() => setRemote(null)} /> : null}
@@ -173,7 +224,9 @@ export default function BoardScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: 12, paddingTop: 8, gap: 8 },
+  screen: { flex: 1, paddingTop: 8, gap: 8 },
+  top: { paddingHorizontal: 12, gap: 8 },
+  pager: { flex: 1, direction: "ltr" },
   status: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#fff" },
   statusText: { flex: 1, fontSize: 13, color: slate[600] },
   row: { flexDirection: "row", gap: 6 },
@@ -183,7 +236,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   picked: { backgroundColor: "#fff" },
   tabName: { fontFamily: font.semibold, fontSize: 13, color: slate[600] },
-  list: { gap: 6, paddingBottom: 16 },
+  list: { gap: 6, paddingHorizontal: 12, paddingBottom: 16 },
   empty: { color: slate[500], textAlign: "center", paddingVertical: 24 },
   item: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", borderRadius: 12, paddingStart: 12, minHeight: 48 },
   name: { flex: 1, fontSize: 14 },

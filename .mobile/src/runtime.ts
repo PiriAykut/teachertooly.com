@@ -3,6 +3,7 @@ import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import { createAccount } from "./account";
+import { createDays, type AquariumDay, type AttendanceDay } from "./board/classroom";
 import { createApi } from "./sync/api";
 import { createEngine } from "./sync/engine";
 import { paletteOf } from "./ui/themes";
@@ -78,3 +79,23 @@ export const useTheme = () =>
     },
     () => palette,
   );
+
+// Attendance and the aquarium, per class and day, with the signed-in teacher's account.
+const days = { api, store, who: () => account.get()?.email ?? null };
+export const attendanceDays = createDays<AttendanceDay>({ ...days, kind: "attendance" });
+export const aquariumDays = createDays<AquariumDay>({ ...days, kind: "aquarium" });
+
+export type Classes = { list: { id: string; name: string; names: string }[]; active: string | null };
+/** The teacher's classes as last read, kept for offline use. */
+export const savedClasses = (): Classes => JSON.parse(store.get(`classes:${account.get()?.email}`) ?? "null") ?? { list: [], active: null };
+export async function loadClasses(): Promise<Classes> {
+  const who = account.get()?.email;
+  if (!who) return savedClasses();
+  try {
+    const data = await api<{ classes: Classes["list"]; active: string | null }>("/classes/list", {});
+    store.set(`classes:${who}`, JSON.stringify({ list: data.classes, active: data.active }));
+  } catch {
+    // Offline: the phone's copy is used.
+  }
+  return savedClasses();
+}

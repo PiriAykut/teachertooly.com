@@ -3,13 +3,17 @@ import type { ExpoConfig } from "expo/config";
 const config: ExpoConfig = {
   name: "TeacherTooly",
   slug: "freeteachertools",
-  version: "0.1.0",
+  version: "1.0.0",
   scheme: "ftt",
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "light",
   android: {
     package: "com.noktaparantez.teachertooly",
+    // Goes up by one with every upload to Play.
+    versionCode: 1,
+    // Drawing over other apps is only for the developer menu.
+    blockedPermissions: ["android.permission.SYSTEM_ALERT_WINDOW"],
     // The pairing secret must not travel to another phone with a backup.
     allowBackup: false,
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#1d5fd1" },
@@ -22,6 +26,7 @@ const config: ExpoConfig = {
     "expo-sqlite",
     "expo-status-bar",
     "./plugins/short-cxx-path",
+    "./plugins/release-signing",
   ],
 };
 

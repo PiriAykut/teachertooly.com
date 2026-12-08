@@ -3,6 +3,7 @@ import * as Linking from "expo-linking";
 import { DevicesIcon, QrCodeIcon } from "phosphor-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { errorText, t, useLanguage } from "../i18n";
 import { parseCode } from "../pair/code";
 import { API_URL, deviceTitle, engine, store, useAccount, useTheme } from "../runtime";
@@ -15,6 +16,7 @@ import Preferences from "./Preferences";
 let usedLink: string | null = null;
 
 export default function ConnectScreen() {
+  const insets = useSafeAreaInsets();
   const theme = useTheme();
   const user = useAccount();
   const { dir } = useLanguage();
@@ -93,8 +95,8 @@ export default function ConnectScreen() {
 
       <Preferences account={!!user} />
 
-      <Modal visible={scanning} animationType="slide" onRequestClose={() => setScanning(false)}>
-        <View style={[styles.scanner, { direction: dir }]}>
+      <Modal visible={scanning} animationType="slide" onRequestClose={() => setScanning(false)} statusBarTranslucent navigationBarTranslucent>
+        <View style={[styles.scanner, { direction: dir, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
           <CameraView
             style={{ flex: 1 }}
             barcodeScannerSettings={{ barcodeTypes: ["qr"] }}

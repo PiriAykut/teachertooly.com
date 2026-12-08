@@ -33,6 +33,9 @@ Route::get('smartboard', fn (Request $request) => redirect()->to('/board' . ($re
 Route::get('tools', [SiteController::class, 'tools'])->name('tools');
 Route::get('tools/{slug}', [SiteController::class, 'tools'])->where('slug', '[a-z0-9-]+');
 
+// Account deletion, for people without the app at hand; the Play listing links here.
+Route::view('delete-account', 'delete-account');
+
 // The admin panel: a page and a bundle of its own, with nothing of the board in it.
 Route::get('admin/{path?}', fn () => response()->view('admin')->header('X-Robots-Tag', 'noindex, nofollow'))->where('path', '.*');
 

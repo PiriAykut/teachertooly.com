@@ -12,6 +12,7 @@ import ClassListBar from "../components/ClassListBar";
 import ConfirmDialog from "../components/ConfirmDialog";
 import useClassList, { parseNames, useRoster } from "../hooks/useClassList";
 import { dayKey } from "../utils/attendance";
+import { removeDay, saveDay, useDayHistory, useDaySource } from "../utils/classDays";
 import { loadSaved, save } from "../utils/words";
 import { usePair, useShare } from "../pair";
 
@@ -24,9 +25,15 @@ import { usePair, useShare } from "../pair";
 // it the board's class, as it does in the other tools. A board that a teacher connected learns
 // the class from the teacher's device. Without an account there is one tank, "board".
 //
-// `feeds` is { "<class id>": { "2026-12-08": { "<student line>": 3 } } }.
+// `feeds` is { "<class id>": { "2026-12-08": { "<student line>": 3 } } }. Like attendance,
+// each class's days are also kept with the teacher's account (/api/aquarium/*): the one
+// signed in here, or the one that connected this board.
 
 const storageKey = "ftt-aquarium";
+// The classes whose days from before the account kept them have been sent up.
+const sentKey = "ftt-aquarium-sent";
+
+const foodsOf = (day) => Object.entries(day).map(([name, food]) => ({ name: name.slice(0, 120), food }));
 
 const behaviours = [
   { id: "join", Icon: PiHandPalmDuotone },
@@ -114,7 +121,7 @@ export default function Aquarium() {
   const [resetting, setResetting] = useState(false);
   const count = useRef(0);
   useShare("tool:aquarium", { editing, view, range, feeds, picked, klass },
-    { editing: setEditing, view: setView, range: setRange, feeds: setFeeds, picked: setPicked, klass: setKlass });
+    { editing: setEditing, view: setView, range: setRange, feeds: setFeeds, picked: setPicked, klass: (next) => takeClass(next) });
 
   useEffect(() => save(storageKey, { feeds, klass }), [feeds, klass]);
 
@@ -130,7 +137,16 @@ export default function Aquarium() {
     setFeeds(({ board, ...rest }) => ({ ...rest, [mine.id]: board }));
   }, [mine?.id, feeds]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const current = mine ? { id: mine.id, name: mineName } : room ? klass : null;
+  // The class chosen on a paired device: a teacher signed in here follows it.
+  const takeClass = (next) => {
+    setKlass(next);
+    if (mine && next && next.id !== mine.id && roster.classes.some((item) => item.id === next.id)) roster.use(next.id);
+  };
+
+  const source = useDaySource("aquarium");
+  const known = mine ? { id: mine.id, name: mineName } : room ? klass : null;
+  const history = useDayHistory(source, known?.id ?? "");
+  const current = known ?? history.klass;
   const classId = current?.id ?? "board";
   const className = current?.name ?? "";
   const today = dayKey(new Date());
@@ -143,16 +159,41 @@ export default function Aquarium() {
   }, [days]);
   const selected = names.includes(picked) ? picked : null;
 
-  const add = (name, date, by) => setFeeds((all) => {
-    const mine = { ...(all[classId] ?? {}) };
-    const day = { ...(mine[date] ?? {}) };
+  // Keeps one day of this class with the account.
+  const keepDay = (date, day) => {
+    if (history.linked) saveDay(source, { class_id: classId, class_name: className.slice(0, 60), date, foods: foodsOf(day) });
+  };
+  // Each time the account is read, its days of this class come into the tank. Days that were
+  // only on this device are sent up, once.
+  const [openedAt] = useState(() => Date.now());
+  useEffect(() => {
+    if (!source || !history.linked || history.at < openedAt) return;
+    const theirs = {};
+    for (const item of history.days.values()) {
+      if (item.class_id === classId) theirs[item.date] = Object.fromEntries(item.foods.map((entry) => [entry.name, entry.food]));
+    }
+    const sent = loadSaved(sentKey);
+    const mark = `${source.key}|${classId}`;
+    if (!sent[mark]) {
+      for (const [date, day] of Object.entries(days)) if (!theirs[date]) keepDay(date, day);
+      save(sentKey, { ...sent, [mark]: true });
+    }
+    if (Object.keys(theirs).length) setFeeds((all) => ({ ...all, [classId]: { ...(all[classId] ?? {}), ...theirs } }));
+  }, [history.at, classId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const add = (name, date, by) => {
+    const day = { ...(days[date] ?? {}) };
     const next = (day[name] ?? 0) + by;
     if (next > 0) day[name] = next;
     else delete day[name];
-    if (Object.keys(day).length) mine[date] = day;
-    else delete mine[date];
-    return { ...all, [classId]: mine };
-  });
+    setFeeds((all) => {
+      const mine = { ...(all[classId] ?? {}) };
+      if (Object.keys(day).length) mine[date] = day;
+      else delete mine[date];
+      return { ...all, [classId]: mine };
+    });
+    keepDay(date, day);
+  };
   const feed = (name) => {
     add(name, today, 1);
     count.current += 1;
@@ -169,6 +210,7 @@ export default function Aquarium() {
       delete next[classId];
       return next;
     });
+    if (history.linked) removeDay(source, classId);
     setBite(null);
     setResetting(false);
   };

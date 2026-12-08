@@ -39,7 +39,7 @@ export default function Attendance() {
   // The class being taken, shared with paired devices: a board without a sign-in learns it
   // from the teacher's device.
   const [klass, setKlass] = useState(() => loadSaved(storageKey).klass);
-  useShare("tool:attendance", { editing, report, records, states, date, klass }, { editing: setEditing, report: setReport, records: setRecords, states: setStates, date: setDate, klass: setKlass });
+  useShare("tool:attendance", { editing, report, records, states, date, klass }, { editing: setEditing, report: setReport, records: setRecords, states: setStates, date: setDate, klass: (next) => takeClass(next) });
 
   useEffect(() => save(storageKey, { records, states, klass }), [records, states, klass]);
 
@@ -49,6 +49,11 @@ export default function Attendance() {
   useEffect(() => {
     if (mine) setKlass({ id: mine.id, name: mineName });
   }, [mine?.id, mineName]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The class chosen on a paired device: a teacher signed in here follows it.
+  const takeClass = (next) => {
+    setKlass(next);
+    if (mine && next && next.id !== mine.id && roster.classes.some((item) => item.id === next.id)) roster.use(next.id);
+  };
 
   const known = mine ? { id: mine.id, name: mineName } : room ? klass : null;
   // Asked again when another device says this day was finished.
@@ -161,7 +166,13 @@ export default function Attendance() {
         </button>
         <p className="at-date">
           <b>{new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(fromKey(date))}</b>
-          {className && <span>{className}</span>}
+          {/* A teacher with several classes changes class here; each keeps its own days. */}
+          {mine && roster.classes.length > 1 ? (
+            <select className="language-select roster-select" aria-label={t("classes.choose")} value={mine.id}
+              onChange={(event) => roster.use(event.target.value)}>
+              {roster.classes.map((item, index) => <option key={item.id} value={item.id}>{item.name || t("classes.default", { n: index + 1 })}</option>)}
+            </select>
+          ) : className && <span>{className}</span>}
         </p>
         <button type="button" className="secondary-button px-3" aria-label={t("at.next")} onClick={() => shift(1)}>
           <PiCaretRightBold className="rtl-flip" aria-hidden="true" />

@@ -3,7 +3,7 @@
 import { PauseIcon, PlayIcon, XIcon } from "phosphor-react-native";
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { normalizeUrl } from "../board/items";
 import { below, cardsOf, groups, lesson, lessonSteps, lines, shuffled, playRef, timer, watch, type Lesson, type Timer, type Watch } from "../board/remote";
 import { t, useLanguage } from "../i18n";
@@ -11,7 +11,8 @@ import { engine, useEngine, useTheme } from "../runtime";
 import { spotify, youTube } from "../share/classify";
 import { Button, IconButton, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
-import { Big, Chips, Row, Step, get, numbers, put, w } from "./bits";
+import { AquariumRemote, AttendanceRemote } from "./ClassRemotes";
+import { Big, Chips, ListEditor, Row, Step, get, numbers, put, w } from "./bits";
 import { moreRemotes } from "./MoreRemotes";
 import PlayButtons from "./PlayButtons";
 
@@ -32,20 +33,6 @@ function useTick() {
 function Run({ running, resume, onPress }: { running: boolean; resume: boolean; onPress: () => void }) {
   const Icon = running ? PauseIcon : PlayIcon;
   return <Button primary onPress={onPress} icon={<Icon size={18} weight="fill" color="#fff" />} label={w(running ? "common.pause" : resume ? "common.resume" : "common.start")} />;
-}
-
-/** A list typed on the phone. It follows the board until the teacher starts typing here. */
-function ListEditor({ label, hint, text, action, onSave }: { label: string; hint?: string; text: string; action?: string; onSave: (text: string) => void }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const shown = draft ?? text;
-  return (
-    <View style={styles.block}>
-      <T style={styles.label}>{label}</T>
-      <Input multiline value={shown} onChangeText={setDraft} autoCorrect={false} style={styles.area} />
-      {hint ? <T style={styles.hint}>{hint}</T> : null}
-      <Button label={action ?? t("save")} disabled={!lines(shown).length} onPress={() => { onSave(shown); setDraft(null); }} />
-    </View>
-  );
 }
 
 function TimerRemote() {
@@ -107,7 +94,7 @@ function NamesRemote() {
   );
 }
 
-/** Group maker, attendance and seating share one class list. */
+/** Group maker and seating share one class list. */
 function ClassListRemote({ grouping }: { grouping: boolean }) {
   const list: string = engine.get("tool:list")?.list ?? "";
   const v = get("tool:groups", { editing: false, mode: "count" as "count" | "size", amount: 4, groups: null as string[][] | null });
@@ -228,24 +215,39 @@ function BreakRemote() {
 
 function LessonRemote() {
   useTick();
-  const v = get<Lesson>("tool:lessonflow", { text: "", editing: true, current: 0, endsAt: null, left: null });
+  const v = get<Lesson>("tool:lessonflow", { text: "", editing: true, current: 0, ahead: [], closed: false, endsAt: null, left: null });
   const steps = lessonSteps(v.text);
   const step = steps[v.current];
+  const finished = !step && !!v.closed;
   const save = (next: Lesson) => put("tool:lessonflow", next);
   return (
     <>
       {!v.editing && steps.length ? (
         <>
-          <Big>{step ? step.title : w("lf.done")}</Big>
+          <Big>{step ? step.title : finished ? w("lf.done") : "✓"}</Big>
           {step?.seconds ? <T style={styles.clock}>{clock(lesson.left(v, Date.now()) * 1000)}</T> : null}
           <Row>
-            <Button label={w("lf.back")} disabled={!v.current} onPress={() => save(lesson.goTo(v, v.current - 1))} />
-            <Button primary label={w(step ? "lf.next" : "lf.restart")} onPress={() => save(lesson.goTo(v, step ? v.current + 1 : 0))} />
+            <Button label={w("lf.back")} disabled={!v.current} onPress={() => save(lesson.check(v, v.current - 1))} />
+            {step ? (
+              <Button primary label={w("lf.next")} onPress={() => save(lesson.check(v, v.current))} />
+            ) : finished ? (
+              <Button primary label={w("lf.restart")} onPress={() => save(lesson.restart(v))} />
+            ) : (
+              <Button primary label={w("lf.finish")} onPress={() => { save({ ...v, closed: true }); put("tool:sound", { id: "fanfare", at: engine.serverNow() }); }} />
+            )}
           </Row>
           {step?.seconds ? <Button label={w(v.endsAt ? "lf.pause" : "lf.timer")} onPress={() => save(lesson.toggle(v, Date.now()))} /> : null}
+          <View style={styles.block}>
+            {steps.map((item, i) => (
+              <Pressable key={i} accessibilityRole="checkbox" accessibilityState={{ checked: lesson.ticked(v, i) }} onPress={() => save(lesson.check(v, i))} style={styles.step}>
+                <T style={styles.stepMark}>{lesson.ticked(v, i) ? "✓" : String(i + 1)}</T>
+                <T style={[styles.stepTitle, lesson.ticked(v, i) && styles.stepDone]}>{item.title}</T>
+              </Pressable>
+            ))}
+          </View>
         </>
       ) : null}
-      <ListEditor label={w("lf.label")} hint={w("lf.hint")} action={w("lf.start")} text={v.text} onSave={(text) => save(lesson.goTo({ ...v, text }, 0))} />
+      <ListEditor label={w("lf.label")} hint={w("lf.hint")} action={w("lf.start")} text={v.text} onSave={(text) => save(lesson.restart({ ...v, text }))} />
     </>
   );
 }
@@ -371,7 +373,8 @@ const remotes: { [tool: string]: () => ReactNode } = {
   stopwatch: () => <StopwatchRemote />,
   randomnames: () => <NamesRemote />,
   groupmaker: () => <ClassListRemote grouping />,
-  attendance: () => <ClassListRemote grouping={false} />,
+  attendance: () => <AttendanceRemote />,
+  aquarium: () => <AquariumRemote />,
   classroom: () => <ClassListRemote grouping={false} />,
   dicecoin: () => <DiceRemote />,
   soundboard: () => <SoundRemote />,
@@ -398,22 +401,21 @@ export default function RemoteSheet({ tool, onClose }: { tool: string; onClose: 
   const { dir } = useLanguage();
   const theme = useTheme();
   const name = w(`tool.${tool}`);
+  const insets = useSafeAreaInsets();
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
-      <SafeAreaProvider>
-        <SafeAreaView style={[styles.page, { direction: dir, backgroundColor: theme.brand[50] }]}>
-          <View style={styles.head}>
-            <T style={styles.title} numberOfLines={1}>{name}</T>
-            <IconButton label={t("close")} onPress={onClose}><XIcon size={22} weight="bold" color={slate[700]} /></IconButton>
+    <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <View style={[styles.page, { direction: dir, backgroundColor: theme.brand[50], paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
+        <View style={styles.head}>
+          <T style={styles.title} numberOfLines={1}>{name}</T>
+          <IconButton label={t("close")} onPress={onClose}><XIcon size={22} weight="bold" color={slate[700]} /></IconButton>
+        </View>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+          {remotes[tool]?.() ?? <T style={styles.center}>{t("onBoard")}</T>}
+          <View style={styles.foot}>
+            <Button danger label={w("common.closeNamed", { name })} onPress={() => { engine.setPanel(tool, false); onClose(); }} />
           </View>
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-            {remotes[tool]?.() ?? <T style={styles.center}>{t("onBoard")}</T>}
-            <View style={styles.foot}>
-              <Button danger label={w("common.closeNamed", { name })} onPress={() => { engine.setPanel(tool, false); onClose(); }} />
-            </View>
-          </ScrollView>
-        </SafeAreaView>
-      </SafeAreaProvider>
+        </ScrollView>
+      </View>
     </Modal>
   );
 }
@@ -429,7 +431,10 @@ const styles = StyleSheet.create({
   block: { gap: 8 },
   label: { fontFamily: font.semibold, fontSize: 14 },
   hint: { fontSize: 12, color: slate[500] },
-  area: { minHeight: 130, textAlignVertical: "top" },
+  step: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: "#fff" },
+  stepMark: { width: 24, textAlign: "center", fontFamily: font.bold, color: slate[500] },
+  stepTitle: { flex: 1 },
+  stepDone: { textDecorationLine: "line-through", color: slate[500] },
   sound: { width: "47%", alignItems: "center", gap: 4, paddingVertical: 16, borderRadius: 16, backgroundColor: "#fff" },
   emoji: { fontSize: 30, lineHeight: 40 },
   foot: { marginTop: 12 },

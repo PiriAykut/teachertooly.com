@@ -75,3 +75,22 @@ test("calls carry the token only when signed in", async () => {
   assert.equal(headers[0].Authorization, undefined);
   assert.equal(headers[1].Authorization, "Bearer abc");
 });
+
+test("deleting the account forgets it only when the site has done it", async () => {
+  const store = memory();
+  store.set("account", JSON.stringify({ token: "t", email: "a@example.com", name: null }));
+  const calls: string[] = [];
+  let offline = true;
+  const api = async <T>(path: string) => {
+    if (offline) throw { error: "offline" };
+    calls.push(path);
+    return null as T;
+  };
+  const account = createAccount({ api, store, google: sdk().google });
+  await assert.rejects(account.remove());
+  assert.equal(account.get()?.token, "t");
+  offline = false;
+  await account.remove();
+  assert.deepEqual(calls, ["/profile/delete"]);
+  assert.equal(account.get(), null);
+});

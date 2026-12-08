@@ -8,7 +8,7 @@ import { CONTACT_EMAIL } from "../contact";
 
 const notice = {
   tr: {
-    title: "Gizlilik bildirimi", updated: "Son güncelleme: 7 Aralık 2026",
+    title: "Gizlilik bildirimi", updated: "Son güncelleme: 8 Aralık 2026",
     lead: "Bu sayfa TeacherTooly'un hangi bilgileri topladığını, nerede tuttuğunu ve ne kadar sakladığını anlatır.",
     sections: [
       ["Cihazınızda kalanlar", [
@@ -25,7 +25,7 @@ const notice = {
       ]],
       ["Hesap", [
         "Hesap açarsanız e-posta adresiniz, adınız (yazdıysanız), şifrenizin geri çevrilemez özeti, diliniz, plan ve lisans bilgileriniz, IP adresiniz, ülke ve şehriniz ile son görülme zamanınız saklanır.",
-        "Giriş yaptığınızda dil, tema ve araç çubuğu ayarları, yoklama, ders programı, ders akışı ve oyun listeleri hesabınızla eşitlenir. Kaydettiğiniz sınıflar ve bitirdiğiniz yoklamalar (şifreli olarak) da hesabınızda tutulur. Bunlar öğrenci adları içerebilir.",
+        "Giriş yaptığınızda dil, tema ve araç çubuğu ayarları, yoklama, ders programı, ders akışı ve oyun listeleri hesabınızla eşitlenir. Kaydettiğiniz sınıflar, bitirdiğiniz yoklamalar ve Akvaryum'da sınıf bazında verilen yemler (şifreli olarak) da hesabınızda tutulur. Bunlar öğrenci adları içerebilir.",
         "Profil sayfasından bilgilerinizi düzeltebilir veya hesabınızı silebilirsiniz. Hesap silinince hesaba bağlı kayıtlar da silinir.",
         "Şifre sıfırlama gibi işlemler için ve Pro süreniz bitmeden önce ve bittiğinde e-posta adresinize ileti gönderilir.",
         "Yeni bir hesap açıldığında sitenin yöneticilerine adınız, e-posta adresiniz, diliniz, IP adresiniz ve kayıt zamanı e-postayla bildirilir.",
@@ -42,8 +42,15 @@ const notice = {
         "Yalnızca eşleştirme sayfasını açarsanız (cihaza bir kod verilir) ya da bir koda bağlanırsanız çalışır.",
         "Eşleştirilen tahta (çizimler, yazılar, notlar, resimler dahil) ve araçların içerikleri (listeler, yoklama, ders programı, oyunlar, zamanlayıcı, anket gibi; öğrenci adları dahil olabilir) sunucuya gönderilir ve şifreli saklanır. Cihazınıza verdiğiniz ad, tarayıcı bilgisi (user agent), IP adresi, giriş yaptıysanız hesabınız ve son bağlantı zamanı da tutulur. Eşleştiğiniz cihaz; adınızı, e-posta adresinizi, cihazınızın adını, tarayıcı ve işletim sistemi bilgisini ve IP adresinizi görür.",
         "Kodu bilen herkes eşleşmeye katılabilir ve paylaşılanları görebilir. Kodu yalnızca güvendiğiniz kişilerle paylaşın.",
-        "Eşleştirilen tahtada bitirilen yoklama, tahtada kimse giriş yapmamış olsa da tahtayı bağlayan öğretmenin hesabına kaydedilir; tahta, eşleşme sürdükçe o sınıfın yoklamalarını okuyabilir.",
+        "Eşleştirilen tahtada bitirilen yoklama ve Akvaryum yemleri, tahtada kimse giriş yapmamış olsa da tahtayı bağlayan öğretmenin hesabına kaydedilir; tahta, eşleşme sürdükçe o sınıfın bu kayıtlarını okuyabilir.",
         "Kod sahibi eşleştirmeyi bitirince sunucudaki kopya silinir. 90 gün kullanılmayan eşleşmeler de silinir. Cihazlardaki kopyalar kendi tarayıcılarında kalır.",
+      ]],
+      ["Mobil uygulama", [
+        "TeacherTooly Android uygulaması kamerayı yalnızca eşleştirme karekodunu okumak için kullanır; görüntü kaydedilmez ve gönderilmez.",
+        "Uygulamaya eklediğiniz ya da paylaştığınız yazı, bağlantı, resim ve PDF'ler eşleşene kadar telefonda kalır. Eşleşince yukarıda anlatılan cihaz eşleştirme kurallarıyla sunucuya gönderilir; PDF dosyaları eşleşme silinince silinir.",
+        "Giriş yaparsanız oturum anahtarı, adınız ve e-posta adresiniz uygulamanın telefondaki özel alanında tutulur. Google ile girerseniz Google bize adınızı ve e-posta adresinizi bildirir.",
+        "Uygulamada reklam ve kullanım takibi yoktur.",
+        "Hesabınızı uygulamada eşleştirme ekranındaki Hesap bölümünden, sitede profil sayfasından silebilirsiniz; uygulamayı kullanamıyorsanız iletişim formundan silinmesini isteyebilirsiniz. Ayrıntılar: teachertooly.com/delete-account",
       ]],
       ["Üçüncü taraf hizmetler", [
         "Site Google AdSense, Google Fonts ve monstistics.com adresinden betik veya dosya yükler. Bu sağlayıcılar IP adresinizi ve tarayıcı bilgilerinizi alır; çerez veya benzeri teknolojiler kullanabilirler.",
@@ -59,7 +66,7 @@ const notice = {
     ],
   },
   en: {
-    title: "Privacy notice", updated: "Last updated: 7 December 2026",
+    title: "Privacy notice", updated: "Last updated: 8 December 2026",
     lead: "This page explains what TeacherTooly collects, where it is kept and for how long.",
     sections: [
       ["What stays on your device", [
@@ -76,7 +83,7 @@ const notice = {
       ]],
       ["Account", [
         "If you make an account we store your e-mail address, your name (if given), a one-way hash of your password, your language, plan and licence details, your IP address, country and city, and when you were last seen.",
-        "While you are signed in, language, theme and toolbar settings, attendance, timetable, lesson flow and game lists are synced with your account. Classes you save and the attendances you finish (stored encrypted) are kept with it too. These may contain student names.",
+        "While you are signed in, language, theme and toolbar settings, attendance, timetable, lesson flow and game lists are synced with your account. Classes you save, the attendances you finish and each class's Aquarium food (stored encrypted) are kept with it too. These may contain student names.",
         "You can correct your details or delete your account on the profile page. Deleting the account also deletes the records tied to it.",
         "We send e-mail to your address for things such as resetting your password, and before and when your Pro ends.",
         "When an account is made, the site's administrators are told your name, e-mail address, language, IP address and the time by e-mail.",
@@ -93,8 +100,15 @@ const notice = {
         "It only runs if you open the pairing page (which makes a code for the device) or join with a code.",
         "The paired board (including drawings, text, notes and pictures) and what is in the tools (such as lists, attendance, timetable, games, timer and poll, which may include student names) are sent to the server and stored encrypted. The name you give your device, its browser details (user agent), its IP address, your account if you are signed in and when it last connected are kept too. The device you pair with sees your name, e-mail address, device name, browser and system, and IP address.",
         "Anyone who knows the code can join and see what is shared. Share it only with people you trust.",
-        "An attendance finished on a paired board is saved to the account of the teacher who connected it, even if nobody is signed in on the board, and the board can read that class's attendance while paired.",
+        "An attendance finished, or Aquarium food given, on a paired board is saved to the account of the teacher who connected it, even if nobody is signed in on the board, and the board can read that class's records while paired.",
         "When the code's owner ends the pairing, the server's copy is deleted. Pairings unused for 90 days are deleted too. Copies on the devices stay in their browsers.",
+      ]],
+      ["Mobile app", [
+        "The TeacherTooly Android app uses the camera only to read the pairing QR code; no picture is stored or sent.",
+        "Texts, links, pictures and PDFs you add or share to the app stay on the phone until it is paired. Then they are sent to the server under the device pairing rules above; PDF files are deleted when the pairing is deleted.",
+        "If you sign in, the session key, your name and your e-mail address are kept in the app's private storage on the phone. If you sign in with Google, Google tells us your name and e-mail address.",
+        "The app has no ads and no usage tracking.",
+        "You can delete your account in the app (the Account section of the pairing screen) or on the profile page of the site; if you cannot use the app, ask us to delete it through the contact form. Details: teachertooly.com/delete-account",
       ]],
       ["Third-party services", [
         "The site loads scripts or files from Google AdSense, Google Fonts and monstistics.com. These providers receive your IP address and browser details, and may use cookies or similar technologies.",

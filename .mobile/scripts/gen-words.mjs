@@ -24,6 +24,7 @@ const shared = {
   tools: "board.toolsLabel", theme: "settings.theme", language: "settings.language",
   account: "acct.title", googleSignIn: "auth.googleSignIn", signOut: "acct.signOut", googleFailed: "acct.error",
   signIn: "acct.signIn", email: "acct.email", password: "auth.password", register: "auth.register", wrong_login: "auth.wrongLogin",
+  deleteAccount: "acct.delete", deleteConfirm: "acct.deleteConfirm",
   link: "dock.link", text: "dock.text", image: "dock.image", url: "link.url", badUrl: "link.invalid",
   contact: "land.contact.title",
 };
@@ -43,6 +44,7 @@ const remote = [
   "boards.title", "boards.boardN", "boards.add", "boards.deleteN", "boards.deleteTitle", "boards.deleteText", "boards.deleteYes",
   "settings.clear", "settings.clearTitle", "settings.clearConfirm", "settings.clearYes",
   "pdf.zoomIn", "pdf.zoomOut", "day.weatherQuestion", "day.noteLabel", "day.weather.sunny", "day.weather.partly", "day.weather.cloudy", "day.weather.rainy", "day.weather.stormy", "day.weather.snowy", "day.weather.windy", "calendar.previous", "calendar.next", "calendar.today", "calendar.note", "clock.analog", "clock.digital", "table.addRow", "table.addColumn", "table.removeRow", "table.removeColumn", "table.header", "table.clear", "table.clearTitle", "table.clearMessage", "table.cell", "table.noFill", "table.size.s", "table.size.m", "table.size.l", "table.scope.cell", "table.scope.row", "table.scope.column", "table.color.yellow", "table.color.orange", "table.color.red", "table.color.pink", "table.color.purple", "table.color.blue", "table.color.green", "table.color.gray", "poll.question", "poll.options", "poll.optionN", "poll.start", "poll.addOption", "poll.removeOption", "poll.preset.yesno", "poll.preset.abcd", "poll.preset.agree", "poll.preset.mood", "poll.yes", "poll.no", "poll.agree", "poll.unsure", "poll.disagree", "poll.reveal", "poll.hide", "poll.reset", "poll.edit", "poll.total", "poll.voteFor", "poll.unvote", "tt.period", "tt.done", "tt.edit", "tt.addPeriod", "tt.removePeriod", "calc.error", "calc.clear", "calc.back", "noise.limit", "noise.alarmSound", "pr.tiles", "pr.blur",
+  "lf.finish", "classes.choose", "classes.default", "at.present", "at.absent", "at.late", "at.unmarked", "at.allPresent", "at.clear", "at.clearSaved", "at.report", "at.back", "at.days", "at.today", "at.prev", "at.next", "at.noRecords", "at.finish", "at.finishHint", "at.savedAccount", "at.savedDevice", "at.waiting", "at.average", "at.mostAbsent", "aq.pick", "aq.give", "aq.b.join", "aq.b.help", "aq.b.homework", "aq.b.kind", "aq.b.tidy", "aq.board", "aq.today", "aq.all", "aq.level", "aq.food", "aq.none", "aq.undo", "aq.reset", "aq.resetText",
 ];
 
 const out = {};

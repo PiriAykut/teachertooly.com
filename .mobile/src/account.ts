@@ -28,6 +28,15 @@ export function createAccount({ api, store, google }: Options) {
     listeners.forEach((l) => l());
   };
 
+  const forget = async () => {
+    try {
+      await google().signOut();
+    } catch {
+      // Nothing to forget.
+    }
+    keep(null);
+  };
+
   return {
     get: () => account,
     version: () => version,
@@ -59,12 +68,12 @@ export function createAccount({ api, store, google }: Options) {
     /** Signs out on this phone even without a connection. */
     async signOut() {
       await api("/authprivate/logout", {}).catch(() => {});
-      try {
-        await google().signOut();
-      } catch {
-        // Nothing to forget.
-      }
-      keep(null);
+      await forget();
+    },
+    /** Deletes the account on the site; stays signed in when that cannot be done. */
+    async remove() {
+      await api("/profile/delete", {});
+      await forget();
     },
   };
 }

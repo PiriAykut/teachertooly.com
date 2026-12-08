@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { currentLanguage, errorText, t } from "../i18n";
 import { API_URL, account, deviceTitle, engine, useAccount, useTheme } from "../runtime";
@@ -25,11 +25,11 @@ export default function AccountCard({ lead }: { lead?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   // Which button is working, so only that one shows it.
-  const [busy, setBusy] = useState<"" | "password" | "google" | "out">("");
+  const [busy, setBusy] = useState<"" | "password" | "google" | "out" | "delete">("");
   const [error, setError] = useState("");
   const spinner = <ActivityIndicator size="small" color={theme.brand[600]} />;
 
-  const run = async (kind: "password" | "google" | "out", work: () => Promise<unknown>) => {
+  const run = async (kind: "password" | "google" | "out" | "delete", work: () => Promise<unknown>) => {
     setBusy(kind);
     setError("");
     try {
@@ -57,12 +57,28 @@ export default function AccountCard({ lead }: { lead?: string }) {
       if (await account.signIn(currentLanguage())) await joinAccount();
     });
   // A shared phone: signing out also leaves a board joined with the account.
+  const leaveBoard = async () => {
+    const { room } = engine.state();
+    if (room && !room.is_owner) await engine.leave().catch(() => engine.drop());
+  };
   const signOut = () =>
     run("out", async () => {
-      const { room } = engine.state();
-      if (room && !room.is_owner) await engine.leave().catch(() => engine.drop());
+      await leaveBoard();
       await account.signOut();
     });
+  const deleteAccount = () =>
+    Alert.alert(t("deleteAccount"), t("deleteConfirm"), [
+      { text: t("cancel"), style: "cancel" },
+      {
+        text: t("deleteAccount"),
+        style: "destructive",
+        onPress: () =>
+          run("delete", async () => {
+            await account.remove();
+            await leaveBoard();
+          }),
+      },
+    ]);
 
   return (
     <Card title={t("account")}>
@@ -71,6 +87,9 @@ export default function AccountCard({ lead }: { lead?: string }) {
           {user.name ? <T style={styles.name}>{user.name}</T> : null}
           <T style={styles.muted}>{user.email}</T>
           <Button label={t("signOut")} icon={busy === "out" ? spinner : undefined} disabled={!!busy} onPress={signOut} />
+          <Pressable accessibilityRole="button" disabled={!!busy} onPress={deleteAccount} style={styles.delete}>
+            {busy === "delete" ? spinner : <T style={styles.error}>{t("deleteAccount")}</T>}
+          </Pressable>
         </>
       ) : (
         <>
@@ -110,4 +129,5 @@ const styles = StyleSheet.create({
   google: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, borderRadius: 14, borderWidth: 1, borderColor: "#e2e8f0", backgroundColor: "#fff", paddingHorizontal: 16 },
   googleText: { fontFamily: font.semibold, fontSize: 17, color: slate[800], flexShrink: 1, textAlign: "center" },
   error: { color: "#b91c1c" },
+  delete: { minHeight: 44, alignItems: "center", justifyContent: "center" },
 });
