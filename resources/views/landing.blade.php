@@ -52,7 +52,9 @@
                 <div class="lp-panel">
                     <div class="lp-screen">
                         <div class="lp-hero-text">
-                            <h1 class="lp-title">{{ $t('land.heroTitle') }}</h1>
+                            {{-- The second sentence of the headline takes its own line, in the marker's colour. --}}
+                            @php $headline = preg_split('/(?<=[.。۔।])\s*/u', $t('land.heroTitle'), 2); @endphp
+                            <h1 class="lp-title">{{ $headline[0] }}@if (! empty($headline[1])) <span>{{ $headline[1] }}</span>@endif</h1>
                             <p class="lp-lead">{{ $t('land.heroLead') }}</p>
                             <div class="lp-actions">
                                 <a href="/board" class="lp-btn">{{ $t('about.openBoard') }}{!! $i['PiArrowRightBold'] !!}</a>

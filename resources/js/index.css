@@ -7477,6 +7477,7 @@ html:has(.lp) { scroll-behavior: smooth; }
   letter-spacing: -0.05em;
   text-wrap: balance;
 }
+.lp-title span { display: block; color: rgb(var(--brand-600)); }
 .lp-lead {
   max-width: 32rem;
   margin-top: 1.25rem;
