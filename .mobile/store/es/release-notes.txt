@@ -1,0 +1,1 @@
+Primera versión: envía notas, enlaces y PDF del móvil a la pizarra digital y controla las herramientas de clase a distancia.

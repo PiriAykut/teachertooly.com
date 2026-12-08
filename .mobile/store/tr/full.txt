@@ -1,0 +1,26 @@
+TeacherTooly, telefonunuzu sınıftaki akıllı tahtanın kumandasına çevirir. Masanıza dönmeden not gönderin, zamanlayıcıyı başlatın, isim seçin ve ders araçlarını yönetin.
+
+NASIL ÇALIŞIR
+1. Tahtadaki bilgisayarda teachertooly.com adresini açın.
+2. Ekrandaki QR kodunu telefonla okutun ya da kodu yazın. Aynı hesapla giriş yaparak da bağlanabilirsiniz.
+3. Telefondan ekleyin, taşıyın, yönetin; değişiklikler tahtada görünür.
+
+NELER YAPABİLİRSİNİZ
+• Renkli not, yazı, bağlantı ve video bağlantısı ekleyin
+• Telefonunuzdaki PDF dosyalarını tahtaya gönderin
+• YouTube, tarayıcı ve diğer uygulamalardaki Paylaş menüsünden bağlantı, görsel ve PDF gönderin
+• Tahtadaki öğeleri düzenleyin, taşıyın ve silin
+• Zamanlayıcı, kronometre, isim seçici, grup oluşturucu, anket ve yoklamayı uzaktan yönetin
+• Birden fazla tahta arasında geçiş yapın
+
+SINIF ARAÇLARI
+Takvim, saat, zar ve yazı-tura, trafik ışığı, bingo, bilgi kartları, kelime oyunları, ders akışı, haftalık program, akvaryum, hesap makinesi, gürültü ölçer, QR kod ve daha onlarcası.
+
+BİLMENİZ GEREKENLER
+• Uygulama, web tarayıcısında açılan TeacherTooly tahtasıyla birlikte çalışır.
+• Eşleşmeden önce eklediğiniz not ve bağlantılar telefonda saklanır, eşleşince gönderilir.
+• 13 dil ve farklı renk temaları.
+• Kamera yalnızca eşleştirme QR kodunu okutmak için kullanılır.
+• Hesabınızı uygulama içinden silebilirsiniz.
+
+https://teachertooly.com

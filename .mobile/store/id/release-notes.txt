@@ -1,0 +1,1 @@
+Rilis pertama: kirim catatan, tautan, dan PDF dari ponsel ke papan pintar serta kendalikan alat kelas dari jauh.
