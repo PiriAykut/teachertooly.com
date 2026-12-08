@@ -8198,7 +8198,7 @@ html:has(.lp) { scroll-behavior: smooth; }
   .adm-shell { grid-template-columns: 15rem minmax(0, 1fr); }
 }
 /* Words typed by people (e-mails, names, dates) keep their own capitals. */
-.adm-shell button, .adm-shell .secondary-button, .adm-shell .primary-button { text-transform: none; }
+.adm-shell button, .adm-shell .secondary-button, .adm-shell .primary-button, body:has(.adm-shell) > .dialog-backdrop button { text-transform: none; }
 
 /* ---------- The side menu ---------- */
 .adm-side {
@@ -8267,8 +8267,8 @@ html:has(.lp) { scroll-behavior: smooth; }
 .adm-main .adm-filter button[aria-pressed="true"], .adm-main .adm-seg button[aria-pressed="true"] { background: var(--adm-ink); color: #fff; box-shadow: none; }
 .adm-main .adm-filter button[aria-pressed="true"] span { background: rgb(255 255 255 / .2); }
 .adm-main .an-filters { gap: 0.5rem; margin-bottom: 1.25rem; }
-.adm-main .tool-input, .adm-main select { border-radius: 0.8rem; border-color: transparent; box-shadow: 0 0 0 1px var(--adm-line); }
-.adm-main .secondary-button { border-radius: 0.7rem; box-shadow: none; }
+.adm-main .tool-input, .adm-main select, body:has(.adm-shell) > .dialog-backdrop .tool-input, body:has(.adm-shell) > .dialog-backdrop select { border-radius: 0.8rem; border-color: transparent; box-shadow: 0 0 0 1px rgb(var(--brand-950) / .09); }
+.adm-main .secondary-button, body:has(.adm-shell) > .dialog-backdrop .secondary-button { border-radius: 0.7rem; box-shadow: none; }
 
 /* Numbers: one panel divided by hairlines instead of a row of separate boxes. */
 .adm-main .an-stats, .adm-main .adm-stats {
@@ -8451,7 +8451,20 @@ html:has(.lp) { scroll-behavior: smooth; }
 .math-keys button:hover { background: #e2e8f0; }
 .math-preview { overflow-x: auto; border-radius: .9rem; background: #f8fafc; padding: .5rem; font-size: 1.4rem; }
 .math-lines { display: grid; gap: 1.1rem; overflow-x: auto; padding-block: .5rem; font-size: clamp(1.5rem, 4cqw, 3rem); color: #0f172a; }
-.doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-weight: 600; color: #475569; }
+.doc-name { display: flex; align-items: center; justify-content: center; gap: .5rem; min-width: 0; font-weight: 600; color: #475569; }
+.doc-name > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-ask { text-align: center; font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+.doc-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; }
+.doc-kind { display: flex; flex-direction: column; align-items: center; gap: .3rem; border-radius: 1rem; border: 2px solid transparent; background: color-mix(in srgb, var(--doc) 9%, #fff); padding: 1rem .6rem; text-align: center; transition: border-color 140ms; }
+.doc-kind:hover, .doc-kind:focus-visible { border-color: var(--doc); }
+.doc-kind svg { font-size: 3rem; color: var(--doc); }
+.doc-kind b { font-size: 1.1rem; color: #0f172a; }
+.doc-kind span { font-size: .85rem; line-height: 1.3; color: #475569; text-transform: none; }
+.doc-kind small { font-size: .75rem; font-weight: 700; color: var(--doc); text-transform: none; }
+.doc-badge { display: inline-flex; flex: none; align-items: center; gap: .25rem; border-radius: 99px; background: var(--doc); padding: .15rem .6rem; font-size: .8rem; color: #fff; }
+:is(.doc-kind, .doc-badge)[data-kind="slides"] { --doc: #c2410c; }
+:is(.doc-kind, .doc-badge)[data-kind="doc"] { --doc: #1d4ed8; }
+:is(.doc-kind, .doc-badge)[data-kind="sheets"] { --doc: #15803d; }
 .doc-view { max-height: 56vh; overflow: auto; border-radius: .9rem; background: #f1f5f9; }
 .doc-view[data-kind="slides"] { overflow: hidden; max-height: none; }
 .doc-view:fullscreen { display: grid; align-content: safe center; max-height: none; overflow: auto; border-radius: 0; background: #0f172a; padding: 1rem; }
@@ -8460,6 +8473,7 @@ html:has(.lp) { scroll-behavior: smooth; }
 .doc-slide { position: relative; transform-origin: 0 0; overflow: hidden; text-align: left; line-height: 1.2; font-family: Calibri, Carlito, "Segoe UI", sans-serif; }
 .doc-slide > * { position: absolute; }
 .doc-shape { display: flex; flex-direction: column; }
+.doc-unsupported { display: grid; place-items: center; border: 2px dashed #94a3b8; background: rgb(148 163 184 / .12); padding: 8px; text-align: center; font-size: 20px; color: #475569; }
 .doc-shape > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .doc-shape-text { position: relative; padding: 4.8px 9.6px; white-space: pre-wrap; overflow-wrap: break-word; }
 .doc-slide-table { border-collapse: collapse; table-layout: fixed; }
@@ -8480,4 +8494,4 @@ html:has(.lp) { scroll-behavior: smooth; }
 .doc-tabs { display: flex; gap: .25rem; overflow-x: auto; }
 .doc-tabs button { flex: none; border-radius: .7rem; background: #f1f5f9; padding: .35rem .8rem; font-weight: 600; color: #475569; }
 .doc-tabs button[aria-selected="true"] { background: rgb(var(--brand-500) / .18); color: #0f172a; }
-.doc-count { min-width: 4rem; text-align: center; align-self: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.doc-count { min-width: 4rem; white-space: nowrap; text-align: center; align-self: center; font-weight: 700; font-variant-numeric: tabular-nums; }

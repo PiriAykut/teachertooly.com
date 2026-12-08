@@ -409,12 +409,19 @@ function readSheets(files) {
   const custom = new Map(kids(kid(styles, "numFmts"), "numFmt").map((item) => [attr(item, "numFmtId"), attr(item, "formatCode") ?? ""]));
   const formats = kids(kid(styles, "cellXfs"), "xf").map((xf) => {
     const id = Number(attr(xf, "numFmtId") ?? 0);
-    const code = (custom.get(String(id)) ?? "").replace(/"[^"]*"|\[[^\]]*\]|\\./g, "");
+    const written = (custom.get(String(id)) ?? "").split(";")[0];
+    const code = written.replace(/"[^"]*"|\[[^\]]*\]|\\./g, "");
     const date = (id >= 14 && id <= 17) || id === 22 || /[yd]/i.test(code);
     const time = !date && ((id >= 18 && id <= 21) || /h|ss/i.test(code));
     const percent = id === 9 || id === 10 || code.includes("%");
-    const places = id === 2 || id === 4 || id === 10 ? 2 : code.match(/\.(0+)/)?.[1].length ?? (percent ? 0 : undefined);
-    return { date, time, percent, places };
+    const places = id === 2 || id === 4 || id === 10 ? 2 : code.match(/\.(0+)/)?.[1].length ?? (percent || id === 1 || id === 3 || /[0#]/.test(code) ? 0 : undefined);
+    const group = id === 3 || id === 4 || /[#0],[#0]/.test(code);
+    const digits = Math.min(21, code.trim().match(/^0{2,}$/)?.[0].length ?? 1);
+    // A money sign or unit written in the format: "₺", [$€-2] …
+    const unit = written.match(/\[\$([^\]-]+)|"([^"]*)"|([$€£¥₺])/);
+    const sign = (unit?.[1] ?? unit?.[2] ?? unit?.[3] ?? "").trim();
+    const before = Boolean(sign) && unit.index < written.search(/[0#]/);
+    return { date, time, clock: date && (id === 22 || /h/i.test(code)), percent, places, group, digits, sign, before };
   });
   const language = document.documentElement.lang || undefined;
   const shown = (value, style) => {
@@ -422,10 +429,15 @@ function readSheets(files) {
     if (value === "" || !Number.isFinite(n)) return value;
     const format = formats[style] ?? {};
     // Excel counts days from the end of 1899.
-    if (format.date) return new Date(Math.round((n - 25569) * 864e5)).toLocaleDateString(language, { timeZone: "UTC" });
+    if (format.date) {
+      const day = new Date(Math.round((n - 25569) * 864e5));
+      return format.clock ? day.toLocaleString(language, { timeZone: "UTC", dateStyle: "short", timeStyle: "short" }) : day.toLocaleDateString(language, { timeZone: "UTC" });
+    }
     if (format.time) return new Date(Math.round(n * 864e5)).toLocaleTimeString(language, { timeZone: "UTC", hour: "2-digit", minute: "2-digit" });
     const options = format.places === undefined ? { maximumFractionDigits: 6 } : { minimumFractionDigits: format.places, maximumFractionDigits: format.places };
-    return new Intl.NumberFormat(language, { ...options, useGrouping: format.places !== undefined, ...(format.percent ? { style: "percent" } : {}) }).format(n);
+    const text = new Intl.NumberFormat(language, { ...options, useGrouping: Boolean(format.group), minimumIntegerDigits: format.digits ?? 1, ...(format.percent ? { style: "percent" } : {}) }).format(n);
+    if (!format.sign) return text;
+    return format.before ? `${format.sign}${text}` : `${text} ${format.sign}`;
   };
 
   const sheets = kids(kid(workbook, "sheets"), "sheet").filter((sheet) => !attr(sheet, "state") || attr(sheet, "state") === "visible").slice(0, 30).map((sheet) => {
@@ -478,10 +490,18 @@ function readSheets(files) {
   return { kind: "sheets", sheets, max: MAX_ROWS };
 }
 
-// Throws "old" for the pre-2007 formats and "bad" for anything else that cannot be read.
+const wrapped = (bytes) => {
+  const name = "EncryptedPackage";
+  for (let i = bytes.indexOf(69); i >= 0; i = bytes.indexOf(69, i + 1)) {
+    if ([...name].every((letter, at) => bytes[i + at * 2] === letter.charCodeAt(0) && bytes[i + at * 2 + 1] === 0)) return true;
+  }
+  return false;
+};
+
+// Throws "locked" for a password, "old" for the pre-2007 formats and "bad" for anything else that cannot be read.
 // `done()` of the result frees its pictures.
 export function readOffice(bytes) {
-  if (bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Error("old");
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf) throw new Error(wrapped(bytes) ? "locked" : "old");
   let files;
   try {
     files = open(bytes);

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { PiArrowLeftBold, PiCaretLeftBold, PiCaretRightBold, PiChartBarBold, PiCheckBold, PiCheckCircleFill, PiEraserBold, PiFileXlsDuotone, PiFlagCheckeredBold, PiPencilSimpleBold, PiUserCircleDuotone } from "react-icons/pi";
@@ -256,10 +255,7 @@ export default function Attendance() {
           <PiPencilSimpleBold aria-hidden="true" />
         </button>
       </div>
-      {clearing && createPortal(
-        <ConfirmDialog open title={t("at.clear")} message={t("at.clearSaved")} confirmLabel={t("at.clear")} cancelLabel={t("settings.cancel")} onCancel={keep} onConfirm={clear} />,
-        document.fullscreenElement ?? document.body,
-      )}
+      {clearing && <ConfirmDialog open title={t("at.clear")} message={t("at.clearSaved")} confirmLabel={t("at.clear")} cancelLabel={t("settings.cancel")} onCancel={keep} onConfirm={clear} />}
     </div>
   );
 }

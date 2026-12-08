@@ -9,6 +9,8 @@ const en = {
   pick: "Open a file", kinds: "PowerPoint (.pptx), Word (.docx) or Excel (.xlsx)", note: "Shows text, pictures and tables. Animations, charts and special effects are not shown; for an exact copy, save as PDF.",
   opening: "Opening…", bad: "This file could not be opened.", old: "Old .ppt, .doc and .xls files are not supported. Save it as .pptx, .docx or .xlsx.", big: "The file is larger than 20 MB.",
   another: "Open another file", slide: "Slide {n} of {all}", bigger: "Bigger", smaller: "Smaller", sheet: "Sheet", cut: "Only the first {n} rows are shown.", missing: "This file is not on this device.", full: "Full screen",
+  ask: "Which file will you show?", forSlides: "Presentation, slide by slide", forDoc: "Text document, as a reading page", forSheets: "Tables, sheet by sheet", slideWord: "Slide",
+  locked: "This file has a password. Remove it and save again.", unsupported: "Chart or diagram: not shown here",
 };
 
 const tr = {
@@ -20,6 +22,8 @@ const tr = {
   pick: "Dosya aç", kinds: "PowerPoint (.pptx), Word (.docx) veya Excel (.xlsx)", note: "Yazı, resim ve tablolar gösterilir. Animasyonlar, grafikler ve özel efektler gösterilmez; birebir görünüm için PDF olarak kaydedin.",
   opening: "Açılıyor…", bad: "Bu dosya açılamadı.", old: "Eski .ppt, .doc ve .xls dosyaları desteklenmiyor. .pptx, .docx veya .xlsx olarak kaydedin.", big: "Dosya 20 MB'tan büyük.",
   another: "Başka dosya aç", slide: "{all} slayttan {n}.", bigger: "Büyüt", smaller: "Küçült", sheet: "Sayfa", cut: "Yalnızca ilk {n} satır gösteriliyor.", missing: "Bu dosya bu cihazda yok.", full: "Tam ekran",
+  ask: "Hangi dosyayı göstereceksiniz?", forSlides: "Sunum: slayt slayt gösterilir", forDoc: "Yazı belgesi: okuma sayfası olarak", forSheets: "Tablo: sayfa sayfa gösterilir", slideWord: "Slayt",
+  locked: "Bu dosya şifreli. Şifresini kaldırıp yeniden kaydedin.", unsupported: "Grafik veya diyagram: burada gösterilemiyor",
 };
 
 const es = {
@@ -31,6 +35,8 @@ const es = {
   pick: "Abrir un archivo", kinds: "PowerPoint (.pptx), Word (.docx) o Excel (.xlsx)", note: "Muestra texto, imágenes y tablas. No muestra animaciones, gráficos ni efectos; para una copia exacta, guárdalo como PDF.",
   opening: "Abriendo…", bad: "No se pudo abrir este archivo.", old: "Los archivos antiguos .ppt, .doc y .xls no se admiten. Guárdalo como .pptx, .docx o .xlsx.", big: "El archivo supera los 20 MB.",
   another: "Abrir otro archivo", slide: "Diapositiva {n} de {all}", bigger: "Más grande", smaller: "Más pequeño", sheet: "Hoja", cut: "Solo se muestran las primeras {n} filas.", missing: "Este archivo no está en este dispositivo.", full: "Pantalla completa",
+  ask: "¿Qué archivo vas a mostrar?", forSlides: "Presentación, diapositiva a diapositiva", forDoc: "Documento de texto, como página de lectura", forSheets: "Tablas, hoja por hoja", slideWord: "Diapositiva",
+  locked: "El archivo tiene contraseña. Quítala y guárdalo de nuevo.", unsupported: "Gráfico o diagrama: no se muestra aquí",
 };
 
 const de = {
@@ -42,6 +48,8 @@ const de = {
   pick: "Datei öffnen", kinds: "PowerPoint (.pptx), Word (.docx) oder Excel (.xlsx)", note: "Zeigt Text, Bilder und Tabellen. Animationen, Diagramme und Effekte fehlen; für eine genaue Kopie als PDF speichern.",
   opening: "Wird geöffnet…", bad: "Diese Datei konnte nicht geöffnet werden.", old: "Alte .ppt-, .doc- und .xls-Dateien werden nicht unterstützt. Speichere als .pptx, .docx oder .xlsx.", big: "Die Datei ist größer als 20 MB.",
   another: "Andere Datei öffnen", slide: "Folie {n} von {all}", bigger: "Größer", smaller: "Kleiner", sheet: "Blatt", cut: "Es werden nur die ersten {n} Zeilen gezeigt.", missing: "Diese Datei ist nicht auf diesem Gerät.", full: "Vollbild",
+  ask: "Welche Datei möchten Sie zeigen?", forSlides: "Präsentation, Folie für Folie", forDoc: "Textdokument als Leseseite", forSheets: "Tabellen, Blatt für Blatt", slideWord: "Folie",
+  locked: "Die Datei ist mit einem Kennwort geschützt. Bitte entfernen und neu speichern.", unsupported: "Diagramm: wird hier nicht angezeigt",
 };
 
 const fr = {
@@ -53,6 +61,8 @@ const fr = {
   pick: "Ouvrir un fichier", kinds: "PowerPoint (.pptx), Word (.docx) ou Excel (.xlsx)", note: "Affiche le texte, les images et les tableaux. Pas les animations, graphiques ni effets ; pour une copie exacte, enregistrez en PDF.",
   opening: "Ouverture…", bad: "Impossible d'ouvrir ce fichier.", old: "Les anciens fichiers .ppt, .doc et .xls ne sont pas pris en charge. Enregistrez en .pptx, .docx ou .xlsx.", big: "Le fichier dépasse 20 Mo.",
   another: "Ouvrir un autre fichier", slide: "Diapositive {n} sur {all}", bigger: "Agrandir", smaller: "Réduire", sheet: "Feuille", cut: "Seules les {n} premières lignes sont affichées.", missing: "Ce fichier n'est pas sur cet appareil.", full: "Plein écran",
+  ask: "Quel fichier voulez-vous montrer ?", forSlides: "Présentation, diapo par diapo", forDoc: "Document texte, en page de lecture", forSheets: "Tableaux, feuille par feuille", slideWord: "Diapo",
+  locked: "Ce fichier est protégé par un mot de passe. Retirez-le et enregistrez à nouveau.", unsupported: "Graphique ou diagramme : non affiché ici",
 };
 
 const pt = {
@@ -64,6 +74,8 @@ const pt = {
   pick: "Abrir arquivo", kinds: "PowerPoint (.pptx), Word (.docx) ou Excel (.xlsx)", note: "Mostra texto, imagens e tabelas. Não mostra animações, gráficos nem efeitos; para uma cópia exata, salve como PDF.",
   opening: "Abrindo…", bad: "Não foi possível abrir este arquivo.", old: "Arquivos antigos .ppt, .doc e .xls não são aceitos. Salve como .pptx, .docx ou .xlsx.", big: "O arquivo passa de 20 MB.",
   another: "Abrir outro arquivo", slide: "Slide {n} de {all}", bigger: "Maior", smaller: "Menor", sheet: "Planilha", cut: "Só as primeiras {n} linhas são mostradas.", missing: "Este arquivo não está neste aparelho.", full: "Tela cheia",
+  ask: "Qual arquivo você vai mostrar?", forSlides: "Apresentação, slide a slide", forDoc: "Documento de texto, como página de leitura", forSheets: "Tabelas, planilha por planilha", slideWord: "Slide",
+  locked: "O arquivo tem senha. Remova-a e salve novamente.", unsupported: "Gráfico ou diagrama: não é mostrado aqui",
 };
 
 const ru = {
@@ -75,6 +87,8 @@ const ru = {
   pick: "Открыть файл", kinds: "PowerPoint (.pptx), Word (.docx) или Excel (.xlsx)", note: "Показываются текст, картинки и таблицы. Анимации, диаграммы и эффекты — нет; для точного вида сохраните в PDF.",
   opening: "Открывается…", bad: "Не удалось открыть файл.", old: "Старые файлы .ppt, .doc и .xls не поддерживаются. Сохраните как .pptx, .docx или .xlsx.", big: "Файл больше 20 МБ.",
   another: "Открыть другой файл", slide: "Слайд {n} из {all}", bigger: "Крупнее", smaller: "Мельче", sheet: "Лист", cut: "Показаны только первые {n} строк.", missing: "Этого файла нет на устройстве.", full: "На весь экран",
+  ask: "Какой файл показать?", forSlides: "Презентация, слайд за слайдом", forDoc: "Текстовый документ, как страница для чтения", forSheets: "Таблицы, лист за листом", slideWord: "Слайд",
+  locked: "Файл защищён паролем. Снимите пароль и сохраните снова.", unsupported: "Диаграмма или схема: здесь не отображается",
 };
 
 const ar = {
@@ -86,6 +100,8 @@ const ar = {
   pick: "فتح ملف", kinds: "PowerPoint (.pptx) أو Word (.docx) أو Excel (.xlsx)", note: "تظهر النصوص والصور والجداول. لا تظهر الحركات والمخططات والمؤثرات؛ للحصول على نسخة مطابقة احفظه بصيغة PDF.",
   opening: "جارٍ الفتح…", bad: "تعذّر فتح هذا الملف.", old: "ملفات ‎.ppt و‎.doc و‎.xls القديمة غير مدعومة. احفظه بصيغة ‎.pptx أو ‎.docx أو ‎.xlsx.", big: "الملف أكبر من 20 ميغابايت.",
   another: "فتح ملف آخر", slide: "الشريحة {n} من {all}", bigger: "تكبير", smaller: "تصغير", sheet: "ورقة", cut: "تظهر أول {n} صف فقط.", missing: "هذا الملف غير موجود على هذا الجهاز.", full: "ملء الشاشة",
+  ask: "ما الملف الذي ستعرضه؟", forSlides: "عرض تقديمي، شريحة بشريحة", forDoc: "مستند نصي في صفحة للقراءة", forSheets: "جداول، ورقة بورقة", slideWord: "الشريحة",
+  locked: "الملف محمي بكلمة مرور. أزلها ثم احفظ من جديد.", unsupported: "مخطط أو رسم بياني: لا يظهر هنا",
 };
 
 const hi = {
@@ -97,6 +113,8 @@ const hi = {
   pick: "फ़ाइल खोलें", kinds: "PowerPoint (.pptx), Word (.docx) या Excel (.xlsx)", note: "लिखावट, चित्र और तालिकाएँ दिखती हैं। एनिमेशन, चार्ट और विशेष प्रभाव नहीं; हूबहू रूप के लिए PDF में सहेजें।",
   opening: "खुल रही है…", bad: "यह फ़ाइल नहीं खुल सकी।", old: "पुरानी .ppt, .doc और .xls फ़ाइलें नहीं चलतीं। .pptx, .docx या .xlsx में सहेजें।", big: "फ़ाइल 20 MB से बड़ी है।",
   another: "दूसरी फ़ाइल खोलें", slide: "स्लाइड {n} / {all}", bigger: "बड़ा", smaller: "छोटा", sheet: "शीट", cut: "केवल पहली {n} पंक्तियाँ दिख रही हैं।", missing: "यह फ़ाइल इस उपकरण पर नहीं है।", full: "पूरी स्क्रीन",
+  ask: "आप कौन-सी फ़ाइल दिखाएँगे?", forSlides: "प्रस्तुति, एक-एक स्लाइड", forDoc: "लिखित दस्तावेज़, पढ़ने के पन्ने जैसा", forSheets: "तालिकाएँ, एक-एक शीट", slideWord: "स्लाइड",
+  locked: "फ़ाइल पर पासवर्ड है। उसे हटाकर फिर सहेजें।", unsupported: "चार्ट या आरेख: यहाँ नहीं दिखता",
 };
 
 const bn = {
@@ -108,6 +126,8 @@ const bn = {
   pick: "ফাইল খুলুন", kinds: "PowerPoint (.pptx), Word (.docx) বা Excel (.xlsx)", note: "লেখা, ছবি ও টেবিল দেখা যায়। অ্যানিমেশন, চার্ট ও বিশেষ প্রভাব নয়; হুবহু দেখতে PDF করে সংরক্ষণ করুন।",
   opening: "খোলা হচ্ছে…", bad: "ফাইলটি খোলা গেল না।", old: "পুরোনো .ppt, .doc ও .xls ফাইল চলে না। .pptx, .docx বা .xlsx করে সংরক্ষণ করুন।", big: "ফাইলটি ২০ MB-এর বেশি।",
   another: "অন্য ফাইল খুলুন", slide: "স্লাইড {n} / {all}", bigger: "বড়", smaller: "ছোট", sheet: "শিট", cut: "কেবল প্রথম {n}টি সারি দেখানো হচ্ছে।", missing: "ফাইলটি এই যন্ত্রে নেই।", full: "পূর্ণ পর্দা",
+  ask: "কোন ফাইল দেখাবেন?", forSlides: "উপস্থাপনা, একটি একটি স্লাইড", forDoc: "লেখার নথি, পড়ার পাতার মতো", forSheets: "টেবিল, একটি একটি শিট", slideWord: "স্লাইড",
+  locked: "ফাইলটিতে পাসওয়ার্ড আছে। তা সরিয়ে আবার সংরক্ষণ করুন।", unsupported: "চার্ট বা ডায়াগ্রাম: এখানে দেখানো যায় না",
 };
 
 const id = {
@@ -119,6 +139,8 @@ const id = {
   pick: "Buka berkas", kinds: "PowerPoint (.pptx), Word (.docx) atau Excel (.xlsx)", note: "Menampilkan teks, gambar, dan tabel. Animasi, grafik, dan efek tidak tampil; untuk salinan persis, simpan sebagai PDF.",
   opening: "Membuka…", bad: "Berkas ini tidak bisa dibuka.", old: "Berkas lama .ppt, .doc, dan .xls tidak didukung. Simpan sebagai .pptx, .docx, atau .xlsx.", big: "Berkas lebih dari 20 MB.",
   another: "Buka berkas lain", slide: "Salindia {n} dari {all}", bigger: "Perbesar", smaller: "Perkecil", sheet: "Lembar", cut: "Hanya {n} baris pertama yang ditampilkan.", missing: "Berkas ini tidak ada di perangkat ini.", full: "Layar penuh",
+  ask: "Berkas mana yang akan ditampilkan?", forSlides: "Presentasi, salindia demi salindia", forDoc: "Dokumen teks, sebagai halaman baca", forSheets: "Tabel, lembar demi lembar", slideWord: "Salindia",
+  locked: "Berkas ini berkata sandi. Hapus sandinya lalu simpan lagi.", unsupported: "Grafik atau diagram: tidak tampil di sini",
 };
 
 const ur = {
@@ -130,6 +152,8 @@ const ur = {
   pick: "فائل کھولیں", kinds: "PowerPoint (.pptx)، Word (.docx) یا Excel (.xlsx)", note: "متن، تصاویر اور جدول دکھتے ہیں۔ اینیمیشن، چارٹ اور خاص اثرات نہیں؛ ہو بہو شکل کے لیے PDF محفوظ کریں۔",
   opening: "کھل رہی ہے…", bad: "یہ فائل نہیں کھل سکی۔", old: "پرانی ‎.ppt، ‎.doc اور ‎.xls فائلیں معاون نہیں۔ ‎.pptx، ‎.docx یا ‎.xlsx میں محفوظ کریں۔", big: "فائل 20 MB سے بڑی ہے۔",
   another: "دوسری فائل کھولیں", slide: "سلائیڈ {n} از {all}", bigger: "بڑا", smaller: "چھوٹا", sheet: "شیٹ", cut: "صرف پہلی {n} قطاریں دکھائی جا رہی ہیں۔", missing: "یہ فائل اس آلے پر نہیں ہے۔", full: "پوری اسکرین",
+  ask: "آپ کون سی فائل دکھائیں گے؟", forSlides: "پریزنٹیشن، ایک ایک سلائیڈ", forDoc: "تحریری دستاویز، پڑھنے کے صفحے کی طرح", forSheets: "جدول، ایک ایک شیٹ", slideWord: "سلائیڈ",
+  locked: "فائل پر پاس ورڈ ہے۔ اسے ہٹا کر دوبارہ محفوظ کریں۔", unsupported: "چارٹ یا خاکہ: یہاں نہیں دکھتا",
 };
 
 const ja = {
@@ -141,6 +165,8 @@ const ja = {
   pick: "ファイルを開く", kinds: "PowerPoint (.pptx)・Word (.docx)・Excel (.xlsx)", note: "文字・画像・表を表示します。アニメーション、グラフ、特殊効果は表示されません。正確な見た目には PDF で保存してください。",
   opening: "開いています…", bad: "このファイルは開けませんでした。", old: "古い .ppt .doc .xls には対応していません。.pptx .docx .xlsx で保存してください。", big: "ファイルが 20 MB を超えています。",
   another: "別のファイルを開く", slide: "スライド {n} / {all}", bigger: "大きく", smaller: "小さく", sheet: "シート", cut: "最初の {n} 行だけ表示しています。", missing: "このファイルはこの端末にありません。", full: "全画面",
+  ask: "どのファイルを表示しますか？", forSlides: "プレゼン：スライドを1枚ずつ", forDoc: "文書：読みやすいページで", forSheets: "表：シートごとに", slideWord: "スライド",
+  locked: "このファイルはパスワードで保護されています。解除して保存し直してください。", unsupported: "グラフや図：ここでは表示されません",
 };
 
 const all = { en, tr, es, de, fr, pt, ru, ar, hi, bn, id, ur, ja };

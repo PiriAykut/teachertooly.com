@@ -1,6 +1,5 @@
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
   PiArrowCounterClockwiseBold, PiArrowLeftBold, PiBookOpenTextDuotone, PiBroomDuotone, PiCrownSimpleFill,
@@ -379,10 +378,7 @@ export default function Aquarium() {
           <PiPencilSimpleBold aria-hidden="true" />
         </button>
       </div>
-      {resetting && createPortal(
-        <ConfirmDialog open title={t("aq.reset")} message={t("aq.resetText")} confirmLabel={t("aq.reset")} cancelLabel={t("settings.cancel")} onCancel={keep} onConfirm={reset} />,
-        document.fullscreenElement ?? document.body,
-      )}
+      {resetting && <ConfirmDialog open title={t("aq.reset")} message={t("aq.resetText")} confirmLabel={t("aq.reset")} cancelLabel={t("settings.cancel")} onCancel={keep} onConfirm={reset} />}
     </div>
   );
 }

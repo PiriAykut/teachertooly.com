@@ -1,9 +1,11 @@
 import PropTypes from "prop-types";
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { PiWarningBold } from "react-icons/pi";
 
 // A centered "are you sure?" window for actions that can't be undone.
 // Focus starts on Cancel (the safe choice); Escape or a tap outside also cancels.
+// It is placed on the body (in full screen: on the element filling the screen), never inside its caller.
 export default function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel }) {
   const cancelRef = useRef(null);
   const dialogRef = useRef(null);
@@ -37,7 +39,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel, canc
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="dialog-backdrop" data-popover onPointerDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
       <div ref={dialogRef} className="dialog" role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId}>
         <span className="dialog-icon" aria-hidden="true"><PiWarningBold /></span>
@@ -48,7 +50,8 @@ export default function ConfirmDialog({ open, title, message, confirmLabel, canc
           <button type="button" className="primary-button flex-1 bg-red-600 hover:bg-red-700 active:bg-red-800" onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.fullscreenElement ?? document.body,
   );
 }
 

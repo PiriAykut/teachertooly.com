@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
-import { PiArrowLeftBold, PiArrowRightBold, PiArrowsOutBold, PiFolderOpenBold, PiMinusBold, PiPlusBold } from "react-icons/pi";
+import { PiArrowLeftBold, PiArrowRightBold, PiArrowsOutBold, PiFileDocDuotone, PiFilePptDuotone, PiFileXlsDuotone, PiFolderOpenBold, PiMinusBold, PiPlusBold } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { fetchFile, publish, sendFile, usePair, useShare } from "../pair";
 import { keepFile, localName } from "../utils/files";
@@ -12,6 +12,12 @@ import { boardWords } from "./boardWords";
 
 const storageKey = "ftt-slides";
 const MAX_BYTES = 20 * 1024 * 1024;
+const KINDS = [
+  { kind: "slides", label: "PowerPoint", extension: "pptx", old: "ppt", say: "forSlides", Icon: PiFilePptDuotone },
+  { kind: "doc", label: "Word", extension: "docx", old: "doc", say: "forDoc", Icon: PiFileDocDuotone },
+  { kind: "sheets", label: "Excel", extension: "xlsx", old: "xls", say: "forSheets", Icon: PiFileXlsDuotone },
+];
+const ALL = KINDS.map((item) => `.${item.extension},.${item.old}`).join(",");
 
 const Runs = ({ paragraph }) => paragraph.runs.map((run, i) => (
   <span key={i} style={{ fontSize: run.size, fontWeight: run.bold ? 700 : 400, fontStyle: run.italic ? "italic" : undefined, textDecoration: run.underline ? "underline" : undefined, color: run.color }}>
@@ -29,7 +35,7 @@ const SlideText = ({ paragraphs }) => paragraphs.map((p, i) => (
 SlideText.propTypes = { paragraphs: PropTypes.array.isRequired };
 
 // A slide drawn at its own size, then scaled to the width there is.
-function Slide({ deck, slide }) {
+function Slide({ deck, slide, missing }) {
   const box = useRef(null);
   const [scale, setScale] = useState(0);
   useEffect(() => {
@@ -45,6 +51,7 @@ function Slide({ deck, slide }) {
         <div className="doc-slide" dir="ltr" style={{ width: deck.width, height: deck.height, transform: `scale(${scale})`, background: background?.image ? `url(${background.image}) center / cover` : background?.color ?? "#fff" }}>
           {slide.shapes.map((shape, i) => {
             const place = { left: shape.x, top: shape.y, width: shape.w, height: shape.table ? undefined : shape.h, transform: shape.turn ? `rotate(${shape.turn}deg)` : undefined };
+            if (shape.unsupported) return <div key={i} className="doc-unsupported" style={place}>{missing}</div>;
             if (shape.table) {
               return (
                 <table key={i} className="doc-slide-table" style={place}>
@@ -69,7 +76,7 @@ function Slide({ deck, slide }) {
     </div>
   );
 }
-Slide.propTypes = { deck: PropTypes.object.isRequired, slide: PropTypes.object.isRequired };
+Slide.propTypes = { deck: PropTypes.object.isRequired, slide: PropTypes.object.isRequired, missing: PropTypes.string.isRequired };
 
 function Blocks({ blocks }) {
   return blocks.map((block, i) => {
@@ -149,7 +156,7 @@ export default function Documents() {
       found = readOffice(bytes);
       setContent(found);
     }).catch((error) => {
-      if (!off) setProblem(error.message === "old" ? "old" : error.message === "bad" ? "bad" : "missing");
+      if (!off) setProblem(["old", "locked", "bad"].includes(error.message) ? error.message : "missing");
     });
     return () => {
       off = true;
@@ -198,20 +205,28 @@ export default function Documents() {
   };
   const full = () => view.current.requestFullscreen?.().then(() => view.current.focus()).catch(() => {});
 
-  const input = <input ref={picker} type="file" className="sr-only" accept=".pptx,.docx,.xlsx,.ppt,.doc,.xls" onChange={choose} />;
-  const openButton = (label, className) => (
-    <button type="button" className={className} aria-label={label} title={label} onClick={() => picker.current.click()}>
-      <PiFolderOpenBold aria-hidden="true" />
-      {className.includes("primary") && label}
-    </button>
-  );
+  const input = <input ref={picker} type="file" className="sr-only" accept={ALL} onChange={choose} />;
+  const pick = (accept) => {
+    picker.current.accept = accept;
+    picker.current.click();
+  };
+  const type = KINDS.find((item) => item.kind === content?.kind);
 
   if (!file) {
     return (
       <div className="tool-stack">
         {input}
-        {openButton(words("pick"), "primary-button")}
-        <p className="tool-hint">{words("kinds")}</p>
+        <p className="doc-ask">{words("ask")}</p>
+        <div className="doc-kinds">
+          {KINDS.map(({ kind, label, extension, old, say, Icon }) => (
+            <button key={kind} type="button" className="doc-kind" data-kind={kind} onClick={() => pick(`.${extension},.${old}`)}>
+              <Icon aria-hidden="true" />
+              <b>{label}</b>
+              <span>{words(say)}</span>
+              <small dir="ltr">.{extension}</small>
+            </button>
+          ))}
+        </div>
         <p className="tool-hint">{words("note")}</p>
         {problem && <p className="tool-hint" role="alert">{words(problem)}</p>}
       </div>
@@ -221,11 +236,14 @@ export default function Documents() {
   return (
     <div className="tool-stack">
       {input}
-      <p className="doc-name" dir="auto" title={name}>{name}</p>
+      <p className="doc-name" title={name}>
+        {type && <span className="doc-badge" data-kind={type.kind}><type.Icon aria-hidden="true" />{type.label}</span>}
+        <span dir="auto">{name}</span>
+      </p>
       <div ref={view} className="doc-view" data-kind={content?.kind} tabIndex={0} onKeyDown={keys}>
         {problem ? <p className="tool-hint" role="alert">{words(problem)}</p> : !content ? <p className="tool-hint">{words("opening")}</p> : content.kind === "slides" ? (
           <div onClick={() => turn(1)}>
-            <Slide deck={content} slide={content.slides[at]} />
+            <Slide deck={content} slide={content.slides[at]} missing={words("unsupported")} />
           </div>
         ) : content.kind === "doc" ? (
           <div className="doc-page" style={{ fontSize: `${zoom}rem` }}><Blocks blocks={content.blocks} /></div>
@@ -246,11 +264,12 @@ export default function Documents() {
       <div className="tool-actions">
         {content?.kind === "slides" && (
           <>
-            <button type="button" className="secondary-button px-3" aria-label={words("prev")} disabled={at <= 0} onClick={() => turn(-1)}>
+            <button type="button" className="secondary-button px-3" aria-label={words("prev")} title={words("prev")} disabled={at <= 0} onClick={() => turn(-1)}>
               <PiArrowLeftBold className="rtl-flip" aria-hidden="true" />
             </button>
-            <span className="doc-count" title={words("slide", { n: at + 1, all: count })}>{at + 1} / {count}</span>
-            <button type="button" className="primary-button px-3" aria-label={words("next")} disabled={at >= count - 1} onClick={() => turn(1)}>
+            <span className="doc-count" aria-label={words("slide", { n: at + 1, all: count })}>{words("slideWord")} {at + 1} / {count}</span>
+            <button type="button" className="primary-button px-3" aria-label={words("next")} title={words("next")} disabled={at >= count - 1} onClick={() => turn(1)}>
+              {words("next")}
               <PiArrowRightBold className="rtl-flip" aria-hidden="true" />
             </button>
           </>
@@ -262,7 +281,9 @@ export default function Documents() {
           </>
         )}
         {content && <button type="button" className="secondary-button px-3" aria-label={words("full")} title={words("full")} onClick={full}><PiArrowsOutBold aria-hidden="true" /></button>}
-        {openButton(words("another"), "secondary-button px-3")}
+        <button type="button" className="secondary-button px-3" title={words("another")} onClick={() => pick(ALL)}>
+          <PiFolderOpenBold aria-hidden="true" />{words("another")}
+        </button>
       </div>
     </div>
   );

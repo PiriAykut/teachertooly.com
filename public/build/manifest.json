@@ -9,18 +9,18 @@
     "isDynamicEntry": true
   },
   "_index-!~{004}~.js": {
-    "file": "assets/index-B-UypfDR.css",
+    "file": "assets/index-4qddwRph.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-CG11wDWz.js": {
-    "file": "assets/index-CG11wDWz.js",
+  "_index-D0h12LCB.js": {
+    "file": "assets/index-D0h12LCB.js",
     "name": "index",
     "imports": [
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "css": [
-      "assets/index-B-UypfDR.css"
+      "assets/index-4qddwRph.css"
     ]
   },
   "node_modules/fflate/esm/browser.js": {
@@ -49,22 +49,22 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-KRnpYSPl.js",
+    "file": "assets/admin-hP7sTGg2.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-CG11wDWz.js",
+      "_index-D0h12LCB.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-BBbTk7zB.js",
+    "file": "assets/boot-3P10gpih.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CG11wDWz.js",
+      "_index-D0h12LCB.js",
       "resources/js/main.jsx",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
@@ -80,12 +80,12 @@
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-B-UypfDR.css",
+    "file": "assets/index-4qddwRph.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-BRt00Exe.js",
+    "file": "assets/main-Dtv7X37W.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -97,17 +97,17 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-CvUqRn2E.js",
+    "file": "assets/Licenses-BGM7MaLZ.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CG11wDWz.js",
+      "_index-D0h12LCB.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },
   "resources/js/utils/office.js": {
-    "file": "assets/office-BprufR9b.js",
+    "file": "assets/office-DVGpJfl8.js",
     "name": "office",
     "src": "resources/js/utils/office.js",
     "isDynamicEntry": true,
