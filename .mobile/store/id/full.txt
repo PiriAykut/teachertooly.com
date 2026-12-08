@@ -11,6 +11,9 @@ YANG BISA ANDA LAKUKAN
 • Mengirim tautan, gambar, dan PDF dari menu Bagikan di YouTube, peramban, dan aplikasi lain
 • Mengubah, memindahkan, dan menghapus isi papan
 • Mengendalikan pengatur waktu, stopwatch, pemilih nama, pembuat kelompok, jajak pendapat, dan absensi dari jauh
+• Membalik halaman dan memperbesar berkas PowerPoint, Word, Excel, dan PDF yang dibuka di papan
+• Menampilkan rencana pelajaran di papan dan membalik halamannya
+• Menulis grafik dan rumus matematika dari ponsel
 • Berpindah di antara beberapa papan
 
 ALAT KELAS
@@ -21,6 +24,7 @@ PERLU DIKETAHUI
 • Yang ditambahkan sebelum dipasangkan disimpan di ponsel dan dikirim setelah terpasang.
 • 13 bahasa dan beberapa tema warna.
 • Kamera hanya dipakai untuk memindai kode QR pemasangan.
+• Melihat di mana akun Anda masuk dan mengakhiri sesi tersebut
 • Anda dapat menghapus akun dari dalam aplikasi.
 
 https://teachertooly.com

@@ -1,1 +1,7 @@
-Rilis pertama: kirim catatan, tautan, dan PDF dari ponsel ke papan pintar serta kendalikan alat kelas dari jauh.
+Rilis pertama:
+• Kirim catatan, tautan, dan PDF dari ponsel ke papan
+• Kendalikan alat kelas dari jauh
+• Balik halaman presentasi dan dokumen
+• Tampilkan rencana pelajaran
+• Tulis grafik dan rumus
+• Kelola sesi yang aktif

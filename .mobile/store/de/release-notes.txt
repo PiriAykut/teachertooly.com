@@ -1,1 +1,7 @@
-Erste Version: Notizen, Links und PDFs vom Handy ans Smartboard senden und Unterrichtswerkzeuge fernsteuern.
+Erste Version:
+• Notizen, Links und PDFs vom Handy an die Tafel senden
+• Werkzeuge fernsteuern
+• In Präsentationen und Dokumenten blättern
+• Unterrichtspläne an die Tafel holen
+• Diagramme und Formeln schreiben
+• Angemeldete Geräte verwalten

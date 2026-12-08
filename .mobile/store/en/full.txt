@@ -11,6 +11,9 @@ WHAT YOU CAN DO
 • Send links, images and PDFs from the Share menu of YouTube, your browser and other apps
 • Edit, move and delete what is on the board
 • Control the timer, stopwatch, name picker, group maker, poll and attendance remotely
+• Turn pages and zoom in PowerPoint, Word, Excel and PDF files opened on the board
+• Put your lesson plans on the board and turn their pages
+• Write charts and math formulas from your phone
 • Switch between several boards
 
 CLASSROOM TOOLS
@@ -21,6 +24,7 @@ GOOD TO KNOW
 • Notes and links added before pairing are saved on your phone and sent once you pair.
 • 13 languages and several color themes.
 • The camera is used only to scan the pairing QR code.
+• See where your account is signed in and sign those devices out
 • You can delete your account inside the app.
 
 https://teachertooly.com

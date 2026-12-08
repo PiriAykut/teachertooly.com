@@ -11,6 +11,9 @@ NELER YAPABİLİRSİNİZ
 • YouTube, tarayıcı ve diğer uygulamalardaki Paylaş menüsünden bağlantı, görsel ve PDF gönderin
 • Tahtadaki öğeleri düzenleyin, taşıyın ve silin
 • Zamanlayıcı, kronometre, isim seçici, grup oluşturucu, anket ve yoklamayı uzaktan yönetin
+• Tahtada açılan PowerPoint, Word, Excel ve PDF dosyalarında sayfa çevirin, yakınlaştırın
+• Hazır ders planlarını tahtaya getirin ve sayfalarını yönetin
+• Grafik ve matematik formüllerini telefondan yazın
 • Birden fazla tahta arasında geçiş yapın
 
 SINIF ARAÇLARI
@@ -21,6 +24,7 @@ BİLMENİZ GEREKENLER
 • Eşleşmeden önce eklediğiniz not ve bağlantılar telefonda saklanır, eşleşince gönderilir.
 • 13 dil ve farklı renk temaları.
 • Kamera yalnızca eşleştirme QR kodunu okutmak için kullanılır.
+• Hesabınızın açık olduğu cihazları görün ve oturumlarını kapatın
 • Hesabınızı uygulama içinden silebilirsiniz.
 
 https://teachertooly.com

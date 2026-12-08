@@ -1,1 +1,7 @@
-Primera versión: envía notas, enlaces y PDF del móvil a la pizarra digital y controla las herramientas de clase a distancia.
+Primera versión:
+• Envía notas, enlaces y PDF del móvil a la pizarra
+• Controla las herramientas a distancia
+• Pasa páginas de presentaciones y documentos
+• Lleva tus planes de clase a la pizarra
+• Escribe gráficos y fórmulas
+• Gestiona tus sesiones abiertas

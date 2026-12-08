@@ -11,6 +11,9 @@ CE QUE VOUS POUVEZ FAIRE
 • Envoyer liens, images et PDF depuis le menu Partager de YouTube, du navigateur et d'autres applications
 • Modifier, déplacer et supprimer les éléments du tableau
 • Piloter à distance minuteur, chronomètre, tirage au sort, groupes, sondage et appel
+• Tourner les pages et zoomer dans les fichiers PowerPoint, Word, Excel et PDF ouverts au tableau
+• Afficher vos plans de séance au tableau et tourner leurs pages
+• Saisir graphiques et formules mathématiques depuis le téléphone
 • Passer d'un tableau à l'autre
 
 OUTILS DE CLASSE
@@ -21,6 +24,7 @@ BON À SAVOIR
 • Ce que vous ajoutez avant l'association est conservé sur le téléphone puis envoyé.
 • 13 langues et plusieurs thèmes de couleur.
 • L'appareil photo sert uniquement à scanner le code QR d'association.
+• Voir où votre compte est connecté et déconnecter ces appareils
 • Vous pouvez supprimer votre compte depuis l'application.
 
 https://teachertooly.com

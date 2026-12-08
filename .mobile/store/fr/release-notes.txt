@@ -1,1 +1,7 @@
-Première version : envoyez notes, liens et PDF du téléphone au tableau numérique et pilotez les outils de classe à distance.
+Première version :
+• Envoyez notes, liens et PDF du téléphone au tableau
+• Pilotez les outils à distance
+• Tournez les pages de vos présentations et documents
+• Affichez vos plans de séance
+• Saisissez graphiques et formules
+• Gérez vos appareils connectés

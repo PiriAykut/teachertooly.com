@@ -1,1 +1,7 @@
-First release: send notes, links and PDFs from your phone to the smartboard and control classroom tools remotely.
+First release:
+• Send notes, links and PDFs from your phone to the board
+• Control classroom tools remotely
+• Turn pages of presentations and documents
+• Put lesson plans on the board
+• Write charts and formulas
+• Manage your signed-in devices

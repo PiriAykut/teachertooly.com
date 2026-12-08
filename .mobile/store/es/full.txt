@@ -11,6 +11,9 @@ QUÉ PUEDES HACER
 • Enviar enlaces, imágenes y PDF desde el menú Compartir de YouTube, el navegador y otras aplicaciones
 • Editar, mover y borrar lo que hay en la pizarra
 • Controlar a distancia el temporizador, el cronómetro, el sorteo de nombres, los grupos, las encuestas y la asistencia
+• Pasar páginas y ampliar archivos PowerPoint, Word, Excel y PDF abiertos en la pizarra
+• Llevar tus planes de clase a la pizarra y pasar sus páginas
+• Escribir gráficos y fórmulas matemáticas desde el móvil
 • Cambiar entre varias pizarras
 
 HERRAMIENTAS DE AULA
@@ -21,6 +24,7 @@ A TENER EN CUENTA
 • Lo que añadas antes de vincular se guarda en el móvil y se envía al vincular.
 • 13 idiomas y varios temas de color.
 • La cámara solo se usa para escanear el código QR de vinculación.
+• Ver dónde está abierta tu cuenta y cerrar esas sesiones
 • Puedes eliminar tu cuenta desde la propia aplicación.
 
 https://teachertooly.com

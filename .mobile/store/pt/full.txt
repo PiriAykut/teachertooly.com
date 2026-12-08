@@ -11,6 +11,9 @@ O QUE VOCÊ PODE FAZER
 • Enviar links, imagens e PDFs pelo menu Compartilhar do YouTube, do navegador e de outros apps
 • Editar, mover e apagar o que está na lousa
 • Controlar à distância temporizador, cronômetro, sorteio de nomes, grupos, enquete e chamada
+• Passar páginas e ampliar arquivos PowerPoint, Word, Excel e PDF abertos na lousa
+• Levar seus planos de aula para a lousa e passar as páginas
+• Escrever gráficos e fórmulas matemáticas pelo celular
 • Alternar entre várias lousas
 
 FERRAMENTAS DE SALA DE AULA
@@ -21,6 +24,7 @@ BOM SABER
 • O que você adicionar antes de parear fica salvo no celular e é enviado ao parear.
 • 13 idiomas e vários temas de cores.
 • A câmera é usada apenas para ler o código QR de pareamento.
+• Ver onde sua conta está conectada e encerrar essas sessões
 • Você pode excluir sua conta dentro do app.
 
 https://teachertooly.com

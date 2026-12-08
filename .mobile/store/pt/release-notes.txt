@@ -1,1 +1,7 @@
-Primeira versão: envie notas, links e PDFs do celular para a lousa digital e controle as ferramentas de aula à distância.
+Primeira versão:
+• Envie notas, links e PDFs do celular para a lousa
+• Controle as ferramentas à distância
+• Passe páginas de apresentações e documentos
+• Leve planos de aula para a lousa
+• Escreva gráficos e fórmulas
+• Gerencie suas sessões abertas

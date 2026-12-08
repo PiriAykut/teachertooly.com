@@ -1,1 +1,7 @@
-İlk sürüm: telefonunuzdan akıllı tahtaya not, bağlantı ve PDF gönderin; sınıf araçlarını uzaktan yönetin.
+İlk sürüm:
+• Telefondan tahtaya not, bağlantı ve PDF gönderin
+• Sınıf araçlarını uzaktan yönetin
+• Sunum ve belge sayfalarını çevirin
+• Ders planlarını tahtaya getirin
+• Grafik ve formül yazın
+• Açık oturumlarınızı yönetin
