@@ -55,7 +55,8 @@ export default function useLessonPlans(board, session, words) {
       return true;
     } catch (problem) {
       const known = { too_large: "tooLarge", full: "full", offline: "offline", login_required: "signIn" }[problem?.error];
-      toast.error(latest.current.words(known ?? "failed"), { duration: 7000 });
+      // "You need Pro" has its own window.
+      if (problem?.error !== "pro_required") toast.error(latest.current.words(known ?? "failed"), { duration: 7000 });
       return false;
     } finally {
       running.current = false;

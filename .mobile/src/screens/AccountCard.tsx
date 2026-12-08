@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { currentLanguage, errorText, t } from "../i18n";
-import { API_URL, account, deviceTitle, engine, useAccount, useTheme } from "../runtime";
+import { API_URL, account, deviceTitle, engine, profile, useAccount, useTheme, type Profile } from "../runtime";
 import { Button, Card, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
 
@@ -28,6 +28,12 @@ export default function AccountCard({ lead }: { lead?: string }) {
   const [busy, setBusy] = useState<"" | "password" | "google" | "out" | "delete">("");
   const [error, setError] = useState("");
   const spinner = <ActivityIndicator size="small" color={theme.brand[600]} />;
+  const [found, setFound] = useState<Profile | null>(null);
+  useEffect(() => {
+    setFound(null);
+    // Offline: the name and address are still shown.
+    if (user?.token) profile().then(setFound).catch(() => {});
+  }, [user?.token]);
 
   const run = async (kind: "password" | "google" | "out" | "delete", work: () => Promise<unknown>) => {
     setBusy(kind);
@@ -56,15 +62,11 @@ export default function AccountCard({ lead }: { lead?: string }) {
     run("google", async () => {
       if (await account.signIn(currentLanguage())) await joinAccount();
     });
-  // A shared phone: signing out also leaves a board joined with the account.
-  const leaveBoard = async () => {
-    const { room } = engine.state();
-    if (room && !room.is_owner) await engine.leave().catch(() => engine.drop());
-  };
+  // A shared phone: signing out also leaves the board. Ending the session unpairs on the site.
   const signOut = () =>
     run("out", async () => {
-      await leaveBoard();
       await account.signOut();
+      engine.drop();
     });
   const deleteAccount = () =>
     Alert.alert(t("deleteAccount"), t("deleteConfirm"), [
@@ -75,7 +77,7 @@ export default function AccountCard({ lead }: { lead?: string }) {
         onPress: () =>
           run("delete", async () => {
             await account.remove();
-            await leaveBoard();
+            engine.drop();
           }),
       },
     ]);
@@ -84,8 +86,12 @@ export default function AccountCard({ lead }: { lead?: string }) {
     <Card title={t("account")}>
       {user ? (
         <>
+          {found?.avatar ? <Image source={{ uri: `${API_URL}${found.avatar}` }} style={styles.avatar} accessibilityIgnoresInvertColors /> : null}
           {user.name ? <T style={styles.name}>{user.name}</T> : null}
           <T style={styles.muted}>{user.email}</T>
+          {found?.plan === "pro" ? (
+            <T style={styles.name}>{`TeacherTooly Pro${found.pro_until ? ` · ${new Date(found.pro_until).toLocaleDateString(currentLanguage())}` : ""}`}</T>
+          ) : found?.full === false ? <T style={styles.muted}>{t("freePlan")}</T> : null}
           <Button label={t("signOut")} icon={busy === "out" ? spinner : undefined} disabled={!!busy} onPress={signOut} />
           <Pressable accessibilityRole="button" disabled={!!busy} onPress={deleteAccount} style={styles.delete}>
             {busy === "delete" ? spinner : <T style={styles.error}>{t("deleteAccount")}</T>}
@@ -124,6 +130,7 @@ export default function AccountCard({ lead }: { lead?: string }) {
 
 const styles = StyleSheet.create({
   name: { fontFamily: font.semibold },
+  avatar: { width: 72, height: 72, borderRadius: 36 },
   mark: { width: 22, height: 22, alignItems: "center", justifyContent: "center" },
   muted: { color: slate[500] },
   google: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, borderRadius: 14, borderWidth: 1, borderColor: "#e2e8f0", backgroundColor: "#fff", paddingHorizontal: 16 },

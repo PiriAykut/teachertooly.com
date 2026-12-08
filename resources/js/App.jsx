@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter as Router, Navigate, Routes, Route, Outlet as RouterOutlet, useLocation } from "react-router-dom";
 
+import { ProDialog } from "./components/Account";
 import Outlet from "./pages/Outlet";
 import SmartBoard from "./pages/SmartBoard";
 
@@ -47,6 +48,7 @@ function ClassroomLayout() {
         <SmartBoard active={isBoard} />
       </div>
       <RouterOutlet />
+      {!isBoard && <ProDialog />}
     </>
   );
 }

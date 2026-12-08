@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  PiCornersOutBold, PiFileAudioDuotone, PiFileVideoDuotone, PiPauseBold, PiPlayBold, PiPlusBold, PiRepeatBold, PiSkipBackBold,
+  PiFileAudioDuotone, PiFileVideoDuotone, PiPauseBold, PiPlayBold, PiPlusBold, PiRepeatBold, PiSkipBackBold,
   PiSkipForwardBold, PiSpeakerHighBold, PiSpeakerXBold, PiUploadSimpleBold, PiXBold,
 } from "react-icons/pi";
-import useFullscreen from "../hooks/useFullscreen";
 import { useI18n } from "../i18n";
 
 // Plays video and audio files from this computer: no internet needed, nothing uploaded.
@@ -41,7 +40,6 @@ export default function LocalMedia() {
   const item = list[index];
   const isVideo = item?.file.type.startsWith("video/");
 
-  const screen = useFullscreen();
   const add = (files) => {
     const usable = [...files].filter((file) => /^(audio|video)\//.test(file.type) || /\.(mp3|m4a|wav|ogg|oga|flac|aac|mp4|m4v|webm|mov|mkv)$/i.test(file.name));
     if (!usable.length) return;
@@ -173,7 +171,7 @@ export default function LocalMedia() {
   }
 
   return (
-    <div ref={screen.ref} className="tool-stack tool-full" onKeyDown={(event) => {
+    <div className="tool-stack" onKeyDown={(event) => {
       if (event.target.closest("input, textarea")) return;
       if (event.key === " ") { event.preventDefault(); toggle(); }
       if (event.key === "ArrowRight" && media.current) media.current.currentTime += 5;
@@ -229,12 +227,6 @@ export default function LocalMedia() {
           <input type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} aria-label={t("lm.volume")}
             onChange={(event) => { setVolume(Number(event.target.value)); setMuted(false); }} />
         </span>
-        {isVideo && (
-          <button type="button" className="secondary-button lm-icon" aria-label={t("lm.fullscreen")} title={t("lm.fullscreen")}
-            onClick={screen.toggle}>
-            <PiCornersOutBold aria-hidden="true" />
-          </button>
-        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

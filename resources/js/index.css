@@ -1560,7 +1560,7 @@
   padding: 1rem;
 }
 
-.classroom-panel[data-idle="true"] .classroom-panel-content :not(.tool-full:fullscreen *, .classroom-panel:fullscreen *):is(.tool-control, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"], [role="group"]:has(> .chip), label:has(> .tool-input)) {
+.classroom-panel[data-idle="true"] .classroom-panel-content :not(.tool-full:fullscreen *, .classroom-panel:fullscreen *, .classroom-panel[data-sized="true"] *):is(.tool-control, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"], [role="group"]:has(> .chip), label:has(> .tool-input)) {
   display: none;
 }
 
@@ -4203,6 +4203,52 @@
 .pf-avatar[data-pro="true"] {
   box-shadow: 0 0 0 4px rgb(var(--sun));
 }
+.pf-avatar img,
+.header-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.pf-photo {
+  position: relative;
+  flex: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pf-photo[data-busy="true"] {
+  opacity: 0.5;
+  cursor: progress;
+}
+.pf-photo:focus-within {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.pf-photo-badge {
+  position: absolute;
+  inset-inline-end: -0.15rem;
+  bottom: -0.15rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: rgb(var(--sun));
+  color: rgb(var(--sun-ink));
+}
+.pf-upload {
+  flex: none;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.pf-upload[data-icon="true"] {
+  padding-inline: 0.9rem;
+}
+.pf-upload:focus-within {
+  outline: 3px solid rgb(var(--brand-600));
+  outline-offset: 2px;
+}
 .pf-title {
   font-size: 0.8rem;
   font-weight: 700;
@@ -4244,6 +4290,21 @@
 .pf-account .pf-rows {
   flex: 1;
   align-content: space-evenly;
+}
+/* The two plan cards are as tall as each other, with what is bought at the foot of each. */
+.pf-plans > * {
+  display: flex;
+  flex-direction: column;
+}
+.pf-plans > :only-child {
+  grid-column: 1 / -1;
+}
+.pf-plans .pf-upsell,
+.pf-plans .corp > :last-child {
+  margin-top: auto;
+}
+.pf-plans > .corp {
+  margin-top: 0;
 }
 .pf-card {
   border-radius: 1.5rem;
@@ -8484,6 +8545,8 @@ html:has(.lp) { scroll-behavior: smooth; }
 .doc-alert { border-radius: .75rem; border: 1px solid #fcd34d; background: #fffbeb; padding: .6rem .75rem; font-size: .85rem; font-weight: 600; color: #92400e; }
 :is(.doc-note, .doc-alert) > svg { flex: none; margin-top: .12em; font-size: 1.15em; }
 .doc-alert > svg { color: #d97706; }
+.doc-alert > span { flex: 1 1 auto; }
+.doc-alert > .chip { flex: none; }
 .doc-badge { display: inline-flex; flex: none; align-items: center; gap: .25rem; border-radius: 99px; background: var(--doc); padding: .15rem .6rem; font-size: .8rem; color: #fff; }
 :is(.doc-kind, .doc-badge)[data-kind="slides"] { --doc: #c2410c; }
 :is(.doc-kind, .doc-badge)[data-kind="doc"] { --doc: #1d4ed8; }
@@ -8541,17 +8604,57 @@ html:has(.lp) { scroll-behavior: smooth; }
 .doc-count { min-width: 4rem; white-space: nowrap; text-align: center; align-self: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* A panel resized by hand or on the whole screen: what is shorter than it sits in the middle. */
-.classroom-panel:is([data-sized="true"], :fullscreen) .classroom-panel-content > .tool-stack { justify-content: safe center; }
 .classroom-panel:is([data-sized="true"], :fullscreen) .tool-stack > .doc-kind { flex: 1 1 auto; justify-content: center; }
-/* Tools drawn from their width (a clock face, a month): a wide panel must not make them taller than itself. */
-.classroom-panel[data-sized="true"][data-tool="calendar"] .classroom-panel-content > .tool-stack { width: 100%; max-width: max(18rem, calc((min(var(--panel-h), 100dvh - 6rem) - 5rem) * 0.76)); margin-inline: auto; }
-.classroom-panel:fullscreen[data-tool="calendar"] .classroom-panel-content > .tool-stack { width: 100%; max-width: calc((100dvh - 5rem) * 0.76); margin-inline: auto; }
-.classroom-panel[data-sized="true"][data-tool="classclock"] .classroom-panel-content > .tool-stack { width: 100%; max-width: max(18rem, calc((min(var(--panel-h), 100dvh - 6rem) - 5rem) * 0.7)); margin-inline: auto; }
-.classroom-panel:fullscreen[data-tool="classclock"] .classroom-panel-content > .tool-stack { width: 100%; max-width: calc((100dvh - 5rem) * 0.7); margin-inline: auto; }
-.classroom-panel[data-sized="true"][data-tool="timer"] .classroom-panel-content > .tool-stack { width: 100%; max-width: max(18rem, calc((min(var(--panel-h), 100dvh - 6rem) - 5rem) * 0.72)); margin-inline: auto; }
-.classroom-panel:fullscreen[data-tool="timer"] .classroom-panel-content > .tool-stack { width: 100%; max-width: calc((100dvh - 5rem) * 0.72); margin-inline: auto; }
-.classroom-panel[data-sized="true"][data-tool="volumemeter"] .classroom-panel-content > .tool-stack { width: 100%; max-width: max(18rem, calc((min(var(--panel-h), 100dvh - 6rem) - 5rem) * 0.72)); margin-inline: auto; }
-.classroom-panel:fullscreen[data-tool="volumemeter"] .classroom-panel-content > .tool-stack { width: 100%; max-width: calc((100dvh - 5rem) * 0.72); margin-inline: auto; }
-.classroom-panel[data-sized="true"][data-tool="brainbreak"] .classroom-panel-content > .tool-stack { width: 100%; max-width: max(18rem, calc((min(var(--panel-h), 100dvh - 6rem) - 5rem) * 0.92)); margin-inline: auto; }
-.classroom-panel:fullscreen[data-tool="brainbreak"] .classroom-panel-content > .tool-stack { width: 100%; max-width: calc((100dvh - 5rem) * 0.92); margin-inline: auto; }
-.classroom-panel[data-sized="true"] .tool-readout { font-size: clamp(2.25rem, min(calc(84cqw / (var(--chars, 5) * .66)), calc((min(var(--panel-h), 100dvh) - 22rem) * .55), 26dvh), 22rem); }
+
+/* ---------- A tool scaled to its panel (hooks/usePanelFit) ---------- */
+.classroom-panel-content[data-fit] { position: relative; overflow-x: hidden; }
+.classroom-panel-content[data-fit] > * { position: absolute; transform-origin: top left; container-type: inline-size; align-content: center; }
+/* What the tool shows sits in the middle; its buttons stay at the bottom. */
+:is(.classroom-panel-content[data-fit] > .tool-stack, .classroom-panel-content[data-fit] > .tool-stack > .tool-stack:last-child) { display: flex; flex-direction: column; }
+:is(.classroom-panel-content[data-fit] > .tool-stack, .classroom-panel-content[data-fit] > .tool-stack > .tool-stack:last-child)::before { content: ""; margin: -.75rem 0 auto; }
+:is(.classroom-panel-content[data-fit] > .tool-stack, .classroom-panel-content[data-fit] > .tool-stack > .tool-stack:last-child):not(:has(> .tool-actions, > :is(.primary-button, .secondary-button, .tool-control, .tool-stack):last-child))::after { content: ""; margin: auto 0 -.75rem; }
+:is(.classroom-panel-content[data-fit] > .tool-stack, .classroom-panel-content[data-fit] > .tool-stack > .tool-stack:last-child) > :is(.tool-actions, :is(.primary-button, .secondary-button, .tool-control):last-child) { margin-top: auto; }
+.classroom-panel-content[data-fit] > .tool-stack > .tool-stack:last-child { flex: 1 0 auto; }
+:is(.classroom-panel-content[data-fit] > .tool-stack, .classroom-panel-content[data-fit] > .tool-stack > .tool-stack:last-child) > .tool-actions ~ .tool-actions { margin-top: 0; }
+/* Sizes taken from the window would be scaled twice: here they come from the tool. */
+.classroom-panel-content[data-fit] .tool-readout { font-size: clamp(2.25rem, calc(84cqw / (var(--chars, 5) * .66)), 9rem); }
+.classroom-panel-content[data-fit] .calc-result { font-size: clamp(2.25rem, calc(88cqw / (var(--chars) * .62)), 6rem); }
+.classroom-panel-content[data-fit] .class-clock-face { width: min(100%, 20rem); }
+.classroom-panel-content[data-fit] .tool-stack[data-alarms] .class-clock-face { width: min(56%, 13rem); }
+.classroom-panel-content[data-fit] .name-wheel { width: min(100%, 22rem); }
+.classroom-panel-content[data-fit] .qr-frame { max-width: min(100%, 20rem); }
+.classroom-panel-content[data-fit] .dice-row { grid-template-columns: repeat(var(--dice), minmax(0, min(30cqw, 9rem))); }
+.classroom-panel-content[data-fit] .coin { width: min(55cqw, 11rem); }
+.classroom-panel-content[data-fit] .cw-grid { max-width: min(100%, calc(var(--cols) * 3.4rem)); }
+.classroom-panel-content[data-fit] .room { max-height: none; }
+/* Idle: the controls keep their place, only unseen. */
+.classroom-panel[data-sized="true"][data-idle="true"]:not(:fullscreen, [data-bare="true"]) .classroom-panel-header { position: static; }
+.classroom-panel[data-sized="true"][data-idle="true"]:not(:fullscreen) .classroom-panel-content { padding: .25rem 1rem 1.5rem; }
+.classroom-panel[data-sized="true"][data-idle="true"]:not(:fullscreen) .classroom-panel-content :not(.tool-full:fullscreen *):is(.tool-control, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"]) { visibility: hidden; }
+.classroom-panel-content[data-fit] :is(.tool-actions, .hm-top, .hm-keys) { justify-content: center; }
+.classroom-panel-content[data-fit] .hm-info { flex: 0 1 auto; }
+
+/* The profile page: one column of cards, the same space between all of them. */
+.pf { display: flex; flex-direction: column; gap: 1rem; }
+.pf > * { width: 100%; margin: 0; }
+.pf > .pf-grid { margin: 0; }
+.pf .corp { text-align: start; }
+.pf .corp > .pf-card-title { justify-content: flex-start; }
+.pf .corp .pro-price-center, .pf .corp .pro-price-center * { text-align: start; }
+.pf .corp .pro-price-center { justify-items: start; }
+.pf .corp .pro-price-center .pro-price-main { justify-content: flex-start; }
+.pf > .pf-exit { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.pf > .pf-exit > .secondary-button { flex: 1 1 14rem; width: auto; margin: 0; }
+@media (min-width: 768px) {
+  .pf .pf-account .pf-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+  .pf .pf-account .pf-row { border-top: 0; padding-block: 0.75rem; }
+  .pf .pf-account .pf-row:nth-child(n + 3) { border-top: 1px solid rgb(var(--brand-950) / .07); }
+}
+.pf-thumb { width: 2rem; height: 2rem; border-radius: 999px; object-fit: cover; }
+
+/* The avatar's menu on the board, and the profile block it leads to. */
+.profile-menu { display: grid; gap: 0.25rem; }
+.profile-menu a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; border-radius: 0.75rem; padding-inline: 0.75rem; font-weight: 600; color: rgb(30 41 59); }
+.profile-menu a:hover, .profile-menu a:focus-visible { background: rgb(var(--brand-50)); }
+.profile-menu svg { flex: none; font-size: 1.4rem; color: rgb(var(--brand-600)); }
+.pf section[data-focused] { outline: 3px solid rgb(var(--brand-500)); outline-offset: 2px; }

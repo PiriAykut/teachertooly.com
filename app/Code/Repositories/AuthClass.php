@@ -2,6 +2,8 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
+use App\Code\Services\Sessions;
 use App\Code\Services\NewUserNotice;
 use App\Code\Services\OrderService;
 use App\Code\Tools\General;
@@ -24,9 +26,14 @@ class AuthClass extends Base
         $user->last_seen_date = now();
         $user->last_ip = request()->ip();
         $user->save();
-        $token = $user->createToken(mb_substr((string) Read::get('device', 'browser'), 0, 64))->plainTextToken;
+        $token = $user->createToken(mb_substr((string) Read::get('device', 'browser'), 0, 64));
+        Sessions::note($token->accessToken);
+        // Without Pro an account is signed in on one device only: the last one.
+        if (!Plan::full($user)) {
+            Sessions::endOthers($user, $token->accessToken->id);
+        }
 
-        return $this->ok(['token' => $token, 'user' => $user->toApi()]);
+        return $this->ok(['token' => $token->plainTextToken, 'user' => $user->toApi()]);
     }
 
     public function api_register(): ResultClass
@@ -44,6 +51,7 @@ class AuthClass extends Base
             }
             $user = Users::add($email, Read::raw('password'), (string) Read::get('name', ''), (string) Read::get('locale', 'en'));
             NewUserNotice::send($user, 'form');
+            Plan::trial($user);
             OrderService::claim($user);
 
             return $this->general_login($user);
@@ -98,6 +106,7 @@ class AuthClass extends Base
             if (!$user) {
                 $user = Users::add($email, Str::random(40), (string) ($info['name'] ?? ''), (string) Read::get('locale', 'en'));
                 NewUserNotice::send($user, 'google');
+                Plan::trial($user);
                 OrderService::claim($user);
             }
             $user->approve_date ??= now();
@@ -148,7 +157,7 @@ class AuthClass extends Base
             $user->save();
             Password::broker()->deleteToken($user);
             // A forgotten password may be a stolen one: every other device is signed out.
-            $user->tokens()->delete();
+            $user->tokens()->get()->each(fn ($token) => Sessions::end($token));
 
             return $this->general_login($user);
         } catch (\Throwable $th) {

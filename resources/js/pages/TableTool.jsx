@@ -165,21 +165,6 @@ export default function TableTool() {
 
   return (
     <div className="tool-stack">
-      <div className="tool-actions flex flex-wrap items-center gap-1.5">
-        <button type="button" className="chip" onClick={addRow} disabled={rows >= MAX_ROWS}>
-          <PiRowsPlusBottomBold aria-hidden="true" /> {t("table.addRow")}
-        </button>
-        <button type="button" className="chip" onClick={addColumn} disabled={cols >= MAX_COLS}>
-          <PiColumnsPlusRightBold aria-hidden="true" /> {t("table.addColumn")}
-        </button>
-        <button type="button" className="chip" onClick={removeRow} disabled={rows <= 1}>
-          <PiTrashBold aria-hidden="true" /> {t("table.removeRow")}
-        </button>
-        <button type="button" className="chip" onClick={removeColumn} disabled={cols <= 1}>
-          <PiTrashBold aria-hidden="true" /> {t("table.removeColumn")}
-        </button>
-      </div>
-
       <div className="table-wrap" style={{ fontSize: `${fontSize}rem` }}>
         <table className="board-table" ref={gridRef} aria-label={t("tool.table")}>
           <tbody>
@@ -205,6 +190,22 @@ export default function TableTool() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <p className="tool-hint">{t("table.hint")}</p>
+      <div className="tool-actions flex flex-wrap items-center gap-1.5">
+        <button type="button" className="chip" onClick={addRow} disabled={rows >= MAX_ROWS}>
+          <PiRowsPlusBottomBold aria-hidden="true" /> {t("table.addRow")}
+        </button>
+        <button type="button" className="chip" onClick={addColumn} disabled={cols >= MAX_COLS}>
+          <PiColumnsPlusRightBold aria-hidden="true" /> {t("table.addColumn")}
+        </button>
+        <button type="button" className="chip" onClick={removeRow} disabled={rows <= 1}>
+          <PiTrashBold aria-hidden="true" /> {t("table.removeRow")}
+        </button>
+        <button type="button" className="chip" onClick={removeColumn} disabled={cols <= 1}>
+          <PiTrashBold aria-hidden="true" /> {t("table.removeColumn")}
+        </button>
       </div>
 
       <div className="tool-actions flex flex-wrap items-center gap-1.5">
@@ -246,7 +247,6 @@ export default function TableTool() {
           <PiArrowCounterClockwiseBold aria-hidden="true" /> {t("table.clear")}
         </button>
       </div>
-      <p className="tool-hint">{t("table.hint")}</p>
 
       <ConfirmDialog
           open={confirmClear}

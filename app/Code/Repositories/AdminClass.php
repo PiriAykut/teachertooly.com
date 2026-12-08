@@ -2,6 +2,9 @@
 
 namespace App\Code\Repositories;
 
+use App\Models\Orders;
+use App\Code\Services\Plan;
+use App\Code\Services\Sessions;
 use App\Code\Tools\General;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
@@ -101,6 +104,56 @@ class AdminClass extends Base
         ];
     }
 
+    // Why a licence is given by hand: asked every time.
+    private function note(): ?string
+    {
+        $note = trim((string) Read::get('note', ''));
+
+        return mb_strlen($note) >= 3 ? mb_substr($note, 0, 500) : null;
+    }
+
+    // Whether the paid plan is enforced.
+    public function api_pro_settings(): ResultClass
+    {
+        return $this->ok(['active' => Plan::active(), 'trial_days' => Plan::TRIAL_DAYS]);
+    }
+
+    public function api_pro_settings_save(): ResultClass
+    {
+        if (!Read::has('active')) {
+            return $this->fail('bad_request');
+        }
+        Settings::set('pro_active', filter_var(request()->input('active'), FILTER_VALIDATE_BOOLEAN) ? '1' : '0');
+
+        return $this->api_pro_settings();
+    }
+
+    // {id, seats, pro_until, note}: a school package given to this account.
+    public function api_corporate_grant(): ResultClass
+    {
+        try {
+            $valid = Validator::make(request()->all(), [
+                'seats' => ['required', 'integer', 'min:1', 'max:5000'],
+                'pro_until' => ['required', 'date', 'after_or_equal:today'],
+            ])->passes();
+            if (!$valid) {
+                return $this->fail('bad_request');
+            }
+            if (!$note = $this->note()) {
+                return $this->fail('note_required');
+            }
+            if (!$user = $this->target()) {
+                return $this->fail('not_found');
+            }
+            OrderService::givePackage($user, (int) Read::get('seats'), $this->until('pro', $user), $note, $this->user()->id);
+            $user->forceFill(['pro_requested_date' => null])->save();
+
+            return $this->ok(['user' => $this->row($user->fresh())]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_corporate_grant');
+        }
+    }
+
     // Pro that is still running.
     private function pro($query)
     {
@@ -146,7 +199,7 @@ class AdminClass extends Base
         if ($user->is($this->user())) {
             $query->where('id', '!=', $this->user()->currentAccessToken()->id);
         }
-        $query->delete();
+        $query->get()->each(fn ($token) => Sessions::end($token));
     }
 
     // {id}: one account with its messages and licences. What it did, and when, comes from
@@ -167,6 +220,7 @@ class AdminClass extends Base
                     'start' => $license->start_date ? Carbon::parse($license->start_date)->toIso8601String() : null,
                     'end' => $license->end_date ? Carbon::parse($license->end_date)->toIso8601String() : null,
                     'active' => (int) $license->status === 1,
+                    'note' => $license->note,
                 ])->all(),
             ]);
         } catch (\Throwable $th) {
@@ -232,6 +286,9 @@ class AdminClass extends Base
             if (!$this->planValid()) {
                 return $this->fail('bad_request');
             }
+            if (Read::get('plan') === 'pro' && !$this->note()) {
+                return $this->fail('note_required');
+            }
             if (Users::where('email', $email)->exists()) {
                 return $this->fail('email_taken');
             }
@@ -242,7 +299,7 @@ class AdminClass extends Base
             }
             $user->save();
             $plan = Read::get('plan', 'free');
-            $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id);
+            $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id, $plan === 'pro' ? $this->note() : null);
             NewUserNotice::send($user, 'admin');
             OrderService::claim($user);
 
@@ -252,12 +309,15 @@ class AdminClass extends Base
         }
     }
 
-    // {id, plan: free|pro, pro_until?}
+    // {id, plan: free|pro, pro_until?, note: required for pro}
     public function api_user_plan(): ResultClass
     {
         try {
             if (!Read::get('plan') || !$this->planValid()) {
                 return $this->fail('bad_request');
+            }
+            if (Read::get('plan') === 'pro' && !$this->note()) {
+                return $this->fail('note_required');
             }
             if (!$user = $this->target()) {
                 return $this->fail('not_found');
@@ -265,7 +325,7 @@ class AdminClass extends Base
             // Either way the request has been dealt with.
             $user->pro_requested_date = null;
             $plan = Read::get('plan');
-            $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id);
+            $user->setPlan($plan, $this->until($plan, $user), 'admin', $this->user()->id, $plan === 'pro' ? $this->note() : null);
 
             return $this->ok(['user' => $this->row($user)]);
         } catch (\Throwable $th) {
@@ -361,11 +421,27 @@ class AdminClass extends Base
                     'name' => $license->user?->name,
                     'source' => $license->source,
                     'given_by' => $admins[$license->create_user_id] ?? null,
+                    'by_admin' => in_array($license->source, ['admin', 'corp-admin'], true),
+                    'note' => $license->note,
                     'start' => $license->start_date->toIso8601String(),
                     'end' => $license->end_date?->toIso8601String(),
                     'cancelled' => $license->cancel_date?->toIso8601String(),
                     'state' => $license->state(),
                 ], $page->items()),
+                // School packages given from the panel (bought ones are under Orders).
+                'packages' => Orders::with(['user:id,email,name', 'members.license'])->where('method', 'admin')->orderByDesc('id')->limit(100)->get()
+                    ->map(fn (Orders $order) => [
+                        'id' => $order->id,
+                        'number' => $order->number,
+                        'email' => $order->user?->email,
+                        'seats' => $order->seats,
+                        'used' => $order->members->count(),
+                        'start' => $order->start_date?->toIso8601String(),
+                        'end' => $order->end_date?->toIso8601String(),
+                        'running' => $order->running(),
+                        'note' => $order->note,
+                        'given_by' => Users::find($order->decide_user_id)?->email,
+                    ])->all(),
                 'page' => $page->currentPage(),
                 'pages' => $page->lastPage(),
                 'found' => $page->total(),

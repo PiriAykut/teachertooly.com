@@ -2,10 +2,11 @@ import PropTypes from "prop-types";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PiArrowsInSimpleBold, PiCornersOutBold, PiXBold } from "react-icons/pi";
 import useBoardWidget from "../../hooks/useBoardWidget";
+import usePanelFit from "../../hooks/usePanelFit";
 import { useI18n } from "../../i18n";
 import { useMirror } from "../../pair";
 
-export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 368, tall = false, fullscreen = false, index, inset, layout, layer, front, onFocus, onClose, children }) {
+export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 368, tall = false, scales = false, index, inset, layout, layer, front, onFocus, onClose, children }) {
   const { t } = useI18n();
   const [width, setWidth] = useState(initialWidth);
   // Panels open side by side so one never hides another; extra rows step down
@@ -27,7 +28,7 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
     setHeight(Math.max(180, Math.round(tallness)));
     setMaxHeight(null);
   });
-  // The tool alone on the whole screen (a video, a page, a PDF).
+  // The tool alone on the whole screen.
   const [full, setFull] = useState(false);
   useEffect(() => {
     const follow = () => setFull(document.fullscreenElement === widgetProps.ref.current);
@@ -40,6 +41,8 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
     if (full) document.exitFullscreen().catch(() => {});
     else widgetProps.ref.current.requestFullscreen().catch(() => {});
   };
+
+  usePanelFit(widgetProps.ref, scales && (height !== null || full), (initialWidth ?? 368) - 32);
 
   // Paired devices keep each tool in the same place and size.
   useMirror(shareKey, { x: position.x, y: position.y, w: width, h: height }, (shared) => {
@@ -164,7 +167,7 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
         <Icon className="shrink-0 text-2xl text-brand-600" aria-hidden="true" />
         <h2 className={idle && bare ? "min-w-0 truncate font-semibold" : "sr-only"}>{label}</h2>
         <span className="panel-grip" aria-hidden="true" />
-        {fullscreen && document.fullscreenEnabled && (
+        {document.fullscreenEnabled && (
           <button type="button" className="icon-button" aria-pressed={full} aria-label={t(full ? "board.exitFullscreen" : "board.fullscreen")}
             title={t(full ? "board.exitFullscreen" : "board.fullscreen")} onClick={toggleFull}>
             {full ? <PiArrowsInSimpleBold aria-hidden="true" /> : <PiCornersOutBold aria-hidden="true" />}
@@ -186,7 +189,7 @@ ClassroomPanel.propTypes = {
   Icon: PropTypes.elementType.isRequired,
   initialWidth: PropTypes.number,
   tall: PropTypes.bool,
-  fullscreen: PropTypes.bool,
+  scales: PropTypes.bool,
   index: PropTypes.number.isRequired,
   inset: PropTypes.shape({ left: PropTypes.number, right: PropTypes.number }),
   layout: PropTypes.shape({ x: PropTypes.number, y: PropTypes.number, w: PropTypes.number, h: PropTypes.number, version: PropTypes.number }),

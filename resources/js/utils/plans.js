@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { apiRaw, useAccount } from "../account";
+import { apiRaw, openDialog, useAccount } from "../account";
 import { pairRaw, usePair } from "../pair";
 import { cachedFile, keepFile } from "./files";
 
@@ -30,6 +30,7 @@ async function call(source, action, body = {}) {
     throw { error: "offline" };
   }
   const answer = await response.json().catch(() => ({}));
+  if (answer.message === "pro_required") openDialog("need");
   if (!response.ok || !answer.status) throw { error: answer.message || "failed" };
   return answer.data;
 }

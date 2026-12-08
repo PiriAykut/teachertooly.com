@@ -83,13 +83,14 @@ export default function WordWheel() {
       <div className="tool-stack">
         <WordListEditor value={text} onChange={setText} count={puzzles.length} ready={puzzles.length >= 1} secret
           label={t("ww.label")} placeholder={t("ww.placeholder")} hint={t("ww.hint")}
-          submitLabel={t("ww.start")} SubmitIcon={PiPlayFill} onSubmit={begin} />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="field-label inline-flex items-center gap-1.5"><PiUsersBold aria-hidden="true" />{t("ww.teams")}</span>
-          {[2, 3, 4].map((n) => (
-            <button key={n} type="button" className="chip" aria-pressed={teamCount === n} onClick={() => setTeamCount(n)}>{n}</button>
-          ))}
-        </div>
+          submitLabel={t("ww.start")} SubmitIcon={PiPlayFill} onSubmit={begin}>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="field-label inline-flex items-center gap-1.5"><PiUsersBold aria-hidden="true" />{t("ww.teams")}</span>
+            {[2, 3, 4].map((n) => (
+              <button key={n} type="button" className="chip" aria-pressed={teamCount === n} onClick={() => setTeamCount(n)}>{n}</button>
+            ))}
+          </div>
+        </WordListEditor>
         <ProNote total={allPuzzles.length} />
       </div>
     );

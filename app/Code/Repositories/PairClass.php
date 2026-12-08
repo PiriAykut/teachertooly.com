@@ -2,6 +2,8 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
+use App\Code\Services\Sessions;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
 use App\Code\Tools\Settings;
@@ -97,6 +99,8 @@ class PairClass extends Base
         [$key, $hash] = $credentials;
         // One room besides its own.
         if (!$owner) {
+            // Moving elsewhere is not being removed from the account's pairing.
+            PairDevices::of($key, $hash)->where('room_id', '!=', $room->id)->where('via', 'account')->delete();
             PairDevices::of($key, $hash)->where('room_id', '!=', $room->id)->where('is_owner', false)->update(['status' => 0]);
         }
         $device = PairDevices::firstOrNew(['room_id' => $room->id, 'device_key' => $key]);
@@ -175,14 +179,15 @@ class PairClass extends Base
 
     // What this device is connected to: the account that connected it (or the code owner's),
     // and the device at the other end.
-    private function peer(PairDevices $device): ?array
+    private function peer(PairDevices $device, ?string $code): ?array
     {
         if ($device->is_owner || !$owner = $device->room->devices()->where('is_owner', true)->first()) {
             return null;
         }
         $seen = $this->latest($owner);
 
-        return $this->identity($seen, $device->via === 'managed' ? $device->manager_id : $seen->user_id);
+        // With the code the connection was made with.
+        return ['code' => $code] + $this->identity($seen, $device->via === 'managed' ? $device->manager_id : $seen->user_id);
     }
 
     private function view(array $credentials): array
@@ -223,9 +228,10 @@ class PairClass extends Base
                     'active' => $d->active,
                 ] + $this->identity($seen, $seen->user_id);
             }),
-            'manager' => $device->via === 'managed' ? $this->peer($device) : null,
+            // A manager typed this device's code; otherwise it is the other side's code.
+            'manager' => $device->via === 'managed' ? $this->peer($device, $home?->room->code) : null,
             // The same, for a device that entered another's code without being managed.
-            'host' => $device->via === 'managed' ? null : $this->peer($device),
+            'host' => $device->via === 'managed' ? null : $this->peer($device, $room->code),
         ]];
     }
 
@@ -236,31 +242,97 @@ class PairClass extends Base
                 return $this->fail('bad_request');
             }
 
+            // A session ended elsewhere: the device is told to sign out.
+            $user = $this->account();
+            if (request()->bearerToken() && (!$user || Sessions::superseded($user, $user->currentAccessToken()))) {
+                return new ResultClass(false, 'login_required', true);
+            }
+            Sessions::note($this->account()?->currentAccessToken(), $credentials[0]);
+
             return $work($credentials);
         } catch (\Throwable $th) {
             return $this->error($th, $where);
         }
     }
 
-    // The room of this device; a signed in device with none joins its account's room.
+    // Whether everything this device is linked with is the same account's, so that moving it
+    // into the account's room leaves nobody behind. Managing is left as it was set up.
+    private function onlyOwn(PairDevices $current, int $user): bool
+    {
+        if ($current->via === 'managed') {
+            return false;
+        }
+        if (!$current->is_owner) {
+            $owner = $current->room->devices()->where('is_owner', true)->first();
+
+            return $owner && (int) $this->latest($owner)->user_id === $user;
+        }
+
+        return $current->room->devices()->where('status', 1)->where('is_owner', false)->get()
+            ->every(fn (PairDevices $d) => $d->via !== 'managed' && (int) $this->latest($d)->user_id === $user);
+    }
+
+    // The account's room, let go when its device is gone and nobody else is in it.
+    private function accountRoom(int $user, string $key): ?PairRooms
+    {
+        $room = PairRooms::where('user_id', $user)->first();
+        if (!$room) {
+            return null;
+        }
+        $others = $room->devices()->where('status', 1)->where('device_key', '!=', $key)->get();
+        $owner = $room->devices()->where('is_owner', true)->where('status', 1)->first();
+        $gone = !$owner || ($owner->device_key !== $key && $this->latest($owner)->last_seen_date->lt(now()->subMinutes(10))
+            && !$others->contains(fn (PairDevices $d) => $this->online($d)));
+        if (!$gone) {
+            return $room;
+        }
+        $room->devices()->where('via', 'account')->delete();
+        $room->update(['user_id' => null]);
+
+        return null;
+    }
+
+    // Every device signed in to one account shows the same screen, with no code typed. The
+    // first board holds the account's room and the others join it. A `remote` (the phone
+    // app) only joins: it has no board of its own to offer.
+    private function together(array $credentials, int $user, bool $remote): void
+    {
+        $current = $this->member($credentials);
+        if (!$room = $this->accountRoom($user, $credentials[0])) {
+            if ($remote) {
+                return;
+            }
+            if (!$current) {
+                $this->newRoom($credentials);
+            } elseif ($current->is_owner && $current->room->user_id === null) {
+                // Paired before signing in: the account keeps this room from now on.
+                $current->room->update(['user_id' => $user]);
+            }
+
+            return;
+        }
+        if ($current && ($current->room_id === $room->id || !$this->onlyOwn($current, $user))) {
+            return;
+        }
+        // A device the owner removed does not come back by itself.
+        $removed = $room->devices()->where('device_key', $credentials[0])->where('status', 0)->exists();
+        if ($removed || $this->taken($room) || $room->devices()->where('status', 1)->count() >= self::MAX_DEVICES) {
+            return;
+        }
+        // Those that had entered this device's code are the account's own: they follow it.
+        $this->home($credentials)?->room->devices()->where('is_owner', false)->delete();
+        $this->enter($room, $credentials, false, 'account');
+    }
+
+    // {remote?}: the room of this device; a signed in one is brought to its account's room.
     public function api_info(): ResultClass
     {
         return $this->run_device(function (array $credentials) {
             if ($device = $this->member($credentials)) {
                 $this->heard($device);
             }
-            if ($user = $this->account()) {
-                $room = PairRooms::where('user_id', $user->id)->first();
-                if ($device && !$room && $device->is_owner && $device->room->user_id === null) {
-                    // Paired before signing in: the account keeps this room from now on.
-                    $device->room->update(['user_id' => $user->id]);
-                } elseif (!$device && $room) {
-                    // A device the owner removed does not come back by itself.
-                    $removed = $room->devices()->where('device_key', $credentials[0])->where('status', 0)->exists();
-                    if (!$removed && !$this->taken($room) && $room->devices()->where('status', 1)->count() < self::MAX_DEVICES) {
-                        $this->enter($room, $credentials, false, 'account');
-                    }
-                }
+            if (($user = $this->account()) && Plan::full($user)) {
+                $this->together($credentials, $user->id, (bool) Read::get('remote'));
             }
 
             return $this->ok($this->view($credentials));
@@ -286,6 +358,9 @@ class PairClass extends Base
         return $this->run_device(function (array $credentials) {
             if (!$user = $this->account()) {
                 return $this->fail('login_required');
+            }
+            if (!Plan::full($user)) {
+                return $this->fail('pro_required');
             }
             $code = preg_replace('/\D/', '', (string) Read::get('code', ''));
             $room = strlen($code) === 8 ? PairRooms::where('code', $code)->first() : null;
@@ -364,6 +439,8 @@ class PairClass extends Base
         }
         DB::transaction(function () use ($credentials, $theirs, $home, $other, $link, $user) {
             // The manager shows its own board, not one it had joined.
+            PairDevices::of(...$credentials)->where('via', 'account')->delete();
+            PairDevices::of(...$theirs)->where('via', 'account')->delete();
             PairDevices::of(...$credentials)->where('is_owner', false)->update(['status' => 0]);
             PairDevices::of(...$theirs)->where('is_owner', false)->where('room_id', '!=', $home->room_id)->update(['status' => 0]);
             // What the other device had shared from its own room is not brought back later.
@@ -403,6 +480,9 @@ class PairClass extends Base
             if ($active) {
                 if (!$this->account()) {
                     return $this->fail('login_required');
+                }
+                if (!Plan::full($this->account())) {
+                    return $this->fail('pro_required');
                 }
                 if ($this->managedElsewhere($credentials)) {
                     return $this->fail('managed');
@@ -493,6 +573,9 @@ class PairClass extends Base
             if ($device = $this->member($credentials)) {
                 if ($device->is_owner) {
                     $device->room->delete();
+                } elseif ($device->via === 'account') {
+                    // Left by choice: not brought back until the next sign-in.
+                    $device->update(['status' => 0]);
                 } else {
                     // Leaving by choice is not being removed: joining again is open.
                     $device->delete();
@@ -651,6 +734,22 @@ class PairClass extends Base
         return $file ?? $result;
     }
 
+    // Pairing is Pro: one of those in the room (or who manages it) has it. A device alone
+    // with its code is not paired yet.
+    private function paid(PairRooms $room): bool
+    {
+        if (!Plan::active()) {
+            return true;
+        }
+        $devices = $room->devices()->where('status', 1)->get();
+        if ($devices->count() < 2) {
+            return true;
+        }
+        $ids = $devices->pluck('user_id')->merge($devices->pluck('manager_id'))->filter()->unique();
+
+        return Users::whereIn('id', $ids)->get()->contains(fn (Users $user) => $user->isPro());
+    }
+
     // {since, changes?: [{key, value: string|null}]}: sends this device's changes and
     // answers with what the others changed after `since`.
     public function api_sync(): ResultClass
@@ -669,6 +768,12 @@ class PairClass extends Base
                 return $this->fail('not_paired');
             }
             $room = $device->room;
+            // Pro ran out for everyone who made this pairing: the others are let go.
+            if (!$this->paid($room)) {
+                $room->devices()->where('is_owner', false)->delete();
+
+                return $this->fail('not_paired');
+            }
             // Connected or disconnected meanwhile: these changes belong to the other room.
             if (Read::get('room') && (int) Read::get('room') !== $room->id) {
                 return $this->fail('room_changed');

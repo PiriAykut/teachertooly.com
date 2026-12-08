@@ -6,14 +6,16 @@ import toast from "react-hot-toast";
 import { PiCheckBold, PiCopyBold, PiDevicesDuotone, PiInfoBold, PiPencilSimpleBold, PiTrashDuotone } from "react-icons/pi";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useI18n } from "../i18n";
-import { accountsEnabled, useAccount } from "../account";
+import { systemOf } from "../utils/agent";
+import GoPro from "../components/GoPro";
+import { accountsEnabled, useAccount, isFull, openDialog } from "../account";
 import { createPair, deviceTitle, getDeviceName, isPaired, joinPair, leavePair, newPairCode, refreshPair, releasePair, removeDevice, renameDevice, setActive, setDeviceName, setPaused, usePair } from "../pair";
 
 // Pairing devices: this device's 8 digit code and its QR, joining with another device's
 // code, and the list of paired devices. Turkish and English, like the admin page.
 const words = {
   tr: {
-    title: "Cihaz eşleştirme", lead: "Eşleşen cihazlar aynı ekranı aynı anda görür.",
+    title: "Cihaz eşleştirme", lead: "Eşleşen cihazlar aynı ekranı aynı anda görür. Aynı hesapla giriş yaptığınız cihazlar kendiliğinden eşleşir.",
     show: "Kodu göster", preparing: "Kod hazırlanıyor…", none: "Henüz bağlı cihaz yok.", startLead: "Kodu diğer cihazlara girin ya da QR kodunu okutun.", join: "Bağlan", code: "8 Haneli Eşleşme Kodu", codeNote: "(Bağlanılacak Cihaz Kodu)", info: "Cihaz Bilgisi", ip: "IP Adresi", agent: "Tarayıcı Bilgisi", unknown: "Henüz bilinmiyor",
     releaseText: "Bağlı tüm cihazların bağlantısı kesilir; kodunuz değişmez.", name: "Eklenecek Cihaz Adı", namePlaceholder: "Örn. Sınıf tahtası", connect: "Bağlan", yourCode: "Cihaz Eşleşme Kodunuz", unpair: "Eşleşme Kaldır", removeAll: "Tümünü Kaldır", copy: "Kopyala", copied: "Kopyalandı", qr: "Eşleştirme QR kodu",
     devices: "Eşleşen cihazlar", owner: "Kod sahibi", me: "Bu cihaz", online: "Bağlı", offline: "Çevrimdışı", rename: "Adını değiştir", save: "Kaydet", remove: "Cihazı çıkar", removeText: "{name} eşleşmeden çıkarılır.",
@@ -22,12 +24,12 @@ const words = {
     note: "Tahta ve araçların içindeki işlemler eşitlenir; kamera, mikrofon, ses kaydı, PDF ve cihazdaki dosyalar eşitlenmez. Tahtanın köşesindeki ekran düğmesiyle eşitlemeyi duraklatabilirsiniz; yeniden açtığınızda o cihazın ekranı diğerlerine yansır.",
     bad_code: "Bu kodla bir eşleşme yok.", room_full: "Bu eşleşmede en çok 20 cihaz olabilir.", offlineError: "Sunucuya ulaşılamıyor.", too_many: "Çok fazla deneme. Bir dakika bekleyin.", failed: "İşlem yapılamadı. Yeniden deneyin.", login_required: "Başka bir cihaza bağlanmak için giriş yapın.",
     busy: "Bu cihaz şu anda başka bir cihazı yönetiyor ya da yönetiliyor.", managed: "Bu cihaz yönetilirken başka cihaz yönetemez.",
-    active: "Aktif", passive: "Pasif", system: "Sistem", deviceName: "Cihazın adı", managedBy: "Bu cihazı yöneten", connectedTo: "Bağlı olduğunuz cihaz", person: "Kullanıcı adı", email: "E-posta", ownName: "Bu cihazın adı", ownNameHint: "Örn. UBPC. Bağlandığınız cihazlarda görünür.", saved: "Kaydedildi",
+    active: "Aktif", passive: "Pasif", system: "Sistem", deviceName: "Cihazın adı", managedBy: "Bu cihazı yöneten", connectedTo: "Bağlı olduğunuz cihaz", usedCode: "Bağlantı kodu", person: "Kullanıcı adı", email: "E-posta", ownName: "Bu cihazın adı", ownNameHint: "Örn. UBPC. Bağlandığınız cihazlarda görünür.", saved: "Kaydedildi",
     connecting: "Bağlanılıyor…", linked: "{name} bağlandı.", joinedMe: "Bir cihaz bağlandı.", autoName: "(boş bırakılırsa otomatik verilir)",
     pausedNote: "Bu cihazda eşitleme duraklatıldı.", resume: "Eşitlemeyi sürdür", locked: "Cihaz yönettiğiniz için bu cihaza bağlanılamaz. Bağlanılabilmesi için aşağıdaki cihazları pasife alın.",
   },
   en: {
-    title: "Pair devices", lead: "Paired devices see the same screen at the same time.",
+    title: "Pair devices", lead: "Paired devices see the same screen at the same time. Devices signed in to your account pair by themselves.",
     show: "Show the code", preparing: "Making the code…", none: "No device is connected yet.", startLead: "Type the code on the other devices, or scan its QR code.", join: "Connect", code: "8 Digit Pairing Code", codeNote: "(Code of the Device to Join)", info: "Device Info", ip: "IP Address", agent: "Browser Details", unknown: "Not known yet",
     releaseText: "Every connected device is disconnected; your code stays.", name: "Name of the Device to Add", namePlaceholder: "e.g. Classroom board", connect: "Connect", yourCode: "Your Device Pairing Code", unpair: "Unpair", removeAll: "Remove All", copy: "Copy", copied: "Copied", qr: "Pairing QR code",
     devices: "Paired devices", owner: "Code owner", me: "This device", online: "Connected", offline: "Offline", rename: "Rename", save: "Save", remove: "Remove device", removeText: "{name} is removed from the pairing.",
@@ -36,7 +38,7 @@ const words = {
     note: "The board and what you do inside tools are mirrored; the camera, microphone, sound recording, PDF and files on a device are not. The screen button in the board's corner pauses syncing; when you turn it back on, that device's screen is shown on the others.",
     bad_code: "There is no pairing with that code.", room_full: "A pairing holds at most 20 devices.", offlineError: "The server cannot be reached.", too_many: "Too many tries. Wait a minute.", failed: "That didn't work. Try again.", login_required: "Sign in to connect to another device.",
     busy: "That device is managing another, or is being managed.", managed: "A managed device cannot manage others.",
-    active: "On", passive: "Off", system: "System", deviceName: "Device name", managedBy: "This device is managed by", connectedTo: "You are connected to", person: "User name", email: "E-mail", ownName: "Name of this device", ownNameHint: "e.g. UBPC. Shown on the devices you pair with.", saved: "Saved",
+    active: "On", passive: "Off", system: "System", deviceName: "Device name", managedBy: "This device is managed by", connectedTo: "You are connected to", usedCode: "Connection code", person: "User name", email: "E-mail", ownName: "Name of this device", ownNameHint: "e.g. UBPC. Shown on the devices you pair with.", saved: "Saved",
     connecting: "Connecting…", linked: "{name} is connected.", joinedMe: "A device is connected.", autoName: "(left empty, it is named for you)",
     pausedNote: "Syncing is paused on this device.", resume: "Resume syncing", locked: "No one can connect to this device while it manages others. Switch the devices below off to allow it.",
   },
@@ -57,20 +59,17 @@ function QrImage({ code, label }) {
 // Someone else's device came to this one: it is managed now, or one entered its code.
 const reached = (room) => Boolean(room) && (!room.is_owner || (room.targets ?? []).some((row) => !row.managed));
 
-// Browser and system from what the device sent. A web page cannot learn the computer's name.
-function systemOf(agent) {
-  if (!agent) return null;
-  const system = [["Android", /Android/], ["iOS", /iPhone|iPad/], ["Windows", /Windows/], ["macOS", /Mac OS X/], ["ChromeOS", /CrOS/], ["Linux", /Linux/]].find(([, found]) => found.test(agent))?.[0];
-  const browser = [["Edge", /Edg\/(\d+)/], ["Opera", /OPR\/(\d+)/], ["Samsung", /SamsungBrowser\/(\d+)/], ["Firefox", /Firefox\/(\d+)/], ["Chrome", /Chrome\/(\d+)/], ["Safari", /Version\/(\d+).*Safari/]]
-    .map(([name, found]) => agent.match(found) && `${name} ${agent.match(found)[1]}`).find(Boolean);
-  return [system, browser].filter(Boolean).join(" · ") || null;
-}
-
 // What is on the other side: the computer, its system and address, and with `account` the
 // person signed in there. `name` is what to call the computer.
 function Identity({ w, who, name = who.name, account = false }) {
   return (
     <dl className="pair-info">
+      {account && who.code && (
+        <>
+          <dt>{w("usedCode")}</dt>
+          <dd dir="ltr">{who.code.slice(0, 4)} {who.code.slice(4)}</dd>
+        </>
+      )}
       {account && (
         <>
           <dt>{w("person")}</dt>
@@ -178,7 +177,9 @@ export default function Pair() {
     try {
       await work();
     } catch (error) {
-      toast.error(w(error.error === "offline" ? "offlineError" : ["bad_code", "room_full", "too_many", "login_required", "busy", "managed"].includes(error.error) ? error.error : "failed"));
+      // "You need Pro" has its own window.
+      if (error.error === "pro_required") openDialog("need");
+      else toast.error(w(error.error === "offline" ? "offlineError" : ["bad_code", "room_full", "too_many", "login_required", "busy", "managed"].includes(error.error) ? error.error : "failed"));
     } finally {
       setBusy(false);
     }
@@ -286,7 +287,13 @@ export default function Pair() {
           ))}
         </section>
 
-        {user ? (
+        {user && !isFull(user) ? (
+          <section className={`pf-card pair-card ${scanned ? "order-first" : ""}`}>
+            <h2 className="pf-card-title">{w("join")}</h2>
+            <p className="pf-muted">{t("pro.need")}</p>
+            <GoPro className="primary-button w-full justify-center" />
+          </section>
+        ) : user ? (
           <form className={`pf-card pair-card ${scanned ? "order-first" : ""}`} onSubmit={join}>
             <h2 className="pf-card-title">{w("join")}</h2>
             <label className="pair-field">

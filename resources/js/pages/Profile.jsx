@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
-  PiCheckBold, PiCloudCheckDuotone, PiDevicesDuotone, PiCrownSimpleFill, PiEnvelopeSimpleDuotone,
+  PiCameraBold, PiCheckBold, PiImageDuotone, PiTrashBold, PiUploadSimpleBold, PiCloudCheckDuotone, PiDevicesDuotone, PiCrownSimpleFill, PiEnvelopeSimpleDuotone,
   PiIdentificationCardDuotone, PiKeyDuotone, PiPencilSimpleBold, PiSignOutBold, PiTrashDuotone,
   PiUserCircleDuotone,
 } from "react-icons/pi";
@@ -13,11 +13,13 @@ import GoPro from "../components/GoPro";
 import ProPrice from "../components/ProPrice";
 import CorporatePlan from "../components/CorporatePlan";
 import MyOrders from "../components/MyOrders";
+import Sessions from "../components/Sessions";
 import AttendanceReports from "../components/AttendanceReports";
+import useHashFocus from "../hooks/useHashFocus";
 import Modal from "../components/Modal";
 import { useI18n } from "../i18n";
 import {
-  accountsEnabled, changeEmail, changePassword, deleteAccount, forgotPassword, initialOf, limitsEnabled, refreshAccount, signOut, updateProfile, useAccount, usePlan,
+  accountsEnabled, avatarOf, changeAvatar, removeAvatar, changeEmail, changePassword, deleteAccount, forgotPassword, initialOf, limitsEnabled, refreshAccount, TRIAL_DAYS, signOut, updateProfile, useAccount, usePlan,
 } from "../account";
 import { PasswordField, useSubmit } from "./Auth";
 import { checkoutWords } from "./checkoutWords";
@@ -125,6 +127,21 @@ export default function Profile() {
   const { isPro, limits } = usePlan();
   const [editing, setEditing] = useState(null); // "name" | "password"
   const [confirm, setConfirm] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  useHashFocus();
+  const photo = (work) => {
+    setUploading(true);
+    work.catch(() => toast.error(t("profile.photoFailed"))).finally(() => setUploading(false));
+  };
+  // The file chooser behind both the round picture and the "upload" button.
+  const picker = {
+    type: "file", className: "sr-only", accept: "image/jpeg,image/png,image/webp", disabled: uploading, "aria-label": t("profile.photo"),
+    onChange: (event) => {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (file) photo(changeAvatar(file));
+    },
+  };
   useEffect(() => {
     refreshAccount().catch(() => {});
   }, []);
@@ -152,7 +169,13 @@ export default function Profile() {
       </Helmet>
 
       <header className="pf-head">
-        <span className="pf-avatar" data-pro={isPro} aria-hidden="true">{initialOf(user)}</span>
+        <label className="pf-photo" title={t("profile.photo")} data-busy={uploading}>
+          <span className="pf-avatar" data-pro={isPro} aria-hidden="true">
+            {user.avatar ? <img src={avatarOf(user)} alt="" /> : initialOf(user)}
+          </span>
+          <span className="pf-photo-badge" aria-hidden="true"><PiCameraBold /></span>
+          <input {...picker} />
+        </label>
         <div className="min-w-0 flex-1">
           <h1 className="pf-title">{t("profile.title")}</h1>
           <p className="pf-email" dir={user.name ? undefined : "ltr"}>{user.name || user.email}</p>
@@ -163,10 +186,25 @@ export default function Profile() {
         </div>
       </header>
 
-      <div className="pf-grid">
           <section className="pf-card pf-account" aria-labelledby="pf-account">
             <h2 id="pf-account" className="pf-card-title"><PiUserCircleDuotone aria-hidden="true" />{t("acct.title")}</h2>
             <dl className="pf-rows">
+              <div className="pf-row">
+                <PiImageDuotone aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <dt>{t("profile.photoTitle")}</dt>
+                  <dd>{user.avatar ? <img className="pf-thumb" src={avatarOf(user)} alt="" /> : "–"}</dd>
+                </div>
+                <label className="secondary-button pf-upload" data-icon={Boolean(user.avatar)} title={t(user.avatar ? "profile.photo" : "profile.photoUpload")}>
+                  <PiUploadSimpleBold aria-hidden="true" />{!user.avatar && t("profile.photoUpload")}
+                  <input {...picker} />
+                </label>
+                {user.avatar && (
+                  <button type="button" className="secondary-button pf-row-button" aria-label={t("profile.photoRemove")} title={t("profile.photoRemove")} disabled={uploading} onClick={() => photo(removeAvatar())}>
+                    <PiTrashBold aria-hidden="true" />
+                  </button>
+                )}
+              </div>
               <div className="pf-row">
                 <PiIdentificationCardDuotone aria-hidden="true" />
                 <div className="min-w-0 flex-1">
@@ -200,6 +238,8 @@ export default function Profile() {
             </dl>
           </section>
 
+      {/* The teacher's plan and the school package, side by side as on the landing page. */}
+      <div className="pf-grid pf-plans">
         <section className="pf-card pf-plan" data-pro={isPro} aria-labelledby="pf-plan">
           <h2 id="pf-plan" className="pf-card-title"><PiCrownSimpleFill aria-hidden="true" />{t("profile.plan")}</h2>
           <p className="pf-plan-name">{t(isPro ? "acct.pro" : "acct.free")}</p>
@@ -214,6 +254,7 @@ export default function Profile() {
               <ul className="pf-list">
                 <li><PiCheckBold aria-hidden="true" />{t("plans.proKeep")}</li>
                 <li><PiCheckBold aria-hidden="true" />{t("pro.f6")}</li>
+                {limitsEnabled && <li><PiCheckBold aria-hidden="true" />{t("pro.f7")}</li>}
                 <li><PiCheckBold aria-hidden="true" />{t("pro.f1")}</li>
                 <li><PiCheckBold aria-hidden="true" />{t("pro.f4")}</li>
                 <li><PiCheckBold aria-hidden="true" />{t("pro.f5")}</li>
@@ -230,7 +271,9 @@ export default function Profile() {
                 <li><PiCheckBold aria-hidden="true" />{t("pro.lead")}</li>
                 {limitsEnabled && <li data-muted=""><PiCheckBold aria-hidden="true" />{t("plans.free4", { n: freeWords })}</li>}
                 {limitsEnabled && <li data-muted=""><PiCheckBold aria-hidden="true" />{t("plans.freeReset")}</li>}
-                <li><PiCheckBold aria-hidden="true" />{t("roster.plan")}</li>
+                {limitsEnabled && <li data-muted=""><PiCheckBold aria-hidden="true" />{t("plans.freeOne")}</li>}
+                {limitsEnabled && <li><PiCheckBold aria-hidden="true" />{t("plans.freeTrial", { n: TRIAL_DAYS })}</li>}
+                {!limitsEnabled && <li><PiCheckBold aria-hidden="true" />{t("roster.plan")}</li>}
               </ul>
               <div className="pf-upsell">
                 <p><b>{t("pro.title")}</b>{t("plans.proKeep")}</p>
@@ -240,18 +283,19 @@ export default function Profile() {
             </>
           )}
         </section>
+        <CorporatePlan />
       </div>
 
       <AttendanceReports />
       <MyOrders />
-      <CorporatePlan />
 
-      <Link to="/pair" className="secondary-button pair-link">
-        <PiDevicesDuotone aria-hidden="true" />
-        {lang === "tr" ? "Cihaz eşleştirme (sync kodu ve QR)" : "Pair devices (sync code and QR)"}
-      </Link>
+      <Sessions />
 
       <section className="pf-exit">
+        <Link to="/pair" className="secondary-button">
+          <PiDevicesDuotone aria-hidden="true" />
+          {t("land.pair.cta")}
+        </Link>
         <button type="button" className="secondary-button" onClick={leave}>
           <PiSignOutBold className="rtl-flip" aria-hidden="true" />
           {t("acct.signOut")}

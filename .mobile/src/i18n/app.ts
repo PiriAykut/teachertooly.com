@@ -1,6 +1,7 @@
 // Words only the app has. English and Turkish match the web's pairing page, which has no
 // other languages; the rest are the app's own translations.
 const en = {
+  usedCode: "Connection code", sessions: "Signed-in devices", sessionsLead: "They all share the same screen. Ending a session signs that device out.", thisDevice: "This device", endSession: "Sign out", mobileApp: "Mobile app",
   pairTitle: "Pair devices", pairLead: "Scan or type the code shown on the board.", join: "Connect",
   code: "8 Digit Pairing Code", name: "Device Name", namePlaceholder: "e.g. My phone", scan: "Scan QR code",
   camera: "Camera access is needed to scan the QR code.", notQr: "That is not a pairing code.",
@@ -8,7 +9,7 @@ const en = {
   save: "Save", place: "Position and size", write: "Write here", title: "Title", devices: "Paired devices", owner: "Code owner", me: "This device",
   online: "Connected", offline: "Offline", leave: "Leave the pairing", unnamed: "Unnamed device",
   syncing: "Syncing is on", paused: "Syncing is paused", down: "Cannot reach the server", waiting: "Waiting to send: {n}",
-  bad_code: "There is no pairing with that code.", room_full: "A pairing holds at most 20 devices.", login_required: "Sign in to connect to another device.",
+  bad_code: "There is no pairing with that code.", room_full: "A pairing holds at most 20 devices.", freePlan: "Free plan: you need Pro to pair and to save records.", pro_required: "You need Pro for this.", login_required: "Sign in to connect to another device.",
   too_many: "Too many tries. Wait a minute.", offlineError: "The server cannot be reached.", failed: "That didn't work. Try again.",
   noApi: "The server address is not set (EXPO_PUBLIC_API_URL).", auto: "Device language",
   local: "Not paired. What you add is saved on this phone and sent when you pair.",
@@ -21,6 +22,7 @@ const en = {
 export type AppWords = Record<keyof typeof en, string>;
 
 const tr: AppWords = {
+  usedCode: "Bağlantı kodu", sessions: "Açık oturumlar", sessionsLead: "Hepsi aynı ekranı eşitler. Oturumu kapatırsanız o cihazdan da çıkış yapılır.", thisDevice: "Bu Cihaz", endSession: "Oturumu kapat", mobileApp: "Mobil uygulama",
   pairTitle: "Cihaz eşleştirme", pairLead: "Tahtadaki kodu okutun ya da yazın.", join: "Bağlan",
   code: "8 Haneli Eşleşme Kodu", name: "Cihaz Adı", namePlaceholder: "Örn. Telefonum", scan: "QR kodu okut",
   camera: "QR okutmak için kamera izni gerekiyor.", notQr: "Bu bir eşleştirme kodu değil.",
@@ -28,7 +30,7 @@ const tr: AppWords = {
   save: "Kaydet", place: "Konum ve boyut", write: "Buraya yazın", title: "Başlık", devices: "Eşleşen cihazlar", owner: "Kod sahibi", me: "Bu cihaz",
   online: "Bağlı", offline: "Çevrimdışı", leave: "Eşleşmeden ayrıl", unnamed: "Adsız cihaz",
   syncing: "Eşitleme açık", paused: "Eşitleme duraklatıldı", down: "Sunucuya ulaşılamıyor", waiting: "Gönderilmeyi bekleyen: {n}",
-  bad_code: "Bu kodla bir eşleşme yok.", room_full: "Bu eşleşmede en çok 20 cihaz olabilir.", login_required: "Başka bir cihaza bağlanmak için giriş yapın.",
+  bad_code: "Bu kodla bir eşleşme yok.", room_full: "Bu eşleşmede en çok 20 cihaz olabilir.", freePlan: "Ücretsiz plan: eşleşme ve kayıtlar için Pro almalısınız.", pro_required: "Bu özellik için Pro almalısınız.", login_required: "Başka bir cihaza bağlanmak için giriş yapın.",
   too_many: "Çok fazla deneme. Bir dakika bekleyin.", offlineError: "Sunucuya ulaşılamıyor.", failed: "İşlem yapılamadı. Yeniden deneyin.",
   noApi: "Sunucu adresi ayarlanmamış (EXPO_PUBLIC_API_URL).", auto: "Cihaz dili",
   local: "Eşleşme yok. Ekledikleriniz bu telefonda saklanır, eşleşince gönderilir.",
@@ -39,6 +41,7 @@ const tr: AppWords = {
 };
 
 const es: AppWords = {
+  usedCode: "Código de conexión", sessions: "Sesiones abiertas", sessionsLead: "Todos comparten la misma pantalla. Al cerrar una sesión, ese dispositivo se desconecta.", thisDevice: "Este dispositivo", endSession: "Cerrar sesión", mobileApp: "Aplicación móvil",
   pairTitle: "Vincular dispositivos", pairLead: "Escanea o escribe el código que muestra la pizarra.", join: "Conectar",
   code: "Código de vinculación de 8 dígitos", name: "Nombre del dispositivo", namePlaceholder: "p. ej. Mi teléfono", scan: "Escanear código QR",
   camera: "Se necesita acceso a la cámara para escanear el código QR.", notQr: "Ese no es un código de vinculación.",
@@ -46,7 +49,7 @@ const es: AppWords = {
   save: "Guardar", place: "Posición y tamaño", write: "Escribe aquí", title: "Título", devices: "Dispositivos vinculados", owner: "Dueño del código", me: "Este dispositivo",
   online: "Conectado", offline: "Sin conexión", leave: "Salir de la vinculación", unnamed: "Dispositivo sin nombre",
   syncing: "Sincronización activada", paused: "Sincronización en pausa", down: "No se puede acceder al servidor", waiting: "Pendientes de envío: {n}",
-  bad_code: "No hay ninguna vinculación con ese código.", room_full: "Una vinculación admite como máximo 20 dispositivos.", login_required: "Inicia sesión para conectarte a otro dispositivo.",
+  bad_code: "No hay ninguna vinculación con ese código.", room_full: "Una vinculación admite como máximo 20 dispositivos.", freePlan: "Plan gratuito: necesitas Pro para vincular y guardar registros.", pro_required: "Necesitas Pro para esto.", login_required: "Inicia sesión para conectarte a otro dispositivo.",
   too_many: "Demasiados intentos. Espera un minuto.", offlineError: "No se puede acceder al servidor.", failed: "No ha funcionado. Inténtalo de nuevo.",
   noApi: "No se ha configurado la dirección del servidor (EXPO_PUBLIC_API_URL).", auto: "Idioma del dispositivo",
   local: "Sin vincular. Lo que añadas se guarda en este teléfono y se envía al vincular.",
@@ -57,6 +60,7 @@ const es: AppWords = {
 };
 
 const de: AppWords = {
+  usedCode: "Verbindungscode", sessions: "Angemeldete Geräte", sessionsLead: "Alle teilen denselben Bildschirm. Wird eine Sitzung beendet, wird das Gerät abgemeldet.", thisDevice: "Dieses Gerät", endSession: "Abmelden", mobileApp: "Mobile App",
   pairTitle: "Geräte koppeln", pairLead: "Scannen Sie den Code auf der Tafel oder geben Sie ihn ein.", join: "Verbinden",
   code: "8-stelliger Kopplungscode", name: "Gerätename", namePlaceholder: "z. B. Mein Handy", scan: "QR-Code scannen",
   camera: "Zum Scannen des QR-Codes wird der Kamerazugriff benötigt.", notQr: "Das ist kein Kopplungscode.",
@@ -64,7 +68,7 @@ const de: AppWords = {
   save: "Speichern", place: "Position und Größe", write: "Hier schreiben", title: "Titel", devices: "Gekoppelte Geräte", owner: "Code-Inhaber", me: "Dieses Gerät",
   online: "Verbunden", offline: "Offline", leave: "Kopplung verlassen", unnamed: "Unbenanntes Gerät",
   syncing: "Synchronisierung ist an", paused: "Synchronisierung pausiert", down: "Server nicht erreichbar", waiting: "Noch zu senden: {n}",
-  bad_code: "Zu diesem Code gibt es keine Kopplung.", room_full: "Eine Kopplung fasst höchstens 20 Geräte.", login_required: "Melde dich an, um dich mit einem anderen Gerät zu verbinden.",
+  bad_code: "Zu diesem Code gibt es keine Kopplung.", room_full: "Eine Kopplung fasst höchstens 20 Geräte.", freePlan: "Kostenloser Tarif: Zum Koppeln und Speichern brauchst du Pro.", pro_required: "Dafür brauchst du Pro.", login_required: "Melde dich an, um dich mit einem anderen Gerät zu verbinden.",
   too_many: "Zu viele Versuche. Warten Sie eine Minute.", offlineError: "Der Server ist nicht erreichbar.", failed: "Das hat nicht geklappt. Versuchen Sie es erneut.",
   noApi: "Die Serveradresse ist nicht eingestellt (EXPO_PUBLIC_API_URL).", auto: "Gerätesprache",
   local: "Nicht gekoppelt. Neue Inhalte werden auf diesem Handy gespeichert und beim Koppeln gesendet.",
@@ -75,6 +79,7 @@ const de: AppWords = {
 };
 
 const fr: AppWords = {
+  usedCode: "Code de connexion", sessions: "Appareils connectés", sessionsLead: "Ils partagent tous le même écran. Fermer une session déconnecte l'appareil.", thisDevice: "Cet appareil", endSession: "Déconnecter", mobileApp: "Application mobile",
   pairTitle: "Associer des appareils", pairLead: "Scannez ou saisissez le code affiché au tableau.", join: "Connecter",
   code: "Code d'association à 8 chiffres", name: "Nom de l'appareil", namePlaceholder: "ex. Mon téléphone", scan: "Scanner le code QR",
   camera: "L'accès à la caméra est nécessaire pour scanner le code QR.", notQr: "Ce n'est pas un code d'association.",
@@ -82,7 +87,7 @@ const fr: AppWords = {
   save: "Enregistrer", place: "Position et taille", write: "Écrivez ici", title: "Titre", devices: "Appareils associés", owner: "Propriétaire du code", me: "Cet appareil",
   online: "Connecté", offline: "Hors ligne", leave: "Quitter l'association", unnamed: "Appareil sans nom",
   syncing: "Synchronisation activée", paused: "Synchronisation en pause", down: "Serveur inaccessible", waiting: "En attente d'envoi : {n}",
-  bad_code: "Aucune association avec ce code.", room_full: "Une association compte au plus 20 appareils.", login_required: "Connectez-vous pour vous associer à un autre appareil.",
+  bad_code: "Aucune association avec ce code.", room_full: "Une association compte au plus 20 appareils.", freePlan: "Offre gratuite : il faut Pro pour associer et enregistrer.", pro_required: "Il vous faut Pro pour cela.", login_required: "Connectez-vous pour vous associer à un autre appareil.",
   too_many: "Trop d'essais. Attendez une minute.", offlineError: "Le serveur est inaccessible.", failed: "Cela n'a pas fonctionné. Réessayez.",
   noApi: "L'adresse du serveur n'est pas configurée (EXPO_PUBLIC_API_URL).", auto: "Langue de l'appareil",
   local: "Non associé. Vos ajouts sont enregistrés sur ce téléphone et envoyés après l'association.",
@@ -93,6 +98,7 @@ const fr: AppWords = {
 };
 
 const pt: AppWords = {
+  usedCode: "Código de conexão", sessions: "Sessões abertas", sessionsLead: "Todos compartilham a mesma tela. Encerrar uma sessão desconecta o dispositivo.", thisDevice: "Este dispositivo", endSession: "Encerrar sessão", mobileApp: "Aplicativo móvel",
   pairTitle: "Emparelhar dispositivos", pairLead: "Leia ou digite o código mostrado no quadro.", join: "Conectar",
   code: "Código de pareamento de 8 dígitos", name: "Nome do dispositivo", namePlaceholder: "ex.: Meu telefone", scan: "Ler código QR",
   camera: "É preciso acesso à câmera para ler o código QR.", notQr: "Esse não é um código de pareamento.",
@@ -100,7 +106,7 @@ const pt: AppWords = {
   save: "Salvar", place: "Posição e tamanho", write: "Escreva aqui", title: "Título", devices: "Dispositivos pareados", owner: "Dono do código", me: "Este dispositivo",
   online: "Conectado", offline: "Offline", leave: "Sair do pareamento", unnamed: "Dispositivo sem nome",
   syncing: "Sincronização ativada", paused: "Sincronização pausada", down: "Não foi possível acessar o servidor", waiting: "Aguardando envio: {n}",
-  bad_code: "Não há pareamento com esse código.", room_full: "Um pareamento comporta no máximo 20 dispositivos.", login_required: "Entre na sua conta para conectar a outro dispositivo.",
+  bad_code: "Não há pareamento com esse código.", room_full: "Um pareamento comporta no máximo 20 dispositivos.", freePlan: "Plano grátis: você precisa do Pro para parear e salvar registros.", pro_required: "Você precisa do Pro para isso.", login_required: "Entre na sua conta para conectar a outro dispositivo.",
   too_many: "Muitas tentativas. Aguarde um minuto.", offlineError: "Não foi possível acessar o servidor.", failed: "Não deu certo. Tente de novo.",
   noApi: "O endereço do servidor não foi definido (EXPO_PUBLIC_API_URL).", auto: "Idioma do dispositivo",
   local: "Sem pareamento. O que você adicionar fica salvo neste telefone e é enviado ao parear.",
@@ -111,6 +117,7 @@ const pt: AppWords = {
 };
 
 const ru: AppWords = {
+  usedCode: "Код подключения", sessions: "Активные сеансы", sessionsLead: "Все устройства показывают один экран. Завершение сеанса выполняет выход на устройстве.", thisDevice: "Это устройство", endSession: "Завершить сеанс", mobileApp: "Мобильное приложение",
   pairTitle: "Сопряжение устройств", pairLead: "Отсканируйте или введите код с доски.", join: "Подключить",
   code: "8-значный код сопряжения", name: "Название устройства", namePlaceholder: "напр. Мой телефон", scan: "Сканировать QR-код",
   camera: "Для сканирования QR-кода нужен доступ к камере.", notQr: "Это не код сопряжения.",
@@ -118,7 +125,7 @@ const ru: AppWords = {
   save: "Сохранить", place: "Положение и размер", write: "Пишите здесь", title: "Название", devices: "Сопряжённые устройства", owner: "Владелец кода", me: "Это устройство",
   online: "Подключено", offline: "Не в сети", leave: "Выйти из сопряжения", unnamed: "Устройство без имени",
   syncing: "Синхронизация включена", paused: "Синхронизация приостановлена", down: "Сервер недоступен", waiting: "Ожидают отправки: {n}",
-  bad_code: "Сопряжения с таким кодом нет.", room_full: "В сопряжении может быть не более 20 устройств.", login_required: "Войдите в аккаунт, чтобы подключиться к другому устройству.",
+  bad_code: "Сопряжения с таким кодом нет.", room_full: "В сопряжении может быть не более 20 устройств.", freePlan: "Бесплатный тариф: для связывания и сохранения нужен Pro.", pro_required: "Для этого нужен Pro.", login_required: "Войдите в аккаунт, чтобы подключиться к другому устройству.",
   too_many: "Слишком много попыток. Подождите минуту.", offlineError: "Сервер недоступен.", failed: "Не получилось. Попробуйте ещё раз.",
   noApi: "Адрес сервера не задан (EXPO_PUBLIC_API_URL).", auto: "Язык устройства",
   local: "Нет сопряжения. Добавленное сохраняется на телефоне и отправится после сопряжения.",
@@ -129,6 +136,7 @@ const ru: AppWords = {
 };
 
 const ar: AppWords = {
+  usedCode: "رمز الاتصال", sessions: "الأجهزة المسجّل دخولها", sessionsLead: "تتشارك كلها الشاشة نفسها. إنهاء الجلسة يسجّل خروج ذلك الجهاز.", thisDevice: "هذا الجهاز", endSession: "إنهاء الجلسة", mobileApp: "تطبيق الجوال",
   pairTitle: "إقران الأجهزة", pairLead: "امسح الرمز الظاهر على السبورة أو اكتبه.", join: "اتصال",
   code: "رمز الإقران المكوّن من 8 أرقام", name: "اسم الجهاز", namePlaceholder: "مثال: هاتفي", scan: "مسح رمز QR",
   camera: "يلزم الوصول إلى الكاميرا لمسح رمز QR.", notQr: "هذا ليس رمز إقران.",
@@ -136,7 +144,7 @@ const ar: AppWords = {
   save: "حفظ", place: "الموضع والحجم", write: "اكتب هنا", title: "العنوان", devices: "الأجهزة المقترنة", owner: "صاحب الرمز", me: "هذا الجهاز",
   online: "متصل", offline: "غير متصل", leave: "مغادرة الإقران", unnamed: "جهاز بلا اسم",
   syncing: "المزامنة مفعّلة", paused: "المزامنة متوقفة مؤقتًا", down: "تعذّر الوصول إلى الخادم", waiting: "بانتظار الإرسال: {n}",
-  bad_code: "لا يوجد إقران بهذا الرمز.", room_full: "يتسع الإقران لعشرين جهازًا على الأكثر.", login_required: "سجّل الدخول للاتصال بجهاز آخر.",
+  bad_code: "لا يوجد إقران بهذا الرمز.", room_full: "يتسع الإقران لعشرين جهازًا على الأكثر.", freePlan: "الخطة المجانية: تحتاج إلى Pro للربط وحفظ السجلات.", pro_required: "تحتاج إلى Pro لهذه الميزة.", login_required: "سجّل الدخول للاتصال بجهاز آخر.",
   too_many: "محاولات كثيرة. انتظر دقيقة.", offlineError: "تعذّر الوصول إلى الخادم.", failed: "لم تنجح العملية. حاول مرة أخرى.",
   noApi: "عنوان الخادم غير مضبوط (EXPO_PUBLIC_API_URL).", auto: "لغة الجهاز",
   local: "غير مقترن. تُحفظ إضافاتك على هذا الهاتف وتُرسل عند الإقران.",
@@ -147,6 +155,7 @@ const ar: AppWords = {
 };
 
 const hi: AppWords = {
+  usedCode: "कनेक्शन कोड", sessions: "साइन-इन किए गए डिवाइस", sessionsLead: "सभी एक ही स्क्रीन साझा करते हैं। सत्र बंद करने पर वह डिवाइस साइन आउट हो जाता है।", thisDevice: "यह डिवाइस", endSession: "सत्र बंद करें", mobileApp: "मोबाइल ऐप",
   pairTitle: "डिवाइस जोड़ें", pairLead: "बोर्ड पर दिखा कोड स्कैन करें या लिखें।", join: "कनेक्ट करें",
   code: "8 अंकों का पेयरिंग कोड", name: "डिवाइस का नाम", namePlaceholder: "जैसे मेरा फ़ोन", scan: "QR कोड स्कैन करें",
   camera: "QR कोड स्कैन करने के लिए कैमरे की अनुमति चाहिए।", notQr: "यह पेयरिंग कोड नहीं है।",
@@ -154,7 +163,7 @@ const hi: AppWords = {
   save: "सहेजें", place: "स्थान और आकार", write: "यहाँ लिखें", title: "शीर्षक", devices: "जुड़े हुए डिवाइस", owner: "कोड का मालिक", me: "यह डिवाइस",
   online: "कनेक्ट है", offline: "ऑफ़लाइन", leave: "पेयरिंग छोड़ें", unnamed: "बिना नाम का डिवाइस",
   syncing: "सिंक चालू है", paused: "सिंक रुका है", down: "सर्वर तक नहीं पहुँच पा रहे", waiting: "भेजे जाने बाकी: {n}",
-  bad_code: "इस कोड से कोई पेयरिंग नहीं है।", room_full: "एक पेयरिंग में अधिकतम 20 डिवाइस हो सकते हैं।", login_required: "किसी दूसरे डिवाइस से जुड़ने के लिए साइन इन करें।",
+  bad_code: "इस कोड से कोई पेयरिंग नहीं है।", room_full: "एक पेयरिंग में अधिकतम 20 डिवाइस हो सकते हैं।", freePlan: "मुफ़्त प्लान: जोड़ने और रिकॉर्ड सहेजने के लिए Pro चाहिए।", pro_required: "इसके लिए आपको Pro चाहिए।", login_required: "किसी दूसरे डिवाइस से जुड़ने के लिए साइन इन करें।",
   too_many: "बहुत अधिक प्रयास। एक मिनट रुकें।", offlineError: "सर्वर तक नहीं पहुँच पा रहे।", failed: "काम नहीं हुआ। फिर कोशिश करें।",
   noApi: "सर्वर का पता सेट नहीं है (EXPO_PUBLIC_API_URL)।", auto: "डिवाइस की भाषा",
   local: "पेयरिंग नहीं है। जो आप जोड़ेंगे वह इस फ़ोन में सहेजा जाएगा और पेयर होने पर भेजा जाएगा।",
@@ -165,6 +174,7 @@ const hi: AppWords = {
 };
 
 const bn: AppWords = {
+  usedCode: "সংযোগ কোড", sessions: "সাইন-ইন করা ডিভাইস", sessionsLead: "সবগুলো একই স্ক্রিন শেয়ার করে। সেশন বন্ধ করলে সেই ডিভাইস সাইন আউট হয়।", thisDevice: "এই ডিভাইস", endSession: "সেশন বন্ধ করুন", mobileApp: "মোবাইল অ্যাপ",
   pairTitle: "ডিভাইস যুক্ত করুন", pairLead: "বোর্ডে দেখানো কোডটি স্ক্যান করুন বা লিখুন।", join: "সংযোগ করুন",
   code: "৮ সংখ্যার পেয়ারিং কোড", name: "ডিভাইসের নাম", namePlaceholder: "যেমন আমার ফোন", scan: "QR কোড স্ক্যান করুন",
   camera: "QR কোড স্ক্যান করতে ক্যামেরার অনুমতি লাগবে।", notQr: "এটি পেয়ারিং কোড নয়।",
@@ -172,7 +182,7 @@ const bn: AppWords = {
   save: "সংরক্ষণ", place: "অবস্থান ও আকার", write: "এখানে লিখুন", title: "শিরোনাম", devices: "যুক্ত ডিভাইস", owner: "কোডের মালিক", me: "এই ডিভাইস",
   online: "সংযুক্ত", offline: "অফলাইন", leave: "পেয়ারিং ছেড়ে দিন", unnamed: "নামহীন ডিভাইস",
   syncing: "সিঙ্ক চালু আছে", paused: "সিঙ্ক স্থগিত", down: "সার্ভারে পৌঁছানো যাচ্ছে না", waiting: "পাঠানোর অপেক্ষায়: {n}",
-  bad_code: "এই কোডে কোনো পেয়ারিং নেই।", room_full: "একটি পেয়ারিংয়ে সর্বোচ্চ ২০টি ডিভাইস থাকতে পারে।", login_required: "অন্য ডিভাইসে সংযোগ করতে সাইন ইন করুন।",
+  bad_code: "এই কোডে কোনো পেয়ারিং নেই।", room_full: "একটি পেয়ারিংয়ে সর্বোচ্চ ২০টি ডিভাইস থাকতে পারে।", freePlan: "বিনামূল্যের প্ল্যান: জোড়া ও রেকর্ড সংরক্ষণে Pro দরকার।", pro_required: "এর জন্য আপনার Pro দরকার।", login_required: "অন্য ডিভাইসে সংযোগ করতে সাইন ইন করুন।",
   too_many: "অনেকবার চেষ্টা হয়েছে। এক মিনিট অপেক্ষা করুন।", offlineError: "সার্ভারে পৌঁছানো যাচ্ছে না।", failed: "কাজটি হয়নি। আবার চেষ্টা করুন।",
   noApi: "সার্ভারের ঠিকানা সেট করা নেই (EXPO_PUBLIC_API_URL)।", auto: "ডিভাইসের ভাষা",
   local: "পেয়ার করা নেই। আপনি যা যোগ করবেন তা এই ফোনে থাকবে এবং পেয়ার করলে পাঠানো হবে।",
@@ -183,6 +193,7 @@ const bn: AppWords = {
 };
 
 const id: AppWords = {
+  usedCode: "Kode koneksi", sessions: "Perangkat yang masuk", sessionsLead: "Semuanya berbagi layar yang sama. Mengakhiri sesi akan mengeluarkan perangkat itu.", thisDevice: "Perangkat ini", endSession: "Akhiri sesi", mobileApp: "Aplikasi seluler",
   pairTitle: "Pasangkan perangkat", pairLead: "Pindai atau ketik kode yang tampil di papan.", join: "Hubungkan",
   code: "Kode pemasangan 8 digit", name: "Nama perangkat", namePlaceholder: "mis. Ponsel saya", scan: "Pindai kode QR",
   camera: "Akses kamera diperlukan untuk memindai kode QR.", notQr: "Itu bukan kode pemasangan.",
@@ -190,7 +201,7 @@ const id: AppWords = {
   save: "Simpan", place: "Posisi dan ukuran", write: "Tulis di sini", title: "Judul", devices: "Perangkat terpasang", owner: "Pemilik kode", me: "Perangkat ini",
   online: "Terhubung", offline: "Luring", leave: "Keluar dari pemasangan", unnamed: "Perangkat tanpa nama",
   syncing: "Sinkronisasi aktif", paused: "Sinkronisasi dijeda", down: "Server tidak dapat dijangkau", waiting: "Menunggu dikirim: {n}",
-  bad_code: "Tidak ada pemasangan dengan kode itu.", room_full: "Satu pemasangan paling banyak 20 perangkat.", login_required: "Masuk untuk terhubung ke perangkat lain.",
+  bad_code: "Tidak ada pemasangan dengan kode itu.", room_full: "Satu pemasangan paling banyak 20 perangkat.", freePlan: "Paket gratis: Anda perlu Pro untuk memasangkan dan menyimpan catatan.", pro_required: "Anda perlu Pro untuk ini.", login_required: "Masuk untuk terhubung ke perangkat lain.",
   too_many: "Terlalu banyak percobaan. Tunggu satu menit.", offlineError: "Server tidak dapat dijangkau.", failed: "Tidak berhasil. Coba lagi.",
   noApi: "Alamat server belum diatur (EXPO_PUBLIC_API_URL).", auto: "Bahasa perangkat",
   local: "Belum dipasangkan. Tambahan Anda disimpan di ponsel ini dan dikirim saat dipasangkan.",
@@ -201,6 +212,7 @@ const id: AppWords = {
 };
 
 const ur: AppWords = {
+  usedCode: "کنکشن کوڈ", sessions: "سائن اِن ڈیوائسز", sessionsLead: "سب ایک ہی اسکرین شیئر کرتی ہیں۔ سیشن ختم کرنے سے وہ ڈیوائس سائن آؤٹ ہو جاتی ہے۔", thisDevice: "یہ ڈیوائس", endSession: "سیشن ختم کریں", mobileApp: "موبائل ایپ",
   pairTitle: "آلات جوڑیں", pairLead: "بورڈ پر دکھایا گیا کوڈ اسکین کریں یا لکھیں۔", join: "جوڑیں",
   code: "8 ہندسوں کا پیئرنگ کوڈ", name: "آلے کا نام", namePlaceholder: "مثلاً میرا فون", scan: "QR کوڈ اسکین کریں",
   camera: "QR کوڈ اسکین کرنے کے لیے کیمرے کی اجازت درکار ہے۔", notQr: "یہ پیئرنگ کوڈ نہیں ہے۔",
@@ -208,7 +220,7 @@ const ur: AppWords = {
   save: "محفوظ کریں", place: "جگہ اور سائز", write: "یہاں لکھیں", title: "عنوان", devices: "جڑے ہوئے آلات", owner: "کوڈ کا مالک", me: "یہ آلہ",
   online: "منسلک", offline: "آف لائن", leave: "پیئرنگ چھوڑیں", unnamed: "بے نام آلہ",
   syncing: "ہم آہنگی چالو ہے", paused: "ہم آہنگی روکی ہوئی ہے", down: "سرور تک رسائی نہیں ہو رہی", waiting: "بھیجے جانے کے منتظر: {n}",
-  bad_code: "اس کوڈ کی کوئی پیئرنگ نہیں ہے۔", room_full: "ایک پیئرنگ میں زیادہ سے زیادہ 20 آلات ہو سکتے ہیں۔", login_required: "دوسرے آلے سے جڑنے کے لیے سائن ان کریں۔",
+  bad_code: "اس کوڈ کی کوئی پیئرنگ نہیں ہے۔", room_full: "ایک پیئرنگ میں زیادہ سے زیادہ 20 آلات ہو سکتے ہیں۔", freePlan: "مفت پلان: جوڑنے اور ریکارڈ محفوظ کرنے کے لیے Pro چاہیے۔", pro_required: "اس کے لیے آپ کو Pro چاہیے۔", login_required: "دوسرے آلے سے جڑنے کے لیے سائن ان کریں۔",
   too_many: "بہت زیادہ کوششیں۔ ایک منٹ انتظار کریں۔", offlineError: "سرور تک رسائی نہیں ہو رہی۔", failed: "کام نہیں ہوا۔ دوبارہ کوشش کریں۔",
   noApi: "سرور کا پتا مقرر نہیں ہے (EXPO_PUBLIC_API_URL)۔", auto: "آلے کی زبان",
   local: "پیئرنگ نہیں ہے۔ آپ کی اضافہ کردہ چیزیں اس فون میں محفوظ رہیں گی اور جوڑنے پر بھیجی جائیں گی۔",
@@ -219,6 +231,7 @@ const ur: AppWords = {
 };
 
 const ja: AppWords = {
+  usedCode: "接続コード", sessions: "ログイン中の端末", sessionsLead: "すべて同じ画面を共有します。セッションを終了すると、その端末はログアウトします。", thisDevice: "この端末", endSession: "セッションを終了", mobileApp: "モバイルアプリ",
   pairTitle: "端末のペアリング", pairLead: "ボードに表示されたコードを読み取るか入力してください。", join: "接続",
   code: "8桁のペアリングコード", name: "端末名", namePlaceholder: "例：自分のスマホ", scan: "QRコードを読み取る",
   camera: "QRコードの読み取りにはカメラへのアクセスが必要です。", notQr: "ペアリングコードではありません。",
@@ -226,7 +239,7 @@ const ja: AppWords = {
   save: "保存", place: "位置と大きさ", write: "ここに入力", title: "タイトル", devices: "ペアリング中の端末", owner: "コードの持ち主", me: "この端末",
   online: "接続中", offline: "オフライン", leave: "ペアリングから抜ける", unnamed: "名前のない端末",
   syncing: "同期中", paused: "同期を一時停止中", down: "サーバーに接続できません", waiting: "送信待ち：{n}",
-  bad_code: "このコードのペアリングはありません。", room_full: "ペアリングできる端末は20台までです。", login_required: "ほかの端末に接続するにはログインしてください。",
+  bad_code: "このコードのペアリングはありません。", room_full: "ペアリングできる端末は20台までです。", freePlan: "無料プラン：ペアリングと記録の保存には Pro が必要です。", pro_required: "この機能には Pro が必要です。", login_required: "ほかの端末に接続するにはログインしてください。",
   too_many: "試行回数が多すぎます。1分お待ちください。", offlineError: "サーバーに接続できません。", failed: "うまくいきませんでした。もう一度お試しください。",
   noApi: "サーバーのアドレスが未設定です（EXPO_PUBLIC_API_URL）。", auto: "端末の言語",
   local: "未ペアリングです。追加した内容はこのスマホに保存され、ペアリング後に送信されます。",

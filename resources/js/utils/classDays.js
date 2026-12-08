@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { api, getAccount, useAccount } from "../account";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { api, getAccount, isFull, useAccount } from "../account";
 import { getPair, pairRequest, usePair } from "../pair";
 
 // What a teacher's account keeps per class and day: attendance and the aquarium (`kind`,
@@ -91,7 +91,8 @@ async function flush(source) {
         await source.call(day.remove ? "delete" : "save", day);
       } catch (error) {
         // What the account refuses is not retried; anything else waits for later.
-        if (error.error !== "bad_request" && error.error !== "full") break;
+        // Without Pro it stays on this device only.
+        if (!["bad_request", "full", "pro_required"].includes(error.error)) break;
       }
       const history = stored(source);
       const days = new Map(history.days.map((item) => [idOf(item), item]));
@@ -110,6 +111,8 @@ async function flush(source) {
 async function pull(source, classId) {
   latest.set(source.kind, source);
   await flush(source);
+  // Without Pro the account's records are not brought over what is marked here.
+  if (source.own && !isFull()) return;
   try {
     const data = await source.call("list", { class_id: classId });
     if (!source.alive()) return;
@@ -139,11 +142,17 @@ const subscribe = (listener) => {
 };
 
 // { days: Map("classId|date" → day), waiting: those not yet sent, linked: there is an account
-// behind it, account, klass, at }. Asks again when `classId` or `refresh` changes.
+// behind it, account, klass, at, loading }. Asks again when `classId` or `refresh` changes.
 export function useDayHistory(source, classId = "", refresh = "") {
   const value = useSyncExternalStore(subscribe, () => snapshot(source));
+  const [loading, setLoading] = useState(Boolean(source));
   useEffect(() => {
-    if (source) pull(source, classId);
+    let current = true;
+    setLoading(Boolean(source));
+    if (source) pull(source, classId).finally(() => current && setLoading(false));
+    return () => {
+      current = false;
+    };
   }, [source, classId, refresh]);
-  return value;
+  return useMemo(() => ({ ...value, loading }), [value, loading]);
 }

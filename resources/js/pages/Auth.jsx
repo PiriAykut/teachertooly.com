@@ -9,7 +9,7 @@ import {
 import { useI18n } from "../i18n";
 import { BoardPicture } from "../components/WelcomeDialog";
 import GoogleButton from "../components/GoogleButton";
-import { accountsEnabled, forgotPassword, limitsEnabled, login, register, resetPassword, useAccount } from "../account";
+import { accountsEnabled, forgotPassword, limitsEnabled, login, register, resetPassword, TRIAL_DAYS, useAccount } from "../account";
 
 // The account pages: sign in, register, forgot password and new password. They share one
 // frame: a light picture of the board on one side, the form on the other.
@@ -172,7 +172,7 @@ export function Register() {
   const gate = useGate();
   if (gate && !busy) return gate;
   return (
-    <Frame Icon={PiUserPlusDuotone} title={t("auth.registerTitle")} lead={t(limitsEnabled ? "auth.leadFree" : "acct.lead")}>
+    <Frame Icon={PiUserPlusDuotone} title={t("auth.registerTitle")} lead={limitsEnabled ? `${t("auth.leadFree")} ${t("plans.freeTrial", { n: TRIAL_DAYS })}.` : t("acct.lead")}>
       <form className="auth-form" onSubmit={submit}>
         <label className="auth-field">
           <span className="field-label">{t("auth.name")}</span>

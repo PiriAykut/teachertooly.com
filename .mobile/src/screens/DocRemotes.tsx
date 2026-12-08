@@ -38,6 +38,30 @@ function DocumentRemote({ id }: { id: "slides" | "word" | "excel" }) {
   );
 }
 
+// The PDF viewer: pages counted from 1; zoom 0 fits the page, up to the web's last step.
+function PdfRemote() {
+  const v = get("tool:pdfviewer", { file: null as string | null, name: "", page: 1, zoom: 0 });
+  const found = engine.get<{ file: string; count: number }>("meta:pdfviewer");
+  const count = found && found.file === v.file ? found.count : 0;
+  const set = (more: Partial<typeof v>) => put("tool:pdfviewer", { ...v, ...more });
+  const at = Math.max(1, Math.min(v.page, count));
+  if (!v.file || !count) return <T style={styles.center}>{t("onBoard")}</T>;
+  return (
+    <>
+      <T style={styles.center} numberOfLines={1}>{v.name}</T>
+      <Big>{`${at} / ${count}`}</Big>
+      <Row>
+        <Button label={w("bw.prev")} disabled={at <= 1} onPress={() => set({ page: at - 1 })} />
+        <Button primary label={w("bw.next")} disabled={at >= count} onPress={() => set({ page: at + 1 })} />
+      </Row>
+      <Row>
+        <Button label={t("pdf.zoomOut")} disabled={v.zoom <= 0} onPress={() => set({ zoom: v.zoom - 1 })} />
+        <Button label={t("pdf.zoomIn")} disabled={v.zoom >= 4} onPress={() => set({ zoom: v.zoom + 1 })} />
+      </Row>
+    </>
+  );
+}
+
 const ranges = [2, 5, 10, 20, 50, 100];
 const kinds = ["bar", "line", "pie", "func"] as const;
 
@@ -88,6 +112,7 @@ function MathRemote() {
 }
 
 export const docRemotes: { [tool: string]: () => ReactNode } = {
+  pdfviewer: () => <PdfRemote />,
   slides: () => <DocumentRemote key="slides" id="slides" />,
   word: () => <DocumentRemote key="word" id="word" />,
   excel: () => <DocumentRemote key="excel" id="excel" />,

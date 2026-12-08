@@ -106,7 +106,8 @@ export function createDays<D extends { class_id: string; date: string }>({ kind,
         await api(`/${kind}/${entry.remove ? "delete" : "save"}`, entry as unknown as Record<string, unknown>);
       } catch (error: any) {
         // What the account refuses is not retried; anything else waits for later.
-        if (error?.error !== "bad_request" && error?.error !== "full") return;
+        // Without Pro it stays on the phone only.
+        if (!["bad_request", "full", "pro_required"].includes(error?.error)) return;
       }
       if (who() !== user) return;
       const days = copy(user);

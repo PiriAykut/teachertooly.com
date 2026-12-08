@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
 use App\Models\LessonPlans;
@@ -76,6 +77,9 @@ class LessonPlansClass extends Base
     public function api_save(): ResultClass
     {
         try {
+            if (!Plan::full($this->owner())) {
+                return $this->fail('pro_required');
+            }
             $validator = Validator::make(request()->all(), [
                 'id' => ['required', 'string', 'max:32', 'regex:/^[A-Za-z0-9-]+$/D'],
                 'name' => ['required', 'string', 'max:80'],
@@ -137,6 +141,9 @@ class LessonPlansClass extends Base
     public function api_upload(): ResultClass
     {
         try {
+            if (!Plan::full($this->owner())) {
+                return $this->fail('pro_required');
+            }
             $file = request()->file('file');
             // PHP drops a file larger than its own limit before it gets here.
             if (!$file || !$file->isValid() || $file->getSize() > self::MAX_FILE_KB * 1024) {

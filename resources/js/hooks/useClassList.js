@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { accountsEnabled, api, getAccount, useAccount } from "../account";
+import { accountsEnabled, api, getAccount, useAccount, isFull, proWarning } from "../account";
 
 // One class list for every tool (Name Picker, Group Maker), remembered on this device.
 // Editing it in one open panel updates the others straight away.
@@ -71,6 +71,11 @@ const isWaiting = (user) => localStorage.getItem(waitingKey(user)) !== null;
 let pushTimer = null;
 const sendRoster = async (user) => {
   if (getAccount().user?.id !== user.id) return;
+  // Without Pro the classes stay on this device, until the page is closed.
+  if (!isFull(getAccount().user)) {
+    localStorage.removeItem(waitingKey(user));
+    return proWarning();
+  }
   const mark = localStorage.getItem(waitingKey(user));
   const { classes, active } = rosterOf(user);
   try {
@@ -108,7 +113,7 @@ const writeRoster = (user, roster, push = true) => {
 // kept on the server (and none there yet) are sent up instead.
 async function pullRoster() {
   const { user } = getAccount();
-  if (!user) return;
+  if (!user || !isFull(user)) return;
   // Changes still waiting here go up first; the server's older copy must not replace them.
   if (isWaiting(user)) return sendRoster(user);
   try {

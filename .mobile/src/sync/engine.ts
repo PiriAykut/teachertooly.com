@@ -5,7 +5,7 @@
 
 export type Device = { id: number; title: string | null; is_owner: boolean; online: boolean };
 /** The device at the other end of the pairing, as far as the server knows it. */
-export type Peer = { person: string | null; email: string | null; name: string | null; user_agent: string | null; ip: string | null; online: boolean };
+export type Peer = { code?: string | null; person: string | null; email: string | null; name: string | null; user_agent: string | null; ip: string | null; online: boolean };
 export type Room = { id: number; code: string | null; is_owner: boolean; via: string; me: number; devices: Device[]; host?: Peer | null; manager?: Peer | null };
 export type Change = { key: string; value: string | null };
 
@@ -31,7 +31,7 @@ const isItem = (key: string) => (LISTS as readonly string[]).includes(key.split(
 // board (SmartBoard.jsx `lastUse`), with its size and place. Records that are not the tool's own stay.
 const lastUse: Record<string, string[]> = {
   ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
-    "table", "lessonflow", "chart", "mathpad", "slides", "word", "excel", "metronome", "timer", "stopwatch", "poll", "calculator"].map((id) => [id, [`tool:${id}`]])),
+    "table", "lessonflow", "chart", "mathpad", "pdfviewer", "slides", "word", "excel", "metronome", "timer", "stopwatch", "poll", "calculator"].map((id) => [id, [`tool:${id}`]])),
   categoryquiz: ["tool:quiz"],
   calendar: ["tool:calendar"],
   classroom: ["tool:seating"],
@@ -269,7 +269,7 @@ export function createEngine({ api, store, credentials, openSocket, name }: Opti
     } catch (error: any) {
       if (error?.error === "not_paired") takeRoom(null, true);
       // The board was connected elsewhere, or let go: learn which room this phone is in now.
-      else if (error?.error === "room_changed") await call("info", name ? { title: name() } : {}, true).catch(() => {});
+      else if (error?.error === "room_changed") await call("info", { remote: true, ...(name ? { title: name() } : {}) }, true).catch(() => {});
       else {
         online = false;
         wait = 3000;
@@ -348,7 +348,8 @@ export function createEngine({ api, store, credentials, openSocket, name }: Opti
       schedule(0);
     },
     join: (code: string, title: string) => call("join", { code, title }),
-    refresh: (title: string) => call("info", { title }, true),
+    // `remote`: the phone only joins the account's board, it has none of its own to offer.
+    refresh: (title: string) => call("info", { title, remote: true }, true),
     leave: () => call("leave"),
     /** Ends the pairing here when the server cannot be told. */
     drop: () => takeRoom(null),

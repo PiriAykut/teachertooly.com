@@ -4,6 +4,7 @@ use App\Http\Controllers\SiteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // The site: the React app and the pages written for search engines. The API is under /api
 // (bootstrap/app.php).
@@ -38,6 +39,15 @@ Route::view('delete-account', 'delete-account');
 
 // The admin panel: a page and a bundle of its own, with nothing of the board in it.
 Route::get('admin/{path?}', fn () => response()->view('admin')->header('X-Robots-Tag', 'noindex, nofollow'))->where('path', '.*');
+
+// A teacher's profile picture (Users::avatarUrl).
+Route::get('avatar/{user}/{name}', function (int $user, string $name) {
+    $disk = Storage::disk('local');
+    $path = "avatars/$user/$name";
+    abort_unless($disk->exists($path), 404);
+
+    return $disk->response($path, null, ['Cache-Control' => 'private, max-age=31536000, immutable', 'X-Content-Type-Options' => 'nosniff']);
+})->whereNumber('user')->where('name', '[A-Za-z0-9]{40}');
 
 // Every other address opens the app. Unknown API addresses and files stay "not found".
 Route::get('{path?}', [SiteController::class, 'app'])->where('path', '(?!(api|build)(/|$))[^.]*');

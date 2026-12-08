@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { accountsEnabled, api, apiRaw, apiResponse, apiUpload, getAccount } from "./account";
 import { cachedFile, keepFile } from "./utils/files";
 
@@ -186,7 +186,7 @@ const reset = () => {
 
 // A device that joins takes the other device's lists and settings while paired. What it had
 // is put aside first and comes back when it leaves.
-const toolKeys = ["aquarium", "attendance", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "picturereveal", "slides", "word", "excel", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
+const toolKeys = ["aquarium", "attendance", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "pdfviewer", "picturereveal", "slides", "word", "excel", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
 function keepOwn(room) {
   const kept = read("ftt-pair-backup");
   if (room && !room.is_owner && !kept) {
@@ -290,7 +290,11 @@ async function tick() {
     else if (!hidden && Date.now() - lastChange < 20000) wait = 400;
     if (data.more || outbox.size || again) wait = GAP;
   } catch (error) {
-    if (error.error === "not_paired") takeRoom(null);
+    if (error.error === "not_paired") {
+      takeRoom(null);
+      // Signed in, the account may have another room for this device by now.
+      if (getAccount().token) refreshPair().catch(() => {});
+    }
     // A manager connected this device, or let it go: learn which room it is in now.
     else if (error.error === "room_changed") await refreshPair().catch(() => {});
     else {
@@ -338,6 +342,17 @@ async function received(response, onPart) {
   return new Uint8Array(await new Blob(pieces).arrayBuffer());
 }
 
+// The files this room is known to hold, so that each is sent once.
+const roomHas = (name) => {
+  const kept = read("ftt-room-files");
+  return kept?.room === state.room?.id && kept.names.includes(name);
+};
+const noteRoomFile = (name) => {
+  const kept = read("ftt-room-files");
+  const names = kept?.room === state.room?.id ? kept.names : [];
+  write("ftt-room-files", { room: state.room?.id, names: [name, ...names].slice(0, 40) });
+};
+
 // A file another device added to the board. Kept here too, so the board still opens it
 // after the pairing ends.
 export async function fetchFile(file, onPart) {
@@ -349,6 +364,7 @@ export async function fetchFile(file, onPart) {
   if (!response.ok || type.startsWith("application/json")) throw { error: "not_found" };
   const data = await received(response, onPart);
   await keepFile(file, data);
+  noteRoomFile(file);
   return data;
 }
 
@@ -380,7 +396,40 @@ export async function sendFile(blob, name = "file", onPart) {
   const answer = await apiUpload("/pair/upload", body, onPart);
   if (!answer.status) throw { error: answer.message || "failed" };
   await keepFile(answer.data.file, blob);
+  noteRoomFile(answer.data.file);
   return answer.data.file;
+}
+
+// A tool's file must be in the room too: one opened before pairing, or whose sending failed,
+// is sent by the device that has it, and the others get its new name.
+export function useRoomFile(file, setFile) {
+  const { room, paused } = usePair();
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    setFailed(false);
+    if (!room || paused || !file) return undefined;
+    let off = false;
+    // A moment first: a device that has just joined is about to be given the others' file.
+    const timer = setTimeout(async () => {
+      if (roomHas(file)) return;
+      const bytes = await cachedFile(file);
+      if (!bytes || off) return;
+      try {
+        const sent = await sendFile(new Blob([bytes]), `file.${file.split(".").pop()}`);
+        if (!off) setFile(sent);
+      } catch {
+        if (!off) setFailed(true);
+      }
+    }, 2500);
+    return () => {
+      off = true;
+      clearTimeout(timer);
+    };
+    // Only joining or leaving a room matters, not each device list refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room?.id, paused, file, tries]);
+  return { failed, retry: () => setTries((n) => n + 1) };
 }
 export const createPair = (title) => call("create", { title });
 export const joinPair = (code, title) => call("join", { code, title, manage: true });
@@ -426,10 +475,17 @@ export function startPairing() {
   };
   check();
   window.addEventListener("ftt-signed-in", check);
-  // A shared computer: signing out also lets go of managed devices and joined pairings.
-  window.addEventListener("ftt-signed-out", () => {
-    if (state.room?.targets?.length) releasePair().catch(() => {});
-    else if (state.room && !state.room.is_owner && state.room.via !== "managed") leavePair().catch(() => takeRoom(null));
+  // A shared computer: signing out also lets go of managed devices and joined pairings. The
+  // server has done most of it when the session ended, so ask where this device is now.
+  window.addEventListener("ftt-signed-out", async () => {
+    if (!state.room) return;
+    try {
+      if (state.room.targets?.length) await releasePair();
+      const room = await refreshPair();
+      if (room && !room.is_owner && room.via === "code") await leavePair();
+    } catch {
+      takeRoom(null);
+    }
   });
 }
 

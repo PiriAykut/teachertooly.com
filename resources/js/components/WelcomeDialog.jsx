@@ -4,7 +4,7 @@ import { PiGiftDuotone, PiSquaresFourDuotone, PiShieldCheckDuotone } from "react
 import { useNavigate } from "react-router-dom";
 import { PiArrowRightBold, PiCrownSimpleFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
-import { accountsEnabled, formatPrice, limitsEnabled, openDialog, useAccount } from "../account";
+import { accountsEnabled, formatPrice, limitsEnabled, openDialog, TRIAL_DAYS, useAccount } from "../account";
 import { finalPrice, usePricing } from "../pricing";
 
 const seenKey = "ftt-welcome-seen";
@@ -149,6 +149,7 @@ export default function WelcomeDialog({ enabled, replay }) {
               <span className="welcome-plan-name">{t("acct.free")}</span>
               <span className="welcome-plan-price">{formatPrice(0, locale)}</span>
               <span className="welcome-plan-line">{t("welcome.freeLine")}</span>
+              <span className="welcome-plan-line">{t("plans.freeTrial", { n: TRIAL_DAYS })}</span>
               <span className="welcome-plan-go">
                 {t("welcome.startFree")}
                 <PiArrowRightBold className="rtl-flip" aria-hidden="true" />

@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
-import { PiUserCheckDuotone } from "react-icons/pi";
+import { PiSpinnerGapBold, PiUserCheckDuotone } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { useAccount } from "../account";
 import { parseNames, useRoster } from "../hooks/useClassList";
 import { accountSource, namesOf, useAttendanceHistory } from "../utils/attendance";
 import AttendanceReport from "./AttendanceReport";
+import { planWords } from "../pages/planWords";
 
 // On the profile page: the finished attendances kept with the account, class by class.
 export default function AttendanceReports() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAccount();
   // The profile is the signed-in teacher's own, whatever this device is paired with.
   const id = user?.id;
@@ -31,7 +32,7 @@ export default function AttendanceReports() {
   const current = list.find((item) => item.id === picked) ?? list[0];
 
   return (
-    <section className="pf-card pf-attendance" aria-labelledby="pf-attendance">
+    <section className="pf-card pf-attendance" aria-labelledby="pf-attendance" aria-busy={history.loading}>
       <h2 id="pf-attendance" className="pf-card-title"><PiUserCheckDuotone aria-hidden="true" />{t("at.reports")}</h2>
       {current ? (
         <>
@@ -42,6 +43,10 @@ export default function AttendanceReports() {
           )}
           <AttendanceReport key={current.id} days={current.days} names={current.names} className={current.name} />
         </>
+      ) : history.loading ? (
+        <p className="pf-muted flex items-center justify-center gap-2 py-6" role="status">
+          <PiSpinnerGapBold className="animate-spin text-2xl" aria-hidden="true" />{planWords(lang)("loading")}
+        </p>
       ) : <p className="at-empty">{t("at.noRecords")}</p>}
     </section>
   );

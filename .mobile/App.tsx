@@ -30,10 +30,12 @@ export default function App() {
 
   // Syncing runs while the app is in front; coming back reads what changed meanwhile.
   useEffect(() => {
-    // Signed in and not paired: the account's board may be waiting. Offline changes nothing.
+    // Signed in, the phone joins the account's board by itself, and learns when its session
+    // was ended elsewhere. Offline changes nothing.
     const joinAccount = () => {
-      if (account.get() && !engine.state().room) engine.refresh(deviceTitle()).catch(() => {});
+      if (account.get() && AppState.currentState === "active") engine.refresh(deviceTitle()).catch(() => {});
     };
+    const check = setInterval(joinAccount, 15000);
     const begin = () => {
       engine.start();
       joinAccount();
@@ -44,6 +46,7 @@ export default function App() {
     begin();
     const watch = AppState.addEventListener("change", (state) => (state === "active" ? begin() : engine.stop()));
     return () => {
+      clearInterval(check);
       watch.remove();
       engine.stop();
     };

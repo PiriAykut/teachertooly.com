@@ -103,7 +103,7 @@ export default function UserDetail({ id, onClose }) {
           <h3 className="font-bold text-slate-900">{w("theirLicenses")}</h3>
           <ul className="text-sm">
             {detail.licenses.map((item) => (
-              <li key={item.id}>{item.start && when(item.start)} – {item.end ? when(item.end) : w("noEnd")} · {item.source} · {w(item.active ? "active" : "ended")}</li>
+              <li key={item.id}>{item.start && when(item.start)} – {item.end ? when(item.end) : w("noEnd")} · {item.source} · {w(item.active ? "active" : "ended")}{item.note && ` · ${item.note}`}</li>
             ))}
           </ul>
         </section>

@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
 use App\Models\Documents;
@@ -42,6 +43,9 @@ class SyncClass extends Base
     public function api_save(): ResultClass
     {
         try {
+            if (!Plan::full($this->user())) {
+                return $this->fail('pro_required');
+            }
             $user = $this->user();
             $rules = $user->planRules();
             $key = (string) Read::get('key', '');

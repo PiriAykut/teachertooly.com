@@ -1,7 +1,7 @@
 import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import { createAccount } from "./account";
 import { createDays, type AquariumDay, type AttendanceDay } from "./board/classroom";
 import { createApi } from "./sync/api";
@@ -37,7 +37,21 @@ export const deviceTitle = () => store.get("title")?.trim() || system.Model || "
 
 // Signed in, every call carries the account's token. The user agent tells the other side of a
 // pairing what system this is.
-const api = createApi(API_URL, fetch, 20000, () => account.get()?.token, `TeacherTooly (${Platform.OS === "ios" ? "iPhone" : "Android"} ${system.Release ?? Platform.Version})`);
+const api = createApi(API_URL, fetch, 20000, () => account.get()?.token, `TeacherTooly (${Platform.OS === "ios" ? "iPhone" : "Android"} ${system.Release ?? Platform.Version})`, () => {
+  account.ended();
+  engine.drop();
+});
+
+export type Profile = { avatar: string | null; plan: "free" | "pro"; pro_until: string | null; full?: boolean };
+/** The account as the site has it now: its picture and plan. */
+export const profile = async () => (await api<{ user: Profile }>("/profile/info", {})).user;
+
+export type Session = { id: number; current: boolean; name: string | null; platform: string | null; user_agent: string | null; ip: string | null; last_used: string | null };
+/** Where the account is signed in; ending one signs that device out. */
+export const sessions = {
+  list: async () => (await api<{ sessions: Session[] }>("/authprivate/sessions", {})).sessions,
+  end: async (id: number) => (await api<{ sessions: Session[] }>("/authprivate/end", { id })).sessions,
+};
 
 export const account = createAccount({
   api,
@@ -81,7 +95,19 @@ export const useTheme = () =>
   );
 
 // Attendance and the aquarium, per class and day, with the signed-in teacher's account.
-const days = { api, store, who: () => account.get()?.email ?? null };
+// Saving them is Pro: said once while the app is open.
+let told = false;
+const saving = <T,>(path: string, body: Record<string, unknown>) =>
+  api<T>(path, body).catch((error) => {
+    if (error?.error === "pro_required" && !told) {
+      told = true;
+      // Asked for here: the words themselves import this file.
+      const { t } = require("./i18n") as typeof import("./i18n");
+      Alert.alert("TeacherTooly Pro", t("pro_required"));
+    }
+    throw error;
+  });
+const days = { api: saving, store, who: () => account.get()?.email ?? null };
 export const attendanceDays = createDays<AttendanceDay>({ ...days, kind: "attendance" });
 export const aquariumDays = createDays<AquariumDay>({ ...days, kind: "aquarium" });
 

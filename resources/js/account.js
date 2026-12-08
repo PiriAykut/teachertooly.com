@@ -2,12 +2,14 @@ import { useSyncExternalStore } from "react";
 
 // Accounts, plans and sync. All of it is off unless the site is built with VITE_API_URL
 // (the Laravel service in api.teachertooly.com/); without it the site is exactly the free, account-less
-// board it has always been. VITE_PRO_LIMITS=true switches on the free plan's limits, and
+// board it has always been. The free plan's limits are switched on in the admin panel, and
 // VITE_PRO_URL is where "Go Pro" leads once there is a checkout.
 
 const API = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/+$/, "");
 export const accountsEnabled = Boolean(API);
-export const limitsEnabled = accountsEnabled && import.meta.env.VITE_PRO_LIMITS === "true";
+// The page says whether the panel has switched the paid plan on (app.blade.php).
+export const limitsEnabled = accountsEnabled && typeof document !== "undefined" && document.querySelector('meta[name="ftt-pro-active"]')?.content === "1";
+export const TRIAL_DAYS = 15;
 export const proUrl = import.meta.env.VITE_PRO_URL || "";
 
 // What a visitor without an account may do: the free plan in the API's config/plans.php.
@@ -101,6 +103,7 @@ export async function api(path, body = {}) {
   }
   const answer = await response.json().catch(() => ({}));
   if (answer.relogin && state.token) signedOut();
+  if (answer.message === "pro_required") proWarning();
   if (response.status === 429) throw { error: "too_many" };
   if (!response.ok || !answer.status) throw { error: answer.message || "failed", data: answer.data };
   return answer.data;
@@ -164,6 +167,30 @@ export async function changeEmail(email, current) {
   write("ftt-user", user);
   set({ user });
 }
+// The profile picture: cut to a square and made small here, so a phone photo can be chosen.
+export async function changeAvatar(file) {
+  const picture = await createImageBitmap(file);
+  const side = Math.min(picture.width, picture.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = Math.min(side, 320);
+  const paint = canvas.getContext("2d");
+  paint.fillStyle = "#fff";
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+  const small = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  const form = new FormData();
+  form.append("file", small, "avatar.jpg");
+  const answer = await (await apiRaw("/profile/avatar", form)).json();
+  if (!answer.status) throw { error: answer.message || "failed" };
+  write("ftt-user", answer.data.user);
+  set({ user: answer.data.user });
+}
+export async function removeAvatar() {
+  const { user } = await api("/profile/avatar_delete");
+  write("ftt-user", user);
+  set({ user });
+}
+export const avatarOf = (user) => (user?.avatar ? `${API}${user.avatar}` : null);
 // The letter on the round avatar: from the name, or the e-mail when there is none.
 export const initialOf = (user) => (user?.name?.trim() || user?.email || "?").charAt(0).toLocaleUpperCase();
 export const changePassword = (current, password) => api("/profile/password", { current_password: current, password });
@@ -177,6 +204,15 @@ export async function refreshAccount() {
 
 export const openDialog = (dialog) => set({ dialog });
 export const closeDialog = () => set({ dialog: null });
+// Whether saving, pairing and several devices are open: Pro, or the plan not switched on.
+export const isFull = (user = state.user) => !limitsEnabled || user?.plan === "pro";
+// "You need Pro", once a visit for what happens by itself (saving in the background).
+let warned = false;
+export const proWarning = () => {
+  if (warned) return;
+  warned = true;
+  openDialog("need");
+};
 export const setSyncState = (sync) => set({ sync });
 
 // What Pro costs, in one place: every price on the site comes from here.

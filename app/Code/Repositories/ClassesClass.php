@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
 use App\Models\Classrooms;
@@ -41,6 +42,9 @@ class ClassesClass extends Base
     public function api_save(): ResultClass
     {
         try {
+            if (!Plan::full($this->user())) {
+                return $this->fail('pro_required');
+            }
             $validator = Validator::make(request()->all(), [
                 'classes' => ['present', 'array', 'max:100'],
                 'classes.*.id' => ['required', 'string', 'max:32', 'distinct'],

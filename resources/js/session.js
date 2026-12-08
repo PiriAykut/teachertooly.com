@@ -2,22 +2,31 @@ import { clearAllBoards, listLibrary, removeFromLibrary } from "./boardStore";
 
 // On the free plan nothing is kept between visits: when the site is opened afresh (a new
 // tab or window, not a reload), the board, settings, class lists and game lists start from
-// their defaults. Pro keeps everything. This only happens when the site is built with the
-// plan limits switched on (VITE_API_URL and VITE_PRO_LIMITS=true).
+// their defaults, signed in or not. Pro keeps everything. This only happens while the admin
+// panel has the paid plan switched on.
 //
 // It has to run before anything reads its saved state, so main.jsx imports this file first
 // and waits for `sessionReady` before drawing the page.
 
-const limitsOn = import.meta.env.VITE_PRO_LIMITS === "true";
+const limitsOn = document.querySelector('meta[name="ftt-pro-active"]')?.content === "1";
 // The account itself, and what has already been shown once, are not "saved work".
 const keep = new Set(["ftt-token", "ftt-user", "ftt-welcome-seen", "ftt-seen-update", "ftt-visitor", "ftt-track", "ftt-device", "ftt-pair", "ftt-pair-board", "ftt-pair-mirrors", "ftt-pair-backup", "ftt-pair-paused", "ftt-device-name"]);
 
-const isPro = () => {
+const read = (key) => {
   try {
-    return JSON.parse(localStorage.getItem("ftt-user"))?.plan === "pro";
+    return JSON.parse(localStorage.getItem(key));
   } catch {
-    return false;
+    return null;
   }
+};
+const isPro = () => {
+  const user = read("ftt-user");
+  return user?.plan === "pro" && !(Date.parse(user.pro_until) < Date.now());
+};
+// Connected with other devices (a Pro teacher's pairing): their work is not this one's to clear.
+const paired = () => {
+  const room = read("ftt-pair");
+  return Boolean(room && (!room.is_owner || room.manager || room.targets?.length));
 };
 
 // Another tab of the site that is still open means the visit has not ended: opening a
@@ -47,8 +56,8 @@ async function startFresh() {
     const sameVisit = sessionStorage.getItem("ftt-session") || await otherTabOpen();
     sessionStorage.setItem("ftt-session", "1");
     answerOtherTabs();
-    if (sameVisit || isPro() || localStorage.getItem("ftt-token") || localStorage.getItem("ftt-pair")) return;
-    Object.keys(localStorage).filter((key) => key.startsWith("ftt-") && !keep.has(key) && !key.startsWith("ftt-roster-")).forEach((key) => localStorage.removeItem(key));
+    if (sameVisit || isPro() || paired()) return;
+    Object.keys(localStorage).filter((key) => key.startsWith("ftt-") && !keep.has(key)).forEach((key) => localStorage.removeItem(key));
     await clearAllBoards();
     for (const item of await listLibrary()) await removeFromLibrary(item.id);
   } catch {
@@ -57,6 +66,6 @@ async function startFresh() {
 }
 
 // Whether this visit's work will be gone when the page is closed.
-export const sessionOnly = () => limitsOn && !isPro() && !localStorage.getItem("ftt-token");
+export const sessionOnly = () => limitsOn && !isPro() && !paired();
 
 export const sessionReady = startFresh();

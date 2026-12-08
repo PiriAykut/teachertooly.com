@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
 use App\Code\Tools\ResultClass;
 use App\Models\AttendanceDays;
 use App\Models\auth\Users;
@@ -68,6 +69,9 @@ class AttendanceClass extends Base
     public function api_save(): ResultClass
     {
         try {
+            if (!Plan::full($this->owner())) {
+                return $this->fail('pro_required');
+            }
             $key = $this->key([
                 'class_name' => ['nullable', 'string', 'max:60'],
                 'marks' => ['required', 'array', 'max:500'],

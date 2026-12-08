@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Code\Services\Plan;
 use App\Code\Services\Pricing;
 use Illuminate\Http\Response;
 
@@ -56,7 +57,7 @@ class SiteController extends Controller
                     '@type' => 'ListItem', 'position' => $i + 1, 'name' => $tool['name'], 'url' => $this->url('tools/' . $tool['slug']),
                 ])->all(),
             ]],
-            'limits' => config('seo.pro_limits'),
+            'limits' => Plan::active(),
             // Today's prices (UTC here; the page asks again with the visitor's own day).
             'pricing' => Pricing::shown(),
         ]);

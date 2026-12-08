@@ -185,10 +185,32 @@ class OrderService
         }
     }
 
+    // A school package given from the panel, with nothing to pay. Its owner takes the first
+    // place and lists the others on their profile, like a bought one.
+    public static function givePackage(Users $user, int $seats, \DateTimeInterface $end, string $note, int $by): Orders
+    {
+        return DB::transaction(function () use ($user, $seats, $end, $note, $by) {
+            $order = Orders::create([
+                'number' => 'TT-' . strtoupper(Str::random(8)), 'user_id' => $user->id, 'plan' => 'corporate', 'period' => 'yearly',
+                'seats' => $seats, 'unit_price' => 0, 'total' => 0, 'currency' => Pricing::CURRENCY, 'discount_percent' => 0,
+                'method' => 'admin', 'billing' => ['name' => $user->name ?: $user->email], 'status' => 'approved',
+                'start_date' => now(), 'end_date' => $end, 'decide_user_id' => $by, 'decide_date' => now(), 'create_date' => now(),
+                'note' => $note,
+            ]);
+            $seat = OrderSeats::create(['order_id' => $order->id, 'position' => 0, 'email' => $user->email, 'create_date' => now()]);
+            self::give($seat, $order, $user);
+            $seat->save();
+
+            return $order;
+        });
+    }
+
     private static function give(OrderSeats $seat, Orders $order, Users $account): void
     {
+        $byHand = $order->method === 'admin';
         $seat->user_id = $account->id;
-        $seat->license_id = $account->grant('corp', $order->end_date, $order->user_id)->id;
+        $seat->license_id = $account->grant($byHand ? 'corp-admin' : 'corp', $order->end_date,
+            $byHand ? $order->decide_user_id : $order->user_id, $byHand ? $order->note : null)->id;
     }
 
     private static function take(OrderSeats $seat, ?int $by): void

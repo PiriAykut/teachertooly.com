@@ -4,6 +4,7 @@ import { setTheme, useTheme } from "../runtime";
 import { Button, Card, T } from "../ui/kit";
 import { slate, themes } from "../ui/themes";
 import AccountCard from "./AccountCard";
+import SessionsCard from "./SessionsCard";
 
 const CONTACT_EMAIL = "info@teachertooly.com";
 
@@ -14,6 +15,7 @@ export default function Preferences() {
   return (
     <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <AccountCard />
+      <SessionsCard />
       <Card title={t("theme")}>
         <View style={styles.row}>
           {themes.map((item) => (

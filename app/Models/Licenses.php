@@ -20,7 +20,7 @@ class Licenses extends Model
         'create_date' => 'datetime',
     ];
 
-    protected $fillable = ['user_id', 'license_key', 'source', 'start_date', 'end_date', 'status', 'create_user_id', 'create_date'];
+    protected $fillable = ['user_id', 'license_key', 'source', 'start_date', 'end_date', 'status', 'create_user_id', 'create_date', 'note'];
 
     // Licences ending within this many days are "expiring".
     public const EXPIRING_DAYS = 30;

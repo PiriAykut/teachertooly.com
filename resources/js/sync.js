@@ -1,4 +1,4 @@
-import { api, getAccount, setSyncState } from "./account";
+import { api, getAccount, isFull, setSyncState } from "./account";
 import { setTheme } from "./theme";
 
 // Local first: everything is saved on the device as it always was, and for a signed-in
@@ -41,7 +41,7 @@ let running = false;
 
 export async function syncNow() {
   const { token, user } = getAccount();
-  if (!token || !user || running || navigator.onLine === false) return;
+  if (!token || !user || !isFull(user) || running || navigator.onLine === false) return;
   running = true;
   setSyncState("syncing");
   const meta = readMeta();

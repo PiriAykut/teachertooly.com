@@ -12,7 +12,7 @@ import { api } from "./api";
 const words = {
   tr: {
     transfers: "Havale/EFT talepleri", all: "Tüm siparişler", settings: "Ödeme ayarları", pending: "Onay bekleyen", approved: "Onaylanan", rejected: "Reddedilen", cancelled: "İptal", any: "Hepsi",
-    pro: "Pro", corporate: "Kurumsal", users: "{n} kullanıcı", monthly: "aylık", yearly: "yıllık", apple_pay: "Apple Pay", google_pay: "Google Pay", card: "Kredi kartı", transfer: "Havale/EFT",
+    pro: "Pro", corporate: "Kurumsal", users: "{n} kullanıcı", monthly: "aylık", yearly: "yıllık", apple_pay: "Apple Pay", google_pay: "Google Pay", card: "Kredi kartı", transfer: "Havale/EFT", admin: "Admin ekledi",
     approve: "Onayla", reject: "Reddet", revoke: "İptal et", ended: "Süresi doldu", billing: "Fatura bilgileri", members: "Kurum kullanıcıları ({n})", waiting: "kayıt bekliyor", until: "{date} tarihine kadar", left: "{n} gün kaldı",
     approveTitle: "Sipariş onaylansın mı?", approveText: "Ödemenin hesaba geçtiğinden emin olun. Paket hemen açılır ve alıcıya e-posta gider.",
     rejectTitle: "Sipariş reddedilsin mi?", rejectText: "Paket açılmaz.", cancelTitle: "Onaylı sipariş iptal edilsin mi?", cancelText: "Bu siparişle açılan Pro lisansları kapanır.",
@@ -24,7 +24,7 @@ const words = {
   },
   en: {
     transfers: "Bank transfers", all: "All orders", settings: "Payment settings", pending: "Waiting", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled", any: "Any",
-    pro: "Pro", corporate: "School", users: "{n} users", monthly: "monthly", yearly: "yearly", apple_pay: "Apple Pay", google_pay: "Google Pay", card: "Credit card", transfer: "Bank transfer",
+    pro: "Pro", corporate: "School", users: "{n} users", monthly: "monthly", yearly: "yearly", apple_pay: "Apple Pay", google_pay: "Google Pay", card: "Credit card", transfer: "Bank transfer", admin: "Added by an admin",
     approve: "Approve", reject: "Reject", revoke: "Cancel", ended: "Ended", billing: "Billing details", members: "School users ({n})", waiting: "waiting for sign-up", until: "until {date}", left: "{n} days left",
     approveTitle: "Approve this order?", approveText: "Make sure the money has arrived. The package opens at once and the buyer gets an e-mail.",
     rejectTitle: "Reject this order?", rejectText: "The package is not opened.", cancelTitle: "Cancel this approved order?", cancelText: "The Pro licences this order opened are closed.",

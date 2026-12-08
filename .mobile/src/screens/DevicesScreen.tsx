@@ -48,6 +48,7 @@ export default function DevicesScreen() {
         <Card title={t("connectedTo")}>
           {(
             [
+              ["usedCode", peer.code?.replace(/^(\d{4})/, "$1 ")],
               ["deviceName", peer.name],
               ["person", peer.person],
               ["mail", peer.email],

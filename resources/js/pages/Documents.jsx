@@ -1,10 +1,10 @@
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
-import { PiArrowLeftBold, PiArrowRightBold, PiArrowsInSimpleBold, PiArrowsOutBold, PiFileDocDuotone, PiFilePptDuotone, PiFileXlsDuotone, PiFolderOpenBold, PiInfoBold, PiMinusBold, PiPlusBold, PiWarningCircleFill } from "react-icons/pi";
+import { PiArrowLeftBold, PiArrowRightBold, PiFileDocDuotone, PiFilePptDuotone, PiFileXlsDuotone, PiFolderOpenBold, PiInfoBold, PiMinusBold, PiPlusBold } from "react-icons/pi";
+import FileAlert from "../components/FileAlert";
 import Loading from "../components/Loading";
-import useFullscreen from "../hooks/useFullscreen";
 import { useI18n } from "../i18n";
-import { fetchFile, publish, sendFile, usePair, useShare } from "../pair";
+import { fetchFile, publish, sendFile, usePair, useRoomFile, useShare } from "../pair";
 import { cachedFile, keepFile, localName, painted, readBytes } from "../utils/files";
 import { loadSaved, save } from "../utils/words";
 import { boardWords } from "./boardWords";
@@ -43,6 +43,8 @@ function Slide({ deck, slide, missing }) {
     // Fitted to the width and the height there is: the screen, a panel resized by hand, or
     // (a panel that fits its content) a little over half the window.
     const fit = () => {
+      // The observer can still fire as the slide is taken away.
+      if (!box.current) return;
       const panel = box.current.closest(".classroom-panel");
       const fixed = document.fullscreenElement || panel?.dataset.sized === "true";
       const room = fixed ? box.current.clientHeight : window.innerHeight * 0.56;
@@ -139,7 +141,7 @@ function Documents({ kind }) {
   const own = KINDS[kind];
   const storageKey = `ftt-${own.id}`;
   const accept = `.${own.extension},.${own.old}`;
-  const { lang, t } = useI18n();
+  const { lang } = useI18n();
   const words = boardWords(lang);
   const { room } = usePair();
   const [saved] = useState(() => loadSaved(storageKey));
@@ -157,7 +159,15 @@ function Documents({ kind }) {
   const [busy, setBusy] = useState(null);
   const view = useRef(null);
   const picker = useRef(null);
-  const screen = useFullscreen();
+  const shared = useRoomFile(file, setFile);
+  // Taken to the whole screen, the slides answer to the keyboard at once.
+  useEffect(() => {
+    const focus = () => document.fullscreenElement?.contains(view.current) && view.current.focus();
+    document.addEventListener("fullscreenchange", focus);
+    return () => document.removeEventListener("fullscreenchange", focus);
+  }, []);
+  // Asking again for a file that had not arrived.
+  const [again, setAgain] = useState(0);
 
   useEffect(() => {
     if (!file) return undefined;
@@ -185,7 +195,7 @@ function Documents({ kind }) {
       off = true;
       found?.done();
     };
-  }, [file]);
+  }, [file, again]);
 
   const choose = async (event) => {
     const chosen = event.target.files?.[0];
@@ -235,19 +245,14 @@ function Documents({ kind }) {
     event.preventDefault();
     turn(by);
   };
-  const toggleFull = async () => {
-    await screen.toggle();
-    view.current?.focus();
-  };
   const loading = busy && <Loading label={words(busy.step)} part={busy.part} />;
 
   const input = <input ref={picker} type="file" className="sr-only" accept={accept} onChange={choose} />;
   const pick = () => picker.current.click();
+  const awaited = problem === "missing" && room;
   const alert = problem && (
-    <p className="doc-alert" role="alert">
-      <PiWarningCircleFill aria-hidden="true" />
-      <span>{words(problem, { ext: `.${own.extension}`, old: `.${own.old}` })}</span>
-    </p>
+    <FileAlert text={words(awaited ? "arriving" : problem, { ext: `.${own.extension}`, old: `.${own.old}` })}
+      retry={awaited ? () => setAgain((n) => n + 1) : undefined} label={words("retry")} />
   );
   if (!file) {
     return (
@@ -266,12 +271,13 @@ function Documents({ kind }) {
   }
 
   return (
-    <div ref={screen.ref} className="tool-stack tool-full">
+    <div className="tool-stack">
       {input}
       <p className="doc-name" title={name}>
         <span className="doc-badge" data-kind={kind}><own.Icon aria-hidden="true" />{own.label}</span>
         <span dir="auto">{name}</span>
       </p>
+      {shared.failed && <FileAlert text={words("unsent")} retry={shared.retry} label={words("retry")} />}
       <div ref={view} className="doc-view" data-kind={content?.kind} tabIndex={0} onKeyDown={keys}>
         {loading || (alert ? alert : !content ? <Loading label={words("opening")} /> : content.kind === "slides" ? (
           <div onClick={() => turn(1)}>
@@ -315,9 +321,6 @@ function Documents({ kind }) {
         <button type="button" className="secondary-button px-3" title={words("another")} onClick={pick}>
           <PiFolderOpenBold aria-hidden="true" />{words("another")}
         </button>
-        {content && (screen.full
-          ? <button type="button" className="secondary-button doc-full px-3" onClick={toggleFull}><PiArrowsInSimpleBold aria-hidden="true" />{t("board.exitFullscreen")}</button>
-          : <button type="button" className="secondary-button doc-full px-3" aria-label={words("full")} title={words("full")} onClick={toggleFull}><PiArrowsOutBold aria-hidden="true" /></button>)}
       </div>
     </div>
   );

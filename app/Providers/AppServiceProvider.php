@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // There is one database, used from the developer's machine too (through a tunnel):
+        // db:wipe and migrate:fresh/refresh/reset/rollback would take the live tables with them.
+        DB::prohibitDestructiveCommands();
+
         // Behind a proxy or CDN the real client address comes from its headers. Set here, from
         // config: .env is not read again once the config is cached.
         $proxies = (string) config('project.trusted_proxies');

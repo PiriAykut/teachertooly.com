@@ -15,8 +15,6 @@ return [
     'adsense' => env('SEO_ADSENSE_CLIENT', 'ca-pub-1890076986755185'),
     'analytics_script' => env('SEO_ANALYTICS_SCRIPT', 'https://monstistics.com/ea98f91a-8fa8-4f46-ada9-4abd233e3830.js'),
 
-    // The same switches the app is built with: the free plan's limits and the checkout address.
-    'pro_limits' => filter_var(env('VITE_PRO_LIMITS', false), FILTER_VALIDATE_BOOLEAN),
     'pro_url' => env('VITE_PRO_URL', ''),
 
     // The app's own addresses. `index` false: kept out of search results.

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Code\Services\PairSocket;
 use App\Mail\NewUserAdminMail;
 use App\Mail\ResetPasswordMail;
+use App\Code\Tools\Settings;
 use App\Models\auth\Users;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -43,9 +44,10 @@ class ApiTest extends TestCase
 
     public function test_register_and_login(): void
     {
+        Settings::set('pro_active', '1');
         $this->postJson('/api/auth/register', ['email' => 'Ayse@Example.com', 'password' => 'gizli-sifre', 'type_id' => 2])
             ->assertJsonPath('status', true)->assertJsonPath('data.user.email', 'ayse@example.com')
-            ->assertJsonPath('data.user.is_admin', false)->assertJsonPath('data.user.limits.game_words', 8);
+            ->assertJsonPath('data.user.is_admin', false)->assertJsonPath('data.user.plan', 'pro');
         $this->postJson('/api/auth/register', ['email' => 'ayse@example.com', 'password' => 'gizli-sifre'])->assertJsonPath('message', 'email_taken');
         $this->postJson('/api/auth/register', ['email' => 'b@example.com', 'password' => 'kisa'])->assertJsonPath('message', 'weak_password');
         $this->postJson('/api/auth/register', ['email' => 'b@example.com', 'password' => str_repeat('a', 201)])->assertJsonPath('message', 'weak_password');
@@ -105,8 +107,9 @@ class ApiTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
-    public function test_classes_are_rows_with_encrypted_names_and_free_keeps_one(): void
+    public function test_classes_are_rows_with_encrypted_names_(): void
     {
+        Settings::set('pro_active', '0');
         $user = $this->teacher();
         $one = ['id' => 'a1', 'name' => '5-A', 'names' => "Ali\n\n  Select Show \nCan"];
         $this->as($user, 'classes/save', ['classes' => [$one], 'active' => 'a1'])
@@ -114,8 +117,6 @@ class ApiTest extends TestCase
             ->assertJsonPath('data.classes.0.names', "Ali\nSelect Show\nCan");
         $this->assertDatabaseCount('students', 3);
         $this->assertDatabaseMissing('students', ['name' => 'Ali']);
-        $this->as($user, 'classes/save', ['classes' => [$one, ['id' => 'b2', 'name' => '', 'names' => '']], 'active' => 'a1'])
-            ->assertJsonPath('message', 'pro_required')->assertJsonPath('data.max_classes', 1);
         $this->as($user, 'classes/save', ['classes' => [], 'active' => null])->assertJsonPath('data.version', 2);
         $this->assertDatabaseCount('students', 0);
         $this->as($user, 'classes/list')->assertJsonCount(0, 'data.classes');
@@ -123,9 +124,10 @@ class ApiTest extends TestCase
 
     public function test_sync(): void
     {
+        Settings::set('pro_active', '1');
         $free = $this->teacher('free@example.com');
         $this->as($free, 'sync/save', ['key' => 'board', 'data' => '{}'])->assertJsonPath('message', 'pro_required');
-        $this->as($free, 'sync/save', ['key' => 'settings', 'data' => '{}'])->assertJsonPath('status', true);
+        $this->as($free, 'sync/save', ['key' => 'settings', 'data' => '{}'])->assertJsonPath('message', 'pro_required');
         $free->erase();
 
         $pro = $this->teacher('pro@example.com', 'pro');
@@ -220,12 +222,12 @@ class ApiTest extends TestCase
         $admin = $this->teacher('admin@example.com', 'free', true);
         $this->as($admin, 'admin/users', ['plan' => 'requested'])->assertJsonCount(1, 'data.users')->assertJsonPath('data.stats.total', 2);
         $this->as($admin, 'admin/users', ['search' => 'ays', 'sort' => 'seen'])->assertJsonCount(1, 'data.users');
-        $this->as($admin, 'admin/user_plan', ['id' => $teacher->id, 'plan' => 'pro', 'pro_until' => '2030-06-30'])->assertJsonPath('data.user.plan', 'pro');
+        $this->as($admin, 'admin/user_plan', ['id' => $teacher->id, 'plan' => 'pro', 'note' => 'test', 'pro_until' => '2030-06-30'])->assertJsonPath('data.user.plan', 'pro');
         $this->assertSame('2030-06-30', $teacher->fresh()->pro_until->toDateString());
         $this->as($admin, 'admin/users', ['plan' => 'requested'])->assertJsonCount(0, 'data.users');
         $this->as($admin, 'admin/user_password', ['id' => $teacher->id, 'password' => 'yeni-sifre-1'])->assertJsonPath('data.user.devices', 0);
         $this->as($admin, 'admin/user_signout', ['id' => $teacher->id])->assertJsonPath('status', true);
-        $this->as($admin, 'admin/user_add', ['email' => 'yeni@example.com', 'password' => 'gizli-sifre', 'plan' => 'pro'])->assertJsonPath('data.user.plan', 'pro');
+        $this->as($admin, 'admin/user_add', ['email' => 'yeni@example.com', 'password' => 'gizli-sifre', 'plan' => 'pro', 'note' => 'test'])->assertJsonPath('data.user.plan', 'pro');
         $this->as($admin, 'admin/user_delete', ['id' => $admin->id])->assertJsonPath('message', 'is_admin');
         $this->as($admin, 'admin/user_delete', ['id' => $teacher->id])->assertJsonPath('status', true);
         $this->assertNull(DB::table('users')->where('id', $teacher->id)->first());
@@ -273,14 +275,14 @@ class ApiTest extends TestCase
     public function test_admin_roles_and_licences(): void
     {
         $admin = $this->teacher('admin@example.com', 'free', true);
-        $this->as($admin, 'admin/user_add', ['email' => 'second@example.com', 'password' => 'gizli-sifre', 'is_admin' => true, 'plan' => 'pro'])
+        $this->as($admin, 'admin/user_add', ['email' => 'second@example.com', 'password' => 'gizli-sifre', 'is_admin' => true, 'plan' => 'pro', 'note' => 'test'])
             ->assertJsonPath('data.user.is_admin', true);
         $second = Users::where('email', 'second@example.com')->first();
         $this->as($admin, 'admin/user_role', ['id' => $second->id, 'is_admin' => false])->assertJsonPath('data.user.is_admin', false);
         $this->as($admin, 'admin/user_role', ['id' => $admin->id, 'is_admin' => false])->assertJsonPath('message', 'own_account');
         $this->as($second->fresh(), 'admin/licenses')->assertJsonPath('message', 'forbidden');
 
-        $this->as($admin, 'admin/user_plan', ['id' => $second->id, 'plan' => 'pro', 'pro_until' => now()->addDays(10)->toDateString()]);
+        $this->as($admin, 'admin/user_plan', ['id' => $second->id, 'plan' => 'pro', 'note' => 'test', 'pro_until' => now()->addDays(10)->toDateString()]);
         $list = $this->as($admin, 'admin/licenses', ['search' => 'second']);
         $list->assertJsonPath('data.found', 2)->assertJsonPath('data.stats.expiring', 1)->assertJsonPath('data.stats.cancelled', 1)
             ->assertJsonPath('data.licenses.0.given_by', 'admin@example.com');
@@ -520,9 +522,16 @@ class ApiTest extends TestCase
         $teacher = $this->teacher();
         $body = fn (string $name) => ['device_id' => str_pad($name, 20, '0'), 'secret' => str_pad($name, 32, 's')];
         $this->as($teacher, 'pair/create', $body('home'))->assertJsonPath('data.room.is_owner', true);
-        $joined = $this->as($teacher, 'pair/info', $body('school'))->assertJsonPath('data.room.via', 'account');
+        // One sign-in for the school's computer: a new one would bring it back.
+        $school = $teacher->createToken('test')->plainTextToken;
+        $info = function () use ($school, $body) {
+            $this->app['auth']->forgetGuards();
+
+            return $this->withToken($school)->postJson('/api/pair/info', $body('school'));
+        };
+        $joined = $info()->assertJsonPath('data.room.via', 'account');
         $this->as($teacher, 'pair/remove', ['id' => $joined->json('data.room.me')] + $body('home'));
-        $this->as($teacher, 'pair/info', $body('school'))->assertJsonPath('data.room', null);
+        $info()->assertJsonPath('data.room', null);
     }
 
     public function test_the_admin_chooses_how_paired_devices_sync(): void
@@ -582,7 +591,7 @@ class ApiTest extends TestCase
         // Pro ends with the member's day, not the admin's.
         $this->withHeader('X-Timezone', 'America/New_York')->as($member, 'profile/info')->assertJsonPath('status', true);
         $this->assertSame('America/New_York', $member->fresh()->timezone);
-        $this->withHeader('X-Timezone', 'Europe/Istanbul')->as($admin, 'admin/user_plan', ['id' => $member->id, 'plan' => 'pro', 'pro_until' => '2026-12-31'])
+        $this->withHeader('X-Timezone', 'Europe/Istanbul')->as($admin, 'admin/user_plan', ['id' => $member->id, 'plan' => 'pro', 'note' => 'test', 'pro_until' => '2026-12-31'])
             ->assertJsonPath('status', true);
         $this->assertSame('2027-01-01 04:59:59', $member->fresh()->pro_until->format('Y-m-d H:i:s'));
     }

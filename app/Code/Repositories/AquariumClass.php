@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
 use App\Code\Tools\ResultClass;
 use App\Models\AquariumDays;
 use App\Models\auth\Users;
@@ -58,6 +59,9 @@ class AquariumClass extends Base
     public function api_save(): ResultClass
     {
         try {
+            if (!Plan::full($this->owner())) {
+                return $this->fail('pro_required');
+            }
             $validator = Validator::make(request()->all(), [
                 'class_id' => ['required', 'string', 'max:32'],
                 'class_name' => ['nullable', 'string', 'max:60'],

@@ -91,12 +91,13 @@ export default function WordSearch() {
         <WordListEditor value={text} onChange={setText} count={words.length} ready={words.length >= 1}
           label={t("ws.label")} placeholder={t("ws.placeholder")} hint={t("ws.hint")}
           submitLabel={t("ws.make")} SubmitIcon={PiBinocularsBold}
-          onSubmit={() => { setEditing(false); setFound([]); setShowAll(false); setSeed((s) => s + 1); }} />
+          onSubmit={() => { setEditing(false); setFound([]); setShowAll(false); setSeed((s) => s + 1); }}>
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <input type="checkbox" className="size-4 accent-brand-600" checked={diagonal} onChange={(event) => setDiagonal(event.target.checked)} />
+            {t("ws.diagonal")}
+          </label>
+        </WordListEditor>
         <ProNote total={allWords.length} />
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-          <input type="checkbox" className="size-4 accent-brand-600" checked={diagonal} onChange={(event) => setDiagonal(event.target.checked)} />
-          {t("ws.diagonal")}
-        </label>
       </div>
     );
   }

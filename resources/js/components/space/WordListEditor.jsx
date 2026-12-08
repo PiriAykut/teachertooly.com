@@ -6,7 +6,7 @@ import { useI18n } from "../../i18n";
 // The list a word game is made from: one entry per line, with a count, a hint and a
 // start button. `secret` adds a button that blurs the list, for answers the class is
 // about to guess while watching the board.
-export default function WordListEditor({ value, onChange, onSubmit, label, placeholder, hint, count, submitLabel, SubmitIcon, ready, secret }) {
+export default function WordListEditor({ value, onChange, onSubmit, label, placeholder, hint, count, submitLabel, SubmitIcon, ready, secret, children }) {
   const { t } = useI18n();
   const [hidden, setHidden] = useState(false);
   return (
@@ -23,6 +23,7 @@ export default function WordListEditor({ value, onChange, onSubmit, label, place
           spellCheck={false} onChange={(event) => onChange(event.target.value)} />
       </label>
       <p className="tool-hint">{hint}</p>
+      {children}
       <div className="tool-actions">
         <button className="primary-button" disabled={!ready}>
           <SubmitIcon aria-hidden="true" />
@@ -51,4 +52,5 @@ WordListEditor.propTypes = {
   SubmitIcon: PropTypes.elementType.isRequired,
   ready: PropTypes.bool.isRequired,
   secret: PropTypes.bool,
+  children: PropTypes.node,
 };

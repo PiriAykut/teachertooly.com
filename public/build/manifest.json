@@ -9,18 +9,18 @@
     "isDynamicEntry": true
   },
   "_index-!~{004}~.js": {
-    "file": "assets/index-jFtFIDY6.css",
+    "file": "assets/index-C1nKWKH9.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-BROMkRUP.js": {
-    "file": "assets/index-BROMkRUP.js",
+  "_index-HluZ8nSB.js": {
+    "file": "assets/index-HluZ8nSB.js",
     "name": "index",
     "imports": [
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "css": [
-      "assets/index-jFtFIDY6.css"
+      "assets/index-C1nKWKH9.css"
     ]
   },
   "node_modules/fflate/esm/browser.js": {
@@ -49,22 +49,22 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-BlpvAzqd.js",
+    "file": "assets/admin-GZ2N1dmn.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-BROMkRUP.js",
+      "_index-HluZ8nSB.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-CyBrduB4.js",
+    "file": "assets/boot-RKlEbDyv.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-BROMkRUP.js",
+      "_index-HluZ8nSB.js",
       "resources/js/main.jsx",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
@@ -80,12 +80,12 @@
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-jFtFIDY6.css",
+    "file": "assets/index-C1nKWKH9.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-BEsaLeuE.js",
+    "file": "assets/main-CqcC9shH.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -97,12 +97,12 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-DrpPZHXS.js",
+    "file": "assets/Licenses-C6vmyzJM.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-BROMkRUP.js",
+      "_index-HluZ8nSB.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },

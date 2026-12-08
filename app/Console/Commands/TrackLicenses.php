@@ -35,7 +35,7 @@ class TrackLicenses extends Command
             // Another licence that lasts longer: for the teacher nothing ends here.
             $longer = $user->licenses()->where('status', 1)->where('id', '!=', $license->id)
                 ->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>', $license->end_date))->exists();
-            $link = $license->source === 'corp' ? '/profile' : '/checkout?plan=pro';
+            $link = str_starts_with($license->source, 'corp') ? '/profile' : '/checkout?plan=pro';
             if ($longer || $this->tooLate($license->end_date) || $this->send($user->email, new LicenseMail($user, $license->end_date, $stage === 3, false, $link), $sent)) {
                 $license->forceFill(['notice' => $stage])->save();
             }

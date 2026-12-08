@@ -46,6 +46,8 @@ const words = {
     created: "Hesap oluşturuldu", createdLead: "Giriş bilgilerini öğretmene iletin. Şifre bir daha gösterilmez.", copy: "Bilgileri kopyala", copied: "Kopyalandı",
     reset: "Şifreyi sıfırla", resetLead: "Yeni şifreyi belirleyin. Kullanıcının tüm cihazlardaki oturumu kapanır.", newPassword: "Yeni şifre", resetDone: "Şifre sıfırlandı", resetDoneLead: "Yeni giriş bilgilerini kullanıcıya iletin. Şifre bir daha gösterilmez.",
     licenses: "Lisanslar", isAdmin: "Yönetici yetkisi ver", makeAdmin: "Yönetici yap", unAdmin: "Yöneticiliği kaldır", roleSaved: "Yetki güncellendi",
+    corpPlan: "Kurumsal", seats: "Kullanıcı sayısı", note: "Açıklama (zorunlu)", noteHint: "Lisansı neden verdiğinizi yazın. Lisanslar sayfasında görünür.",
+    corpHint: "Bu hesap paketin sahibi olur ve bir yer kaplar; diğer öğretmenlerin e-postalarını kendi profilinden girer.", noteNeeded: "En az 3 karakterlik bir açıklama girin.", corpSaved: "Kurumsal paket tanımlandı",
     requests: "Pro isteği", wants: "Pro istiyor", done: "Tamam", planSaved: "Plan güncellendi", signedOut: "Oturumlar kapatıldı", removed: "Hesap silindi",
   },
   en: {
@@ -64,6 +66,8 @@ const words = {
     created: "Account created", createdLead: "Pass these sign-in details on to the teacher. The password is not shown again.", copy: "Copy details", copied: "Copied",
     reset: "Reset password", resetLead: "Choose the new password. The user is signed out on every device.", newPassword: "New password", resetDone: "Password reset", resetDoneLead: "Pass the new sign-in details on to the user. The password is not shown again.",
     licenses: "Licences", isAdmin: "Give admin rights", makeAdmin: "Make admin", unAdmin: "Remove admin", roleSaved: "Role updated",
+    corpPlan: "School", seats: "Number of users", note: "Note (required)", noteHint: "Say why this licence is given. It is shown on the Licences page.",
+    corpHint: "This account owns the package and takes one place; it adds the other teachers' e-mails on its profile.", noteNeeded: "Enter a note of at least 3 characters.", corpSaved: "School package given",
     requests: "Pro requests", wants: "Wants Pro", done: "Done", planSaved: "Plan updated", signedOut: "Signed out everywhere", removed: "Account deleted",
   },
 };
@@ -88,23 +92,37 @@ const monthsAhead = (months) => {
   return dayOf(day);
 };
 
-// Free or Pro, and for Pro the day it ends.
-function PlanFields({ w, plan, until, onPlan, onUntil }) {
+// Why a licence is given: asked every time one is given by hand.
+function NoteField({ w, note, onNote }) {
+  return (
+    <label className="auth-field">
+      <span className="field-label">{w("note")}</span>
+      <textarea className="tool-input w-full" rows={2} required minLength={3} maxLength={500} value={note} onChange={(event) => onNote(event.target.value)} />
+      <span className="tool-hint">{w("noteHint")}</span>
+    </label>
+  );
+}
+
+NoteField.propTypes = { w: PropTypes.func.isRequired, note: PropTypes.string.isRequired, onNote: PropTypes.func.isRequired };
+
+// Free or Pro (or, for an existing account, a school package), and the day it ends.
+function PlanFields({ w, plan, until, onPlan, onUntil, corporate = false }) {
   return (
     <>
       <div className="adm-seg" role="group" aria-label={w("plan")}>
         <button type="button" aria-pressed={plan === "free"} onClick={() => onPlan("free")}>{w("free")}</button>
         <button type="button" aria-pressed={plan === "pro"} onClick={() => onPlan("pro")}><PiCrownSimpleFill aria-hidden="true" />{w("proPlan")}</button>
+        {corporate && <button type="button" aria-pressed={plan === "corporate"} onClick={() => { onPlan("corporate"); if (!until) onUntil(monthsAhead(12)); }}>{w("corpPlan")}</button>}
       </div>
-      {plan === "pro" && (
+      {plan !== "free" && (
         <div className="adm-ends">
           <span className="field-label">{w("ends")}</span>
           <div className="adm-chips">
-            {[["month", monthsAhead(1)], ["quarter", monthsAhead(3)], ["year", monthsAhead(12)], ["noEnd", ""]].map(([key, value]) => (
+            {[["month", monthsAhead(1)], ["quarter", monthsAhead(3)], ["year", monthsAhead(12)], ...(plan === "pro" ? [["noEnd", ""]] : [])].map(([key, value]) => (
               <button key={key} type="button" aria-pressed={until === value} onClick={() => onUntil(value)}>{w(key)}</button>
             ))}
           </div>
-          <input type="date" className="tool-input w-full" aria-label={w("endDate")} value={until} onChange={(event) => onUntil(event.target.value)} />
+          <input type="date" className="tool-input w-full" aria-label={w("endDate")} required={plan === "corporate"} min={dayOf(new Date())} value={until} onChange={(event) => onUntil(event.target.value)} />
         </div>
       )}
     </>
@@ -113,7 +131,7 @@ function PlanFields({ w, plan, until, onPlan, onUntil }) {
 
 PlanFields.propTypes = {
   w: PropTypes.func.isRequired, plan: PropTypes.string.isRequired, until: PropTypes.string.isRequired,
-  onPlan: PropTypes.func.isRequired, onUntil: PropTypes.func.isRequired,
+  onPlan: PropTypes.func.isRequired, onUntil: PropTypes.func.isRequired, corporate: PropTypes.bool,
 };
 
 function AddUser({ w, lang, onClose, onAdded }) {
@@ -122,6 +140,7 @@ function AddUser({ w, lang, onClose, onAdded }) {
   const [password, setPassword] = useState(makePassword);
   const [plan, setPlan] = useState("free");
   const [until, setUntil] = useState("");
+  const [note, setNote] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -132,11 +151,11 @@ function AddUser({ w, lang, onClose, onAdded }) {
     setBusy(true);
     setError(null);
     try {
-      const { user } = await api("/admin/user_add", { name: name.trim(), email: email.trim(), password, plan, pro_until: until || null, locale: lang, is_admin: isAdmin });
+      const { user } = await api("/admin/user_add", { name: name.trim(), email: email.trim(), password, plan, pro_until: until || null, note: note.trim(), locale: lang, is_admin: isAdmin });
       setMade({ email: user.email, password });
       onAdded();
     } catch (problem) {
-      setError(problem.error === "email_taken" ? "emailTaken" : problem.error === "weak_password" ? "weakPassword" : "failed");
+      setError(problem.error === "email_taken" ? "emailTaken" : problem.error === "weak_password" ? "weakPassword" : problem.error === "note_required" ? "noteNeeded" : "failed");
     }
     setBusy(false);
   };
@@ -171,6 +190,7 @@ function AddUser({ w, lang, onClose, onAdded }) {
           <span className="tool-hint">{w("passwordHint")}</span>
         </label>
         <PlanFields w={w} plan={plan} until={until} onPlan={setPlan} onUntil={setUntil} />
+        {plan === "pro" && <NoteField w={w} note={note} onNote={setNote} />}
         <label className="adm-check">
           <input type="checkbox" checked={isAdmin} onChange={(event) => setIsAdmin(event.target.checked)} />
           {w("isAdmin")}
@@ -263,11 +283,21 @@ ResetPassword.propTypes = { w: PropTypes.func.isRequired, row: PropTypes.object.
 function PlanDialog({ w, row, onClose, onSave }) {
   const [plan, setPlan] = useState(row.plan);
   const [until, setUntil] = useState(row.pro_until ? dayOf(new Date(row.pro_until), row.timezone) : "");
+  const [note, setNote] = useState("");
+  const [seats, setSeats] = useState("10");
   return (
     <Modal title={w("changePlan")} onClose={onClose}>
-      <form className="adm-form" onSubmit={(event) => { event.preventDefault(); onSave(plan, until); }}>
+      <form className="adm-form" onSubmit={(event) => { event.preventDefault(); onSave(plan, until, note.trim(), Number(seats)); }}>
         <p className="adm-for" dir="ltr">{row.email}</p>
-        <PlanFields w={w} plan={plan} until={until} onPlan={setPlan} onUntil={setUntil} />
+        <PlanFields w={w} plan={plan} until={until} onPlan={setPlan} onUntil={setUntil} corporate />
+        {plan === "corporate" && (
+          <label className="auth-field">
+            <span className="field-label">{w("seats")}</span>
+            <input className="tool-input w-full" type="number" required min={1} max={5000} value={seats} onChange={(event) => setSeats(event.target.value)} />
+            <span className="tool-hint">{w("corpHint")}</span>
+          </label>
+        )}
+        {plan !== "free" && <NoteField w={w} note={note} onNote={setNote} />}
         <div className="adm-dialog-foot">
           <button type="button" className="secondary-button" onClick={onClose}>{w("cancel")}</button>
           <button className="primary-button">{w("save")}</button>
@@ -554,10 +584,11 @@ export default function Admin() {
       {resetting && <ResetPassword w={w} row={resetting} onClose={() => setResetting(null)} onReset={load} />}
       {planning && (
         <PlanDialog w={w} row={planning} onClose={() => setPlanning(null)}
-          onSave={(nextPlan, until) => {
+          onSave={(nextPlan, until, note, seats) => {
             const { id } = planning;
             setPlanning(null);
-            act(() => api("/admin/user_plan", { id, plan: nextPlan, pro_until: nextPlan === "pro" ? until || null : null }), "planSaved");
+            if (nextPlan === "corporate") act(() => api("/admin/corporate_grant", { id, seats, pro_until: until, note }), "corpSaved");
+            else act(() => api("/admin/user_plan", { id, plan: nextPlan, pro_until: nextPlan === "pro" ? until || null : null, note }), "planSaved");
           }} />
       )}
       <ConfirmDialog open={Boolean(roling)} title={w(roling?.is_admin ? "unAdmin" : "makeAdmin")} message={roling?.email ?? ""}

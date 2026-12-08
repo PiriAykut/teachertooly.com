@@ -313,8 +313,13 @@
                     <ul class="ab-plan-list">
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.free1', ['n' => $count]) }}</li>
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.free2') }}</li>
+                        @if ($limits)
+                        <li data-muted="">{!! $i['PiCheckBold'] !!}{{ $t('plans.freeReset') }}</li>
+                        <li data-muted="">{!! $i['PiCheckBold'] !!}{{ $t('plans.freeOne') }}</li>
+                        <li><b>{!! $i['PiCheckBold'] !!}{{ $t('plans.freeTrial', ['n' => \App\Code\Services\Plan::TRIAL_DAYS]) }}</b></li>
+                        @else
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('roster.plan') }}</li>
-                        @if ($limits)<li data-muted="">{!! $i['PiCheckBold'] !!}{{ $t('plans.freeReset') }}</li>@endif
+                        @endif
                     </ul>
                     <a href="/register" class="secondary-button mt-auto w-full" data-guest>{{ $t('auth.register') }}</a>
                     <a href="/board" class="secondary-button mt-auto w-full" data-member hidden>{{ $t('about.openBoard') }}</a>
@@ -328,6 +333,7 @@
                     </div>
                     <ul class="ab-plan-list">
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.proKeep') }}</li>
+                        @if ($limits)<li>{!! $i['PiCheckBold'] !!}{{ $t('pro.f7') }}</li>@endif
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('pro.f6') }}</li>
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('pro.f5') }}</li>
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('pro.f4') }}</li>

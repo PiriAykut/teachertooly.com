@@ -65,6 +65,8 @@ export function createAccount({ api, store, google }: Options) {
       keep({ token: data.token, email: data.user.email, name: data.user.name });
       return true;
     },
+    /** The site no longer knows this session: sign out here only. */
+    ended: forget,
     /** Signs out on this phone even without a connection. */
     async signOut() {
       await api("/authprivate/logout", {}).catch(() => {});

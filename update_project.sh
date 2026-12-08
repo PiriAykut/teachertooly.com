@@ -36,16 +36,8 @@ else
     echo "Commit bilgisi alınamadı, composer dosyaları kontrolü atlandı."
 fi
 
-# Bekleyen veritabanı migration'larını uygula (izin düzeltmesinden önce: root'un
-# oluşturduğu log dosyaları aşağıdaki chown ile www-data'ya geçer).
+# Bekleyen veritabanı migration'larını uygula
 php artisan migrate --force
-
-# Dosya izinlerini düzelt (yüklenen PDF'ler storage/app/private/pair altında durur)
-sudo chown -R www-data:www-data "$APP_DIR/storage"
-sudo chmod -R 775 "$APP_DIR/storage"
-
-sudo chown -R www-data:www-data "$APP_DIR/bootstrap"
-sudo chmod -R 775 "$APP_DIR/bootstrap"
 
 # Scriptin kendisini çalıştırılabilir yap
 chmod +x "$APP_DIR/update_project.sh"
@@ -56,6 +48,15 @@ php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+
+# En sonda: yukarıdaki artisan komutlarının root olarak oluşturduğu klasör ve dosyalar
+# (önbellek, log) web sunucusuna geri verilir; yoksa bazı istekler 500 döner.
+# Dosya izinlerini düzelt (yüklenen PDF'ler storage/app/private/pair altında durur)
+sudo chown -R www-data:www-data "$APP_DIR/storage"
+sudo chmod -R 775 "$APP_DIR/storage"
+
+sudo chown -R www-data:www-data "$APP_DIR/bootstrap"
+sudo chmod -R 775 "$APP_DIR/bootstrap"
 
 # WebSocket eşitleme (Yönetim > Eşitleme: WebSocket) kullanılıyorsa servisi yeniden başlat.
 # Servis adı sunucuya göre değişir; varsa açın:

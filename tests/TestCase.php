@@ -2,7 +2,11 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -18,6 +22,11 @@ abstract class TestCase extends BaseTestCase
     // saves whatever is open, and the first test's rows would stay behind.
     protected function setUpTraits()
     {
+        // These traits run migrate:fresh or empty tables, which is not limited to test_.
+        $destructive = [RefreshDatabase::class, DatabaseMigrations::class, DatabaseTruncation::class, LazilyRefreshDatabase::class];
+        if (array_intersect($destructive, class_uses_recursive(static::class))) {
+            throw new \LogicException(static::class . ' must not refresh or truncate the database: it holds the live tables.');
+        }
         // Checked first: nothing may touch the database without the prefix.
         if (config('database.connections.' . config('database.default') . '.prefix') !== 'test_') {
             $this->fail('Tests run only on the test_ tables: DB_PREFIX must be test_.');

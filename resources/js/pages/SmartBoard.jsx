@@ -50,7 +50,7 @@ import { Fragment, useState, useRef, useEffect } from "react";
 import { FIRST_BOARD, addToLibrary, clearBoard, listLibrary, loadBoard, loadBoardIndex, removeFromLibrary, saveBoard, saveBoardIndex } from "../boardStore";
 import Draw from "../components/space/Draw";
 import { AccountHost } from "../components/Account";
-import { accountsEnabled, freeBackgrounds, initialOf, limitsEnabled, openDialog, useAccount } from "../account";
+import { accountsEnabled, avatarOf, freeBackgrounds, initialOf, limitsEnabled, openDialog, useAccount } from "../account";
 import { sessionOnly } from "../session";
 import Sticker from "../components/space/Sticker";
 import Shape, { shapeKinds } from "../components/space/Shape";
@@ -163,6 +163,7 @@ import { publish, renewShared, useShare, onRemote } from "../pair";
 import useLessonPlans from "../hooks/useLessonPlans";
 import PlanBar from "../components/space/PlanBar";
 import PlanDialog from "../components/space/PlanDialog";
+import ProfileMenu from "../components/ProfileMenu";
 import { planWords } from "./planWords";
 
 // A tool added to the board starts as new: its contents, settings, size and place from the
@@ -171,7 +172,7 @@ import { planWords } from "./planWords";
 // that ring with or without the clock.
 const ownStore = {
   ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
-    "categoryquiz", "picturereveal", "table", "lessonflow", "chart", "mathpad", "slides", "word", "excel", "metronome",
+    "categoryquiz", "picturereveal", "table", "lessonflow", "chart", "mathpad", "pdfviewer", "slides", "word", "excel", "metronome",
     "calendar", "classroom", "timetable"].map((id) => [id, [`ftt-${id}`]])),
   dayboard: ["ftt-day", "ftt-weather-place"],
 };
@@ -179,7 +180,7 @@ const ownStore = {
 const chosenClass = { attendance: "ftt-attendance", aquarium: "ftt-aquarium" };
 const lastUse = {
   ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
-    "table", "lessonflow", "chart", "mathpad", "slides", "word", "excel", "metronome", "timer", "stopwatch", "poll", "calculator"].map((id) => [id, [`tool:${id}`]])),
+    "table", "lessonflow", "chart", "mathpad", "pdfviewer", "slides", "word", "excel", "metronome", "timer", "stopwatch", "poll", "calculator"].map((id) => [id, [`tool:${id}`]])),
   categoryquiz: ["tool:quiz"],
   calendar: ["tool:calendar"],
   classroom: ["tool:seating"],
@@ -209,8 +210,8 @@ const startEmpty = (id) => {
   }
   lastUse[id]?.forEach((key) => publish(key, null));
 };
-// Tools that can take the whole screen (local media has its own button for it).
-const fullscreenTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer"]);
+// These fill whatever room they are given; every other tool is scaled to it.
+const fillTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer", "localmedia", "slides", "word", "excel"]);
 
 const dockSides = ["bottom", "left", "right"];
 
@@ -600,6 +601,7 @@ const SpaceBoard = ({ active }) => {
   const [backgroundImage, setBackgroundImage] = useState(null);
   // A picture the teacher uploaded is kept as a file so it can be saved with the board.
   const [backgroundBlob, setBackgroundBlob] = useState(null);
+  // The menu open at the top corner: true for settings, "profile" for the avatar's.
   const [showSettings, setShowSettings] = useState(false);
   const [showContact, setShowContact] = useState(false);
   // Tool search: find any tool by name or by what it does, in either language's letters.
@@ -1795,9 +1797,9 @@ const SpaceBoard = ({ active }) => {
                 <PiLayoutDuotone aria-hidden="true" />
               </button>
             )}
-            <button type="button" className="icon-button" data-popover aria-expanded={showSettings}
+            <button type="button" className="icon-button" data-popover aria-expanded={showSettings === true}
               aria-label={t("settings.title")} title={t("settings.title")}
-              onClick={() => setShowSettings((visible) => !visible)}>
+              onClick={() => setShowSettings((open) => open !== true)}>
               <PiGearSixDuotone aria-hidden="true" />
             </button>
             {accountsEnabled && (
@@ -1811,14 +1813,17 @@ const SpaceBoard = ({ active }) => {
               <PiInfoDuotone aria-hidden="true" />
               {unseenUpdate && <span className="update-dot" aria-hidden="true" />}
             </a>
-            {accountsEnabled && (
-              <Link to={account.user ? "/profile" : "/login"} onClick={exitFullscreen} className="icon-button"
-                aria-label={t(account.user ? "profile.title" : "acct.signIn")} title={account.user ? account.user.name || account.user.email : t("acct.signIn")}>
-                {account.user
-                  ? <span className="header-avatar" data-pro={account.user.plan === "pro"} aria-hidden="true">{initialOf(account.user)}</span>
-                  : <PiUserCircleDuotone aria-hidden="true" />}
+            {accountsEnabled && (account.user ? (
+              <button type="button" className="icon-button" data-popover aria-expanded={showSettings === "profile"}
+                aria-label={t("profile.title")} title={account.user.name || account.user.email}
+                onClick={() => setShowSettings((open) => (open === "profile" ? false : "profile"))}>
+                <span className="header-avatar" data-pro={account.user.plan === "pro"} aria-hidden="true">{account.user.avatar ? <img src={avatarOf(account.user)} alt="" /> : initialOf(account.user)}</span>
+              </button>
+            ) : (
+              <Link to="/login" onClick={exitFullscreen} className="icon-button" aria-label={t("acct.signIn")} title={t("acct.signIn")}>
+                <PiUserCircleDuotone aria-hidden="true" />
               </Link>
-            )}
+            ))}
           </div>
         </header>
         {/* Full screen sits alone in the bottom corner, where a hand on the board finds it. */}
@@ -2020,7 +2025,7 @@ const SpaceBoard = ({ active }) => {
                 Icon={Icon}
                 initialWidth={width}
                 tall={tall}
-                fullscreen={fullscreenTools.has(id)}
+                scales={!fillTools.has(id)}
                 index={index}
                 inset={dockSide === "left" ? { left: 112, right: 0 } : dockSide === "right" ? { left: 0, right: 112 } : undefined}
                 layout={layout.tiles[id] ? { ...layout.tiles[id], version: layout.version } : undefined}
@@ -2037,7 +2042,8 @@ const SpaceBoard = ({ active }) => {
         </main>
         {boards.session && <PlanBar session={boards.session} active={boards.active} lessons={lessons} words={words} />}
         {showPlans && <PlanDialog lessons={lessons} words={words} classLabel={(n) => t("classes.default", { n })} onClose={() => setShowPlans(false)} />}
-        {showSettings && (
+        {showSettings === "profile" && <ProfileMenu onClose={() => setShowSettings(false)} onLeave={exitFullscreen} />}
+        {showSettings === true && (
           <section className="board-popover w-[min(18rem,calc(100%-1.5rem))]" data-popover data-anchor="top-right" aria-label={t("settings.title")}>
             <div className="popover-heading">
               <h2>{t("settings.title")}</h2>

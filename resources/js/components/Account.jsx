@@ -5,7 +5,7 @@ import { useI18n } from "../i18n";
 import GoPro from "./GoPro";
 import ProPrice from "./ProPrice";
 import {
-  accountsEnabled, closeDialog, limitsEnabled, openDialog, refreshAccount, useAccount, usePlan,
+  accountsEnabled, closeDialog, limitsEnabled, openDialog, refreshAccount, TRIAL_DAYS, useAccount, usePlan,
 } from "../account";
 import { startSync } from "../sync";
 
@@ -36,20 +36,25 @@ function Window({ title, onClose, children }) {
   );
 }
 
-ProWindow.propTypes = { promo: PropTypes.bool };
+ProWindow.propTypes = { kind: PropTypes.string };
 Window.propTypes = { title: PropTypes.string.isRequired, onClose: PropTypes.func.isRequired, children: PropTypes.node.isRequired };
 
-function ProWindow({ promo = false }) {
+// kind: "pro" (asked for), "promo" (told at sign-in) or "need" (a Pro feature was used).
+function ProWindow({ kind = "pro" }) {
   const { t } = useI18n();
   const { limits } = usePlan();
+  const { user } = useAccount();
+  const promo = kind === "promo";
   return (
     <Window title={t("pro.title")} onClose={closeDialog}>
       <span className="account-dialog-icon" data-pro="" aria-hidden="true"><PiCrownSimpleFill /></span>
       <h2 className="account-dialog-title">{t("pro.title")}</h2>
-      <p className="account-dialog-text">{t(promo ? "settings.autosaveFree" : "pro.lead")}</p>
+      <p className="account-dialog-text">{t(promo ? "settings.autosaveFree" : kind === "need" ? "pro.need" : "pro.lead")}</p>
+      {limitsEnabled && !user && <p className="account-dialog-text"><b>{t("plans.freeTrial", { n: TRIAL_DAYS })}</b></p>}
       <ProPrice className="pro-price-center" />
       <ul className="pro-list">
         {promo && <li><PiCheckCircleFill aria-hidden="true" />{t("plans.proKeep")}</li>}
+        {limitsEnabled && <li><PiCheckCircleFill aria-hidden="true" />{t("pro.f7")}</li>}
         {["f6", "f1", "f2", "f4", "f5", "f3"].map((id) => (
           <li key={id}><PiCheckCircleFill aria-hidden="true" />{t(`pro.${id}`, { n: limits.game_words ?? 8 })}</li>
         ))}
@@ -59,16 +64,23 @@ function ProWindow({ promo = false }) {
   );
 }
 
+// Whichever account window is open. The board has its own copy (it may fill the screen);
+// the other pages get this one from App.
+export function ProDialog() {
+  const { dialog } = useAccount();
+  if (!accountsEnabled) return null;
+  return ["pro", "promo", "need"].includes(dialog) ? <ProWindow kind={dialog} /> : null;
+}
+
 // Mounted once on the board: runs sync and shows whichever account window is open.
 export function AccountHost() {
-  const { dialog, token } = useAccount();
+  const { token } = useAccount();
   useEffect(() => {
     if (!accountsEnabled || !token) return undefined;
     refreshAccount().catch(() => {});
     return startSync();
   }, [token]);
-  if (!accountsEnabled) return null;
-  return dialog === "pro" || dialog === "promo" ? <ProWindow promo={dialog === "promo"} /> : null;
+  return <ProDialog />;
 }
 
 // Shown by a word game when the free plan leaves some of the teacher's lines out.

@@ -2,6 +2,7 @@
 
 namespace App\Models\auth;
 
+use App\Code\Services\Plan;
 use App\Models\Classrooms;
 use App\Models\Documents;
 use App\Models\Licenses;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 class Users extends Authenticatable
@@ -67,9 +69,9 @@ class Users extends Authenticatable
 
     // The one way a plan changes: the licence that was running is closed and, for Pro, a new
     // one is written. $source says who gave it: admin, hook or console.
-    public function setPlan(string $plan, ?\DateTimeInterface $until, string $source, ?int $by = null): void
+    public function setPlan(string $plan, ?\DateTimeInterface $until, string $source, ?int $by = null, ?string $note = null): void
     {
-        DB::transaction(function () use ($plan, $until, $source, $by) {
+        DB::transaction(function () use ($plan, $until, $source, $by, $note) {
             $this->licenses()->where('status', 1)->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>', now()))
                 ->update(['status' => 0, 'cancel_date' => now(), 'cancel_user_id' => $by]);
             $this->plan = $plan;
@@ -78,29 +80,21 @@ class Users extends Authenticatable
             $this->update_user_id = $by;
             $this->save();
             if ($plan === 'pro') {
-                $this->licenses()->create([
-                    'license_key' => Licenses::newKey(),
-                    'source' => $source,
-                    'start_date' => now(),
-                    'end_date' => $until,
-                    'status' => 1,
-                    'create_user_id' => $by,
-                    'create_date' => now(),
-                ]);
+                $this->addLicense($source, $until, $by, $note);
             }
         });
     }
 
     // A bought or shared licence, beside whatever else is running: closing one later must not
     // take the others with it.
-    public function grant(string $source, ?\DateTimeInterface $until, ?int $by = null): Licenses
+    public function grant(string $source, ?\DateTimeInterface $until, ?int $by = null, ?string $note = null): Licenses
     {
-        return DB::transaction(function () use ($source, $until, $by) {
+        return DB::transaction(function () use ($source, $until, $by, $note) {
             // Pro from before there were licences gets one, so that it is not lost.
             if ($this->isPro() && !$this->runningLicenses()->exists()) {
                 $this->addLicense('admin', $this->pro_until, $by);
             }
-            $license = $this->addLicense($source, $until, $by);
+            $license = $this->addLicense($source, $until, $by, $note);
             $this->refreshPlan($by);
 
             return $license;
@@ -121,7 +115,7 @@ class Users extends Authenticatable
         return $this->licenses()->where('status', 1)->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>', now()));
     }
 
-    private function addLicense(string $source, ?\DateTimeInterface $until, ?int $by): Licenses
+    private function addLicense(string $source, ?\DateTimeInterface $until, ?int $by, ?string $note = null): Licenses
     {
         return $this->licenses()->create([
             'license_key' => Licenses::newKey(),
@@ -131,7 +125,8 @@ class Users extends Authenticatable
             'status' => 1,
             'create_user_id' => $by,
             'create_date' => now(),
-        ]);
+        // Only a licence given by hand has a reason.
+        ] + ($note === null ? [] : ['note' => $note]));
     }
 
     // The account's plan follows the licences that are running.
@@ -156,7 +151,22 @@ class Users extends Authenticatable
     {
         $this->tokens()->delete();
         DB::table('password_reset_tokens')->where('email', $this->email)->delete();
+        Storage::disk('local')->deleteDirectory($this->avatarFolder());
         $this->delete();
+    }
+
+    // The profile picture is one file under avatars/<user>/. Its random name is what lets an
+    // <img> ask for it without the token, and a new picture gets a new address.
+    public function avatarFolder(): string
+    {
+        return "avatars/{$this->id}";
+    }
+
+    public function avatarUrl(): ?string
+    {
+        $file = Storage::disk('local')->files($this->avatarFolder())[0] ?? null;
+
+        return $file === null ? null : "/avatar/{$this->id}/" . basename($file);
     }
 
     public function documents(): HasMany
@@ -192,10 +202,10 @@ class Users extends Authenticatable
         return $this->isPro() ? 'pro' : 'free';
     }
 
-    // The plan's rules from config/plans.php.
+    // The rules in force, from config/plans.php: Pro's for everyone while the plan is not enforced.
     public function planRules(): array
     {
-        return config('plans.' . $this->planName());
+        return config('plans.' . (Plan::full($this) ? 'pro' : 'free'));
     }
 
     // What the site needs to know about this account.
@@ -207,10 +217,13 @@ class Users extends Authenticatable
             'id' => $this->id,
             'email' => $this->email,
             'name' => $this->name,
+            'avatar' => $this->avatarUrl(),
             'locale' => $this->langcode,
             'created_at' => $this->create_date?->toIso8601String(),
             'plan' => $this->planName(),
             'pro_until' => $this->isPro() ? $this->pro_until?->toIso8601String() : null,
+            // Whether saving, pairing and several devices are open to this account now.
+            'full' => Plan::full($this),
             'features' => $rules['features'],
             'limits' => $rules['limits'],
             'sync_keys' => $rules['sync_keys'],
