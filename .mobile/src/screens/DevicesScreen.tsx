@@ -5,7 +5,6 @@ import { systemOf } from "../pair/system";
 import { deviceTitle, engine, store, useEngine } from "../runtime";
 import { Button, Card, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
-import Preferences from "./Preferences";
 
 export default function DevicesScreen() {
   const { room } = useEngine();
@@ -80,7 +79,6 @@ export default function DevicesScreen() {
         <Button danger label={t("leave")} onPress={leave} />
         {error ? <T style={{ color: "#b91c1c" }}>{error}</T> : null}
       </Card>
-      <Preferences />
     </ScrollView>
   );
 }

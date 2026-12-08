@@ -10,7 +10,6 @@ import { API_URL, deviceTitle, engine, store, useAccount, useTheme } from "../ru
 import { Button, Card, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
 import AccountCard from "./AccountCard";
-import Preferences from "./Preferences";
 
 // A link stays "the app's link" after it was used: without this, leaving would join again.
 let usedLink: string | null = null;
@@ -92,8 +91,6 @@ export default function ConnectScreen() {
         {error || !API_URL ? <T style={styles.error} accessibilityRole="alert">{error || t("noApi")}</T> : null}
       </Card>
       )}
-
-      <Preferences account={!!user} />
 
       <Modal visible={scanning} animationType="slide" onRequestClose={() => setScanning(false)} statusBarTranslucent navigationBarTranslucent>
         <View style={[styles.scanner, { direction: dir, paddingTop: insets.top, paddingBottom: insets.bottom }]}>

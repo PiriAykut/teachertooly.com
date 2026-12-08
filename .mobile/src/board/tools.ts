@@ -1,5 +1,5 @@
 // Generated from the web's tool list (SmartBoard.jsx, i18n.jsx): same ids and icons; names are in i18n.
-import { CalendarCheckIcon, CalendarIcon, ClockIcon, HourglassMediumIcon, TimerIcon, SpinnerBallIcon, UsersThreeIcon, DeskIcon, TableIcon, ChartBarIcon, DiceFiveIcon, PuzzlePieceIcon, BinocularsIcon, PersonSimpleIcon, CardsIcon, ArrowsLeftRightIcon, GridNineIcon, PokerChipIcon, ListBulletsIcon, ImageSquareIcon, SquaresFourIcon, FlowerLotusIcon, UserCheckIcon, CalendarDotsIcon, ListChecksIcon, CalculatorIcon, FishIcon, WaveformIcon, MicrophoneIcon, SpeakerHighIcon, MetronomeIcon, WebcamIcon, FilePdfIcon, YoutubeLogoIcon, FilmStripIcon, GlobeIcon, QrCodeIcon, SpotifyLogoIcon } from "phosphor-react-native";
+import { CalendarCheckIcon, CalendarIcon, ClockIcon, HourglassMediumIcon, TimerIcon, SpinnerBallIcon, UsersThreeIcon, DeskIcon, TableIcon, ChartBarIcon, DiceFiveIcon, PuzzlePieceIcon, BinocularsIcon, PersonSimpleIcon, CardsIcon, ArrowsLeftRightIcon, GridNineIcon, PokerChipIcon, ListBulletsIcon, ImageSquareIcon, SquaresFourIcon, FlowerLotusIcon, UserCheckIcon, CalendarDotsIcon, ListChecksIcon, CalculatorIcon, FishIcon, WaveformIcon, MicrophoneIcon, SpeakerHighIcon, MetronomeIcon, WebcamIcon, FilePdfIcon, PresentationIcon, ChartLineIcon, FunctionIcon, YoutubeLogoIcon, FilmStripIcon, GlobeIcon, QrCodeIcon, SpotifyLogoIcon } from "phosphor-react-native";
 
 export const tools = [
   { id: "dayboard", Icon: CalendarCheckIcon },
@@ -35,6 +35,9 @@ export const tools = [
   { id: "metronome", Icon: MetronomeIcon },
   { id: "camera", Icon: WebcamIcon },
   { id: "pdfviewer", Icon: FilePdfIcon },
+  { id: "slides", Icon: PresentationIcon },
+  { id: "chart", Icon: ChartLineIcon },
+  { id: "mathpad", Icon: FunctionIcon },
   { id: "videoplayer", Icon: YoutubeLogoIcon },
   { id: "localmedia", Icon: FilmStripIcon },
   { id: "webembed", Icon: GlobeIcon },

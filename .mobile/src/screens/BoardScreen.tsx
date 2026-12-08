@@ -11,6 +11,7 @@ import { slate } from "../ui/themes";
 import BoardsBar from "./BoardsBar";
 import ItemSheet, { type Editing } from "./ItemSheet";
 import PlaceSheet from "./PlaceSheet";
+import PlanRemote from "./PlanRemote";
 import PlayButtons from "./PlayButtons";
 import RemoteSheet from "./RemoteSheet";
 
@@ -104,6 +105,7 @@ export default function BoardScreen() {
         <View onTouchStart={() => (onBoards.current = true)} onTouchEnd={() => (onBoards.current = false)} onTouchCancel={() => (onBoards.current = false)}>
           <BoardsBar />
         </View>
+        <PlanRemote />
 
         <View style={styles.row}>
           {adds.map(({ label, Icon, onPress }) => (

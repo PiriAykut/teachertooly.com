@@ -20,7 +20,7 @@ const messages = new Function(...others, `return ${block("messages", "}")}`)(...
 const toolIds = [...readFileSync(new URL("../src/board/tools.ts", import.meta.url), "utf8").matchAll(/id: "(\w+)"/g)].map((m) => m[1]);
 const themeIds = Object.keys(messages.en).filter((k) => /^theme\.\w+$/.test(k) && k !== "theme.title");
 const shared = {
-  close: "common.close", remove: "common.remove", cancel: "settings.cancel", add: "dockEdit.add",
+  settings: "settings.title", close: "common.close", remove: "common.remove", cancel: "settings.cancel", add: "dockEdit.add",
   tools: "board.toolsLabel", theme: "settings.theme", language: "settings.language",
   account: "acct.title", googleSignIn: "auth.googleSignIn", signOut: "acct.signOut", googleFailed: "acct.error",
   signIn: "acct.signIn", email: "acct.email", password: "auth.password", register: "auth.register", wrong_login: "auth.wrongLogin",
@@ -47,6 +47,14 @@ const remote = [
   "lf.finish", "classes.choose", "classes.default", "at.present", "at.absent", "at.late", "at.unmarked", "at.allPresent", "at.clear", "at.clearSaved", "at.report", "at.back", "at.days", "at.today", "at.prev", "at.next", "at.noRecords", "at.finish", "at.finishHint", "at.savedAccount", "at.savedDevice", "at.waiting", "at.average", "at.mostAbsent", "aq.pick", "aq.give", "aq.b.join", "aq.b.help", "aq.b.homework", "aq.b.kind", "aq.b.tidy", "aq.board", "aq.today", "aq.all", "aq.level", "aq.food", "aq.none", "aq.undo", "aq.reset", "aq.resetText",
 ];
 
+// Words the web keeps beside its pages rather than in i18n: lesson plans and the new tools.
+const { planWords } = await import(new URL("pages/planWords.js", web).href);
+const { boardWords } = await import(new URL("pages/boardWords.js", web).href);
+const beside = {
+  plan: [planWords, ["title", "project", "general", "previous", "next", "cleanShort", "clean", "backToPlan", "save", "revert", "revertText", "end", "endText", "endDiscard", "endSave"]],
+  bw: [boardWords, ["bar", "line", "pie", "func", "data", "funcs", "show", "formulas", "mathHint", "step", "all", "prev", "next"]],
+};
+
 const out = {};
 for (const { id } of languages) {
   const pick = (key) => {
@@ -59,6 +67,7 @@ for (const { id } of languages) {
     ...toolIds.map((tool) => [`tool.${tool}`, pick(`tool.${tool}`)]),
     ...themeIds.map((key) => [key, pick(key)]),
     ...remote.map((key) => [key, pick(key)]),
+    ...Object.entries(beside).flatMap(([prefix, [source, keys]]) => keys.map((key) => [`${prefix}.${key}`, source(id)(key)])),
   ]);
 }
 const list = languages.map(({ id, label, dir }) => (dir ? { id, label, dir } : { id, label }));

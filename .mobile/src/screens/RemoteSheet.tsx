@@ -14,6 +14,7 @@ import { slate } from "../ui/themes";
 import { AquariumRemote, AttendanceRemote } from "./ClassRemotes";
 import { Big, Chips, ListEditor, Row, Step, get, numbers, put, w } from "./bits";
 import { moreRemotes } from "./MoreRemotes";
+import { docRemotes } from "./DocRemotes";
 import PlayButtons from "./PlayButtons";
 
 const clock = (ms: number) => {
@@ -369,6 +370,7 @@ function LinkRemote({ tool }: { tool: keyof typeof links }) {
 const game = (name: string, prefix?: string) => <GameRemote key={name} name={name} prefix={prefix} />;
 const remotes: { [tool: string]: () => ReactNode } = {
   ...moreRemotes,
+  ...docRemotes,
   timer: () => <TimerRemote />,
   stopwatch: () => <StopwatchRemote />,
   randomnames: () => <NamesRemote />,
