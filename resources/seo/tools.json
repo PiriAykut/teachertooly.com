@@ -94,6 +94,13 @@
         "window": true
       },
       {
+        "id": "slides",
+        "slug": "slides-and-documents",
+        "name": "Slides and Documents",
+        "description": "Show PowerPoint, Word and Excel files on the board.",
+        "window": true
+      },
+      {
         "id": "pdfviewer",
         "slug": "pdf-viewer",
         "name": "PDF Viewer",
@@ -237,6 +244,20 @@
         "slug": "table",
         "name": "Table",
         "description": "A simple spreadsheet: type in cells, add rows and columns, color cells, paste from Excel.",
+        "window": true
+      },
+      {
+        "id": "chart",
+        "slug": "chart-and-graph",
+        "name": "Chart and Graph",
+        "description": "Draw bar, line and pie charts, or the graph of a function.",
+        "window": true
+      },
+      {
+        "id": "mathpad",
+        "slug": "math-formulas",
+        "name": "Math Formulas",
+        "description": "Write fractions, roots and powers and show them neatly, step by step.",
         "window": true
       },
       {

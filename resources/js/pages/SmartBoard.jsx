@@ -17,6 +17,9 @@ import DayBoard from "./DayBoard";
 import MusicPlayer from "./MusicPlayer";
 import Poll from "./Poll";
 import PdfViewer from "./PdfViewer";
+import ChartTool from "./ChartTool";
+import MathPad from "./MathPad";
+import Documents from "./Documents";
 import WebEmbed from "./WebEmbed";
 import CalendarTool from "./CalendarTool";
 import QrCode from "./QrCode";
@@ -108,7 +111,7 @@ import {
   PiFilePdfDuotone,
   PiLinkDuotone,
   PiGlobeDuotone,
-  PiLayoutDuotone,
+  PiLayoutDuotone, PiFunctionDuotone, PiPresentationDuotone, PiNotebookDuotone,
   PiSquaresFourDuotone,
   PiPlusBold,
   PiCheckBold,
@@ -156,7 +159,11 @@ import { setTheme, themes, useTheme } from "../theme";
 import Logo from "../components/Logo";
 import ContactDialog from "../components/ContactDialog";
 import { hasUnseenUpdate } from "../updates";
-import { publish, useShare } from "../pair";
+import { publish, renewShared, useShare } from "../pair";
+import useLessonPlans from "../hooks/useLessonPlans";
+import PlanBar from "../components/space/PlanBar";
+import PlanDialog from "../components/space/PlanDialog";
+import { planWords } from "./planWords";
 
 // What a pairing remembers of a tool's last use (a link, a question, a running count). A tool
 // added again starts empty, so these are let go. Lists the teacher keeps (classes, word
@@ -207,6 +214,9 @@ const searchKeywords = {
   soundrecording: "ses kayıt mikrofon record microphone audio",
   camera: "kamera webcam belge fotoğraf document camera",
   pdfviewer: "pdf belge doküman document",
+  slides: "powerpoint pptx sunum slayt word docx excel xlsx belge tablo presentation slides document spreadsheet",
+  chart: "grafik sütun çizgi daire pasta fonksiyon chart graph bar line pie plot function",
+  mathpad: "matematik ifade formül denklem kesir kök üs math formula equation fraction root",
   videoplayer: "video youtube film",
   localmedia: "video ses dosya mp4 mp3 oynat yerel film müzik kayıt video audio file local play offline",
   webembed: "web site sayfa internet embed page",
@@ -243,8 +253,8 @@ const boardToolIds = ["background", "draw", "text", "stickers", "image", "link"]
 // The "All tools" panel, in the About page's groups: the classroom ones first, then media.
 const launcherSections = [
   { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow", "aquarium"] },
-  { id: "media", ids: ["camera", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
-  { id: "board", ids: ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "table", "timer", "stopwatch", "classclock", "dayboard", "calendar", "calculator", "ruler", "protractor", "dicecoin"] },
+  { id: "media", ids: ["camera", "slides", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
+  { id: "board", ids: ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "table", "chart", "mathpad", "timer", "stopwatch", "classclock", "dayboard", "calendar", "calculator", "ruler", "protractor", "dicecoin"] },
   { id: "games", ids: ["crossword", "wordsearch", "hangman", "flashcards", "matching", "bingo", "wordwheel", "namecity", "picturereveal", "categoryquiz"] },
 ];
 // The toolbar of a teacher who hasn't arranged their own; everything else is in "All tools".
@@ -313,6 +323,9 @@ const classTools = [
   { id: "metronome", Tool: Metronome, short: true, Icon: PiMetronomeDuotone, width: 440, tall: true },
   { id: "camera", Tool: CameraTool, short: true, Icon: PiWebcamDuotone, width: 560 },
   { id: "pdfviewer", Tool: PdfViewer, short: true, Icon: PiFilePdfDuotone, width: 560 },
+  { id: "slides", Tool: Documents, short: true, Icon: PiPresentationDuotone, width: 760, tall: true },
+  { id: "chart", Tool: ChartTool, short: true, Icon: PiChartBarDuotone, width: 620, tall: true },
+  { id: "mathpad", Tool: MathPad, short: true, Icon: PiFunctionDuotone, width: 600, tall: true },
   { id: "videoplayer", Tool: VideoPlayer, Icon: PiYoutubeLogoDuotone, width: 560 },
   { id: "localmedia", Tool: LocalMedia, short: true, Icon: PiFilmStripDuotone, width: 640, tall: true },
   { id: "webembed", Tool: WebEmbed, short: true, Icon: PiGlobeDuotone, width: 640 },
@@ -938,7 +951,7 @@ const SpaceBoard = ({ active }) => {
   // Saves what is on the board as a PNG: the background, drawings, things and open tools,
   // without the header, the dock and the selection handles. Embedded pages (YouTube, web
   // pages) come out blank, as browsers do not let a page copy them.
-  const skipInSnapshot = ".board-header, .board-dock-wrap, .board-corner, .boards-strip, .board-notice, .board-popover, .widget-handle, .shape-bar, .sticky-bar, .text-toolbar, .board-media iframe";
+  const skipInSnapshot = ".plan-bar, .board-header, .board-dock-wrap, .board-corner, .boards-strip, .board-notice, .board-popover, .widget-handle, .shape-bar, .sticky-bar, .text-toolbar, .board-media iframe";
   const saveSnapshot = async () => {
     if (snapshot === "busy") return;
     setSnapshot("busy");
@@ -1308,6 +1321,31 @@ const SpaceBoard = ({ active }) => {
     commitBoards({ ...boardsRef.current, thumbs: withoutThumb(boardsRef.current.thumbs, activeBoard.current) });
   };
 
+  // --- Lesson plans -----------------------------------------------------
+
+  const words = planWords(lang);
+  const [showPlans, setShowPlans] = useState(false);
+  // Tools read their contents when they open: a plan opens them anew.
+  const [toolsRev, setToolsRev] = useState(0);
+  const lessons = useLessonPlans({
+    index: () => boardsRef.current,
+    commit: (next) => commitBoards(next),
+    active: () => activeBoard.current,
+    persist: async () => {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      await persist();
+    },
+    // showBoard is defined below.
+    show: (id, index, leaving) => showBoard(id, index, leaving),
+    panels: () => latest.current.panels,
+    setPanels: (ids) => setPanels(ids.filter((id) => classTools.some((tool) => tool.id === id))),
+    reopenTools: (keys) => {
+      keys.forEach((key) => renewShared(`tool:${key.replace("ftt-", "")}`));
+      setToolsRev((rev) => rev + 1);
+    },
+  }, boards.session, words);
+
   // --- Paired devices ---------------------------------------------------
 
   const inkDirty = useRef(false);
@@ -1323,6 +1361,25 @@ const SpaceBoard = ({ active }) => {
     addBoard: () => addBoard(),
     removeBoard: (id) => removeBoard(id),
     clearBoard: () => resetBoard(),
+    planCommand: (op, value) => lessons.command(op, value),
+    // What the remote shows of the plans.
+    planState: () => {
+      const session = boardsRef.current.session;
+      return {
+        list: (lessons.plans ?? []).slice(0, 40).map(({ id, name, class_name: className }) => ({ id, name, className })),
+        session: session && {
+          name: session.plan.name,
+          page: session.pages.indexOf(session.pages.includes(activeBoard.current) ? activeBoard.current : session.last),
+          pages: session.pages.length,
+          clean: activeBoard.current === session.clean,
+        },
+        busy: lessons.busy,
+      };
+    },
+    following: () => {
+      const session = boardsRef.current.session;
+      return Boolean(session && (session.pages.includes(activeBoard.current) || session.clean === activeBoard.current));
+    },
     // A board of its own for what the pairing shows. showBoard is defined below.
     newBoard: () => {
       const id = `b${Date.now().toString(36)}`;
@@ -1681,6 +1738,12 @@ const SpaceBoard = ({ active }) => {
                 <PiUsersThreeDuotone aria-hidden="true" />
               </Link>
             )}
+            {accountsEnabled && (
+              <button type="button" className="icon-button" aria-label={words("title")} title={words("title")} aria-pressed={Boolean(boards.session)}
+                onClick={() => { lessons.refresh(); setShowPlans(true); }}>
+                <PiNotebookDuotone aria-hidden="true" />
+              </button>
+            )}
             {panels.length > 1 && (
               <button type="button" className="icon-button" aria-label={t("board.arrange")} title={t("board.arrange")}
                 onClick={arrangePanels}>
@@ -1921,12 +1984,14 @@ const SpaceBoard = ({ active }) => {
                 onFocus={() => bringToFront(id)}
                 onClose={() => closePanel(id)}
               >
-                <Tool />
+                <Tool key={toolsRev} />
               </ClassroomPanel>
             );
           })}
           {showSpotlight && <Spotlight onClose={() => setShowSpotlight(false)} />}
         </main>
+        {boards.session && <PlanBar session={boards.session} active={boards.active} lessons={lessons} words={words} />}
+        {showPlans && <PlanDialog lessons={lessons} words={words} classLabel={(n) => t("classes.default", { n })} onClose={() => setShowPlans(false)} />}
         {showSettings && (
           <section className="board-popover w-[min(18rem,calc(100%-1.5rem))]" data-popover data-anchor="top-right" aria-label={t("settings.title")}>
             <div className="popover-heading">

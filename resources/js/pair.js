@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { accountsEnabled, api, apiResponse, getAccount } from "./account";
+import { accountsEnabled, api, apiRaw, apiResponse, getAccount } from "./account";
+import { cachedFile, keepFile } from "./utils/files";
 
 // Paired devices see the same screen. What is shared is a set of key/value entries (a
 // note, a panel's place, the timer…): each device sends what it changes at once and receives
@@ -185,7 +186,7 @@ const reset = () => {
 
 // A device that joins takes the other device's lists and settings while paired. What it had
 // is put aside first and comes back when it leaves.
-const toolKeys = ["aquarium", "attendance", "bingo", "calendar", "categoryquiz", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "metronome", "namecity", "names", "picturereveal", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
+const toolKeys = ["aquarium", "attendance", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "picturereveal", "slides", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
 function keepOwn(room) {
   const kept = read("ftt-pair-backup");
   if (room && !room.is_owner && !kept) {
@@ -323,15 +324,15 @@ export function setPaused(paused) {
 // A file another device added to the board. Kept here too, so the board still opens it
 // after the pairing ends.
 export async function fetchFile(file) {
-  const address = `/ftt-file/${encodeURIComponent(file)}`;
-  const kept = await window.caches?.open("ftt-files").catch(() => null);
-  const found = await kept?.match(address);
-  if (found) return new Uint8Array(await found.arrayBuffer());
+  const found = await cachedFile(file);
+  if (found) return found;
   if (!state.room) throw { error: "not_paired" };
   const response = await apiResponse("/pair/file", { ...device(), file });
-  if (!response.ok || !response.headers.get("Content-Type")?.startsWith("application/pdf")) throw { error: "not_found" };
-  await kept?.put(address, response.clone()).catch(() => {});
-  return new Uint8Array(await response.arrayBuffer());
+  const type = response.headers.get("Content-Type") ?? "";
+  if (!response.ok || type.startsWith("application/json")) throw { error: "not_found" };
+  const data = new Uint8Array(await response.arrayBuffer());
+  await keepFile(file, data);
+  return data;
 }
 
 // Counts joining, leaving and the like, so a device list asked for before one of them cannot
@@ -347,6 +348,22 @@ const call = async (action, body = {}) => {
 export const refreshPair = () => call("info", { title: deviceTitle() });
 // A call made as this device that changes nothing about the pairing itself.
 export const pairRequest = (action, body = {}) => api(`/pair/${action}`, { ...device(), ...body });
+// The same for files; `body` may be a FormData.
+export const pairRaw = (action, body = {}, more = {}) => {
+  const fields = { ...device(), ...more };
+  if (!(body instanceof FormData)) return apiRaw(`/pair/${action}`, { ...body, ...fields });
+  Object.entries(fields).forEach(([key, value]) => body.set(key, value));
+  return apiRaw(`/pair/${action}`, body);
+};
+// Sends a PDF or an office file to the room; gives back the name the others ask for.
+export async function sendFile(blob, name = "file") {
+  const body = new FormData();
+  body.append("file", blob, name);
+  const answer = await (await pairRaw("upload", body)).json().catch(() => ({}));
+  if (!answer.status) throw { error: answer.message || "failed" };
+  await keepFile(answer.data.file, blob);
+  return answer.data.file;
+}
 export const createPair = (title) => call("create", { title });
 export const joinPair = (code, title) => call("join", { code, title, manage: true });
 export const setActive = (id, active) => call("active", { id, active });
@@ -426,6 +443,12 @@ export function useShared(key, apply, current) {
   return (value) => publish(key, value);
 }
 
+const renewed = new Set();
+export function renewShared(key) {
+  values.delete(key);
+  renewed.add(key);
+}
+
 // For state that is shared exactly as it is: changes go out and come in by themselves.
 // Only the pairing's owner offers what it already had; a joining device takes it.
 export function useMirror(key, value, apply) {
@@ -436,7 +459,7 @@ export function useMirror(key, value, apply) {
   const first = useRef(true);
   useEffect(() => {
     // A tool opening now takes the room's value rather than replacing it with its default.
-    const skip = first.current && (has(key) || !state.room?.is_owner);
+    const skip = first.current && !renewed.delete(key) && (has(key) || !state.room?.is_owner);
     first.current = false;
     if (!skip) send(JSON.parse(text));
     // eslint-disable-next-line react-hooks/exhaustive-deps

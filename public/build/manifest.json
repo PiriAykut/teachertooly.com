@@ -9,18 +9,18 @@
     "isDynamicEntry": true
   },
   "_index-!~{004}~.js": {
-    "file": "assets/index-D3JK1cO0.css",
+    "file": "assets/index-B-UypfDR.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-B429seGy.js": {
-    "file": "assets/index-B429seGy.js",
+  "_index-CG11wDWz.js": {
+    "file": "assets/index-CG11wDWz.js",
     "name": "index",
     "imports": [
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "css": [
-      "assets/index-D3JK1cO0.css"
+      "assets/index-B-UypfDR.css"
     ]
   },
   "node_modules/fflate/esm/browser.js": {
@@ -49,28 +49,29 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-BuXZePDg.js",
+    "file": "assets/admin-KRnpYSPl.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-B429seGy.js",
+      "_index-CG11wDWz.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-BOojCYFo.js",
+    "file": "assets/boot-BBbTk7zB.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-B429seGy.js",
+      "_index-CG11wDWz.js",
       "resources/js/main.jsx",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "dynamicImports": [
       "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
       "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+      "resources/js/utils/office.js",
       "_browser-r_pDzzCF.js",
       "node_modules/fflate/esm/browser.js",
       "node_modules/fflate/esm/browser.js",
@@ -79,12 +80,12 @@
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-D3JK1cO0.css",
+    "file": "assets/index-B-UypfDR.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-D7o4VF3Z.js",
+    "file": "assets/main-BRt00Exe.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -96,13 +97,22 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-BUWwkBIB.js",
+    "file": "assets/Licenses-CvUqRn2E.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-B429seGy.js",
+      "_index-CG11wDWz.js",
       "__commonjsHelpers-Cpj98o6Y.js"
+    ]
+  },
+  "resources/js/utils/office.js": {
+    "file": "assets/office-BprufR9b.js",
+    "name": "office",
+    "src": "resources/js/utils/office.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/fflate/esm/browser.js"
     ]
   }
 }

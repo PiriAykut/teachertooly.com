@@ -57,15 +57,16 @@ export async function loadBoardIndex() {
     const saved = await db.boards.get(INDEX);
     const ids = [...new Set((saved?.ids ?? []).filter((id) => typeof id === "string" && id !== INDEX))];
     if (!ids.length) return oneBoard();
-    return { ids, active: ids.includes(saved.active) ? saved.active : ids[0], thumbs: saved.thumbs ?? {} };
+    return { ids, active: ids.includes(saved.active) ? saved.active : ids[0], thumbs: saved.thumbs ?? {}, session: saved.session ?? null };
   } catch {
     return oneBoard();
   }
 }
 
-export async function saveBoardIndex({ ids, active, thumbs }) {
+// `session`: the lesson plan on the board (hooks/useLessonPlans.js), if there is one.
+export async function saveBoardIndex({ ids, active, thumbs, session = null }) {
   try {
-    await db.boards.put({ id: INDEX, ids, active, thumbs });
+    await db.boards.put({ id: INDEX, ids, active, thumbs, session });
     return true;
   } catch {
     return false;

@@ -10,4 +10,5 @@ Schedule::call(function () {
     \App\Models\PairRooms::where('update_date', '<', now()->subDays(90))
         ->whereDoesntHave('devices', fn ($q) => $q->where('last_seen_date', '>', now()->subDays(90)))->get()->each->delete();
     \App\Models\PairRooms::sweepFiles();
+    \App\Models\LessonPlans::sweepFiles();
 })->daily();

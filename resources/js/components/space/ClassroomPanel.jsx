@@ -98,10 +98,26 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
     }
     const content = widgetProps.ref.current?.querySelector(".classroom-panel-content");
     if (!content) return;
-    const shown = [...content.querySelectorAll("svg, canvas, img, video, iframe, input, textarea, meter, progress")]
-      .some((el) => el.getBoundingClientRect().height > 24);
-    // A short line of text on its own (a hint, a count) says nothing without the tool's name.
-    setBare(content.offsetHeight < 56 || (content.offsetHeight < 120 && !shown));
+    const measure = () => {
+      const shown = [...content.querySelectorAll("svg, canvas, img, video, iframe, input, textarea, meter, progress")]
+        .some((el) => el.getBoundingClientRect().height > 24);
+      // A short line of text on its own (a hint, a count) says nothing without the tool's name.
+      setBare(content.offsetHeight < 56 || (content.offsetHeight < 120 && !shown));
+    };
+    measure();
+    // What a tool shows can arrive later (a file being read, a change from the phone):
+    // look again, with the content back in view.
+    let frame = 0;
+    const watch = new MutationObserver(() => {
+      setBare(false);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
+    watch.observe(content, { childList: true, subtree: true });
+    return () => {
+      watch.disconnect();
+      cancelAnimationFrame(frame);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idle]);
 

@@ -47,7 +47,9 @@ class PairRooms extends Model
     public function pruneFiles(): void
     {
         $disk = Storage::disk('local');
-        $named = $this->states()->where('state_key', 'like', 'media:%')->get()->pluck('value')->implode(' ');
+        // A file is named by something on the board, or by the document tool.
+        $named = $this->states()->where(fn ($q) => $q->where('state_key', 'like', 'media:%')->orWhere('state_key', 'tool:slides'))
+            ->get()->pluck('value')->implode(' ');
         foreach ($disk->files($this->folder()) as $path) {
             if (!str_contains($named, basename($path)) && $disk->lastModified($path) < time() - 3600) {
                 $disk->delete($path);

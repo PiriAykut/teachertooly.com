@@ -7,7 +7,7 @@ import {
   PiClockDuotone,
   PiCloudCheckDuotone,
   PiDiceFiveDuotone,
-  PiFilePdfDuotone,
+  PiFilePdfDuotone, PiPresentationDuotone, PiFunctionDuotone,
   PiGiftDuotone,
   PiGlobeDuotone,
   PiHandPointingDuotone,
@@ -99,6 +99,9 @@ export const sections = [
     id: "media",
     items: [
       { id: "camera", Icon: PiWebcamDuotone, tool: true },
+      { id: "slides", Icon: PiPresentationDuotone, tool: true },
+      { id: "chart", Icon: PiChartBarDuotone, tool: true },
+      { id: "mathpad", Icon: PiFunctionDuotone, tool: true },
       { id: "pdfviewer", Icon: PiFilePdfDuotone, tool: true },
       { id: "localmedia", Icon: PiFilmStripDuotone, tool: true },
       { id: "videoplayer", Icon: PiYoutubeLogoDuotone, tool: true },

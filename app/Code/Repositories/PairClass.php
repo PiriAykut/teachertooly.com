@@ -516,7 +516,11 @@ class PairClass extends Base
             if (!$file || !$file->isValid() || $file->getSize() > self::MAX_FILE_KB * 1024) {
                 return $this->fail('too_large');
             }
-            if (file_get_contents($file->getRealPath(), false, null, 0, 5) !== '%PDF-') {
+            $head = file_get_contents($file->getRealPath(), false, null, 0, 5);
+            // PowerPoint, Word and Excel files are zip files; the sent name says which.
+            $office = strtolower($file->getClientOriginalExtension());
+            $kind = $head === '%PDF-' ? 'pdf' : (str_starts_with($head, "PK\x03\x04") ? (in_array($office, ['docx', 'xlsx'], true) ? $office : 'pptx') : null);
+            if (!$kind) {
                 return $this->fail('bad_file');
             }
             $room = $device->room;
@@ -526,7 +530,7 @@ class PairClass extends Base
                     return $this->fail('too_large');
                 }
             }
-            $name = Str::random(40) . '.pdf';
+            $name = Str::random(40) . ".$kind";
             if (!$file->storeAs($room->folder(), $name, 'local')) {
                 return $this->fail('failed');
             }
@@ -545,7 +549,7 @@ class PairClass extends Base
             }
             $name = (string) Read::get('file', '');
             $path = $device->room->folder() . '/' . $name;
-            if (!preg_match('/^[A-Za-z0-9]{40}\.pdf$/D', $name) || !Storage::disk('local')->exists($path)) {
+            if (!preg_match('/^[A-Za-z0-9]{40}\.(pdf|pptx|docx|xlsx)$/D', $name) || !Storage::disk('local')->exists($path)) {
                 return $this->fail('not_found');
             }
             $found = $path;
@@ -553,7 +557,7 @@ class PairClass extends Base
             return $this->ok();
         }, 'PairClass->api_file');
 
-        return $found ? Storage::disk('local')->response($found, null, ['Content-Type' => 'application/pdf']) : $result;
+        return $found ? Storage::disk('local')->response($found, null, ['Content-Type' => str_ends_with($found, '.pdf') ? 'application/pdf' : 'application/octet-stream']) : $result;
     }
 
     // Whose account an attendance taken on this device belongs to. A board connected by a
@@ -617,6 +621,34 @@ class PairClass extends Base
                 default => $this->fail('bad_request'),
             };
         }, $where);
+    }
+
+    // {action: list|get|save|delete|upload|file, ...as /api/lessonplans}: a board without a
+    // sign-in shows the plans of the teacher it is paired with.
+    public function api_lessonplans(): ResultClass|StreamedResponse
+    {
+        $file = null;
+        $result = $this->run_device(function (array $credentials) use (&$file) {
+            $device = $this->member($credentials);
+            $keeper = $device ? $this->keeper($device) : null;
+            $action = (string) Read::get('action', '');
+            if (!$keeper) {
+                return $action === 'list' ? $this->ok(['plans' => [], 'account' => null]) : $this->fail('login_required');
+            }
+            if (!in_array($action, ['list', 'get', 'save', 'delete', 'upload', 'file'], true)) {
+                return $this->fail('bad_request');
+            }
+            $answer = (new LessonPlansClass($keeper))->{"api_$action"}();
+            if ($answer instanceof StreamedResponse) {
+                $file = $answer;
+
+                return $this->ok();
+            }
+
+            return $answer;
+        }, 'PairClass->api_lessonplans');
+
+        return $file ?? $result;
     }
 
     // {since, changes?: [{key, value: string|null}]}: sends this device's changes and

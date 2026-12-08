@@ -51,6 +51,16 @@ export const apiResponse = (path, body) => fetch(`${API}/api${path}`, {
   body: JSON.stringify(body),
 });
 
+// The same call giving back the answer as it comes: for files, sent or received.
+export const apiRaw = (path, body = {}) => {
+  const form = body instanceof FormData;
+  return fetch(`${API}/api${path}`, {
+    method: "POST",
+    headers: { Accept: "application/json", ...(form ? {} : { "Content-Type": "application/json" }), ...zone(), ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}) },
+    body: form ? body : JSON.stringify(body),
+  });
+};
+
 // One request to the API: always a POST, answered with { status, message, data }.
 // Gives back `data`; fails with { error, data } where error is the API's short code.
 export async function api(path, body = {}) {

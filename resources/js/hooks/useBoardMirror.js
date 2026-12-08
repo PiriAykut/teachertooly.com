@@ -164,6 +164,8 @@ export default function useBoardMirror(board) {
     let commanding = false;
     let lastCommand = null;
     const waiting = [];
+    // A plan page just put in view: shared once it has drawn itself.
+    let seen = null;
 
     const everything = () => keys().map((key) => ({ key, value: cached(key) }));
     const take = (changes) => {
@@ -184,7 +186,7 @@ export default function useBoardMirror(board) {
       const ids = latest.current.boardIds();
       if (!room.is_owner || !isReady() || commanding || latest.current.switching.current) return;
       if (id === lastCommand || !(Math.abs(serverNow() - at) < COMMAND_AGE)) return;
-      if (!["show", "add", "delete", "clear"].includes(action)) return;
+      if (!["show", "add", "delete", "clear", "plan"].includes(action)) return;
       if ((action === "show" || action === "delete") && !ids.includes(board)) return;
       if ((action === "add" && !latest.current.canAddBoard) || (action === "delete" && ids.length < 2)) return;
       lastCommand = id;
@@ -205,6 +207,7 @@ export default function useBoardMirror(board) {
         else if (action === "add") await latest.current.addBoard();
         else if (action === "delete") await latest.current.removeBoard(board);
         else if (action === "clear") await latest.current.clearBoard();
+        else if (action === "plan") await latest.current.planCommand(command.op, command.value);
         await rest();
         settling.clear();
         bind(latest.current.activeBoard.current);
@@ -224,6 +227,15 @@ export default function useBoardMirror(board) {
       if (!isReady() || binding || commanding || now.switching.current) return;
       // The remote lists the owner's boards.
       if (room.is_owner) publish("meta:boards", { ids: now.boardIds(), active: now.activeBoard.current, shared: bound(), canAdd: now.canAddBoard });
+      if (room.is_owner) publish("meta:plans", now.planState());
+      // A projected plan's pages are what everyone looks at: the pairing goes with them.
+      if (room.is_owner && now.following() && bound() && bound() !== now.activeBoard.current) {
+        if (seen?.id !== now.activeBoard.current) seen = { id: now.activeBoard.current, at: Date.now() };
+        if (Date.now() - seen.at < SETTLE) return;
+        bind(now.activeBoard.current);
+        applied = true;
+        now.inkDirty.current = true;
+      }
       // Resumed here: the board in view is shared as it is, nothing is taken first.
       if (takeBoard()) {
         bind(now.activeBoard.current);

@@ -8409,3 +8409,75 @@ html:has(.lp) { scroll-behavior: smooth; }
   .tp .lp-kit-tools li:nth-child(n+7) { animation-delay: 120ms; }
 }
 @keyframes tp-icon { from { opacity: 0; scale: .5; rotate: -25deg; } }
+
+/* Lesson plans: the bar over a projected plan, and the list of plans */
+.plan-bar {
+  position: absolute; z-index: 55; inset-inline-start: 50%; top: 4.9rem; transform: translateX(-50%);
+  display: flex; align-items: center; gap: .15rem; max-width: calc(100% - 1rem); overflow-x: auto; padding: .25rem .5rem;
+}
+[dir="rtl"] .plan-bar { transform: translateX(50%); }
+.plan-bar > * { flex: none; }
+.plan-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: .35rem; color: #1e293b; }
+.plan-page { min-width: 3.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: #334155; }
+.plan-bar [aria-pressed="true"] { background: rgb(var(--brand-500) / .18); }
+@media (min-width: 1100px) { .plan-bar { top: 1rem; } }
+.plan-list-wrap { display: grid; gap: .75rem; min-width: 0; }
+.plan-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.plan-list { display: grid; gap: .4rem; max-height: 22rem; overflow-y: auto; }
+.plan-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; border-radius: .9rem; background: #f8fafc; padding: .55rem .65rem; box-shadow: inset 0 0 0 1px #e2e8f0; }
+.plan-info { display: grid; flex: 1 1 10rem; min-width: 0; }
+.plan-info b { overflow-wrap: anywhere; color: #1e293b; }
+.plan-info small { color: #64748b; }
+.plan-check { display: flex; align-items: center; gap: .5rem; font-weight: 600; color: #334155; }
+.plan-check input { width: 1.15rem; height: 1.15rem; }
+
+/* Chart, formula and document tools */
+.chart-kinds { align-self: center; }
+.chart-title { text-align: center; font-size: 1.2rem; font-weight: 700; color: #1e293b; overflow-wrap: anywhere; }
+.chart-svg { display: block; width: 100%; height: auto; max-height: 55vh; margin-inline: auto; }
+.chart-svg text { font-size: 13px; fill: #64748b; }
+.chart-svg text.chart-value { font-weight: 700; fill: #1e293b; }
+.chart-grid { stroke: #e2e8f0; stroke-width: 1; }
+.chart-axis { stroke: #94a3b8; stroke-width: 1.5; }
+.chart-graph { touch-action: none; max-width: 28rem; }
+.chart-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; }
+.chart-pie .chart-svg { width: min(17rem, 100%); margin: 0; }
+.chart-legend { display: grid; gap: .3rem; color: #334155; }
+.chart-legend li { display: flex; align-items: center; gap: .5rem; }
+.chart-legend i { flex: none; width: .85rem; height: .85rem; border-radius: .25rem; }
+.chart-legend b { margin-inline-start: auto; padding-inline-start: .75rem; font-variant-numeric: tabular-nums; }
+.math-keys { display: flex; flex-wrap: wrap; gap: .3rem; }
+.math-keys button { min-width: 2.5rem; height: 2.5rem; border-radius: .7rem; background: #f1f5f9; padding-inline: .5rem; font-size: 1.1rem; font-weight: 600; color: #334155; }
+.math-keys button:hover { background: #e2e8f0; }
+.math-preview { overflow-x: auto; border-radius: .9rem; background: #f8fafc; padding: .5rem; font-size: 1.4rem; }
+.math-lines { display: grid; gap: 1.1rem; overflow-x: auto; padding-block: .5rem; font-size: clamp(1.5rem, 4cqw, 3rem); color: #0f172a; }
+.doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-weight: 600; color: #475569; }
+.doc-view { max-height: 56vh; overflow: auto; border-radius: .9rem; background: #f1f5f9; }
+.doc-view[data-kind="slides"] { overflow: hidden; max-height: none; }
+.doc-view:fullscreen { display: grid; align-content: safe center; max-height: none; overflow: auto; border-radius: 0; background: #0f172a; padding: 1rem; }
+.doc-view:fullscreen:not([data-kind="slides"]) { align-content: start; background: #f1f5f9; }
+.doc-slide-box { width: 100%; cursor: pointer; }
+.doc-slide { position: relative; transform-origin: 0 0; overflow: hidden; text-align: left; line-height: 1.2; font-family: Calibri, Carlito, "Segoe UI", sans-serif; }
+.doc-slide > * { position: absolute; }
+.doc-shape { display: flex; flex-direction: column; }
+.doc-shape > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.doc-shape-text { position: relative; padding: 4.8px 9.6px; white-space: pre-wrap; overflow-wrap: break-word; }
+.doc-slide-table { border-collapse: collapse; table-layout: fixed; }
+.doc-slide-table td { border: 1px solid #94a3b8; padding: 4px 8px; vertical-align: top; white-space: pre-wrap; overflow-wrap: break-word; }
+.doc-page { margin: .6rem; background: #fff; padding: 1.5rem clamp(.8rem, 5%, 2.5rem); color: #111827; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; box-shadow: 0 1px 4px rgb(15 23 42 / .12); text-align: start; }
+.doc-page p { margin-block: .35em; }
+.doc-page h2, .doc-page h3, .doc-page h4, .doc-page h5 { margin-block: .8em .35em; font-weight: 700; line-height: 1.25; }
+.doc-page h2 { font-size: 1.6em; }
+.doc-page h3 { font-size: 1.35em; }
+.doc-page h4 { font-size: 1.15em; }
+.doc-page img { display: inline-block; max-width: 100%; height: auto; }
+.doc-page table { border-collapse: collapse; max-width: 100%; margin-block: .5em; }
+.doc-page td { border: 1px solid #94a3b8; padding: .2em .5em; vertical-align: top; }
+.doc-bullet { display: inline-block; min-width: 1.6em; }
+.doc-sheet { border-collapse: collapse; background: #fff; color: #111827; text-align: left; }
+.doc-sheet td { height: 1.8em; border: 1px solid #cbd5e1; padding: .15em .5em; white-space: pre-wrap; vertical-align: top; }
+.doc-sheet td.doc-number { text-align: right; font-variant-numeric: tabular-nums; }
+.doc-tabs { display: flex; gap: .25rem; overflow-x: auto; }
+.doc-tabs button { flex: none; border-radius: .7rem; background: #f1f5f9; padding: .35rem .8rem; font-weight: 600; color: #475569; }
+.doc-tabs button[aria-selected="true"] { background: rgb(var(--brand-500) / .18); color: #0f172a; }
+.doc-count { min-width: 4rem; text-align: center; align-self: center; font-weight: 700; font-variant-numeric: tabular-nums; }
