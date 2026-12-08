@@ -37,6 +37,7 @@ import LocalMedia from "./LocalMedia";
 import Timetable from "./Timetable";
 import Attendance from "./Attendance";
 import LessonFlow from "./LessonFlow";
+import Aquarium from "./Aquarium";
 import CategoryQuiz from "./CategoryQuiz";
 import Metronome from "./Metronome";
 import BrainBreak from "./BrainBreak";
@@ -143,7 +144,7 @@ import {
   PiNoteBlankDuotone,
   PiCalendarDotsDuotone,
   PiUserCheckDuotone,
-  PiListChecksDuotone,
+  PiListChecksDuotone, PiFishDuotone,
   PiListBulletsDuotone,
   PiImageSquareDuotone,
   PiFlowerLotusDuotone,
@@ -232,6 +233,7 @@ const searchKeywords = {
   attendance: "yoklama devam var yok geç devamsızlık attendance register present absent late roll call",
   timetable: "ders programı haftalık program çizelge saat teneffüs timetable schedule weekly lessons periods",
   lessonflow: "ders akışı gündem adımlar plan sıra agenda lesson flow steps plan",
+  aquarium: "akvaryum balık yem davranış ödül puan liderlik aquarium fish feed behaviour behavior reward points leaderboard",
   brainbreak: "nefes mola rahatla hareket egzersiz sakinleş breathe breathing break movement calm exercise",
   protractor: "iletki açı derece ölç protractor angle degree measure",
 };
@@ -240,7 +242,7 @@ const boardToolIds = ["background", "draw", "text", "stickers", "image", "link"]
 
 // The "All tools" panel, in the About page's groups: the classroom ones first, then media.
 const launcherSections = [
-  { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow"] },
+  { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow", "aquarium"] },
   { id: "media", ids: ["camera", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
   { id: "board", ids: ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "table", "timer", "stopwatch", "classclock", "dayboard", "calendar", "calculator", "ruler", "protractor", "dicecoin"] },
   { id: "games", ids: ["crossword", "wordsearch", "hangman", "flashcards", "matching", "bingo", "wordwheel", "namecity", "picturereveal", "categoryquiz"] },
@@ -303,6 +305,7 @@ const classTools = [
   { id: "attendance", Tool: Attendance, short: true, Icon: PiUserCheckDuotone, width: 680, tall: true },
   { id: "timetable", Tool: Timetable, short: true, Icon: PiCalendarDotsDuotone, width: 760, tall: true },
   { id: "lessonflow", Tool: LessonFlow, short: true, Icon: PiListChecksDuotone, width: 600, tall: true },
+  { id: "aquarium", Tool: Aquarium, short: true, Icon: PiFishDuotone, width: 780, tall: true },
   { id: "calculator", Tool: Calculator, short: true, Icon: PiCalculatorDuotone, width: 360 },
   { id: "volumemeter", Tool: VolumeMeter, short: true, Icon: PiWaveformDuotone },
   { id: "soundrecording", Tool: SoundRecording, short: true, Icon: PiMicrophoneDuotone },

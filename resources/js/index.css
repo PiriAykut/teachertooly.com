@@ -8042,3 +8042,141 @@ html:has(.lp) { scroll-behavior: smooth; }
   .lp-js .lp-final-inner:not([data-shown]) .lp-final-line path { stroke-dashoffset: 1; }
 }
 @keyframes lp-deal { from { opacity: 0; translate: 0 0.75rem; } }
+
+/* ---------- Aquarium (Akvaryum): the class tank, the food, the leaderboard ---------- */
+.aq-tank {
+  position: relative;
+  aspect-ratio: 16 / 8.2;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(80% 60% at 20% 0%, rgb(255 255 255 / .35), transparent 70%),
+    linear-gradient(180deg, #7dd3fc, #38bdf8 35%, #0284c7 78%, #075985);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / .55), inset 0 0 0 4px rgb(7 89 133 / .35), 0 14px 26px -18px rgb(7 89 133 / .9);
+  container-type: inline-size;
+}
+/* Shafts of light from the surface. */
+.aq-rays { position: absolute; inset: 0; background: repeating-linear-gradient(105deg, transparent 0 9%, rgb(255 255 255 / .1) 9% 12%, transparent 12% 21%); mask-image: linear-gradient(180deg, #000, transparent 75%); }
+.aq-sand { position: absolute; inset: auto 0 0 0; height: 11%; border-radius: 60% 60% 0 0 / 55% 55% 0 0; background: radial-gradient(circle, rgb(120 83 28 / .35) 1px, transparent 1.6px) 0 0 / 9px 9px, linear-gradient(180deg, #fde8a8, #e8c36a); }
+.aq-plants i { position: absolute; bottom: 7%; width: 2.4cqw; height: 26%; border-radius: 60% 60% 20% 20%; background: linear-gradient(180deg, #4ade80, #15803d); transform-origin: 50% 100%; }
+.aq-plants i:nth-child(1) { left: 5%; height: 30%; }
+.aq-plants i:nth-child(2) { left: 8.5%; height: 20%; background: linear-gradient(180deg, #86efac, #16a34a); }
+.aq-plants i:nth-child(3) { left: 48%; height: 16%; }
+.aq-plants i:nth-child(4) { right: 9%; height: 34%; background: linear-gradient(180deg, #86efac, #16a34a); }
+.aq-plants i:nth-child(5) { right: 5.5%; height: 22%; }
+.aq-bubbles i { position: absolute; bottom: -4%; width: 1.3cqw; aspect-ratio: 1; border-radius: 99px; background: rgb(255 255 255 / .25); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); }
+.aq-bubbles i:nth-child(1) { left: 12%; }
+.aq-bubbles i:nth-child(2) { left: 30%; width: 0.9cqw; }
+.aq-bubbles i:nth-child(3) { left: 52%; }
+.aq-bubbles i:nth-child(4) { left: 68%; width: 0.8cqw; }
+.aq-bubbles i:nth-child(5) { left: 84%; }
+.aq-bubbles i:nth-child(6) { left: 93%; width: 1cqw; }
+
+/* A fish: the button swims across and back; its body turns round at each end, its name does not. */
+.aq-fish { position: absolute; top: var(--lane); left: 5%; width: calc(9.5cqw * var(--size)); text-transform: none; transition: width 500ms cubic-bezier(.34, 1.56, .64, 1); }
+.aq-tank[data-crowded] .aq-fish { width: calc(7cqw * var(--size)); }
+.aq-fish-swim { position: relative; display: block; }
+.aq-fish-body { display: block; filter: drop-shadow(0 0.6cqw 0.5cqw rgb(7 89 133 / .45)); }
+.aq-fish-body svg { display: block; width: 100%; height: auto; }
+.aq-fish-name {
+  position: absolute; top: 100%; left: 50%; max-width: 15cqw; translate: -50% -10%; overflow: hidden;
+  border-radius: 99px; background: rgb(255 255 255 / .9); padding: 0 0.9cqw;
+  font-size: clamp(0.62rem, 1.75cqw, 0.9rem); font-weight: 700; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; color: #0c4a6e;
+}
+.aq-fish[aria-pressed="true"] { z-index: 2; }
+.aq-fish[aria-pressed="true"] .aq-fish-body { filter: drop-shadow(0 0 0.5cqw #fff) drop-shadow(0 0 1.2cqw #fde047); }
+.aq-fish[aria-pressed="true"] .aq-fish-name { background: #fde047; color: #422006; }
+.aq-fish:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 0.5rem; }
+.aq-crown { position: absolute; bottom: 96%; left: 50%; translate: -50% 0; font-size: clamp(0.9rem, 3cqw, 1.5rem); color: #fde047; filter: drop-shadow(0 1px 1px rgb(66 32 6 / .6)); }
+.aq-bite { position: absolute; bottom: 90%; left: 50%; translate: -50% 0; font-size: clamp(0.9rem, 3cqw, 1.5rem); font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgb(7 89 133 / .9); pointer-events: none; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .aq-fish { animation: aq-swim var(--seconds) ease-in-out calc(var(--seconds) * var(--start) * -1) infinite; }
+  .aq-fish-body { animation: aq-turn var(--seconds) linear calc(var(--seconds) * var(--start) * -1) infinite; }
+  .aq-fish-swim { animation: aq-bob 3.4s ease-in-out calc(var(--start) * -3.4s) infinite; }
+  .aq-fish[data-fed] .aq-fish-body svg { animation: aq-gulp 600ms cubic-bezier(.34, 1.56, .64, 1); }
+  .aq-bite { animation: aq-plus 1100ms ease-out; }
+  .aq-bubbles i { animation: aq-rise 7s linear infinite; }
+  .aq-bubbles i:nth-child(2) { animation-duration: 9s; animation-delay: -3s; }
+  .aq-bubbles i:nth-child(3) { animation-duration: 6s; animation-delay: -1.5s; }
+  .aq-bubbles i:nth-child(4) { animation-duration: 10s; animation-delay: -6s; }
+  .aq-bubbles i:nth-child(5) { animation-duration: 8s; animation-delay: -4s; }
+  .aq-bubbles i:nth-child(6) { animation-duration: 11s; animation-delay: -8s; }
+  .aq-plants i { animation: aq-sway 5s ease-in-out infinite alternate; }
+  .aq-plants i:nth-child(even) { animation-duration: 6.5s; animation-delay: -2s; }
+}
+/* Without motion the fish rest in rows instead of swimming. */
+@media (prefers-reduced-motion: reduce) {
+  .aq-fish { left: calc(5% + var(--start) * 74%); }
+  .aq-bite { display: none; }
+}
+@keyframes aq-swim { 0%, 100% { translate: 0 0; } 50% { translate: 74cqw 0; } }
+@keyframes aq-turn { 0%, 49.9% { scale: 1 1; } 50%, 99.9% { scale: -1 1; } 100% { scale: 1 1; } }
+@keyframes aq-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.2cqw; } }
+@keyframes aq-gulp { 40% { scale: 1.3; } }
+@keyframes aq-plus { 0% { opacity: 0; translate: -50% 40%; } 20% { opacity: 1; } 100% { opacity: 0; translate: -50% -160%; } }
+@keyframes aq-rise { from { translate: 0 0; opacity: 0; } 10% { opacity: 1; } to { translate: 1.5cqw -52cqw; opacity: 0; } }
+@keyframes aq-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
+
+/* Whose tank it is (a teacher with several classes changes it here) and today's food. */
+.aq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: #0c4a6e; }
+.aq-head > svg { flex: none; font-size: 1.4rem; color: #0284c7; }
+.aq-head > b { font-size: 1.1rem; font-weight: 800; }
+.aq-head > span { margin-inline-start: auto; border-radius: 99px; background: #e0f2fe; padding: 0.15rem 0.75rem; font-size: 0.9rem; font-weight: 700; }
+.aq-head .roster-select { width: auto; max-width: 60%; min-height: 2.5rem; padding-block: 0.3rem; font-size: 1rem; font-weight: 700; }
+
+/* Feeding: who is chosen, and what the food is for. */
+.aq-feed { display: grid; gap: 0.6rem; border-radius: 1.1rem; background: #f0f9ff; padding: 0.75rem; box-shadow: inset 0 0 0 1px #bae6fd; }
+.aq-feed-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.75rem; min-height: 1.6rem; color: #0c4a6e; }
+.aq-feed-who b { font-size: 1.15rem; font-weight: 800; }
+.aq-feed-who span { font-size: 0.92rem; font-weight: 500; }
+.aq-behaviours { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.45rem; }
+.aq-behaviour {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-height: 4.25rem;
+  border-radius: 0.9rem; background: #fff; padding: 0.5rem 0.4rem; text-transform: none;
+  font-size: 0.9rem; font-weight: 700; line-height: 1.2; text-align: center; color: #0c4a6e;
+  box-shadow: inset 0 0 0 1.5px #7dd3fc; transition: background-color 140ms, color 140ms, scale 140ms;
+}
+.aq-behaviour svg { font-size: 1.7rem; color: #0284c7; transition: color 140ms; }
+.aq-behaviour:hover:not(:disabled) { background: #0284c7; color: #fff; }
+.aq-behaviour:hover:not(:disabled) svg { color: #fff; }
+.aq-behaviour:active:not(:disabled) { scale: .95; }
+.aq-behaviour:disabled { opacity: .45; cursor: not-allowed; }
+
+.aq-pupils { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.4rem; }
+.aq-pupil {
+  display: flex; align-items: center; gap: 0.45rem; width: 100%; min-height: 2.75rem; min-width: 0;
+  border-radius: 0.8rem; background: #f8fafc; padding: 0.3rem 0.6rem; text-transform: none; text-align: start;
+  font-size: 0.92rem; font-weight: 600; color: rgb(30 41 59); box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+.aq-pupil > i { flex: none; width: 0.85rem; aspect-ratio: 1; border-radius: 99px; }
+.aq-pupil > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aq-pupil > b { flex: none; min-width: 1.5rem; border-radius: 99px; background: #e0f2fe; padding: 0 0.4rem; font-size: 0.82rem; text-align: center; color: #075985; }
+.aq-pupil-crown { flex: none; color: #eab308; }
+.aq-pupil:hover { background: #f0f9ff; box-shadow: inset 0 0 0 1px #7dd3fc; }
+.aq-pupil[aria-pressed="true"] { background: #fef9c3; box-shadow: inset 0 0 0 2px #eab308; }
+
+/* The leaderboard: a bar behind each row shows its share of the leader's food. */
+.aq-ranks { display: grid; gap: 0.4rem; }
+.aq-rank {
+  position: relative; display: flex; align-items: center; gap: 0.7rem; overflow: hidden; min-height: 3.4rem;
+  border-radius: 0.9rem; background: #f8fafc; padding: 0.35rem 0.8rem; box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+.aq-rank::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--fill); background: #e0f2fe; }
+.aq-rank > * { position: relative; }
+.aq-rank-place { display: grid; flex: none; width: 2rem; aspect-ratio: 1; place-items: center; border-radius: 99px; background: #fff; font-variant-numeric: tabular-nums; color: rgb(71 85 105); box-shadow: inset 0 0 0 1px #e2e8f0; }
+.aq-rank[data-place="1"] .aq-rank-place { background: #fde047; color: #422006; box-shadow: none; }
+.aq-rank[data-place="2"] .aq-rank-place { background: #cbd5e1; color: #0f172a; box-shadow: none; }
+.aq-rank[data-place="3"] .aq-rank-place { background: #fdba74; color: #431407; box-shadow: none; }
+.aq-rank[data-place="1"]::before { background: #fef08a; }
+.aq-rank-fish { flex: none; width: 3rem; }
+.aq-rank-fish svg { display: block; width: 100%; height: auto; }
+.aq-rank-name { display: grid; flex: 1; min-width: 0; }
+.aq-rank-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; color: rgb(15 23 42); }
+.aq-rank-name small { font-size: 0.8rem; color: rgb(71 85 105); }
+.aq-rank-food { flex: none; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: #075985; }
+@media (prefers-reduced-motion: no-preference) {
+  .aq-rank { animation: aq-row 380ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 40ms); }
+  .aq-rank::before { animation: aq-bar 700ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 40ms + 150ms); }
+}
+@keyframes aq-row { from { opacity: 0; translate: 0 0.6rem; } }
+@keyframes aq-bar { from { width: 0; } }

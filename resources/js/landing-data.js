@@ -52,6 +52,7 @@ import {
   PiCalendarDotsDuotone,
   PiUserCheckDuotone,
   PiListChecksDuotone,
+  PiFishDuotone,
   PiListBulletsDuotone,
   PiImageSquareDuotone,
   PiFlowerLotusDuotone,
@@ -91,6 +92,7 @@ export const sections = [
       { id: "attendance", Icon: PiUserCheckDuotone, tool: true },
       { id: "timetable", Icon: PiCalendarDotsDuotone, tool: true },
       { id: "lessonflow", Icon: PiListChecksDuotone, tool: true },
+      { id: "aquarium", Icon: PiFishDuotone, tool: true },
     ],
   },
   {

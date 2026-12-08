@@ -72,6 +72,13 @@
         "name": "Lesson Flow",
         "description": "The lesson's steps in order, crossed off as you go, with an optional timer for each step.",
         "window": true
+      },
+      {
+        "id": "aquarium",
+        "slug": "aquarium",
+        "name": "Aquarium",
+        "description": "Every pupil has a fish: good behaviour earns food, fish grow as they are fed, and each day has its leaderboard.",
+        "window": true
       }
     ]
   },
