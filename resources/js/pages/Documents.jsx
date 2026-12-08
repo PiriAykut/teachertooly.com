@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
-import { PiArrowLeftBold, PiArrowRightBold, PiArrowsInSimpleBold, PiArrowsOutBold, PiFileDocDuotone, PiFilePptDuotone, PiFileXlsDuotone, PiFolderOpenBold, PiMinusBold, PiPlusBold } from "react-icons/pi";
+import { PiArrowLeftBold, PiArrowRightBold, PiArrowsInSimpleBold, PiArrowsOutBold, PiFileDocDuotone, PiFilePptDuotone, PiFileXlsDuotone, PiFolderOpenBold, PiInfoBold, PiMinusBold, PiPlusBold, PiWarningCircleFill } from "react-icons/pi";
 import Loading from "../components/Loading";
 import useFullscreen from "../hooks/useFullscreen";
 import { useI18n } from "../i18n";
@@ -243,7 +243,12 @@ function Documents({ kind }) {
 
   const input = <input ref={picker} type="file" className="sr-only" accept={accept} onChange={choose} />;
   const pick = () => picker.current.click();
-  const alert = problem && words(problem, { ext: `.${own.extension}` });
+  const alert = problem && (
+    <p className="doc-alert" role="alert">
+      <PiWarningCircleFill aria-hidden="true" />
+      <span>{words(problem, { ext: `.${own.extension}`, old: `.${own.old}` })}</span>
+    </p>
+  );
   if (!file) {
     return (
       <div className="tool-stack">
@@ -254,8 +259,8 @@ function Documents({ kind }) {
           <span>{words(own.say)}</span>
           <small dir="ltr">.{own.extension}</small>
         </button>}
-        <p className="tool-hint">{words("note")}</p>
-        {alert && <p className="tool-hint" role="alert">{alert}</p>}
+        {alert}
+        <p className="doc-note"><PiInfoBold aria-hidden="true" /><span>{words("note")}</span></p>
       </div>
     );
   }
@@ -268,7 +273,7 @@ function Documents({ kind }) {
         <span dir="auto">{name}</span>
       </p>
       <div ref={view} className="doc-view" data-kind={content?.kind} tabIndex={0} onKeyDown={keys}>
-        {loading || (alert ? <p className="tool-hint" role="alert">{alert}</p> : !content ? <Loading label={words("opening")} /> : content.kind === "slides" ? (
+        {loading || (alert ? alert : !content ? <Loading label={words("opening")} /> : content.kind === "slides" ? (
           <div onClick={() => turn(1)}>
             <Slide deck={content} slide={content.slides[at]} missing={words("unsupported")} />
           </div>

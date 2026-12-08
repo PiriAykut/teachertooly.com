@@ -864,7 +864,25 @@
   }
 
   .classroom-panel-resize {
-    @apply absolute bottom-0 right-0 grid h-9 w-9 cursor-se-resize touch-none place-items-end p-1.5 text-slate-400 hover:text-brand-700;
+    @apply absolute bottom-0 right-0 h-11 w-11 cursor-se-resize touch-none text-slate-400;
+  }
+
+  /* A bar that follows the rounded corner: a wide place to grab, little to look at. */
+  .classroom-panel-resize::after {
+    content: "";
+    position: absolute;
+    right: .4rem;
+    bottom: .4rem;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: solid currentColor;
+    border-width: 0 4px 4px 0;
+    border-bottom-right-radius: 1.35rem;
+    transition: color 140ms;
+  }
+
+  .classroom-panel-resize:is(:hover, :active) {
+    @apply text-brand-600;
   }
 
   .tool-stack {
@@ -8461,6 +8479,11 @@ html:has(.lp) { scroll-behavior: smooth; }
 .doc-kind b { font-size: 1.1rem; color: #0f172a; }
 .doc-kind span { font-size: .85rem; line-height: 1.3; color: #475569; text-transform: none; }
 .doc-kind small { font-size: .75rem; font-weight: 700; color: var(--doc); text-transform: none; }
+.doc-note, .doc-alert { display: flex; align-items: flex-start; gap: .45rem; text-align: start; line-height: 1.4; }
+.doc-note { font-size: .75rem; color: #64748b; }
+.doc-alert { border-radius: .75rem; border: 1px solid #fcd34d; background: #fffbeb; padding: .6rem .75rem; font-size: .85rem; font-weight: 600; color: #92400e; }
+:is(.doc-note, .doc-alert) > svg { flex: none; margin-top: .12em; font-size: 1.15em; }
+.doc-alert > svg { color: #d97706; }
 .doc-badge { display: inline-flex; flex: none; align-items: center; gap: .25rem; border-radius: 99px; background: var(--doc); padding: .15rem .6rem; font-size: .8rem; color: #fff; }
 :is(.doc-kind, .doc-badge)[data-kind="slides"] { --doc: #c2410c; }
 :is(.doc-kind, .doc-badge)[data-kind="doc"] { --doc: #1d4ed8; }

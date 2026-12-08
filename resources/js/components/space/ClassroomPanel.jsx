@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PiArrowsInSimpleBold, PiArrowsOutSimpleBold, PiCornersOutBold, PiXBold } from "react-icons/pi";
+import { PiArrowsInSimpleBold, PiCornersOutBold, PiXBold } from "react-icons/pi";
 import useBoardWidget from "../../hooks/useBoardWidget";
 import { useI18n } from "../../i18n";
 import { useMirror } from "../../pair";
@@ -175,9 +175,7 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
         </button>
       </header>
       <div className="classroom-panel-content">{children}</div>
-      <div className="classroom-panel-resize" aria-hidden="true" title={t("board.dragToResize")} onPointerDown={startResize}>
-        <PiArrowsOutSimpleBold className="rotate-90" />
-      </div>
+      <div className="classroom-panel-resize" aria-hidden="true" title={t("board.dragToResize")} onPointerDown={startResize} />
     </section>
   );
 }
