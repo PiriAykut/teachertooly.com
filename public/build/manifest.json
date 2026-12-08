@@ -3,25 +3,17 @@
     "file": "assets/_commonjsHelpers-Cpj98o6Y.js",
     "name": "_commonjsHelpers"
   },
+  "_account-D-meL6UE.js": {
+    "file": "assets/account-D-meL6UE.js",
+    "name": "account",
+    "imports": [
+      "__commonjsHelpers-Cpj98o6Y.js"
+    ]
+  },
   "_browser-r_pDzzCF.js": {
     "file": "assets/browser-r_pDzzCF.js",
     "name": "browser",
     "isDynamicEntry": true
-  },
-  "_index-!~{004}~.js": {
-    "file": "assets/index-Ds_ESVUd.css",
-    "src": "resources/js/index.css",
-    "isEntry": true
-  },
-  "_index-DyZcsaid.js": {
-    "file": "assets/index-DyZcsaid.js",
-    "name": "index",
-    "imports": [
-      "__commonjsHelpers-Cpj98o6Y.js"
-    ],
-    "css": [
-      "assets/index-Ds_ESVUd.css"
-    ]
   },
   "node_modules/fflate/esm/browser.js": {
     "file": "assets/browser-igZ1KgeZ.js",
@@ -49,22 +41,25 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-BLbDxbK7.js",
+    "file": "assets/admin-CrMdoByk.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-DyZcsaid.js",
+      "_account-D-meL6UE.js",
       "__commonjsHelpers-Cpj98o6Y.js"
+    ],
+    "css": [
+      "assets/index-BltE1ZMD.css"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-qNxTQT5C.js",
+    "file": "assets/boot-C-jco8b3.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-DyZcsaid.js",
+      "_account-D-meL6UE.js",
       "resources/js/main.jsx",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
@@ -76,15 +71,18 @@
       "node_modules/fflate/esm/browser.js",
       "_browser-r_pDzzCF.js",
       "resources/js/pages/Licenses.jsx"
+    ],
+    "css": [
+      "assets/index-BltE1ZMD.css"
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-Ds_ESVUd.css",
+    "file": "assets/index-BltE1ZMD.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-BqsBbFlc.js",
+    "file": "assets/main-BlfmX53B.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -96,12 +94,12 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-CWxH_rp0.js",
+    "file": "assets/Licenses-BbW_UVPE.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-DyZcsaid.js",
+      "_account-D-meL6UE.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ]
   }
