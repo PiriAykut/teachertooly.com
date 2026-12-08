@@ -7,7 +7,7 @@ import { AppState, Image, StyleSheet, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { t, useLanguage } from "./src/i18n";
 import { parseCode } from "./src/pair/code";
-import { account, engine, store, useEngine, useTheme } from "./src/runtime";
+import { account, deviceTitle, engine, useEngine, useTheme } from "./src/runtime";
 import BoardScreen from "./src/screens/BoardScreen";
 import ConnectScreen from "./src/screens/ConnectScreen";
 import DevicesScreen from "./src/screens/DevicesScreen";
@@ -31,7 +31,7 @@ export default function App() {
   useEffect(() => {
     // Signed in and not paired: the account's board may be waiting. Offline changes nothing.
     const joinAccount = () => {
-      if (account.get() && !engine.state().room) engine.refresh(store.get("title") || "Mobil").catch(() => {});
+      if (account.get() && !engine.state().room) engine.refresh(deviceTitle()).catch(() => {});
     };
     const begin = () => {
       engine.start();

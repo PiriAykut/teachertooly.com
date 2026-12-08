@@ -1,5 +1,5 @@
-// Signing in with Google. The app works fully without an account; with one, the phone joins the
-// account's board by itself (the server does that on pair/info). Only the site's token, name and
+// Signing in with e-mail and password, or Google. The board remote works without an account;
+// connecting to a board needs one. With one, the phone joins the account's board by itself (the server does that on pair/info). Only the site's token, name and
 // address are kept, in the app's private storage (backups are off in app.config).
 export type Account = { token: string; email: string; name: string | null };
 
@@ -20,6 +20,7 @@ export function createAccount({ api, store, google }: Options) {
   let account: Account | null = JSON.parse(store.get("account") ?? "null");
   let version = 0;
   const listeners = new Set<() => void>();
+  type Session = { token: string; user: { email: string; name: string | null } };
   const keep = (next: Account | null) => {
     account = next;
     store.set("account", next ? JSON.stringify(next) : null);
@@ -34,6 +35,11 @@ export function createAccount({ api, store, google }: Options) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
+    /** Fails with { error: "wrong_login" } for a wrong address or password. */
+    async signInWithPassword(email: string, password: string) {
+      const data = await api<Session>("/auth/login", { email: email.trim(), password, device: "Android" });
+      keep({ token: data.token, email: data.user.email, name: data.user.name });
+    },
     /** false when the teacher closes Google's window. */
     async signIn(locale: string): Promise<boolean> {
       const { client_id } = await api<{ client_id: string }>("/auth/google_client", {});
@@ -44,7 +50,7 @@ export function createAccount({ api, store, google }: Options) {
       const answer = await sdk.signIn();
       if (answer.type !== "success") return false;
       if (!answer.data?.idToken) throw { error: "google_failed" };
-      const data = await api<{ token: string; user: { email: string; name: string | null } }>("/auth/google", {
+      const data = await api<Session>("/auth/google", {
         credential: answer.data.idToken, locale, device: "Android",
       });
       keep({ token: data.token, email: data.user.email, name: data.user.name });

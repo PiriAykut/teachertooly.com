@@ -5,13 +5,18 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import { errorText, t, useLanguage } from "../i18n";
 import { parseCode } from "../pair/code";
-import { API_URL, engine, store, useTheme } from "../runtime";
+import { API_URL, deviceTitle, engine, store, useAccount, useTheme } from "../runtime";
 import { Button, Card, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
+import AccountCard from "./AccountCard";
 import Preferences from "./Preferences";
+
+// A link stays "the app's link" after it was used: without this, leaving would join again.
+let usedLink: string | null = null;
 
 export default function ConnectScreen() {
   const theme = useTheme();
+  const user = useAccount();
   const { dir } = useLanguage();
   const [code, setCode] = useState("");
   const [title, setTitle] = useState(() => store.get("title") ?? "");
@@ -22,10 +27,14 @@ export default function ConnectScreen() {
   const scanned = useRef(false);
   const url = Linking.useLinkingURL();
 
-  // A pairing link only fills the code in; joining stays the teacher's tap.
+  // A scanned or linked code waiting to be joined (for signing in, when need be).
+  const [pending, setPending] = useState<string | null>(null);
   useEffect(() => {
-    const found = url && parseCode(url);
-    if (found) setCode(found);
+    const found = url && url !== usedLink && parseCode(url);
+    if (!found) return;
+    usedLink = url;
+    setCode(found);
+    setPending(found);
   }, [url]);
 
   const join = async (value: string) => {
@@ -33,13 +42,19 @@ export default function ConnectScreen() {
     setError("");
     try {
       store.set("title", title.trim());
-      await engine.join(value, title.trim() || "Mobil");
+      await engine.join(value, deviceTitle());
     } catch (e) {
       setError(errorText(e));
     } finally {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!pending || !user) return;
+    setPending(null);
+    join(pending);
+  }, [pending, user]);
 
   const openScanner = async () => {
     setError("");
@@ -57,6 +72,7 @@ export default function ConnectScreen() {
           <T style={{ color: slate[500] }}>{t("pairLead")}</T>
         </View>
       </View>
+      {!user ? <AccountCard lead={t("login_required")} /> : (
       <Card title={t("join")}>
         <Button primary label={t("scan")} disabled={busy || !API_URL} onPress={openScanner} icon={<QrCodeIcon size={22} color="#fff" weight="duotone" />} />
         <T style={styles.label}>{t("code")}</T>
@@ -73,8 +89,9 @@ export default function ConnectScreen() {
         <Button label={t("join")} disabled={busy || code.length !== 8 || !API_URL} onPress={() => join(code)} />
         {error || !API_URL ? <T style={styles.error} accessibilityRole="alert">{error || t("noApi")}</T> : null}
       </Card>
+      )}
 
-      <Preferences />
+      <Preferences account={!!user} />
 
       <Modal visible={scanning} animationType="slide" onRequestClose={() => setScanning(false)}>
         <View style={[styles.scanner, { direction: dir }]}>
@@ -88,7 +105,7 @@ export default function ConnectScreen() {
               const found = parseCode(data);
               if (!found) return setError(t("notQr"));
               setCode(found);
-              join(found);
+              setPending(found);
             }}
           />
           <View style={{ padding: 20 }}>

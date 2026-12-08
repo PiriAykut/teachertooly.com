@@ -14,6 +14,7 @@ const en = {
   local: "Not paired. What you add is saved on this phone and sent when you pair.",
   clearInk: "Clear drawing", onBoard: "This tool is used on the board.", media: "Media", shared: "Shared", sharedEmpty: "Share a link, text or picture from another app to this one.", stWaiting: "Waiting for pairing", stAsk: "Shared a while ago. Send to this board?", stSending: "Sending…", stSent: "On the board", stFailed: "Could not be added", send: "Send", again: "Send again", asLink: "As a link card",
   accountLead: "With an account, the phone connects to your board without a code.",
+  busy: "That device is managing another, or is being managed.", connectedTo: "You are connected to", person: "User name", mail: "E-mail", deviceName: "Device name", system: "System", ip: "IP address", ownName: "Name of this device", unknown: "Not known yet",
 };
 
 export type AppWords = Record<keyof typeof en, string>;
@@ -32,6 +33,7 @@ const tr: AppWords = {
   local: "Eşleşme yok. Ekledikleriniz bu telefonda saklanır, eşleşince gönderilir.",
   clearInk: "Çizimi sil", onBoard: "Bu araç tahtada kullanılır.", media: "Medya", shared: "Paylaşılanlar", sharedEmpty: "Başka bir uygulamadan bağlantı, yazı ya da görsel paylaşın.", stWaiting: "Eşleşme bekliyor", stAsk: "Bir süre önce paylaşıldı. Bu tahtaya gönderilsin mi?", stSending: "Gönderiliyor…", stSent: "Tahtaya eklendi", stFailed: "Eklenemedi", send: "Gönder", again: "Yeniden gönder", asLink: "Bağlantı kartı olarak",
   accountLead: "Hesabınızla girince telefon tahtanıza kodsuz bağlanır.",
+  busy: "Bu cihaz şu anda başka bir cihazı yönetiyor ya da yönetiliyor.", connectedTo: "Bağlı olduğunuz cihaz", person: "Kullanıcı adı", mail: "E-posta", deviceName: "Cihazın adı", system: "Sistem", ip: "IP adresi", ownName: "Bu cihazın adı", unknown: "Henüz bilinmiyor",
 };
 
 const es: AppWords = {
@@ -48,6 +50,7 @@ const es: AppWords = {
   local: "Sin vincular. Lo que añadas se guarda en este teléfono y se envía al vincular.",
   clearInk: "Borrar dibujo", onBoard: "Esta herramienta se usa en la pizarra.", media: "Multimedia", shared: "Compartido", sharedEmpty: "Comparte un enlace, texto o imagen desde otra aplicación.", stWaiting: "Esperando la vinculación", stAsk: "Se compartió hace un rato. ¿Enviar a esta pizarra?", stSending: "Enviando…", stSent: "En la pizarra", stFailed: "No se pudo añadir", send: "Enviar", again: "Enviar de nuevo", asLink: "Como tarjeta de enlace",
   accountLead: "Con una cuenta, el teléfono se conecta a tu pizarra sin código.",
+  busy: "Ese dispositivo está gestionando otro o está siendo gestionado.", connectedTo: "Estás conectado a", person: "Nombre de usuario", mail: "Correo", deviceName: "Nombre del dispositivo", system: "Sistema", ip: "Dirección IP", ownName: "Nombre de este dispositivo", unknown: "Aún no se sabe",
 };
 
 const de: AppWords = {
@@ -64,6 +67,7 @@ const de: AppWords = {
   local: "Nicht gekoppelt. Neue Inhalte werden auf diesem Handy gespeichert und beim Koppeln gesendet.",
   clearInk: "Zeichnung löschen", onBoard: "Dieses Werkzeug wird an der Tafel bedient.", media: "Medien", shared: "Geteilt", sharedEmpty: "Teilen Sie einen Link, Text oder ein Bild aus einer anderen App.", stWaiting: "Wartet auf Kopplung", stAsk: "Vor einer Weile geteilt. An diese Tafel senden?", stSending: "Wird gesendet…", stSent: "Auf der Tafel", stFailed: "Konnte nicht hinzugefügt werden", send: "Senden", again: "Erneut senden", asLink: "Als Linkkarte",
   accountLead: "Mit einem Konto verbindet sich das Telefon ohne Code mit Ihrer Tafel.",
+  busy: "Dieses Gerät verwaltet gerade ein anderes oder wird verwaltet.", connectedTo: "Verbunden mit", person: "Benutzername", mail: "E-Mail", deviceName: "Gerätename", system: "System", ip: "IP-Adresse", ownName: "Name dieses Geräts", unknown: "Noch unbekannt",
 };
 
 const fr: AppWords = {
@@ -80,6 +84,7 @@ const fr: AppWords = {
   local: "Non associé. Vos ajouts sont enregistrés sur ce téléphone et envoyés après l'association.",
   clearInk: "Effacer le dessin", onBoard: "Cet outil s’utilise au tableau.", media: "Média", shared: "Partagés", sharedEmpty: "Partagez un lien, un texte ou une image depuis une autre application.", stWaiting: "En attente d'association", stAsk: "Partagé il y a un moment. Envoyer à ce tableau ?", stSending: "Envoi…", stSent: "Sur le tableau", stFailed: "Ajout impossible", send: "Envoyer", again: "Renvoyer", asLink: "En carte de lien",
   accountLead: "Avec un compte, le téléphone se connecte à votre tableau sans code.",
+  busy: "Cet appareil en gère un autre ou est géré.", connectedTo: "Vous êtes connecté à", person: "Nom d'utilisateur", mail: "E-mail", deviceName: "Nom de l'appareil", system: "Système", ip: "Adresse IP", ownName: "Nom de cet appareil", unknown: "Pas encore connu",
 };
 
 const pt: AppWords = {
@@ -96,6 +101,7 @@ const pt: AppWords = {
   local: "Sem pareamento. O que você adicionar fica salvo neste telefone e é enviado ao parear.",
   clearInk: "Apagar desenho", onBoard: "Esta ferramenta é usada no quadro.", media: "Mídia", shared: "Compartilhados", sharedEmpty: "Compartilhe um link, texto ou imagem de outro aplicativo.", stWaiting: "Aguardando pareamento", stAsk: "Compartilhado há algum tempo. Enviar para este quadro?", stSending: "Enviando…", stSent: "No quadro", stFailed: "Não foi possível adicionar", send: "Enviar", again: "Enviar de novo", asLink: "Como cartão de link",
   accountLead: "Com uma conta, o telefone se conecta ao seu quadro sem código.",
+  busy: "Esse dispositivo está gerenciando outro ou sendo gerenciado.", connectedTo: "Você está conectado a", person: "Nome de usuário", mail: "E-mail", deviceName: "Nome do dispositivo", system: "Sistema", ip: "Endereço IP", ownName: "Nome deste dispositivo", unknown: "Ainda desconhecido",
 };
 
 const ru: AppWords = {
@@ -112,6 +118,7 @@ const ru: AppWords = {
   local: "Нет сопряжения. Добавленное сохраняется на телефоне и отправится после сопряжения.",
   clearInk: "Стереть рисунок", onBoard: "Этим инструментом пользуются на доске.", media: "Медиа", shared: "Отправленное", sharedEmpty: "Поделитесь ссылкой, текстом или картинкой из другого приложения.", stWaiting: "Ожидает сопряжения", stAsk: "Отправлено некоторое время назад. Добавить на эту доску?", stSending: "Отправка…", stSent: "На доске", stFailed: "Не удалось добавить", send: "Отправить", again: "Отправить ещё раз", asLink: "Карточкой-ссылкой",
   accountLead: "С аккаунтом телефон подключается к вашей доске без кода.",
+  busy: "Это устройство управляет другим или само управляется.", connectedTo: "Вы подключены к", person: "Имя пользователя", mail: "Эл. почта", deviceName: "Имя устройства", system: "Система", ip: "IP-адрес", ownName: "Имя этого устройства", unknown: "Пока неизвестно",
 };
 
 const ar: AppWords = {
@@ -128,6 +135,7 @@ const ar: AppWords = {
   local: "غير مقترن. تُحفظ إضافاتك على هذا الهاتف وتُرسل عند الإقران.",
   clearInk: "مسح الرسم", onBoard: "تُستخدم هذه الأداة على السبورة.", media: "وسائط", shared: "المشاركات", sharedEmpty: "شارك رابطًا أو نصًا أو صورة من تطبيق آخر.", stWaiting: "بانتظار الإقران", stAsk: "تمت المشاركة منذ مدة. هل تُرسل إلى هذه السبورة؟", stSending: "جارٍ الإرسال…", stSent: "على السبورة", stFailed: "تعذّرت الإضافة", send: "إرسال", again: "إرسال مرة أخرى", asLink: "كبطاقة رابط",
   accountLead: "مع حسابك يتصل الهاتف بسبورتك دون رمز.",
+  busy: "هذا الجهاز يدير جهازًا آخر أو تتم إدارته.", connectedTo: "أنت متصل بـ", person: "اسم المستخدم", mail: "البريد الإلكتروني", deviceName: "اسم الجهاز", system: "النظام", ip: "عنوان IP", ownName: "اسم هذا الجهاز", unknown: "غير معروف بعد",
 };
 
 const hi: AppWords = {
@@ -144,6 +152,7 @@ const hi: AppWords = {
   local: "पेयरिंग नहीं है। जो आप जोड़ेंगे वह इस फ़ोन में सहेजा जाएगा और पेयर होने पर भेजा जाएगा।",
   clearInk: "चित्र मिटाएँ", onBoard: "यह टूल बोर्ड पर इस्तेमाल होता है।", media: "मीडिया", shared: "साझा किए गए", sharedEmpty: "किसी दूसरे ऐप से लिंक, टेक्स्ट या चित्र साझा करें।", stWaiting: "पेयरिंग की प्रतीक्षा", stAsk: "कुछ देर पहले साझा किया गया था। इस बोर्ड पर भेजें?", stSending: "भेजा जा रहा है…", stSent: "बोर्ड पर है", stFailed: "जोड़ा नहीं जा सका", send: "भेजें", again: "फिर भेजें", asLink: "लिंक कार्ड के रूप में",
   accountLead: "खाते से साइन इन करने पर फ़ोन बिना कोड आपके बोर्ड से जुड़ता है।",
+  busy: "वह डिवाइस किसी दूसरे को प्रबंधित कर रहा है या प्रबंधित हो रहा है।", connectedTo: "आप इससे जुड़े हैं", person: "उपयोगकर्ता नाम", mail: "ईमेल", deviceName: "डिवाइस का नाम", system: "सिस्टम", ip: "IP पता", ownName: "इस डिवाइस का नाम", unknown: "अभी पता नहीं",
 };
 
 const bn: AppWords = {
@@ -160,6 +169,7 @@ const bn: AppWords = {
   local: "পেয়ার করা নেই। আপনি যা যোগ করবেন তা এই ফোনে থাকবে এবং পেয়ার করলে পাঠানো হবে।",
   clearInk: "আঁকা মুছুন", onBoard: "এই টুলটি বোর্ডে ব্যবহার করা হয়।", media: "মিডিয়া", shared: "শেয়ার করা", sharedEmpty: "অন্য অ্যাপ থেকে লিংক, লেখা বা ছবি শেয়ার করুন।", stWaiting: "পেয়ারিংয়ের অপেক্ষায়", stAsk: "কিছুক্ষণ আগে শেয়ার করা হয়েছে। এই বোর্ডে পাঠাবেন?", stSending: "পাঠানো হচ্ছে…", stSent: "বোর্ডে আছে", stFailed: "যোগ করা যায়নি", send: "পাঠান", again: "আবার পাঠান", asLink: "লিংক কার্ড হিসেবে",
   accountLead: "অ্যাকাউন্টে সাইন ইন করলে ফোন কোড ছাড়াই আপনার বোর্ডে যুক্ত হয়।",
+  busy: "ওই ডিভাইসটি অন্য একটি পরিচালনা করছে বা পরিচালিত হচ্ছে।", connectedTo: "আপনি যার সঙ্গে যুক্ত", person: "ব্যবহারকারীর নাম", mail: "ইমেল", deviceName: "ডিভাইসের নাম", system: "সিস্টেম", ip: "IP ঠিকানা", ownName: "এই ডিভাইসের নাম", unknown: "এখনও জানা নেই",
 };
 
 const id: AppWords = {
@@ -176,6 +186,7 @@ const id: AppWords = {
   local: "Belum dipasangkan. Tambahan Anda disimpan di ponsel ini dan dikirim saat dipasangkan.",
   clearInk: "Hapus gambar", onBoard: "Alat ini digunakan di papan.", media: "Media", shared: "Dibagikan", sharedEmpty: "Bagikan tautan, teks, atau gambar dari aplikasi lain.", stWaiting: "Menunggu pemasangan", stAsk: "Dibagikan beberapa waktu lalu. Kirim ke papan ini?", stSending: "Mengirim…", stSent: "Ada di papan", stFailed: "Tidak dapat ditambahkan", send: "Kirim", again: "Kirim lagi", asLink: "Sebagai kartu tautan",
   accountLead: "Dengan akun, ponsel terhubung ke papan Anda tanpa kode.",
+  busy: "Perangkat itu sedang mengelola perangkat lain atau sedang dikelola.", connectedTo: "Anda terhubung ke", person: "Nama pengguna", mail: "Email", deviceName: "Nama perangkat", system: "Sistem", ip: "Alamat IP", ownName: "Nama perangkat ini", unknown: "Belum diketahui",
 };
 
 const ur: AppWords = {
@@ -192,6 +203,7 @@ const ur: AppWords = {
   local: "پیئرنگ نہیں ہے۔ آپ کی اضافہ کردہ چیزیں اس فون میں محفوظ رہیں گی اور جوڑنے پر بھیجی جائیں گی۔",
   clearInk: "ڈرائنگ مٹائیں", onBoard: "یہ ٹول بورڈ پر استعمال ہوتا ہے۔", media: "میڈیا", shared: "شیئر کردہ", sharedEmpty: "کسی اور ایپ سے لنک، متن یا تصویر شیئر کریں۔", stWaiting: "پیئرنگ کا انتظار", stAsk: "کچھ دیر پہلے شیئر کیا گیا۔ اس بورڈ پر بھیجیں؟", stSending: "بھیجا جا رہا ہے…", stSent: "بورڈ پر ہے", stFailed: "شامل نہیں ہو سکا", send: "بھیجیں", again: "دوبارہ بھیجیں", asLink: "لنک کارڈ کے طور پر",
   accountLead: "اکاؤنٹ کے ساتھ فون کوڈ کے بغیر آپ کے بورڈ سے جڑ جاتا ہے۔",
+  busy: "وہ ڈیوائس کسی اور کو منظم کر رہی ہے یا منظم ہو رہی ہے۔", connectedTo: "آپ اس سے جڑے ہیں", person: "صارف کا نام", mail: "ای میل", deviceName: "ڈیوائس کا نام", system: "سسٹم", ip: "IP پتہ", ownName: "اس ڈیوائس کا نام", unknown: "ابھی معلوم نہیں",
 };
 
 const ja: AppWords = {
@@ -208,6 +220,7 @@ const ja: AppWords = {
   local: "未ペアリングです。追加した内容はこのスマホに保存され、ペアリング後に送信されます。",
   clearInk: "描画を消す", onBoard: "このツールはボードで操作します。", media: "メディア", shared: "共有した項目", sharedEmpty: "ほかのアプリからリンク、テキスト、画像を共有してください。", stWaiting: "ペアリング待ち", stAsk: "少し前に共有されました。このボードに送りますか？", stSending: "送信中…", stSent: "ボードに追加済み", stFailed: "追加できませんでした", send: "送信", again: "もう一度送る", asLink: "リンクカードにする",
   accountLead: "アカウントでログインすると、コードなしでボードに接続できます。",
+  busy: "その端末は別の端末を管理中か、管理されています。", connectedTo: "接続先", person: "ユーザー名", mail: "メール", deviceName: "端末名", system: "システム", ip: "IPアドレス", ownName: "この端末の名前", unknown: "まだ不明",
 };
 
 export const appWords = { tr, en, es, de, fr, pt, ru, ar, hi, bn, id, ur, ja };

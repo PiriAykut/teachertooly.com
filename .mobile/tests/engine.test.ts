@@ -135,3 +135,41 @@ test("the board can be filled before pairing; leaving clears it", async () => {
   assert.equal(again.engine.items("notes").length, 0);
   assert.equal(setup(first.memory).engine.items("notes").length, 0);
 });
+
+test("a tool added again starts empty; saved lists stay", async () => {
+  const { engine, server } = setup();
+  await engine.join("12345678", "phone");
+  engine.publish("tool:poll", { question: "old" });
+  engine.publish("tool:names", { text: "Ada" });
+  await engine.tick();
+  engine.setPanel("poll", true);
+  await engine.tick();
+  assert.equal(server.values.get("tool:poll"), null);
+  assert.equal(server.values.get("tool:names"), '{"text":"Ada"}');
+  // Already open: what is in it now is kept.
+  engine.publish("tool:poll", { question: "new" });
+  engine.setPanel("poll", true);
+  await engine.tick();
+  assert.equal(server.values.get("tool:poll"), '{"question":"new"}');
+});
+
+test("a room that changed under the phone is asked for again", async () => {
+  const seen: [string, any][] = [];
+  const memory = new Map<string, string>();
+  let now = room;
+  const engine = createEngine({
+    api: async <T>(path: string, body: any): Promise<T> => {
+      seen.push([path, body]);
+      if (path === "/pair/sync" && body.room !== now.id) throw { error: "room_changed" };
+      return (path === "/pair/sync" ? { seq: 1, more: false, socket: null, changes: [] } : { room: now }) as T;
+    },
+    store: { get: (k) => memory.get(k) ?? null, set: (k, v) => void (v === null ? memory.delete(k) : memory.set(k, v)) },
+    credentials: () => ({ device_id: "d".repeat(32), secret: "s".repeat(64) }),
+    name: () => "My phone",
+  });
+  await engine.join("12345678", "phone");
+  now = { ...room, id: 2 };
+  await engine.tick();
+  assert.equal(engine.state().room?.id, 2);
+  assert.deepEqual([seen.at(-1)![0], seen.at(-1)![1].device_name], ["/pair/info", "My phone"]);
+});

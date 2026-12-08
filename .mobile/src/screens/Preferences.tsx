@@ -1,17 +1,19 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 import { languages, setLanguage, t, useLanguage, type Word } from "../i18n";
 import { setTheme, useTheme } from "../runtime";
-import { Button, Card } from "../ui/kit";
+import { Button, Card, T } from "../ui/kit";
 import { slate, themes } from "../ui/themes";
 import AccountCard from "./AccountCard";
 
+const CONTACT_EMAIL = "info@teachertooly.com";
+
 // Colour theme and language; both stay on this phone.
-export default function Preferences() {
+export default function Preferences({ account = true }: { account?: boolean }) {
   const theme = useTheme();
   const { picked } = useLanguage();
   return (
     <>
-      <AccountCard />
+      {account ? <AccountCard /> : null}
       <Card title={t("theme")}>
         <View style={styles.row}>
           {themes.map((item) => (
@@ -26,6 +28,11 @@ export default function Preferences() {
             <Button key={id} label={label} primary={picked === id} onPress={() => setLanguage(id)} />
           ))}
         </View>
+      </Card>
+      <Card title={t("contact")}>
+        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`).catch(() => {})}>
+          <T style={{ color: theme.brand[700], textDecorationLine: "underline" }}>{CONTACT_EMAIL}</T>
+        </Pressable>
       </Card>
     </>
   );

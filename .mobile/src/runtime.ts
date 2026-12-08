@@ -1,6 +1,7 @@
 import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
+import { Platform } from "react-native";
 import { createAccount } from "./account";
 import { createApi } from "./sync/api";
 import { createEngine } from "./sync/engine";
@@ -29,8 +30,13 @@ export function credentials() {
   return made;
 }
 
-// Signed in, every call carries the account's token.
-const api = createApi(API_URL, fetch, 20000, () => account.get()?.token);
+const system = Platform.constants as { Model?: string; Release?: string };
+/** The name the teacher gave this phone, else its model. */
+export const deviceTitle = () => store.get("title")?.trim() || system.Model || "Mobil";
+
+// Signed in, every call carries the account's token. The user agent tells the other side of a
+// pairing what system this is.
+const api = createApi(API_URL, fetch, 20000, () => account.get()?.token, `TeacherTooly (${Platform.OS === "ios" ? "iPhone" : "Android"} ${system.Release ?? Platform.Version})`);
 
 export const account = createAccount({
   api,
@@ -49,6 +55,7 @@ export const engine = createEngine({
   store,
   credentials,
   openSocket: (url) => new WebSocket(url) as any,
+  name: deviceTitle,
 });
 
 export const useEngine = () => {

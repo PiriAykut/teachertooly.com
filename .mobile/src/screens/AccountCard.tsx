@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { currentLanguage, t } from "../i18n";
-import { account, engine, store, useAccount, useTheme } from "../runtime";
-import { Button, Card, T, font } from "../ui/kit";
+import { currentLanguage, errorText, t } from "../i18n";
+import { API_URL, account, deviceTitle, engine, useAccount, useTheme } from "../runtime";
+import { Button, Card, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
 
 // The same button as the site's: white, bordered, with the colored G.
@@ -18,29 +18,50 @@ function GoogleG() {
   );
 }
 
-export default function AccountCard() {
+/** `lead` says why to sign in, where that is the reason the card is shown. */
+export default function AccountCard({ lead }: { lead?: string }) {
   const user = useAccount();
   const theme = useTheme();
-  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  // Which button is working, so only that one shows it.
+  const [busy, setBusy] = useState<"" | "password" | "google" | "out">("");
   const [error, setError] = useState("");
+  const spinner = <ActivityIndicator size="small" color={theme.brand[600]} />;
 
-  const run = async (work: () => Promise<unknown>) => {
-    setBusy(true);
+  const run = async (kind: "password" | "google" | "out", work: () => Promise<unknown>) => {
+    setBusy(kind);
     setError("");
     try {
       await work();
     } catch (e: any) {
-      // The reason is for the developer's log; the teacher is told to try again.
-      console.warn("google sign-in", e?.code ?? e?.error ?? e?.message);
-      setError(t("googleFailed"));
+      // The reason is for the developer's log; the teacher is told what to do.
+      console.warn("sign-in", e?.code ?? e?.error ?? e?.message);
+      setError(kind === "google" ? t("googleFailed") : errorText(e));
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   };
 
-  const signIn = () =>
-    run(async () => {
-      if (await account.signIn(currentLanguage())) await engine.refresh(store.get("title") || "Mobil");
+  // The account's board may be waiting; not reaching it does not undo signing in.
+  const joinAccount = () => engine.refresh(deviceTitle()).catch(() => {});
+
+  const signInWithPassword = () =>
+    run("password", async () => {
+      await account.signInWithPassword(email, password);
+      setPassword("");
+      await joinAccount();
+    });
+  const signInWithGoogle = () =>
+    run("google", async () => {
+      if (await account.signIn(currentLanguage())) await joinAccount();
+    });
+  // A shared phone: signing out also leaves a board joined with the account.
+  const signOut = () =>
+    run("out", async () => {
+      const { room } = engine.state();
+      if (room && !room.is_owner) await engine.leave().catch(() => engine.drop());
+      await account.signOut();
     });
 
   return (
@@ -49,19 +70,30 @@ export default function AccountCard() {
         <>
           {user.name ? <T style={styles.name}>{user.name}</T> : null}
           <T style={styles.muted}>{user.email}</T>
-          <Button label={t("signOut")} icon={busy ? <ActivityIndicator size="small" color={theme.brand[600]} /> : undefined} disabled={busy} onPress={() => run(() => account.signOut())} />
+          <Button label={t("signOut")} icon={busy === "out" ? spinner : undefined} disabled={!!busy} onPress={signOut} />
         </>
       ) : (
         <>
-          <T style={styles.muted}>{t("accountLead")}</T>
+          <T style={styles.muted}>{lead ?? t("accountLead")}</T>
+          <Input value={email} onChangeText={setEmail} placeholder={t("email")} accessibilityLabel={t("email")} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
+          <Input value={password} onChangeText={setPassword} placeholder={t("password")} accessibilityLabel={t("password")} secureTextEntry autoCapitalize="none" autoComplete="current-password" />
+          <Button
+            primary
+            label={t("signIn")}
+            icon={busy === "password" ? <ActivityIndicator size="small" color="#fff" /> : undefined}
+            disabled={!!busy || !email.trim() || !password}
+            onPress={signInWithPassword}
+          />
+          {/* Making an account, and a forgotten password, are done on the site. */}
+          <Button label={t("register")} disabled={!!busy} onPress={() => Linking.openURL(`${API_URL}/register`).catch(() => {})} />
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ disabled: busy, busy }}
-            disabled={busy}
-            onPress={signIn}
-            style={({ pressed }) => [styles.google, pressed && { backgroundColor: slate[100], transform: [{ scale: 0.98 }] }, busy && { opacity: 0.7 }]}
+            accessibilityState={{ disabled: !!busy, busy: busy === "google" }}
+            disabled={!!busy}
+            onPress={signInWithGoogle}
+            style={({ pressed }) => [styles.google, pressed && { backgroundColor: slate[100], transform: [{ scale: 0.98 }] }, !!busy && { opacity: 0.7 }]}
           >
-            <View style={styles.mark}>{busy ? <ActivityIndicator size="small" color={theme.brand[600]} /> : <GoogleG />}</View>
+            <View style={styles.mark}>{busy === "google" ? spinner : <GoogleG />}</View>
             <T style={styles.googleText}>{t("googleSignIn")}</T>
           </Pressable>
         </>

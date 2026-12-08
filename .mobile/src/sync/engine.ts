@@ -4,7 +4,9 @@
 // before pairing (those drafts go to the room that is joined). No React Native here: it runs under node tests.
 
 export type Device = { id: number; title: string | null; is_owner: boolean; online: boolean };
-export type Room = { id: number; code: string | null; is_owner: boolean; via: string; me: number; devices: Device[] };
+/** The device at the other end of the pairing, as far as the server knows it. */
+export type Peer = { person: string | null; email: string | null; name: string | null; user_agent: string | null; ip: string | null; online: boolean };
+export type Room = { id: number; code: string | null; is_owner: boolean; via: string; me: number; devices: Device[]; host?: Peer | null; manager?: Peer | null };
 export type Change = { key: string; value: string | null };
 
 export type Api = <T>(path: string, body: Record<string, unknown>) => Promise<T>;
@@ -15,6 +17,8 @@ export type Options = {
   store: Store;
   credentials: () => { device_id: string; secret: string };
   openSocket?: (url: string) => Socket;
+  /** What this phone is called now; goes with every pairing call. */
+  name?: () => string;
 };
 
 export const MAX_VALUE = 1400000;
@@ -23,9 +27,28 @@ const LISTS = ["texts", "stickers", "shapes", "notes", "links", "images", "media
 export type List = (typeof LISTS)[number];
 const isItem = (key: string) => (LISTS as readonly string[]).includes(key.split(":")[0]);
 
+// What a pairing remembers of a tool's last use (a link, a question, a running count). A tool
+// added again starts empty, as on the board (SmartBoard.jsx). Saved lists stay.
+const lastUse: Record<string, string[]> = {
+  timer: ["tool:timer"],
+  stopwatch: ["tool:stopwatch"],
+  randomnames: ["tool:spin"],
+  groupmaker: ["tool:groups"],
+  poll: ["tool:poll"],
+  dicecoin: ["tool:dice", "tool:coin", "tool:dicecoin"],
+  brainbreak: ["tool:breathe", "tool:move", "tool:break"],
+  calculator: ["tool:calculator"],
+  soundboard: ["tool:sound"],
+  videoplayer: ["tool:video", "play:tool"],
+  webembed: ["tool:web"],
+  qrcode: ["tool:qr"],
+  musicplayer: ["tool:music", "play:music"],
+};
+
 type Saved = { room: Room | null; outbox: Change[]; panels: [string, boolean][]; counter: number; paused: boolean };
 
-export function createEngine({ api, store, credentials, openSocket }: Options) {
+export function createEngine({ api, store, credentials, openSocket, name }: Options) {
+  const about = (): Record<string, string> => (name ? { device_name: name() } : {});
   const saved: Saved = { room: null, outbox: [], panels: [], counter: 0, paused: false, ...JSON.parse(store.get("pair") ?? "{}") };
   let room = saved.room;
   let paused = saved.paused;
@@ -198,7 +221,7 @@ export function createEngine({ api, store, credentials, openSocket }: Options) {
     let wait = 1000;
     try {
       const data = await api<{ now?: number; seq: number; more: boolean; socket: string | null; changes: Change[] }>("/pair/sync", {
-        ...credentials(), since, all: !ready, changes: batch,
+        ...credentials(), ...about(), room: roomId, since, all: !ready, changes: batch,
       });
       if (room?.id !== roomId || generation !== started) return;
       for (const { key, value } of batch) if (outbox.get(key) === value) outbox.delete(key);
@@ -235,6 +258,8 @@ export function createEngine({ api, store, credentials, openSocket }: Options) {
       if (data.more || outbox.size) wait = live ? 500 : 100;
     } catch (error: any) {
       if (error?.error === "not_paired") takeRoom(null, true);
+      // The board was connected elsewhere, or let go: learn which room this phone is in now.
+      else if (error?.error === "room_changed") await call("info", name ? { title: name() } : {}, true).catch(() => {});
       else {
         online = false;
         wait = 3000;
@@ -262,7 +287,7 @@ export function createEngine({ api, store, credentials, openSocket }: Options) {
   }
 
   const call = async (action: string, body: Record<string, unknown> = {}, kicked = false) => {
-    const data = await api<{ room: Room | null }>(`/pair/${action}`, { ...credentials(), ...body });
+    const data = await api<{ room: Room | null }>(`/pair/${action}`, { ...credentials(), ...about(), ...body });
     takeRoom(data.room, kicked);
     return data.room;
   };
@@ -315,6 +340,9 @@ export function createEngine({ api, store, credentials, openSocket }: Options) {
     join: (code: string, title: string) => call("join", { code, title }),
     refresh: (title: string) => call("info", { title }, true),
     leave: () => call("leave"),
+    /** Ends the pairing here when the server cannot be told. */
+    drop: () => takeRoom(null),
+    rename: (title: string) => call("rename", { title }),
     get<T = any>(key: string): T | null {
       const text = values.get(key);
       return text ? (JSON.parse(text) as T) : null;
@@ -333,6 +361,9 @@ export function createEngine({ api, store, credentials, openSocket }: Options) {
     remove: (key: string) => publish(key, null),
     panels,
     setPanel(id: string, open: boolean) {
+      if (open && !panels().includes(id)) {
+        for (const key of lastUse[id] ?? []) if (room || values.get(key)) publish(key, null);
+      }
       wishes.set(id, open);
       persist();
       emit();

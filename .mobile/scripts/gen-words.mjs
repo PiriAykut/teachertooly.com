@@ -23,7 +23,9 @@ const shared = {
   close: "common.close", remove: "common.remove", cancel: "settings.cancel", add: "dockEdit.add",
   tools: "board.toolsLabel", theme: "settings.theme", language: "settings.language",
   account: "acct.title", googleSignIn: "auth.googleSignIn", signOut: "acct.signOut", googleFailed: "acct.error",
+  signIn: "acct.signIn", email: "acct.email", password: "auth.password", register: "auth.register", wrong_login: "auth.wrongLogin",
   link: "dock.link", text: "dock.text", image: "dock.image", url: "link.url", badUrl: "link.invalid",
+  contact: "land.contact.title",
 };
 // Words of the tools' own controls, used by the remote under the web's names.
 const remote = [
