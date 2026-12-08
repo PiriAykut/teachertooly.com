@@ -22,18 +22,21 @@
         <div class="lp-wrap lp-nav-row">
             <a href="/{{ $query }}" class="lp-brand">@include('seo.logo', ['size' => 'h-9 w-9'])<span>TeacherTooly</span></a>
             <div class="lp-nav-links">
+                <a href="#modules">{{ $t('land.navTools') }}</a>
                 <a href="#features">{{ $t('land.navFeatures') }}</a>
                 <a href="#second-screen">{{ $t('land.pair.title') }}</a>
-                <a href="#modules">{{ $t('land.navTools') }}</a>
                 <a href="#plans">{{ $t('land.navPlans') }}</a>
                 <a href="#contact">{{ $t('land.contact.title') }}</a>
             </div>
             <div class="lp-nav-actions">
-                <select class="lp-lang" aria-label="{{ $t('land.language') }}" data-language>
-                    @foreach ($data['languages'] as $code => $other)
-                    <option value="{{ $code }}" @selected($code === $lang)>{{ $other['label'] }}</option>
-                    @endforeach
-                </select>
+                <details class="lp-lang" data-language>
+                    <summary class="lp-lang-button" aria-label="{{ $t('land.language') }}" title="{{ $t('land.language') }}">{!! $i['PiTranslateDuotone'] !!}<span class="lp-lang-code">{{ strtoupper($lang) }}</span></summary>
+                    <ul class="lp-lang-menu">
+                        @foreach ($data['languages'] as $code => $other)
+                        <li><a href="/?lang={{ $code }}" lang="{{ $code }}" hreflang="{{ $code }}" data-lang="{{ $code }}" @if ($code === $lang) aria-current="true" @endif><span>{{ $other['label'] }}</span>@if ($code === $lang){!! $i['PiCheckBold'] !!}@endif</a></li>
+                        @endforeach
+                    </ul>
+                </details>
                 <a href="/login" class="lp-nav-quiet" data-guest>{{ $t('acct.signIn') }}</a>
                 <a href="/profile" class="lp-nav-quiet" data-member hidden>{!! $i['PiUserCircleDuotone'] !!}<span data-name></span></a>
                 <a href="/board" class="primary-button lp-nav-cta">{{ $t('about.openBoard') }}{!! $i['PiArrowRightBold'] !!}</a>
@@ -41,126 +44,136 @@
         </div>
     </nav>
 
-    <header class="lp-hero">
-        <div class="lp-wrap lp-hero-grid">
-            <div class="lp-hero-text">
-                <h1 class="lp-title">{{ $t('app.slogan') }}</h1>
-                <p class="lp-lead">{{ $t('about.lead') }}</p>
-                <div class="lp-actions">
-                    <a href="/board" class="hero-button lp-cta">{{ $t('about.openBoard') }}{!! $i['PiArrowRightBold'] !!}</a>
-                    <a href="/register" class="hero-button-quiet lp-cta" data-guest>{{ $t('auth.register') }}</a>
-                    <a href="#modules" class="hero-button-quiet lp-cta" data-member hidden>{{ $t('about.seeModules', ['n' => $count]) }}</a>
+    <header class="lp-band lp-hero">
+        <div class="lp-wrap">
+            {{-- The hero is the board itself: the pitch is written on its screen, beside tools at work. --}}
+            <div class="lp-board">
+                <span class="lp-mount" aria-hidden="true"></span>
+                <div class="lp-panel">
+                    <div class="lp-screen">
+                        <div class="lp-hero-text">
+                            <h1 class="lp-title">{{ $t('land.heroTitle') }}</h1>
+                            <p class="lp-lead">{{ $t('land.heroLead') }}</p>
+                            <div class="lp-actions">
+                                <a href="/board" class="lp-btn">{{ $t('about.openBoard') }}{!! $i['PiArrowRightBold'] !!}</a>
+                                <a href="/register" class="lp-btn lp-btn-quiet" data-guest>{{ $t('auth.register') }}</a>
+                                <a href="#modules" class="lp-btn lp-btn-quiet" data-member hidden>{{ $t('about.seeModules', ['n' => $count]) }}</a>
+                            </div>
+                        </div>
+                        <div class="lp-art" aria-hidden="true">
+                            <p class="lp-art-hello">{{ $page['greeting'] }}!</p>
+                            <div class="lp-art-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span data-timer>04:32</span></div>
+                            <svg class="lp-art-ink" viewBox="0 0 320 150" fill="none">
+                                <path pathLength="1" d="M18 104c22-58 50-64 66-24s40 30 58-8 46-44 70-14 40 26 62-6" />
+                                <path pathLength="1" class="lp-art-ink-2" d="M196 128c18 8 46 8 74-4" />
+                            </svg>
+                            <div class="lp-art-note" dir="ltr">7 × 8 = 56</div>
+                            <div class="lp-art-wheel"><span><i></i></span></div>
+                            <div class="lp-art-poll">{!! $i['PiChartBarDuotone'] !!}<span class="lp-bars"><i></i><i></i><i></i><i></i></span></div>
+                            <img class="lp-art-sticker" src="{{ $data['sticker'] }}" alt="">
+                            <div class="lp-art-dock">{!! implode('', $data['previewDock']) !!}</div>
+                        </div>
+                    </div>
+                    {{-- The panel's frame: a camera above, speakers, the maker's name and the keys below. --}}
+                    <span class="lp-panel-cam" aria-hidden="true"></span>
+                    <div class="lp-panel-chin" aria-hidden="true">
+                        <span class="lp-panel-keys"><i class="lp-panel-power"></i><i></i><i></i><i></i><i class="lp-panel-led"></i></span>
+                        <span class="lp-panel-name">@include('seo.logo', ['size' => 'lp-panel-logo'])TeacherTooly</span>
+                        <span class="lp-panel-grille"></span>
+                    </div>
                 </div>
-                <ul class="lp-trust">
-                    <li>{!! $i['PiCheckCircleFill'] !!}{{ $t('land.statInstall') }}</li>
-                    <li>{!! $i['PiCheckCircleFill'] !!}{{ $t('about.hl.touch') }}</li>
-                    <li>{!! $i['PiCheckCircleFill'] !!}{{ $t('about.hl.languages', ['n' => $languages]) }}</li>
+                <svg class="lp-tray" viewBox="0 0 380 46" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="lp-tray-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3cad5" /><stop offset=".45" stop-color="#9aa3b1" /><stop offset="1" stop-color="#6f7887" /></linearGradient>
+                        <linearGradient id="lp-pen-white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#d5dbe4" /></linearGradient>
+                    </defs>
+                    {{-- The shelf: a back wall, the ledge and its front lip. --}}
+                    <rect x="6" y="18" width="368" height="16" rx="2" fill="#565e6b" />
+                    <path d="M0 33h380l-5 9a6 6 0 0 1-5 3H10a6 6 0 0 1-5-3z" fill="url(#lp-tray-metal)" />
+                    <rect x="0" y="32" width="380" height="2.4" rx="1.2" fill="#dfe4eb" />
+                    <g transform="translate(20 21) rotate(-2.5)" class="lp-pen lp-pen-blue">
+                        <rect class="lp-pen-shade" x="1" y="9.5" width="80" height="3" rx="1.5" />
+                        <path class="lp-pen-tip" d="M0 3.2h5v4.6H0a2.3 2.3 0 0 1 0-4.6z" />
+                        <rect class="lp-pen-neck" x="4.5" y="1.6" width="5" height="7.8" rx="1" />
+                        <rect class="lp-pen-body" x="9" y="0" width="50" height="11" rx="2.2" />
+                        <rect class="lp-pen-band" x="14" y="0" width="5" height="11" />
+                        <rect class="lp-pen-cap" x="57" y="-0.6" width="25" height="12.2" rx="3" />
+                        <rect class="lp-pen-clip" x="61" y="1.4" width="17" height="1.6" rx="0.8" />
+                        <rect class="lp-pen-shine" x="11" y="1.6" width="44" height="1.8" rx="0.9" />
+                    </g>
+                    <g transform="translate(112 21) rotate(1.5)" class="lp-pen lp-pen-red">
+                        <rect class="lp-pen-shade" x="1" y="9.5" width="80" height="3" rx="1.5" />
+                        <path class="lp-pen-tip" d="M0 3.2h5v4.6H0a2.3 2.3 0 0 1 0-4.6z" />
+                        <rect class="lp-pen-neck" x="4.5" y="1.6" width="5" height="7.8" rx="1" />
+                        <rect class="lp-pen-body" x="9" y="0" width="50" height="11" rx="2.2" />
+                        <rect class="lp-pen-band" x="14" y="0" width="5" height="11" />
+                        <rect class="lp-pen-cap" x="57" y="-0.6" width="25" height="12.2" rx="3" />
+                        <rect class="lp-pen-clip" x="61" y="1.4" width="17" height="1.6" rx="0.8" />
+                        <rect class="lp-pen-shine" x="11" y="1.6" width="44" height="1.8" rx="0.9" />
+                    </g>
+                    <g transform="translate(204 21) rotate(-1)" class="lp-pen lp-pen-black">
+                        <rect class="lp-pen-shade" x="1" y="9.5" width="80" height="3" rx="1.5" />
+                        <path class="lp-pen-tip" d="M0 3.2h5v4.6H0a2.3 2.3 0 0 1 0-4.6z" />
+                        <rect class="lp-pen-neck" x="4.5" y="1.6" width="5" height="7.8" rx="1" />
+                        <rect class="lp-pen-body" x="9" y="0" width="50" height="11" rx="2.2" />
+                        <rect class="lp-pen-band" x="14" y="0" width="5" height="11" />
+                        <rect class="lp-pen-cap" x="57" y="-0.6" width="25" height="12.2" rx="3" />
+                        <rect class="lp-pen-clip" x="61" y="1.4" width="17" height="1.6" rx="0.8" />
+                        <rect class="lp-pen-shine" x="11" y="1.6" width="44" height="1.8" rx="0.9" />
+                    </g>
+                    {{-- The eraser: a moulded grip over a felt pad. --}}
+                    <g transform="translate(306 13) rotate(2)" class="lp-eraser">
+                        <rect class="lp-pen-shade" x="1" y="18" width="52" height="3" rx="1.5" />
+                        <rect class="lp-eraser-felt" x="0" y="11" width="54" height="9" rx="1.5" />
+                        <path class="lp-eraser-grip" d="M3 0h48a4 4 0 0 1 4 4v8H-1V4a4 4 0 0 1 4-4z" />
+                        <path class="lp-eraser-ribs" d="M12 3.5v5M20 3.5v5M28 3.5v5M36 3.5v5M44 3.5v5" />
+                        <rect class="lp-pen-shine" x="4" y="1.5" width="46" height="1.6" rx="0.8" />
+                    </g>
+                </svg>
+                {{-- The numbers, as sticky notes taped under the board. --}}
+                <ul class="lp-notes" data-reveal>
+                    <li><b>{{ $count }}</b><span>{{ $t('land.statTools') }}</span></li>
+                    <li><b>{{ $languages }}</b><span>{{ trim($t('about.hl.languages', ['n' => ''])) }}</span></li>
+                    <li><b>{{ $data['themeCount'] }}</b><span>{{ $t('settings.theme') }}</span></li>
+                    <li><b>0</b><span>{{ $t('land.statInstall') }}</span></li>
                 </ul>
-            </div>
-            {{-- A picture of the board in use: a drawing, a timer, the name wheel, a poll, the dock. --}}
-            <div class="ab-preview lp-preview" aria-hidden="true">
-                <div class="ab-preview-board">
-                    <svg class="ab-preview-ink" viewBox="0 0 320 150" fill="none">
-                        <path d="M18 104c22-58 50-64 66-24s40 30 58-8 46-44 70-14 40 26 62-6" />
-                        <path class="ab-preview-ink-2" d="M196 122c18 8 46 8 74-4" />
-                    </svg>
-                    <div class="ab-preview-note" dir="ltr">7 × 8 = 56</div>
-                    <div class="ab-preview-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span>04:32</span></div>
-                    <div class="ab-preview-wheel"><i></i></div>
-                    <img class="ab-preview-sticker" src="{{ $data['sticker'] }}" alt="">
-                    <div class="ab-preview-dock">{!! implode('', $data['previewDock']) !!}</div>
-                </div>
-                <div class="lp-float lp-float-poll">{!! $i['PiChartBarDuotone'] !!}<span class="lp-bars"><i></i><i></i><i></i></span></div>
-                <div class="lp-float lp-float-name">{!! $i['PiSpinnerBallDuotone'] !!}<b>{{ $page['greeting'] }}!</b></div>
             </div>
         </div>
     </header>
 
-    <div class="lp-wrap lp-body">
-        <ul class="lp-stats">
-            <li><b>{{ $count }}</b><span>{{ $t('land.statTools') }}</span></li>
-            <li><b>{{ $languages }}</b><span>{{ trim($t('about.hl.languages', ['n' => ''])) }}</span></li>
-            <li><b>{{ $data['themeCount'] }}</b><span>{{ $t('settings.theme') }}</span></li>
-            <li><b>0</b><span>{{ $t('land.statInstall') }}</span></li>
-        </ul>
-
-        <section aria-labelledby="lp-how">
-            <div class="ab-heading lp-center"><h2 id="lp-how">{{ $t('land.howTitle') }}</h2></div>
-            <ol class="lp-steps">
-                @foreach (['PiPresentationChartDuotone', 'PiSquaresFourDuotone', 'PiHandPointingDuotone'] as $icon)
-                <li class="lp-step">
-                    <span class="lp-step-number" aria-hidden="true">{{ $loop->iteration }}</span>
-                    <span class="lp-step-icon" aria-hidden="true">{!! $i[$icon] !!}</span>
-                    <h3>{{ $t("land.step{$loop->iteration}.title") }}</h3>
+    <section class="lp-band lp-band-tint lp-how" aria-labelledby="lp-how">
+        <div class="lp-wrap">
+            <div class="lp-head"><h2 id="lp-how">{{ $t('land.howTitle') }}</h2></div>
+            <ol class="lp-flow" data-reveal>
+                @foreach ([1 => 'PiPresentationChartDuotone', 2 => 'PiSquaresFourDuotone', 3 => 'PiHandPointingDuotone'] as $step => $icon)
+                <li data-step="{{ $step }}">
+                    <div class="lp-flow-top">
+                        <span class="lp-flow-n" aria-hidden="true">{{ $step }}</span>
+                        <span class="lp-flow-icon" aria-hidden="true">{!! $i[$icon] !!}</span>
+                    </div>
+                    <h3>{{ $t("land.step{$step}.title") }}</h3>
+                    <p>{{ $t("land.step{$step}.text") }}</p>
                 </li>
                 @endforeach
             </ol>
-        </section>
+        </div>
+    </section>
 
-        <section id="features" aria-labelledby="about-highlights" class="scroll-mt-24">
-            <div class="ab-heading lp-center"><h2 id="about-highlights">{{ $t('about.highlightsTitle') }}</h2></div>
-            <ul class="lp-why">
-                @foreach ($data['highlights'] as $item)
-                <li style="--hue: {{ [145, 217, 190, 28, 265, 345][$loop->index % 6] }}">
-                    <span class="lp-why-icon" aria-hidden="true">{!! $item['icon'] !!}</span>
-                    <h3>{{ $t("about.hl.{$item['id']}", ['n' => $languages]) }}</h3>
-                    <p>{{ $t("about.hl.{$item['id']}.text", ['n' => $languages]) }}</p>
-                    @if ($item['id'] === 'languages')
-                    <p class="lp-why-hello" aria-hidden="true">
-                        @foreach ($data['languages'] as $code => $other)<span lang="{{ $code }}">{{ $other['greeting'] }}</span>@endforeach
-                    </p>
-                    @elseif ($item['id'] === 'themes')
-                    <p class="lp-why-themes" aria-hidden="true">
-                        @foreach ($data['themeColors'] as $colors)<i style="background: rgb({{ $colors['--brand-600'] }})"></i>@endforeach
-                    </p>
-                    @endif
-                </li>
-                @endforeach
-            </ul>
-        </section>
-
-        <section id="second-screen" aria-labelledby="lp-pair" class="lp-second scroll-mt-24">
-            <div class="lp-second-text">
-                <div class="lp-second-head">
-                    <h2 id="lp-pair">{{ $t('land.pair.title') }}</h2>
-                    <p>{{ $t('land.pair.lead') }}</p>
-                </div>
-                <ul class="lp-second-list">
-                    @foreach (['join' => 'PiQrCodeDuotone', 'same' => 'PiDevicesDuotone', 'video' => 'PiPlayPauseDuotone', 'pause' => 'PiPauseCircleDuotone'] as $key => $icon)
-                    <li><span aria-hidden="true">{!! $i[$icon] !!}</span><p>{{ $t("land.pair.$key") }}</p></li>
-                    @endforeach
-                </ul>
-                <a href="/pair" class="hero-button lp-second-cta">{{ $t('land.pair.cta') }}{!! $i['PiArrowRightBold'] !!}</a>
+    <section id="modules" class="lp-band" aria-labelledby="about-modules">
+        <div class="lp-wrap">
+            <div class="lp-head">
+                <h2 id="about-modules">{{ $t('about.modulesTitle') }} <span class="lp-head-count">{{ $count }}</span></h2>
+                <p>{{ $t('about.modulesHint') }}</p>
             </div>
-            {{-- The same lesson on the board and on a phone. --}}
-            <div class="lp-mirror" aria-hidden="true" dir="ltr">
-                <div class="lp-mirror-board">
-                    <div class="lp-mirror-note">7 × 8 = 56</div>
-                    <div class="lp-mirror-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span>04:32</span></div>
-                    <svg viewBox="0 0 320 90" fill="none"><path d="M14 62c26-52 52-56 70-20s42 26 60-8 46-38 70-12 40 22 92-8" /></svg>
-                </div>
-                <span class="lp-mirror-stand"></span>
-                <div class="lp-mirror-link">{!! $i['PiDevicesDuotone'] !!}<i></i><i></i><i></i></div>
-                <div class="lp-mirror-phone">
-                    <div class="lp-mirror-note">7 × 8 = 56</div>
-                    <div class="lp-mirror-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span>04:32</span></div>
-                    <svg viewBox="0 0 320 90" fill="none"><path d="M14 62c26-52 52-56 70-20s42 26 60-8 46-38 70-12 40 22 92-8" /></svg>
-                </div>
-                <div class="lp-mirror-qr">{!! $i['PiQrCodeDuotone'] !!}</div>
-            </div>
-        </section>
-
-        <section id="modules" aria-labelledby="about-modules" class="scroll-mt-24">
-            <div class="ab-heading lp-center"><h2 id="about-modules">{{ $t('about.modulesTitle') }} <span class="ab-heading-count">{{ $count }}</span></h2></div>
             {{-- Shows one group or all of them. Without the script every group is on the page. --}}
-            <div class="lp-kinds" role="group" aria-labelledby="about-modules" data-kinds hidden>
+            <div class="lp-kinds" role="group" aria-labelledby="about-modules" data-kinds data-reveal hidden>
                 @foreach ($data['sections'] as $section)
                 <button type="button" aria-pressed="false" data-kind="{{ $section['id'] }}" style="--hue: {{ $section['hue'] }}">
                     {!! $section['icon'] !!}<span>{{ $t("about.section.{$section['id']}") }}</span><b>{{ count($section['items']) }}</b>
                 </button>
                 @endforeach
             </div>
-            <div class="lp-kits">
+            <div class="lp-kits" data-reveal>
                 @foreach ($data['sections'] as $section)
                 <div class="lp-kit" style="--hue: {{ $section['hue'] }}" data-group="{{ $section['id'] }}">
                     <div class="lp-kit-head">
@@ -170,10 +183,11 @@
                     </div>
                     <ul class="lp-kit-tools">
                         @foreach ($section['items'] as $item)
-                        <li>
+                        <li style="--i: {{ $loop->index }}">
                             <a href="{{ ($item['tool'] ?? false) ? '/board?tool=' . $item['id'] : '/board' }}">
                                 <span aria-hidden="true">{!! $item['icon'] !!}</span>
                                 <b>{{ $t($item['label'] ?? "tool.{$item['id']}") }}</b>
+                                <small>{{ $t("about.mod.{$item['id']}") }}</small>
                             </a>
                         </li>
                         @endforeach
@@ -181,7 +195,73 @@
                 </div>
                 @endforeach
             </div>
-        </section>
+        </div>
+    </section>
+
+    <section id="features" class="lp-band lp-band-tint" aria-labelledby="about-highlights">
+        <div class="lp-wrap">
+            <div class="lp-head"><h2 id="about-highlights">{{ $t('about.highlightsTitle') }}</h2></div>
+            <ul class="lp-bento" data-reveal>
+                @foreach ($data['highlights'] as $item)
+                <li data-id="{{ $item['id'] }}" style="--i: {{ $loop->index }}">
+                    <span class="lp-bento-icon" aria-hidden="true">{!! $item['icon'] !!}</span>
+                    <h3>{{ $t("about.hl.{$item['id']}", ['n' => $languages]) }}</h3>
+                    <p>{{ $t("about.hl.{$item['id']}.text", ['n' => $languages]) }}</p>
+                    @if ($item['id'] === 'languages')
+                    <p class="lp-bento-hello" aria-hidden="true">
+                        @foreach ($data['languages'] as $code => $other)<span lang="{{ $code }}">{{ $other['greeting'] }}</span>@endforeach
+                    </p>
+                    @elseif ($item['id'] === 'themes')
+                    <p class="lp-bento-themes" aria-hidden="true">
+                        @foreach ($data['themeColors'] as $colors)<i style="background: rgb({{ $colors['--brand-600'] }})"></i>@endforeach
+                    </p>
+                    @endif
+                </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
+    <section id="second-screen" class="lp-band lp-band-ink" aria-labelledby="lp-pair">
+        <div class="lp-wrap lp-second" data-reveal>
+            <div class="lp-second-text">
+                <div class="lp-second-head">
+                    <h2 id="lp-pair">{{ $t('land.pair.heading') }}</h2>
+                    <p>{{ $t('land.pair.lead') }}</p>
+                </div>
+                <ul class="lp-second-list">
+                    @foreach (['join' => 'PiQrCodeDuotone', 'same' => 'PiDevicesDuotone', 'video' => 'PiPlayPauseDuotone', 'pause' => 'PiPauseCircleDuotone'] as $key => $icon)
+                    <li><span aria-hidden="true">{!! $i[$icon] !!}</span><p>{{ $t("land.pair.$key") }}</p></li>
+                    @endforeach
+                </ul>
+                <a href="/pair" class="lp-btn lp-btn-sun">{{ $t('land.pair.cta') }}{!! $i['PiArrowRightBold'] !!}</a>
+            </div>
+            {{-- The same lesson, live, on the board and on a phone: what is drawn on one appears on the other. --}}
+            <div class="lp-mirror" aria-hidden="true" dir="ltr">
+                <div class="lp-mirror-board">
+                    <div class="lp-mirror-screen">
+                        <div class="lp-mirror-note">7 × 8 = 56</div>
+                        <div class="lp-mirror-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span data-timer>04:32</span></div>
+                        <svg viewBox="0 0 320 90" fill="none"><path pathLength="1" d="M14 62c26-52 52-56 70-20s42 26 60-8 46-38 70-12 40 22 92-8" /></svg>
+                        <img class="lp-mirror-star" src="{{ $data['sticker'] }}" alt="">
+                    </div>
+                    <span class="lp-panel-mark"></span>
+                    <span class="lp-panel-led"></span>
+                </div>
+                <div class="lp-mirror-link"><i></i><i></i><i></i>{!! $i['PiDevicesDuotone'] !!}<i></i><i></i><i></i></div>
+                <div class="lp-mirror-phone">
+                    <span class="lp-mirror-island"></span>
+                    <div class="lp-mirror-screen">
+                        <div class="lp-mirror-note">7 × 8 = 56</div>
+                        <div class="lp-mirror-timer">{!! $i['PiHourglassMediumDuotone'] !!}<span data-timer>04:32</span></div>
+                        <svg viewBox="0 0 320 90" fill="none"><path pathLength="1" d="M14 62c26-52 52-56 70-20s42 26 60-8 46-38 70-12 40 22 92-8" /></svg>
+                        <img class="lp-mirror-star" src="{{ $data['sticker'] }}" alt="">
+                    </div>
+                </div>
+                <div class="lp-mirror-qr">{!! $i['PiQrCodeDuotone'] !!}</div>
+            </div>
+        </div>
+    </section>
 
         @php
             // The same rules as the script below and the app (Pricing::final and ::unit).
@@ -199,9 +279,10 @@
             $off = (int) round((1 - $unit / $corp['tiers'][0]['price']) * 100);
             $priceWords = ['off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save'), 'perYear' => $t('price.perYear'), 'perMonth' => $t('price.perMonth')];
         @endphp
-        <section id="plans" aria-labelledby="about-plans" class="scroll-mt-24">
-            <div class="ab-heading"><h2 id="about-plans">{{ $t('plans.title') }}</h2></div>
-            <div class="ab-plans">
+    <section id="plans" class="lp-band" aria-labelledby="about-plans">
+        <div class="lp-wrap">
+            <div class="lp-head"><h2 id="about-plans">{{ $t('plans.title') }}</h2></div>
+            <div class="ab-plans" data-reveal>
                 <div class="ab-plan">
                     <h3 class="ab-plan-name">{{ $t('acct.free') }}</h3>
                     <div class="pro-price"><p class="pro-price-main"><b>{{ $page['prices']['free'] }}</b><span>{{ $t('price.forever') }}</span></p></div>
@@ -254,45 +335,62 @@
                     <a href="/checkout?plan=corporate&users={{ $users }}" class="secondary-button mt-auto w-full" data-corp-buy>{{ $t('plans.corpBuy') }}</a>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section id="updates" aria-labelledby="about-updates" class="scroll-mt-24">
-            <div class="ab-heading"><h2 id="about-updates">{!! $i['PiSparkleDuotone'] !!}{{ $t('updates.title') }}</h2></div>
-            {{-- The newest release is open; the others and their longer lists wait behind a button. --}}
-            <ol class="update-list">
-                @foreach ($data['updates'] as $release)
-                <li class="update-release" data-latest="{{ $loop->first ? 'true' : 'false' }}" @if (! $loop->first) data-older @endif>
-                    <div class="update-meta">
-                        <time datetime="{{ $release['id'] }}" class="update-date">{{ $page['dates'][$release['id']] }}</time>
-                        @if ($loop->first)<span class="update-badge">{{ $t('updates.new') }}</span>@endif
-                    </div>
-                    <h3 class="update-title">{{ $t("updates.{$release['id']}.title") }}</h3>
-                    <ul class="update-items">
-                        @foreach ($release['items'] as $item)
-                        <li class="update-item" @if ($loop->index >= 3) data-older @endif>
-                            <span class="update-icon" aria-hidden="true">{!! $item['icon'] !!}</span>
-                            <span>{{ $t("updates.{$release['id']}.{$item['id']}") }}</span>
-                        </li>
+    <section id="updates" class="lp-band lp-band-tint" aria-labelledby="about-updates">
+        {{-- The newest release large on one side; the ones before it down a timeline on the other. --}}
+        <div class="lp-wrap lp-news" data-reveal>
+            <div class="lp-news-main">
+                <div class="lp-head">
+                    <h2 id="about-updates">{{ $t('updates.title') }}</h2>
+                    <p>{{ $t('updates.lead') }}</p>
+                </div>
+                @php $latest = $data['updates'][0]; @endphp
+                <article class="lp-news-latest">
+                    <p class="lp-news-meta">
+                        <time datetime="{{ $latest['id'] }}">{{ $page['dates'][$latest['id']] }}</time>
+                        <span class="lp-news-badge">{{ $t('updates.new') }}</span>
+                    </p>
+                    <h3>{{ $t("updates.{$latest['id']}.title") }}</h3>
+                    <ul class="lp-news-items">
+                        @foreach ($latest['items'] as $item)
+                        <li><span aria-hidden="true">{!! $item['icon'] !!}</span><p>{{ $t("updates.{$latest['id']}.{$item['id']}") }}</p></li>
                         @endforeach
                     </ul>
-                </li>
-                @endforeach
-            </ol>
-            <button type="button" class="secondary-button mx-auto mt-4 flex" aria-expanded="false" data-more
-                data-more-text="{{ $t('updates.more') }}" data-less-text="{{ $t('updates.showLess') }}" hidden>
-                <span>{{ $t('updates.more') }}</span>{!! $i['PiCaretDownBold'] !!}
-            </button>
-        </section>
-    </div>
+                </article>
+            </div>
+            <div class="lp-news-side">
+                <ol class="lp-news-past">
+                    @foreach (array_slice($data['updates'], 1) as $release)
+                    <li style="--i: {{ $loop->index }}">
+                        <time datetime="{{ $release['id'] }}">{{ $page['dates'][$release['id']] }}</time>
+                        <h3>{{ $t("updates.{$release['id']}.title") }}</h3>
+                        <ul class="lp-news-items">
+                            @foreach ($release['items'] as $item)
+                            <li @if ($loop->index >= 2) data-older @endif><span aria-hidden="true">{!! $item['icon'] !!}</span><p>{{ $t("updates.{$release['id']}.{$item['id']}") }}</p></li>
+                            @endforeach
+                        </ul>
+                    </li>
+                    @endforeach
+                </ol>
+                <button type="button" class="secondary-button lp-news-more" aria-expanded="false" data-more
+                    data-more-text="{{ $t('updates.more') }}" data-less-text="{{ $t('updates.showLess') }}" hidden>
+                    <span>{{ $t('updates.more') }}</span>{!! $i['PiCaretDownBold'] !!}
+                </button>
+            </div>
+        </div>
+    </section>
 
     @include('seo.contact')
 
-    <section class="lp-final" aria-labelledby="lp-final">
-        <div class="lp-wrap lp-final-inner">
-            @include('seo.logo', ['size' => 'lp-final-logo'])
-            <h2 id="lp-final">{{ $t('land.finalTitle') }}</h2>
+    <section class="lp-band lp-final" aria-labelledby="lp-final">
+        <div class="lp-wrap lp-final-inner" data-reveal>
+            <h2 id="lp-final">{{ $t('land.finalTitle') }}
+                <svg class="lp-final-line" viewBox="0 0 600 40" preserveAspectRatio="none" fill="none" aria-hidden="true"><path pathLength="1" d="M6 24c90-14 170-16 260-10s180 14 328-4" /></svg>
+            </h2>
             <p>{{ $t('land.finalText') }}</p>
-            <a href="/board" class="hero-button lp-cta">{{ $t('about.openBoard') }}{!! $i['PiArrowRightBold'] !!}</a>
+            <a href="/board" class="lp-btn lp-btn-ink">{{ $t('about.openBoard') }}{!! $i['PiArrowRightBold'] !!}</a>
         </div>
     </section>
 
@@ -315,12 +413,47 @@
         var save = function (key, value) { try { localStorage.setItem(key, value); } catch (e) {} };
         var all = function (selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); };
 
+        // Each marked block plays its small entrance once, the first time it comes into view.
+        if ('IntersectionObserver' in window) {
+            document.documentElement.classList.add('lp-js');
+            var seen = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    entry.target.setAttribute('data-shown', '');
+                    seen.unobserve(entry.target);
+                });
+            }, { threshold: 0.2 });
+            all('[data-reveal]').forEach(function (block) { seen.observe(block); });
+        }
+
+        // The timers on the pictured boards count down together, and start over at zero.
+        var clocks = all('[data-timer]');
+        var left = 4 * 60 + 32;
+        if (clocks.length && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            setInterval(function () {
+                left = left > 0 ? left - 1 : 5 * 60;
+                var text = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+                clocks.forEach(function (clock) { clock.textContent = text; });
+            }, 1000);
+        }
+
         // Reading this page counts as having seen what's new.
         save('ftt-seen-update', @json($data['updates'][0]['id']));
 
-        document.querySelector('[data-language]').addEventListener('change', function () {
-            save('ftt-language', this.value);
-            location.href = '/?lang=' + this.value;
+        // The language menu: remember the choice, and close it on a click elsewhere or Escape.
+        var picker = document.querySelector('[data-language]');
+        picker.addEventListener('click', function (event) {
+            var link = event.target.closest('a[data-lang]');
+            if (link) save('ftt-language', link.dataset.lang);
+        });
+        document.addEventListener('click', function (event) {
+            if (picker.open && !picker.contains(event.target)) picker.open = false;
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && picker.open) {
+                picker.open = false;
+                picker.querySelector('summary').focus();
+            }
         });
 
         var user = null;
@@ -332,15 +465,18 @@
             document.querySelector(user.plan === 'pro' ? '[data-have]' : '[data-upgrade]').hidden = false;
         }
 
-        // The tool groups: pressing one shows it alone, pressing it again shows all.
+        // The tool groups are tabs: one group at a time, the first one to begin with.
+        // Without the script every group is on the page.
         var kinds = document.querySelector('[data-kinds]');
+        var pick = function (only) {
+            all('[data-kind]').forEach(function (e) { e.setAttribute('aria-pressed', String(e.dataset.kind === only)); });
+            all('[data-group]').forEach(function (e) { e.hidden = e.dataset.group !== only; });
+        };
         kinds.hidden = false;
+        pick(document.querySelector('[data-kind]').dataset.kind);
         kinds.addEventListener('click', function (event) {
             var pressed = event.target.closest('button');
-            if (!pressed) return;
-            var only = pressed.getAttribute('aria-pressed') === 'true' ? null : pressed.dataset.kind;
-            all('[data-kind]').forEach(function (e) { e.setAttribute('aria-pressed', String(e.dataset.kind === only)); });
-            all('[data-group]').forEach(function (e) { e.hidden = only !== null && e.dataset.group !== only; });
+            if (pressed) pick(pressed.dataset.kind);
         });
 
         var more = document.querySelector('[data-more]');
