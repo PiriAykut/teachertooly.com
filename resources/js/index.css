@@ -8180,3 +8180,232 @@ html:has(.lp) { scroll-behavior: smooth; }
 }
 @keyframes aq-row { from { opacity: 0; translate: 0 0.6rem; } }
 @keyframes aq-bar { from { width: 0; } }
+
+/* =====================================================================
+   Admin panel: an ink side menu beside a calm, light workspace.
+   These rules restyle the admin's own parts (.adm-*, .an-*) inside the shell.
+   ===================================================================== */
+.adm-shell {
+  --adm-ink: rgb(var(--brand-950));
+  --adm-line: rgb(var(--brand-950) / .09);
+  --adm-soft: rgb(88 102 122);
+  display: grid;
+  min-height: 100svh;
+  background: #f4f6fa;
+  color: var(--adm-ink);
+}
+@media (min-width: 1024px) {
+  .adm-shell { grid-template-columns: 15rem minmax(0, 1fr); }
+}
+/* Words typed by people (e-mails, names, dates) keep their own capitals. */
+.adm-shell button, .adm-shell .secondary-button, .adm-shell .primary-button { text-transform: none; }
+
+/* ---------- The side menu ---------- */
+.adm-side {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  background: var(--adm-ink);
+  padding: 0.6rem 0.75rem;
+  color: #fff;
+}
+.adm-brand { display: flex; flex: none; align-items: center; gap: 0.7rem; border-radius: 0.9rem; padding: 0.25rem; }
+.adm-brand span { display: none; line-height: 1.15; }
+.adm-brand b { display: block; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+.adm-brand small { display: block; font-size: 0.8rem; font-weight: 500; color: rgb(var(--brand-200)); }
+.adm-nav { display: flex; flex: 1; gap: 0.25rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.adm-nav::-webkit-scrollbar { display: none; }
+.adm-nav-group { display: flex; gap: 0.2rem; }
+.adm-nav-group > p { display: none; }
+.adm-nav button {
+  display: flex; flex: none; align-items: center; gap: 0.7rem; min-height: 2.75rem;
+  border-radius: 0.8rem; padding: 0.4rem 0.8rem;
+  font-size: 0.95rem; font-weight: 600; white-space: nowrap; color: rgb(var(--brand-100));
+  transition: background-color 140ms, color 140ms;
+}
+.adm-nav button svg { flex: none; font-size: 1.35rem; color: rgb(var(--brand-300)); transition: color 140ms; }
+.adm-nav button:hover { background: rgb(255 255 255 / .08); color: #fff; }
+.adm-nav button[aria-current="page"] { background: #fff; color: var(--adm-ink); }
+.adm-nav button[aria-current="page"] svg { color: rgb(var(--brand-600)); }
+.adm-nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.adm-nav button b { margin-inline-start: auto; min-width: 1.4rem; border-radius: 99px; background: rgb(var(--sun)); padding: 0 0.4rem; font-size: 0.75rem; text-align: center; color: rgb(var(--sun-ink)); }
+.adm-me { display: flex; flex: none; align-items: center; gap: 0.25rem; }
+.adm-me-who { display: flex; align-items: center; gap: 0.65rem; min-width: 0; border-radius: 0.9rem; padding: 0.35rem; text-align: start; }
+.adm-me-who > span:last-child { display: none; }
+.adm-me-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; font-weight: 700; }
+.adm-me-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.76rem; color: rgb(var(--brand-200)); }
+.adm-me .adm-avatar { width: 2.25rem; height: 2.25rem; background: rgb(var(--sun)); color: rgb(var(--sun-ink)); }
+.adm-me-out { display: grid; flex: none; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 0.8rem; font-size: 1.2rem; color: rgb(var(--brand-200)); }
+.adm-me-who:hover, .adm-me-out:hover { background: rgb(255 255 255 / .1); color: #fff; }
+@media (min-width: 1024px) {
+  .adm-side { flex-direction: column; align-items: stretch; gap: 1.5rem; height: 100svh; padding: 1.25rem 0.9rem 0.9rem; }
+  .adm-brand span, .adm-me-who > span:last-child { display: block; }
+  .adm-nav { flex-direction: column; gap: 1.5rem; overflow: hidden auto; }
+  .adm-nav-group { flex-direction: column; gap: 0.15rem; }
+  .adm-nav-group > p { display: block; margin-bottom: 0.35rem; padding-inline: 0.8rem; font-size: 0.78rem; font-weight: 600; color: rgb(var(--brand-300)); }
+  .adm-me { margin-top: auto; border-top: 1px solid rgb(255 255 255 / .12); padding-top: 0.75rem; }
+  .adm-me-who { flex: 1; }
+}
+
+/* ---------- The workspace ---------- */
+.adm-main { min-width: 0; padding: clamp(1rem, 2.4vw, 2.25rem); }
+.adm-main .adm-head { align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+.adm-main .adm-head h1 { font-size: clamp(1.75rem, 3vw, 2.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; color: var(--adm-ink); }
+.adm-main .adm-head p { margin-top: 0.3rem; font-size: 0.95rem; color: var(--adm-soft); }
+.adm-main .adm-add { min-height: 2.75rem; border-radius: 0.8rem; }
+
+/* Filters: quiet, squared-off segments on white. */
+.adm-main .adm-filter, .adm-main .adm-seg {
+  gap: 0.1rem; border-radius: 0.8rem; background: #fff; padding: 0.2rem; box-shadow: 0 0 0 1px var(--adm-line);
+}
+.adm-main .adm-filter button, .adm-main .adm-seg button { border-radius: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.875rem; color: var(--adm-soft); }
+.adm-main .adm-filter button:hover, .adm-main .adm-seg button:hover { color: var(--adm-ink); }
+.adm-main .adm-filter button[aria-pressed="true"], .adm-main .adm-seg button[aria-pressed="true"] { background: var(--adm-ink); color: #fff; box-shadow: none; }
+.adm-main .adm-filter button[aria-pressed="true"] span { background: rgb(255 255 255 / .2); }
+.adm-main .an-filters { gap: 0.5rem; margin-bottom: 1.25rem; }
+.adm-main .tool-input, .adm-main select { border-radius: 0.8rem; border-color: transparent; box-shadow: 0 0 0 1px var(--adm-line); }
+.adm-main .secondary-button { border-radius: 0.7rem; box-shadow: none; }
+
+/* Numbers: one panel divided by hairlines instead of a row of separate boxes. */
+.adm-main .an-stats, .adm-main .adm-stats {
+  gap: 0; overflow: hidden; margin-bottom: 1.25rem; border-radius: 1.1rem; background: #fff; box-shadow: 0 0 0 1px var(--adm-line);
+}
+.adm-main .an-stats { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
+.adm-main .adm-stat { border-radius: 0; background: #fff; padding: 1rem 1.15rem 1.1rem; box-shadow: 1px 0 0 var(--adm-line), 0 1px 0 var(--adm-line); }
+[dir="rtl"] .adm-main .adm-stat { box-shadow: -1px 0 0 var(--adm-line), 0 1px 0 var(--adm-line); }
+.adm-main .adm-stat dt { font-size: 0.8rem; font-weight: 500; color: var(--adm-soft); }
+.adm-main .adm-stat dd { margin-top: 0.2rem; font-size: clamp(1.6rem, 2.4vw, 2.1rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--adm-ink); }
+.adm-main .adm-stat[data-kind="pro"] { background: #fff; }
+.adm-main .adm-stat[data-kind="pro"] dd { color: rgb(var(--brand-600)); }
+/* The first number of the overview is who is here now: it carries a live light. */
+.adm-main .an-stats .adm-stat:first-child dt::before { content: ""; display: inline-block; width: 0.5rem; aspect-ratio: 1; margin-inline-end: 0.4rem; border-radius: 99px; background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / .2); }
+@media (prefers-reduced-motion: no-preference) {
+  .adm-main .an-stats .adm-stat:first-child dt::before { animation: adm-live 2s ease-in-out infinite; }
+}
+@keyframes adm-live { 50% { box-shadow: 0 0 0 6px rgb(34 197 94 / 0); } }
+
+/* Cards and charts. */
+.adm-main .an-grid { gap: 1rem; }
+.adm-main .an-card { border-radius: 1.1rem; padding: 1.15rem 1.25rem 1.25rem; box-shadow: 0 0 0 1px var(--adm-line); }
+.adm-main .an-card > header { margin-bottom: 1rem; }
+.adm-main .an-card h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; color: var(--adm-ink); }
+.adm-main .an-toggle { border-radius: 0.6rem; background: #f4f6fa; padding: 0.3rem 0.75rem; color: var(--adm-ink); }
+.adm-main .an-toggle:hover { background: rgb(var(--brand-100)); }
+.adm-main .an-columns { height: 12.5rem; gap: 3px; border-bottom-color: var(--adm-line); }
+.adm-main .an-column i:first-child { border-radius: 3px 3px 0 0; }
+.adm-main .an-column[data-over] { background: rgb(var(--brand-50)); }
+.adm-main .an-track { height: 0.65rem; }
+.adm-main .an-track i:first-child { border-start-start-radius: 99px; border-end-start-radius: 99px; }
+.adm-main .an-track i:last-child { border-start-end-radius: 99px; border-end-end-radius: 99px; }
+.adm-main .an-bars { gap: 0.6rem; }
+.adm-main .an-heat-row i { height: 1.35rem; border-radius: 4px; }
+
+/* Tables: one white sheet, a still heading, rows that answer the pointer. */
+.adm-main .adm-table-wrap { border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--adm-line); }
+.adm-main .adm-table { font-size: 0.9rem; }
+.adm-main .adm-table th {
+  position: sticky; top: 0; z-index: 1; background: #fafbfd; padding: 0.75rem 0.75rem;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--adm-soft);
+  box-shadow: inset 0 -1px 0 var(--adm-line);
+}
+.adm-main .adm-table td { border-top-color: rgb(var(--brand-950) / .05); padding: 0.7rem 0.6rem; }
+.adm-main .adm-table td:first-child, .adm-main .adm-table th:first-child { padding-inline-start: 1rem; }
+.adm-main .adm-table tbody tr:hover td { background: rgb(var(--brand-50) / .6); }
+.adm-main .adm-avatar { width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; }
+.adm-main .adm-name { font-weight: 700; color: var(--adm-ink); }
+.adm-main .adm-email { text-transform: none; }
+.adm-main .adm-tag { border-radius: 0.45rem; padding: 0.1rem 0.45rem; }
+.adm-main .adm-actions .secondary-button { min-height: 2.25rem; border-color: transparent; background: transparent; color: var(--adm-soft); }
+.adm-main .adm-actions .secondary-button:hover:not(:disabled) { background: #fff; color: var(--adm-ink); box-shadow: 0 0 0 1px var(--adm-line); }
+.adm-main .adm-actions .adm-danger:hover:not(:disabled) { background: #fef2f2; color: #b91c1c; box-shadow: 0 0 0 1px #fecaca; }
+.adm-main .adm-foot { margin-top: 0.9rem; font-size: 0.9rem; color: var(--adm-soft); }
+.adm-main .adm-search .tool-input { min-height: 2.75rem; }
+/* A row's actions stay at the table's edge however wide the row is. */
+.adm-main .adm-table td.adm-actions { position: sticky; inset-inline-end: 0; background: linear-gradient(90deg, transparent, #fff 1.25rem); padding-inline-start: 1.25rem; }
+[dir="rtl"] .adm-main .adm-table td.adm-actions { background: linear-gradient(270deg, transparent, #fff 1.25rem); }
+.adm-main .adm-table tbody tr:hover td.adm-actions { background: linear-gradient(90deg, transparent, rgb(var(--brand-50)) 1.25rem); }
+.adm-main .adm-email { max-width: 12.5rem; }
+.adm-main .adm-actions .adm-icon { width: 2.1rem; padding-inline: 0; }
+
+/* The admin's sign-in: a white card on the same ink as the side menu. */
+.adm-login {
+  display: grid; min-height: 100svh; place-items: center; padding: 1.25rem;
+  background: radial-gradient(60% 55% at 50% 0%, rgb(var(--brand-600) / .55), transparent 70%), rgb(var(--brand-950));
+}
+.adm-login-card { display: grid; gap: 1rem; width: min(100%, 24rem); border-radius: 1.5rem; background: #fff; padding: clamp(1.4rem, 4vw, 2rem); box-shadow: 0 40px 60px -30px rgb(0 0 0 / .7); }
+.adm-login-card header { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.5rem; }
+.adm-login-card header p { font-size: 0.85rem; font-weight: 600; color: rgb(88 102 122); }
+.adm-login-card h1 { font-size: 1.6rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: rgb(var(--brand-950)); }
+.adm-login-card .tool-input { min-height: 2.9rem; border-radius: 0.8rem; }
+.adm-login-card .primary-button { min-height: 3rem; border-radius: 0.8rem; text-transform: none; }
+/* Narrow screens: nothing widens the page; long rows of filters scroll inside themselves. */
+.adm-main { overflow-x: clip; }
+.adm-main .adm-filter { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.adm-main .adm-filter::-webkit-scrollbar { display: none; }
+.adm-main .adm-filter button { flex: none; white-space: nowrap; }
+@media (max-width: 767px) {
+  .adm-main .adm-table td.adm-actions { position: static; background: none; padding-inline-start: 0.6rem; }
+  .adm-main .adm-head .adm-add { width: 100%; }
+}
+
+/* ---------- The tool pages (/tools and each tool): the landing page's bar, cards and foot ---------- */
+.tp { min-height: 100svh; }
+.tp-hero { background: rgb(var(--brand-50)); padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2.25rem, 5vw, 4rem); }
+.tp-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; font-size: 0.92rem; font-weight: 500; color: var(--lp-soft); }
+.tp-crumbs a { color: rgb(var(--brand-700)); text-underline-offset: 3px; }
+.tp-crumbs a:hover { text-decoration: underline; }
+.tp-title { max-width: 22ch; font-size: clamp(2.1rem, 4.6vw, 3.5rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
+.tp-lead { max-width: 44rem; margin-top: 1rem; font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--lp-soft); text-wrap: pretty; }
+.tp-note { max-width: 44rem; margin-top: 0.75rem; font-size: 1rem; line-height: 1.55; color: var(--lp-soft); }
+.tp-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+/* The hero's own button is the page's main action: larger than the rest. */
+.tp-hero .lp-btn { min-height: 4.25rem; padding-inline: 2.5rem; gap: 0.8rem; font-size: 1.35rem; box-shadow: 0 20px 32px -18px rgb(var(--brand-700) / .95); }
+.tp-hero .lp-btn svg { font-size: 1.5rem; }
+@media (max-width: 479px) {
+  .tp-hero .lp-btn { width: 100%; }
+}
+/* The groups, as jumps down the page. */
+.tp-jumps { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+.tp-jumps a {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: 3rem;
+  border-radius: 999px; background: #fff; padding: 0.45rem 0.7rem 0.45rem 1rem;
+  font-size: 0.98rem; font-weight: 700; color: var(--lp-ink); box-shadow: inset 0 0 0 1.5px var(--lp-line);
+  transition: background-color 160ms, color 160ms, box-shadow 160ms;
+}
+[dir="rtl"] .tp-jumps a { padding: 0.45rem 1rem 0.45rem 0.7rem; }
+.tp-jumps a svg { font-size: 1.4rem; color: hsl(var(--hue) 70% 45%); transition: color 160ms; }
+.tp-jumps a b { min-width: 1.9rem; border-radius: 999px; background: hsl(var(--hue) 85% 95%); padding: 0.1rem 0.45rem; font-size: 0.82rem; text-align: center; color: hsl(var(--hue) 65% 35%); }
+.tp-jumps a:hover { background: hsl(var(--hue) 72% 44%); color: #fff; box-shadow: none; }
+.tp-jumps a:hover svg { color: #fff; }
+.tp-groups { display: grid; gap: clamp(2.5rem, 5vw, 4rem); padding-block: clamp(2.5rem, 5vw, 4rem); }
+.tp-group { scroll-margin-top: calc(var(--lp-nav-h) + 1.5rem); }
+.tp-group-head { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.25rem; }
+.tp-group-head h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+.tp .lp-nav-links a[aria-current="page"] { background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); }
+/* One tool: its icon stands large beside its words. */
+.tp-tool { display: grid; gap: 2rem; align-items: center; }
+.tp-tool-icon {
+  display: grid; width: clamp(8rem, 18vw, 13rem); aspect-ratio: 1; place-items: center; justify-self: start;
+  border-radius: 26%; background: hsl(var(--hue) 72% 46%); font-size: clamp(4.5rem, 10vw, 7.5rem); color: #fff;
+  rotate: -5deg; box-shadow: 0 0 0 6px #fff, 0 34px 44px -28px hsl(var(--hue) 75% 30% / .9);
+}
+@media (min-width: 860px) {
+  .tp-tool { grid-template-columns: minmax(0, 1fr) auto; gap: 4rem; }
+  .tp-tool-icon { justify-self: end; }
+}
+/* The last call, on the sticky-note yellow. */
+.tp-call { background: #ffe27a; padding-block: clamp(2.5rem, 6vw, 4.5rem); color: #2b2000; }
+.tp-call h2 { font-size: clamp(2.25rem, 6vw, 4.5rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; }
+.tp-call p { margin-block: 0.9rem 1.5rem; font-family: var(--lp-hand); font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.1; }
+@media (prefers-reduced-motion: no-preference) {
+  .tp-tool-icon { animation: tp-icon 700ms cubic-bezier(.34, 1.56, .64, 1) backwards; }
+  .tp .lp-kit-tools li { animation: lp-deal 420ms var(--ease-out) backwards; }
+  .tp .lp-kit-tools li:nth-child(n+2) { animation-delay: 40ms; }
+  .tp .lp-kit-tools li:nth-child(n+4) { animation-delay: 80ms; }
+  .tp .lp-kit-tools li:nth-child(n+7) { animation-delay: 120ms; }
+}
+@keyframes tp-icon { from { opacity: 0; scale: .5; rotate: -25deg; } }

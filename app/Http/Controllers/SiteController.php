@@ -76,6 +76,15 @@ class SiteController extends Controller
                 'description' => $t("about.mod.{$tool['id']}"),
             ] + $tool, $group['tools']),
         ]);
+        // How each tool and group is drawn: its icon, and its group's colour (resources/seo/landing.json).
+        $looks = [];
+        foreach ($view['data']['sections'] as $section) {
+            $looks["group:{$section['id']}"] = ['icon' => $section['icon'], 'hue' => $section['hue']];
+            foreach ($section['items'] as $item) {
+                $looks[$item['id']] = ['icon' => $item['icon'], 'hue' => $section['hue']];
+            }
+        }
+        $view += ['looks' => $looks, 'i' => $view['data']['icons']];
         $name = config('seo.name');
         $crumbs = [[$name, ''], [$t('seo.tools'), 'tools']];
 

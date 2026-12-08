@@ -5,10 +5,13 @@ import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   PiArrowDownBold, PiArrowUpBold, PiCaretLeftBold, PiCaretRightBold, PiCheckCircleFill, PiCopyBold, PiCrownSimpleFill,
-  PiDiceFiveBold, PiKeyBold, PiMagnifyingGlassBold, PiShieldCheckDuotone, PiSignOutBold, PiTrashDuotone, PiUserCircleBold, PiUserPlusBold, PiXBold,
+  PiDiceFiveBold, PiKeyBold, PiMagnifyingGlassBold, PiShieldCheckDuotone, PiSignOutBold, PiTrashDuotone, PiUserPlusBold, PiXBold,
+  PiArrowsClockwiseDuotone, PiCertificateDuotone, PiEnvelopeSimpleDuotone, PiGaugeDuotone, PiGlobeHemisphereEastDuotone, PiListMagnifyingGlassDuotone,
+  PiReceiptDuotone, PiTagDuotone, PiUserListDuotone, PiUsersDuotone, PiWrenchDuotone,
 } from "react-icons/pi";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Modal from "../components/Modal";
+import { LogoMark } from "../components/Logo";
 import { useI18n } from "../i18n";
 import Analytics from "./admin/Analytics";
 import analyticsWords from "./admin/words";
@@ -29,7 +32,7 @@ import { dayOf } from "../utils/day";
 // in the thirteen language files.
 const words = {
   tr: {
-    details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
+    groupAnalytics: "Analiz", groupManage: "Yönetim", details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
     joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Açık oturum", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
@@ -46,7 +49,7 @@ const words = {
     requests: "Pro isteği", wants: "Pro istiyor", done: "Tamam", planSaved: "Plan güncellendi", signedOut: "Oturumlar kapatıldı", removed: "Hesap silindi",
   },
   en: {
-    details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
+    groupAnalytics: "Analytics", groupManage: "Management", details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
     title: "Admin", lead: "Usage analytics, tools and accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
     joined: "Joined", seen: "Last seen", never: "Never", devices: "Sessions", noEnd: "No end date", until: "until {date}",
@@ -65,7 +68,12 @@ const words = {
   },
 };
 
-const TABS = ["overview", "tools", "geography", "audience", "logs", "users", "messages", "orders", "licenses", "pricing", "sync"];
+// The side menu: what is measured, then what is managed.
+const MENU = [
+  { id: "groupAnalytics", items: [["overview", PiGaugeDuotone], ["tools", PiWrenchDuotone], ["geography", PiGlobeHemisphereEastDuotone], ["audience", PiUsersDuotone], ["logs", PiListMagnifyingGlassDuotone]] },
+  { id: "groupManage", items: [["users", PiUserListDuotone], ["messages", PiEnvelopeSimpleDuotone], ["orders", PiReceiptDuotone], ["licenses", PiCertificateDuotone], ["pricing", PiTagDuotone], ["sync", PiArrowsClockwiseDuotone]] },
+];
+const TABS = MENU.flatMap((group) => group.items.map(([id]) => id));
 
 // A password that is easy to read out: no look-alike letters or digits.
 const makePassword = () => {
@@ -312,6 +320,11 @@ export default function Admin() {
     return () => clearTimeout(timer);
   }, [allowed, load]);
 
+  // On narrow screens the menu scrolls sideways: the open page's entry is brought into view.
+  useEffect(() => {
+    document.querySelector('.adm-nav [aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [tab, allowed]);
+
   if (!allowed) return <Login />;
 
   const act = async (request, doneKey) => {
@@ -350,36 +363,56 @@ export default function Admin() {
   };
 
   return (
-    <main className="adm mx-auto w-full max-w-[100rem] px-4 py-8 sm:px-6">
+    <div className="adm-shell">
       <Helmet>
-        <title>{`${w("title")} | TeacherTooly`}</title>
+        <title>{`${w(tab)} · ${w("title")} | TeacherTooly`}</title>
         <meta name="robots" content="noindex" />
       </Helmet>
+      {/* The side menu: on narrow screens it lies along the top and scrolls sideways. */}
+      <aside className="adm-side">
+        <a href="/board" className="adm-brand">
+          <LogoMark className="h-9 w-9" />
+          <span><b>TeacherTooly</b><small>{w("title")}</small></span>
+        </a>
+        <nav className="adm-nav" aria-label={w("title")}>
+          {MENU.map((group) => (
+            <div key={group.id} className="adm-nav-group" role="group" aria-label={w(group.id)}>
+              <p aria-hidden="true">{w(group.id)}</p>
+              {group.items.map(([id, Icon]) => (
+                <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
+                  <Icon aria-hidden="true" />
+                  <span>{w(id)}</span>
+                  {id === "users" && stats?.requests > 0 && <b title={w("requests")}>{stats.requests}</b>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="adm-me">
+          <button type="button" className="adm-me-who" title={w("profile")} onClick={() => setProfile(true)}>
+            <span className="adm-avatar" aria-hidden="true">{initialOf(user)}</span>
+            <span className="min-w-0">
+              <b>{user.name || w("profile")}</b>
+              <small dir="ltr">{user.email}</small>
+            </span>
+          </button>
+          <button type="button" className="adm-me-out" title={w("logout")} aria-label={w("logout")} onClick={signOut}>
+            <PiSignOutBold className="rtl-flip" aria-hidden="true" />
+          </button>
+        </div>
+      </aside>
+
+      <main className="adm adm-main">
       <header className="adm-head">
-        <PiShieldCheckDuotone aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h1>{w("title")}</h1>
+          <h1>{w(tab)}</h1>
           <p>{w("lead")}</p>
         </div>
         <button type="button" className="primary-button adm-add" onClick={() => setAdding(true)}>
           <PiUserPlusBold aria-hidden="true" />
           {w("add")}
         </button>
-        <button type="button" className="secondary-button" title={user.email} onClick={() => setProfile(true)}>
-          <PiUserCircleBold aria-hidden="true" />
-          {w("profile")}
-        </button>
-        <button type="button" className="secondary-button" onClick={signOut}>
-          <PiSignOutBold className="rtl-flip" aria-hidden="true" />
-          {w("logout")}
-        </button>
       </header>
-
-      <nav className="adm-filter an-tabs" aria-label={w("title")}>
-        {TABS.map((id) => (
-          <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{w(id)}</button>
-        ))}
-      </nav>
 
       {!["users", "messages", "orders", "licenses", "pricing", "sync"].includes(tab) && <Analytics tab={tab} />}
       {tab === "sync" && <Sync />}
@@ -470,9 +503,8 @@ export default function Admin() {
                   {row.last_ip && <small className="an-hint block" dir="ltr">{row.last_ip}</small>}
                 </td>
                 <td className="adm-actions">
-                  <button type="button" className="secondary-button" onClick={() => setPlanning(row)}>
+                  <button type="button" className="secondary-button adm-icon" title={w("changePlan")} aria-label={`${w("changePlan")}: ${row.email}`} onClick={() => setPlanning(row)}>
                     <PiCrownSimpleFill aria-hidden="true" />
-                    {w("plan")}
                   </button>
                   <button type="button" className="secondary-button adm-icon" aria-pressed={row.is_admin} disabled={row.id === user.id}
                     title={w(row.is_admin ? "unAdmin" : "makeAdmin")} aria-label={`${w(row.is_admin ? "unAdmin" : "makeAdmin")}: ${row.email}`}
@@ -536,6 +568,7 @@ export default function Admin() {
         confirmLabel={w("removeYes")} cancelLabel={w("cancel")}
         onCancel={() => setRemoving(null)}
         onConfirm={() => { const { id } = removing; setRemoving(null); act(() => api("/admin/user_delete", { id }), "removed"); }} />
-    </main>
+      </main>
+    </div>
   );
 }

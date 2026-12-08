@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PiShieldCheckDuotone } from "react-icons/pi";
+import { LogoMark } from "../../components/Logo";
 import { useI18n } from "../../i18n";
 import { signIn } from "./api";
 
@@ -30,11 +30,14 @@ export default function Login() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-        <header className="flex items-center gap-3">
-          <PiShieldCheckDuotone aria-hidden="true" className="h-9 w-9 text-brand-600" />
-          <h1 className="text-xl font-bold text-slate-950">{w.title}</h1>
+    <main className="adm-login">
+      <form onSubmit={submit} className="adm-login-card">
+        <header>
+          <LogoMark className="h-11 w-11" />
+          <div>
+            <p>TeacherTooly</p>
+            <h1>{w.title}</h1>
+          </div>
         </header>
         <label className="block">
           <span className="field-label">{w.email}</span>
