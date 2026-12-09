@@ -3,6 +3,9 @@
 // the admin's own clock; the API counts them the same way (X-Timezone).
 import { useState } from "react";
 import { dayOf } from "../../utils/day";
+import { PiCalendarDotsDuotone } from "react-icons/pi";
+import SearchSelect from "../../components/SearchSelect";
+import IconSelect from "./IconSelect";
 
 const PRESETS = ["today", "yesterday", "week", "month", "year", "last7", "last30", "last90", "custom"];
 
@@ -33,7 +36,8 @@ export function useRange(initial = "last30") {
   return { preset, setPreset, custom, setCustom, from: span.from, to: span.to };
 }
 
-export function RangePicker({ range, w }) {
+// `icons`: the choice sits behind a calendar icon (the panel's heading) instead of in a box.
+export function RangePicker({ range, w, icons = false }) {
   const date = (key) => (
     <label className="flex items-center gap-1 text-sm font-semibold text-slate-600">
       {w(key)}
@@ -43,9 +47,9 @@ export function RangePicker({ range, w }) {
   );
   return (
     <>
-      <div className="adm-filter" role="group" aria-label={w("range")}>
-        {PRESETS.map((id) => <button key={id} type="button" aria-pressed={range.preset === id} onClick={() => range.setPreset(id)}>{w(id)}</button>)}
-      </div>
+      {icons
+        ? <IconSelect icon={PiCalendarDotsDuotone} label={w("range")} value={range.preset} usual="last30" onChange={range.setPreset} options={PRESETS.map((id) => [id, w(id)])} />
+        : <SearchSelect aria-label={w("range")} value={range.preset} onChange={range.setPreset} options={PRESETS.map((id) => [id, w(id)])} />}
       {range.preset === "custom" && <>{date("from")}{date("to")}</>}
     </>
   );

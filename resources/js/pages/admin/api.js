@@ -33,8 +33,29 @@ export const useAdmin = () => useSyncExternalStore((listener) => {
   return () => listeners.delete(listener);
 }, () => session);
 
+// How many requests are waiting for an answer: the panel shows that it is working.
+let pending = 0;
+const waiters = new Set();
+const count = (step) => {
+  pending += step;
+  waiters.forEach((listener) => listener());
+};
+export const useLoading = () => useSyncExternalStore((listener) => {
+  waiters.add(listener);
+  return () => waiters.delete(listener);
+}, () => pending > 0);
+
 // A POST answered with { status, message, data }; fails with { error }.
 export async function api(path, body = {}) {
+  count(1);
+  try {
+    return await ask(path, body);
+  } finally {
+    count(-1);
+  }
+}
+
+async function ask(path, body) {
   let response;
   try {
     response = await fetch(`${API}/api${path}`, {

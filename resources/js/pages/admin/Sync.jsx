@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api } from "./api";
+import Loader from "./Loader";
 import { useI18n } from "../../i18n";
 
 // How paired devices learn about each other's changes. They pick a change up within a few
@@ -35,7 +36,7 @@ export default function Sync() {
   }, []);
   const save = (method) => api("/admin/sync_settings_save", { method }).then((next) => { setData(next); toast.success(w("saved")); }).catch(failed);
 
-  if (!data) return null;
+  if (!data) return <Loader />;
   return (
     <section className="mt-4 max-w-2xl">
       <fieldset className="space-y-3">

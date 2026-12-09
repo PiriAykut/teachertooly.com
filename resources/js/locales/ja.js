@@ -354,6 +354,8 @@ export default {
   "draw.pen": "ペン",
   "draw.eraser": "消しゴム",
   "draw.line": "直線",
+  "draw.text": "テキスト",
+  "draw.textSize": "文字の大きさ",
   "draw.rectangle": "長方形",
   "draw.square": "正方形",
   "draw.circle": "円",

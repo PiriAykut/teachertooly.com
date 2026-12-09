@@ -1117,6 +1117,14 @@ const SpaceBoard = ({ active }) => {
     return () => removeShape(id);
   };
 
+  // A text started with the drawing bar's text tool, where the board was tapped; answers with
+  // the way to take it back (undo).
+  const addDrawnText = ({ x, y, color, fontSize }) => {
+    const id = nextTextId.current++;
+    setTexts((items) => [...items, { id, x: Math.max(0, x), y: Math.max(0, y), width: 360, fontSize, color }]);
+    return () => handleDeleteText(id);
+  };
+
   // Each new note takes the next paper colour, so a few in a row are easy to tell apart.
   const addNote = (from) => {
     const id = nextNoteId.current++;
@@ -1919,7 +1927,7 @@ const SpaceBoard = ({ active }) => {
             <Fragment key={boardKey}>
               {pattern.overlay && <pattern.overlay />}
               <Draw enabled={drawing} showOptions={showToolbar} onClose={() => setTray(null)}
-                initialInk={initialInk} apiRef={drawApi} onChange={() => { inkDirty.current = true; scheduleSave(); }} onShape={addDrawnShape} />
+                initialInk={initialInk} apiRef={drawApi} onChange={() => { inkDirty.current = true; scheduleSave(); }} onShape={addDrawnShape} onText={addDrawnText} />
               <Media inputRef={mediaInputRef} images={images} onAdd={(file) => { addImage(file); setTray(null); }}
                 onChange={(id, value) => report("images", id)(value)} onDelete={deleteImage} />
               {stickers.map((sticker) => (

@@ -347,6 +347,8 @@ export default {
   "draw.pen": "Penna",
   "draw.eraser": "Gomma",
   "draw.line": "Linea",
+  "draw.text": "Testo",
+  "draw.textSize": "Dimensione del testo",
   "draw.rectangle": "Rettangolo",
   "draw.square": "Quadrato",
   "draw.circle": "Cerchio",

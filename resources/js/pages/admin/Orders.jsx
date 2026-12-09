@@ -6,6 +6,7 @@ import { formatPrice } from "../../account";
 import { useI18n } from "../../i18n";
 import { daysLeft } from "../../utils/day";
 import { api } from "./api";
+import Loader from "./Loader";
 
 // Orders waiting for the money (bank transfers have a view of their own), and the ways to
 // pay: which of the four are open and the account a transfer goes to.
@@ -45,7 +46,7 @@ function Settings({ w }) {
   useEffect(() => {
     api("/admin/payments").then(load).catch(() => toast.error(w("failed")));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!form) return null;
+  if (!form) return <Loader />;
   const save = (event) => {
     event.preventDefault();
     api("/admin/payments_save", form).then((data) => { load(data); toast.success(w("done")); }).catch(() => toast.error(w("failed")));
@@ -116,6 +117,7 @@ function List({ w, transfers, onCounts }) {
           <button key={id || "any"} type="button" aria-pressed={status === id} onClick={() => { setStatus(id); setPage(1); }}>{w(id || "any")}</button>
         ))}
       </div>
+      {!data && <Loader />}
       {data?.orders.length === 0 && <p className="pf-muted">{w("empty")}</p>}
       <div className="grid gap-3">
         {data?.orders.map((order) => (

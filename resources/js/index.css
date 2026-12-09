@@ -8592,9 +8592,9 @@ html:has(.lp) { scroll-behavior: smooth; }
 .adm-main .adm-stat[data-kind="pro"] { background: #fff; }
 .adm-main .adm-stat[data-kind="pro"] dd { color: rgb(var(--brand-600)); }
 /* The first number of the overview is who is here now: it carries a live light. */
-.adm-main .an-stats .adm-stat:first-child dt::before { content: ""; display: inline-block; width: 0.5rem; aspect-ratio: 1; margin-inline-end: 0.4rem; border-radius: 99px; background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / .2); }
+.adm-main .adm-stat[data-live] dt::before { content: ""; display: inline-block; width: 0.5rem; aspect-ratio: 1; margin-inline-end: 0.4rem; border-radius: 99px; background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / .2); }
 @media (prefers-reduced-motion: no-preference) {
-  .adm-main .an-stats .adm-stat:first-child dt::before { animation: adm-live 2s ease-in-out infinite; }
+  .adm-main .adm-stat[data-live] dt::before { animation: adm-live 2s ease-in-out infinite; }
 }
 @keyframes adm-live { 50% { box-shadow: 0 0 0 6px rgb(34 197 94 / 0); } }
 
@@ -8617,6 +8617,17 @@ html:has(.lp) { scroll-behavior: smooth; }
 /* Tables: one white sheet, a still heading, rows that answer the pointer. */
 .adm-main .adm-table-wrap { border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--adm-line); }
 .adm-main .adm-table { font-size: 0.9rem; }
+/* The logs read like a terminal: a code font, its digits all the same width. */
+.adm-main .adm-table.an-logs th, .adm-main .adm-table.an-logs td { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.72rem; letter-spacing: 0; }
+/* One line per log, fitted to the screen: small padding, and the long cells (e-mail, IP, place,
+   device) cut short with "…"; the whole text is in the cell's tooltip. */
+.adm-main .adm-table.an-logs th, .adm-main .adm-table.an-logs td { padding: 0.4rem 0.4rem; white-space: nowrap; }
+.adm-main .adm-table.an-logs th:first-child, .adm-main .adm-table.an-logs td:first-child { padding-inline-start: 0.8rem; }
+.adm-main .adm-table.an-logs td:nth-child(n+5) { overflow: hidden; text-overflow: ellipsis; }
+.adm-main .adm-table.an-logs td:nth-child(5) { max-width: 13rem; }
+.adm-main .adm-table.an-logs td:nth-child(6) { max-width: 8rem; }
+.adm-main .adm-table.an-logs td:nth-child(7) { max-width: 10rem; }
+.adm-main .adm-table.an-logs td:nth-child(8) { max-width: 12rem; }
 .adm-main .adm-table th {
   position: sticky; top: 0; z-index: 1; background: #fafbfd; padding: 0.75rem 0.75rem;
   font-size: 0.8rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--adm-soft);
@@ -8660,6 +8671,204 @@ html:has(.lp) { scroll-behavior: smooth; }
 @media (max-width: 767px) {
   .adm-main .adm-table td.adm-actions { position: static; background: none; padding-inline-start: 0.6rem; }
   .adm-main .adm-head .adm-add { width: 100%; }
+}
+
+/* ---------- Finish: the same measures on every page ---------- */
+/* Sentences keep their own capitals (the app's labels raise every word). */
+.adm-shell label, .adm-shell legend, .adm-shell summary { text-transform: none; }
+.adm-main { font-variant-numeric: tabular-nums; }
+.adm-main .adm-head { align-items: center; min-height: 3.25rem; }
+.adm-main .adm-head h1 { font-size: clamp(1.6rem, 2.4vw, 2.05rem); }
+
+/* Filters: compact boxes of one height, in a single row where there is room. */
+.adm-main .an-filters { align-items: stretch; }
+/* The pickers share the whole row between them; the refresh button keeps its own size. */
+.adm-main .an-filters .ss { flex: 1 1 9rem; min-width: 0; }
+/* The heading's corner: the analytics pages put their filters (each behind an icon) and
+   Refresh here, level with the title. */
+.adm-main .adm-head-actions { flex: none; max-width: 100%; }
+.adm-main .adm-head-actions:empty { display: none; }
+.adm-main .adm-head-actions .an-filters { position: relative; justify-content: flex-end; align-items: center; margin: 0; }
+.adm-main .adm-head-actions .adm-icon { flex: none; width: 2.75rem; min-height: 2.75rem; padding: 0; background: #fff; box-shadow: 0 0 0 1px var(--adm-line); border-color: transparent; font-size: 1.3rem; color: rgb(51 65 85); }
+.adm-main .adm-head-actions .adm-icon:hover { color: var(--adm-ink); box-shadow: 0 0 0 1px rgb(var(--brand-950) / .22); }
+/* A filter that is on: filled, with a spot at its corner. */
+.is { position: relative; display: inline-flex; }
+.adm-main .adm-head-actions .is-button[data-active] { background: rgb(var(--brand-600)); color: #fff; box-shadow: none; }
+.is-button[data-active]::after { content: ""; position: absolute; top: -0.2rem; inset-inline-end: -0.2rem; width: 0.7rem; aspect-ratio: 1; border-radius: 99px; background: rgb(var(--sun)); box-shadow: 0 0 0 2px #f4f6fa; }
+.adm-main .adm-head-actions .is-button[aria-expanded="true"]:not([data-active]) { background: rgb(var(--brand-50)); color: rgb(var(--brand-700)); box-shadow: 0 0 0 1px rgb(var(--brand-300)); }
+.is-pop { position: absolute; top: calc(100% + 0.4rem); inset-inline-end: 0; z-index: 40; width: 16rem; border-radius: 1rem; background: #fff; padding: 0.4rem; box-shadow: 0 0 0 1px rgb(var(--brand-950) / .08), 0 1.25rem 2.5rem -0.75rem rgb(var(--brand-950) / .35); }
+.is-title { padding: 0.45rem 0.7rem 0.35rem; font-size: 0.8rem; font-weight: 600; color: rgb(71 85 105); }
+.is-search { position: relative; display: block; margin: 0 0.15rem 0.35rem; }
+.is-search svg { position: absolute; inset-inline-start: 0.7rem; top: 50%; translate: 0 -50%; color: rgb(100 116 139); }
+.is-search input { width: 100%; min-height: 2.4rem; border-radius: 0.7rem; background: rgb(241 245 249); padding-inline: 2.1rem 0.7rem; font-size: 0.92rem; }
+.is-pop ul { max-height: min(20rem, 55vh); overflow-y: auto; scrollbar-width: thin; }
+.is-pop [role="option"] { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.6rem; border-radius: 0.65rem; padding: 0.55rem 0.7rem; font-size: 0.95rem; text-align: start; color: rgb(30 41 59); }
+.is-pop [role="option"]:hover, .is-pop [role="option"]:focus-visible { background: rgb(var(--brand-50)); outline: none; }
+.is-pop [role="option"][aria-selected="true"] { font-weight: 700; color: rgb(var(--brand-800)); }
+.is-pop [role="option"] svg { flex: none; color: rgb(var(--brand-600)); }
+.is-none { padding: 0.55rem 0.7rem; color: rgb(100 116 139); }
+/* On a phone the list hangs from the whole row of icons, so it never leaves the screen. */
+@media (max-width: 639px) {
+  .adm-main .adm-head-actions { flex: 1 1 100%; }
+  .adm-main .adm-head-actions .is { position: static; }
+  .adm-main .adm-head-actions .is-pop { inset-inline: auto 0; width: min(18rem, calc(100vw - 2rem)); }
+}
+.adm-main .an-filters .ss > input, .adm-main .an-filters input[type="date"], .adm-main .an-filters .an-search { min-height: 2.6rem; padding-block: 0.3rem; font-size: 0.92rem; }
+.adm-main .an-filters .ss > input { width: 100%; font-weight: 500; }
+.adm-main .an-filters .adm-icon { width: 2.6rem; min-height: 2.6rem; padding: 0; }
+.adm-main .an-filters .adm-filter { align-items: center; }
+.adm-main .ss-list { font-size: 0.92rem; }
+@media (max-width: 639px) {
+  .adm-main .an-filters .ss { flex: 1 1 calc(50% - 0.25rem); }
+}
+
+/* Numbers: every figure on one baseline whatever its label's length, and never cut. */
+.adm-main .adm-stat { display: flex; flex-direction: column; justify-content: space-between; gap: 0.4rem; min-width: 0; padding-inline: 0.95rem; }
+.adm-main .adm-stat dt { line-height: 1.25; }
+.adm-main .adm-stat dd { margin-top: 0; font-size: clamp(1.3rem, 1.75vw, 1.65rem); white-space: nowrap; }
+.adm-main .adm-stats .adm-stat dd { font-size: clamp(1.5rem, 2.2vw, 1.9rem); }
+
+/* Charts: faint quarter lines to read heights against. */
+.adm-main .an-columns { background: linear-gradient(to bottom, rgb(var(--brand-950) / .06) 1px, transparent 1px) 0 0 / 100% 25%; }
+@media (max-width: 639px) {
+  .adm-main .an-card > header h2 { flex-basis: 100%; }
+}
+
+/* States say what they are by colour as well as by word. */
+.adm-main .adm-tag[data-state] { display: inline-flex; align-items: center; gap: 0.35rem; background: rgb(241 245 249); color: rgb(71 85 105); white-space: nowrap; }
+.adm-main .adm-tag[data-state]::before { content: ""; flex: none; width: 0.4rem; aspect-ratio: 1; border-radius: 99px; background: currentColor; }
+.adm-main .adm-tag[data-state="active"], .adm-main .adm-tag[data-state="new"], .adm-main .adm-tag[data-state="approved"] { background: rgb(220 252 231); color: rgb(22 101 52); }
+.adm-main .adm-tag[data-state="expiring"], .adm-main .adm-tag[data-state="open"], .adm-main .adm-tag[data-state="pending"], .adm-main .adm-tag[data-state="planned"] { background: rgb(254 243 199); color: rgb(146 64 14); }
+.adm-main .adm-tag[data-state="cancelled"], .adm-main .adm-tag[data-state="rejected"] { background: rgb(254 226 226); color: rgb(153 27 27); }
+.adm-main .adm-tag[data-state="answered"] { background: rgb(var(--brand-100)); color: rgb(var(--brand-800)); }
+.adm-main .an-event { display: inline-flex; align-items: center; gap: 0.4rem; }
+.adm-main .an-event::before { content: ""; width: 0.4rem; aspect-ratio: 1; border-radius: 99px; background: rgb(148 163 184); }
+.adm-main .an-event[data-event="open"]::before { background: rgb(34 197 94); }
+.adm-main .an-event[data-event="view"]::before { background: rgb(var(--brand-500)); }
+.adm-main .an-logs .an-hint { font-size: inherit; }
+
+/* An on/off setting is a switch, not a tick box. */
+.adm-main .adm-switch { box-shadow: 0 0 0 1px var(--adm-line); }
+.adm-main .adm-switch input { position: relative; flex: none; appearance: none; width: 2.6rem; height: 1.5rem; margin-top: 0.1rem; border-radius: 99px; background: rgb(203 213 225); cursor: pointer; transition: background-color 160ms; }
+.adm-main .adm-switch input::after { content: ""; position: absolute; top: 0.15rem; inset-inline-start: 0.15rem; width: 1.2rem; height: 1.2rem; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: translate 160ms; }
+.adm-main .adm-switch input:checked { background: rgb(var(--brand-600)); }
+.adm-main .adm-switch input:checked::after { translate: 1.1rem 0; }
+[dir="rtl"] .adm-main .adm-switch input:checked::after { translate: -1.1rem 0; }
+.adm-main .adm-switch input:focus-visible { outline: 2px solid rgb(var(--brand-500)); outline-offset: 2px; }
+
+/* The accounts table: a little tighter, so the place is not hidden under the row's actions. */
+.adm-main .adm-table td { padding-inline: 0.55rem; }
+.adm-main .adm-email { max-width: 11.5rem; }
+.adm-main .adm-actions .adm-icon { width: 1.95rem; }
+
+/* ---------- Easy to read, easy to use ---------- */
+/* Nothing smaller than is comfortable at arm's length, and grey text dark enough to read
+   (at least 4.5:1 on white). The logs keep their own small, one-line type. */
+.adm-main { --adm-soft: rgb(71 85 105); }
+.adm-main .adm-table th { font-size: 0.85rem; color: rgb(51 65 85); }
+.adm-main .adm-table td { color: rgb(30 41 59); }
+.adm-main .adm-table.an-logs th, .adm-main .adm-table.an-logs td { font-size: 0.72rem; }
+.adm-main .adm-tag { font-size: 0.78rem; }
+.adm-main .an-hint, .adm-main .an-empty, .adm-main .an-readout, .adm-main .an-axis, body:has(.adm-shell) > .dialog-backdrop .an-hint { font-size: 0.875rem; color: rgb(71 85 105); }
+.adm-main .an-logs .an-hint { font-size: inherit; }
+.adm-main .an-legend, .adm-main .an-toggle { font-size: 0.875rem; }
+.adm-main .an-bars li { font-size: 0.925rem; }
+.adm-main .an-label { color: rgb(30 41 59); }
+.adm-main .an-value small { color: rgb(71 85 105); }
+.adm-main .an-heat-row { grid-template-columns: 3rem repeat(24, minmax(0.7rem, 1fr)); font-size: 0.8rem; color: rgb(71 85 105); }
+.adm-main .adm-stat dt { font-size: 0.875rem; }
+.adm-main .adm-email, .adm-main .adm-plan small { color: rgb(71 85 105); }
+.adm-main .adm-head p { font-size: 1rem; }
+.adm-main .tool-input::placeholder, body:has(.adm-shell) > .dialog-backdrop .tool-input::placeholder { color: rgb(100 116 139); }
+/* Rows are easier to follow across a wide table when every other one is tinted. */
+.adm-main .adm-table tbody tr:nth-child(even) td { background: rgb(var(--brand-950) / .018); }
+.adm-main .adm-table tbody tr:hover td { background: rgb(var(--brand-50) / .8); }
+.adm-main .adm-table tbody tr:nth-child(even) td.adm-actions { background: linear-gradient(90deg, transparent, #fbfbfc 1.25rem); }
+.adm-main .adm-table tbody tr:hover td.adm-actions { background: linear-gradient(90deg, transparent, rgb(var(--brand-50)) 1.25rem); }
+
+/* Whatever the keyboard is on shows a clear ring; on the ink menu it is white. */
+.adm-main :is(button, a, input, select, textarea, summary):focus-visible, body:has(.adm-shell) > .dialog-backdrop :is(button, a, input, select, textarea):focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+.adm-side :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Things that open something say so under the pointer. */
+.adm-main .adm-user:hover .adm-name, .adm-main .adm-user:hover .adm-email:not([data-sub]) { text-decoration: underline; text-underline-offset: 3px; }
+.adm-main .adm-actions .adm-icon { width: 2.05rem; min-height: 2.25rem; font-size: 1.1rem; }
+.adm-main .adm-table td.adm-actions { padding-inline-start: 0.75rem; }
+.adm-main .adm-email { max-width: 10.5rem; }
+.adm-main .adm-actions .secondary-button { color: rgb(51 65 85); }
+.adm-main .adm-pages .secondary-button { min-height: 2.5rem; }
+.adm-main .adm-filter button, .adm-main .adm-seg button { min-height: 2.25rem; }
+
+/* The filters stay in reach while a long page is scrolled. */
+@media (min-width: 1024px) {
+  .adm-main > .an > .an-filters { position: sticky; top: 0; z-index: 20; margin-inline: -0.5rem; margin-top: -0.5rem; padding: 0.5rem; background: rgb(244 246 250 / .92); backdrop-filter: blur(6px); border-radius: 0 0 1rem 1rem; }
+}
+/* On narrow screens the menu scrolls sideways: its end fades, to show there is more. */
+@media (max-width: 1023px) {
+  .adm-nav { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+  [dir="rtl"] .adm-nav { mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
+}
+
+/* The overview's numbers: three to a row, each large beside its icon. */
+.adm-main .an-stats-big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) {
+  .adm-main .an-stats-big { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.adm-main .an-stats-big .adm-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.9rem; row-gap: 0.1rem; padding: 1.1rem 1.25rem; }
+.adm-main .an-stat-icon { grid-row: span 2; box-sizing: content-box; width: 1.6rem; height: 1.6rem; border-radius: 0.9rem; background: rgb(var(--brand-50)); padding: 0.7rem; color: rgb(var(--brand-600)); }
+.adm-main .an-stats-big .adm-stat dt { font-size: 0.88rem; }
+.adm-main .an-stats-big .adm-stat dd { font-size: clamp(1.7rem, 2.6vw, 2.3rem); }
+.adm-main .an-stats-big .adm-stat[data-live] .an-stat-icon { background: rgb(220 252 231); color: rgb(22 163 74); }
+@media (max-width: 479px) {
+  .adm-main .an-stats-big .adm-stat { column-gap: 0.6rem; padding: 0.85rem 0.8rem; }
+  .adm-main .an-stat-icon { width: 1.25rem; height: 1.25rem; padding: 0.5rem; border-radius: 0.7rem; }
+}
+
+/* The overview opens with the map and, beside it, the numbers two to a row. */
+.adm-main .an-top { display: grid; gap: 1rem; margin-bottom: 1.25rem; }
+.adm-main .an-top > .an-stats { margin-bottom: 0; }
+@media (min-width: 1100px) {
+  .adm-main .an-top { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; }
+  .adm-main .an-top > .an-stats-big { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  .adm-main .an-top > .an-stats-big .adm-stat { padding-inline: 1rem; column-gap: 0.75rem; }
+  .adm-main .an-top > .an-stats-big .adm-stat dd { font-size: clamp(1.5rem, 2vw, 2rem); }
+  /* Nine numbers in two columns: the last one takes the whole row. */
+  .adm-main .an-top > .an-stats-big .adm-stat:last-child { grid-column: 1 / -1; }
+}
+
+/* ---------- The world map (Geography) ---------- */
+.an-map svg { display: block; width: 100%; height: auto; max-height: 34rem; margin-inline: auto; }
+.an-map path { fill: rgb(226 232 240); stroke: #fff; stroke-width: 0.6; stroke-linejoin: round; outline: none; transition: fill 120ms; }
+.an-map path[data-used] { cursor: default; }
+.an-map path[data-over], .an-map path:focus-visible { stroke: rgb(var(--brand-950)); stroke-width: 1.4; }
+.an-map path[data-over]:not([data-used]) { fill: rgb(203 213 225); }
+.an-map-scale { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.875rem; color: rgb(71 85 105); }
+.an-map-scale i { width: 7rem; height: 0.6rem; border-radius: 99px; background: linear-gradient(to right, rgb(var(--brand-600) / .18), rgb(var(--brand-600))); }
+[dir="rtl"] .an-map-scale i { background: linear-gradient(to left, rgb(var(--brand-600) / .18), rgb(var(--brand-600))); }
+
+/* ---------- Waiting for the server ---------- */
+/* One sign for the whole panel: the logo, alive, in the middle of the screen, over a thin
+   dark veil that covers everything. It never takes a press, and a quick answer never shows it. */
+.adm-page-loader { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; pointer-events: none; background: rgb(var(--brand-950) / .28); animation: adm-loader-in 200ms 200ms both; }
+.adm-page-loader svg { width: 4.75rem; height: 4.75rem; border-radius: 1.15rem; box-shadow: 0 0 0 0.5rem rgb(255 255 255 / .9), 0 1.25rem 2.5rem -0.5rem rgb(var(--brand-950) / .45); animation: adm-mark-breathe 1.2s ease-in-out infinite; }
+.adm-mark-a, .adm-mark-b { animation: adm-mark-step 1.2s ease-in-out infinite; }
+.adm-mark-b { animation-delay: 0.18s; }
+.adm-mark-spark { transform-box: fill-box; transform-origin: center; animation: adm-mark-spark 1.2s ease-in-out infinite; }
+@keyframes adm-loader-in { from { opacity: 0; } }
+@keyframes adm-mark-breathe { 50% { scale: 1.06; } }
+@keyframes adm-mark-step { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -44px; } }
+@keyframes adm-mark-spark { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.55; opacity: .75; } }
+/* The room a list or a page will fill, kept open while it is fetched. */
+.adm-loading { min-height: 9rem; }
+.adm-table .adm-loading-row td, .adm-table .adm-loading-row:hover td { background: none; padding: 0; }
+/* What is already on the page fades a little while its newer version is fetched
+   (a new page, a search, a filter); quick answers never show it. */
+.adm-main .adm-table tbody, .adm-main .an-grid, .adm-main .an-stats dd, .adm-main .adm-stats dd { transition: opacity 150ms; }
+.adm-main[data-busy] .adm-table tbody, .adm-main[data-busy] .an-grid, .adm-main[data-busy] .an-stats dd, .adm-main[data-busy] .adm-stats dd { opacity: .5; transition-delay: 250ms; }
+.adm-main[data-busy] .adm-table tbody .adm-loading-row, .adm-main[data-busy] .an-grid .adm-table tbody { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .adm-page-loader svg, .adm-mark-a, .adm-mark-b { animation: none; }
+  .adm-mark-spark { animation-duration: 2.4s; }
 }
 
 /* ---------- The tool pages (/tools and each tool): the landing page's bar, cards and foot ---------- */

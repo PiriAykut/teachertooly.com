@@ -354,6 +354,8 @@ export default {
   "draw.pen": "Pena",
   "draw.eraser": "Penghapus",
   "draw.line": "Garis",
+  "draw.text": "Teks",
+  "draw.textSize": "Ukuran teks",
   "draw.rectangle": "Persegi panjang",
   "draw.square": "Persegi",
   "draw.circle": "Lingkaran",

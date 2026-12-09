@@ -354,6 +354,8 @@ export default {
   "draw.pen": "Stift",
   "draw.eraser": "Radierer",
   "draw.line": "Linie",
+  "draw.text": "Text",
+  "draw.textSize": "Textgröße",
   "draw.rectangle": "Rechteck",
   "draw.square": "Quadrat",
   "draw.circle": "Kreis",

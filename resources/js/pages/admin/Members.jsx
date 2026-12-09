@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api } from "./api";
+import Loader from "./Loader";
 import { useI18n } from "../../i18n";
 import { dayOf } from "../../utils/day";
 import { Bars, Card, Columns } from "./charts";
@@ -68,6 +69,7 @@ export default function Members() {
       <dl className="an-stats">
         {kinds.map((kind) => <div key={kind} className="adm-stat"><dt>{w(kind)}</dt><dd>{data ? number(data.totals[kind] ?? 0) : "–"}</dd></div>)}
       </dl>
+      {!data && <Loader />}
       {data && (
         <div className="an-grid">
           <Card title={`${w("members")} · ${w(unit)}`} w={w} wide

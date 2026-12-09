@@ -354,6 +354,8 @@ export default {
   "draw.pen": "কলম",
   "draw.eraser": "রাবার",
   "draw.line": "রেখা",
+  "draw.text": "লেখা",
+  "draw.textSize": "লেখার আকার",
   "draw.rectangle": "আয়তক্ষেত্র",
   "draw.square": "বর্গক্ষেত্র",
   "draw.circle": "বৃত্ত",

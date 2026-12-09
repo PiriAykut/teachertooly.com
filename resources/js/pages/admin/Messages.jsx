@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import Modal from "../../components/Modal";
 import { api } from "./api";
+import { LoaderRow } from "./Loader";
 import UserDetail from "./UserDetail";
 import { useI18n } from "../../i18n";
 
@@ -98,6 +99,7 @@ export default function Messages() {
         <table className="adm-table">
           <thead><tr>{["from", "subject", "state", "date"].map((key) => <th key={key}>{w(key)}</th>)}<th aria-label="…" /></tr></thead>
           <tbody>
+            {!data && <LoaderRow cols={5} />}
             {data && !data.messages.length && <tr><td colSpan={5} className="adm-empty">{w("empty")}</td></tr>}
             {data?.messages.map((row) => (
               <tr key={row.id}>
@@ -106,7 +108,7 @@ export default function Messages() {
                   <span className={row.status === "new" ? "block font-bold" : "block"} dir="auto">{row.subject}</span>
                   <small className="an-hint block truncate" dir="auto">{row.preview}</small>
                 </td>
-                <td><span className="adm-tag" data-you={row.status === "new" ? undefined : ""}>{w(row.status)}</span></td>
+                <td><span className="adm-tag" data-state={row.status}>{w(row.status)}</span></td>
                 <td>{date(row.created_at)}</td>
                 <td className="adm-actions">
                   <button type="button" className="secondary-button" onClick={() => show(row.id)}>{w("read")}</button>

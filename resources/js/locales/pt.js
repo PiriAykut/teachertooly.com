@@ -354,6 +354,8 @@ export default {
   "draw.pen": "Caneta",
   "draw.eraser": "Borracha",
   "draw.line": "Linha",
+  "draw.text": "Texto",
+  "draw.textSize": "Tamanho do texto",
   "draw.rectangle": "Retângulo",
   "draw.square": "Quadrado",
   "draw.circle": "Círculo",

@@ -355,6 +355,8 @@ export default {
   "draw.pen": "قلم",
   "draw.eraser": "ربڑ",
   "draw.line": "لکیر",
+  "draw.text": "متن",
+  "draw.textSize": "متن کا سائز",
   "draw.rectangle": "مستطیل",
   "draw.square": "مربع",
   "draw.circle": "دائرہ",

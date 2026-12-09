@@ -347,6 +347,8 @@ export default {
   "draw.pen": "Pen",
   "draw.eraser": "Gum",
   "draw.line": "Lijn",
+  "draw.text": "Tekst",
+  "draw.textSize": "Tekstgrootte",
   "draw.rectangle": "Rechthoek",
   "draw.square": "Vierkant",
   "draw.circle": "Cirkel",

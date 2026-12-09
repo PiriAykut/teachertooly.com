@@ -356,6 +356,8 @@ export default {
   "draw.pen": "قلم",
   "draw.eraser": "ممحاة",
   "draw.line": "خط",
+  "draw.text": "نص",
+  "draw.textSize": "حجم النص",
   "draw.rectangle": "مستطيل",
   "draw.square": "مربع",
   "draw.circle": "دائرة",

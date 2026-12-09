@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { api } from "./api";
+import { LoaderRow } from "./Loader";
 import { useI18n } from "../../i18n";
 
 // Every Pro licence: what is running, what ends soon, what ended and who gave it.
@@ -57,7 +58,7 @@ export default function Licenses() {
   return (
     <div className="an">
       {pro && (
-        <label className="surface mb-4 flex cursor-pointer items-start gap-3 rounded-2xl p-4">
+        <label className="adm-switch surface mb-4 flex cursor-pointer items-start gap-3 rounded-2xl p-4">
           {/* Switching on limits accounts at once, so it is asked about first. */}
           <input type="checkbox" className="mt-1" checked={pro.active} onChange={() => (pro.active ? savePro(false) : setAsking(true))} />
           <span>
@@ -87,12 +88,13 @@ export default function Licenses() {
         <table className="adm-table">
           <thead><tr>{["key", "user", "state", "start", "end", "source", "note"].map((key) => <th key={key}>{w(key)}</th>)}<th aria-label="…" /></tr></thead>
           <tbody>
+            {!data && <LoaderRow cols={8} />}
             {data && !data.licenses.length && <tr><td colSpan={8} className="adm-empty">{w("empty")}</td></tr>}
             {data?.licenses.map((row) => (
               <tr key={row.id}>
                 <td dir="ltr"><code>{row.key}</code></td>
                 <td>{row.name && <span className="adm-name block">{row.name}</span>}<span dir="ltr">{row.email}</span></td>
-                <td><span className="adm-tag" data-you={row.state === "active" ? undefined : ""}>{w(row.state)}</span></td>
+                <td><span className="adm-tag" data-state={row.state}>{w(row.state)}</span></td>
                 <td>{date(row.start, row.timezone)}</td>
                 <td>{row.end ? date(row.end, row.timezone) : w("noEnd")}</td>
                 <td>
@@ -134,7 +136,7 @@ export default function Licenses() {
                   <tr key={row.id}>
                     <td><span dir="ltr">{row.email}</span><small className="an-hint block" dir="ltr">{row.number}</small></td>
                     <td dir="ltr">{row.used} / {row.seats}</td>
-                    <td><span className="adm-tag" data-you={row.running ? undefined : ""}>{w(row.running ? "active" : "expired")}</span></td>
+                    <td><span className="adm-tag" data-state={row.running ? "active" : "expired"}>{w(row.running ? "active" : "expired")}</span></td>
                     <td>{date(row.start)}</td>
                     <td>{date(row.end)}</td>
                     <td><span className="adm-tag">{w("byAdmin")}</span><small className="an-hint block" dir="ltr">{row.given_by}</small></td>

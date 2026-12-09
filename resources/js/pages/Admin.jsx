@@ -24,7 +24,8 @@ import Messages from "./admin/Messages";
 import Login from "./admin/Login";
 import Profile from "./admin/Profile";
 import UserDetail from "./admin/UserDetail";
-import { api, initialOf, signOut, useAdmin } from "./admin/api";
+import { api, initialOf, signOut, useAdmin, useLoading } from "./admin/api";
+import { PageLoader } from "./admin/Loader";
 import { dayOf } from "../utils/day";
 
 // The site owner's page: every account, its plan, and the few things an admin may do to
@@ -33,9 +34,9 @@ import { dayOf } from "../utils/day";
 // in the thirteen language files.
 const words = {
   tr: {
-    groupAnalytics: "Analiz", groupManage: "Yönetim", newmembers: "Yeni üyeler", details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
+    groupAnalytics: "Analiz", groupManage: "Yönetim", newmembers: "Yeni üyeler", details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", lead_overview: "Sitede şu an ve seçilen aralıkta olanlar", lead_tools: "Hangi araç ne kadar kullanılıyor", lead_geography: "Ziyaretçilerin ülkeleri ve şehirleri", lead_audience: "Cihazlar, tarayıcılar, diller ve gelinen siteler", lead_newmembers: "Açılan hesaplar: gün, ay ve yıl olarak", lead_logs: "Her araç açılışı ve ziyaret, tek tek", lead_users: "Hesaplar, planları ve oturumları", lead_messages: "İletişim formundan gelenler", lead_orders: "Ödemeler ve onay bekleyen havaleler", lead_licenses: "Pro lisansları ve kurumsal paketler", lead_pricing: "Plan fiyatları ve kampanyalar", lead_sync: "Hesaplarla neyin eşitlendiği", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
-    joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Açık oturum", noEnd: "Süresiz", until: "{date} tarihine kadar",
+    joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Oturum", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
     changePlan: "Planı değiştir", planFor: "{email} için plan", ends: "Pro ne zaman bitsin?", month: "1 ay", quarter: "3 ay", year: "1 yıl",
     endDate: "Bitiş tarihi", save: "Kaydet", cancel: "Vazgeç", close: "Kapat",
@@ -53,7 +54,7 @@ const words = {
   },
   en: {
     groupAnalytics: "Analytics", groupManage: "Management", newmembers: "New members", details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
-    title: "Admin", lead: "Usage analytics, tools and accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
+    title: "Admin", lead: "Usage analytics, tools and accounts", lead_overview: "What is happening now and in the chosen range", lead_tools: "Which tools are used, and how much", lead_geography: "Visitors by country and city", lead_audience: "Devices, browsers, languages and referring sites", lead_newmembers: "Accounts opened, by day, month and year", lead_logs: "Every tool opening and visit, one by one", lead_users: "Accounts, their plans and sessions", lead_messages: "Sent from the contact form", lead_orders: "Payments and transfers waiting for approval", lead_licenses: "Pro licences and school packages", lead_pricing: "Plan prices and campaigns", lead_sync: "What is synced with accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
     joined: "Joined", seen: "Last seen", never: "Never", devices: "Sessions", noEnd: "No end date", until: "until {date}",
     none: "No account matches.", found: "{n} accounts", sort: "Sort by {name}",
@@ -318,6 +319,7 @@ export default function Admin() {
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "overview";
   const setTab = (id) => setParams({ tab: id }, { replace: true });
   const session = useAdmin();
+  const loading = useLoading();
   const [profile, setProfile] = useState(false);
   const [person, setPerson] = useState(null);
   const user = session?.user;
@@ -433,16 +435,21 @@ export default function Admin() {
         </div>
       </aside>
 
-      <main className="adm adm-main">
+      <main className="adm adm-main" aria-busy={loading} data-busy={loading ? "" : undefined}>
+      {loading && <PageLoader />}
       <header className="adm-head">
         <div className="min-w-0 flex-1">
           <h1>{w(tab)}</h1>
-          <p>{w("lead")}</p>
+          <p>{w(`lead_${tab}`)}</p>
         </div>
-        <button type="button" className="primary-button adm-add" onClick={() => setAdding(true)}>
-          <PiUserPlusBold aria-hidden="true" />
-          {w("add")}
-        </button>
+        {/* A page puts its own top-corner buttons here (the analytics pages: refresh). */}
+        <div id="adm-head-actions" className="adm-head-actions" />
+        {tab === "users" && (
+          <button type="button" className="primary-button adm-add" onClick={() => setAdding(true)}>
+            <PiUserPlusBold aria-hidden="true" />
+            {w("add")}
+          </button>
+        )}
       </header>
 
       {!["users", "newmembers", "messages", "orders", "licenses", "pricing", "sync"].includes(tab) && <Analytics tab={tab} />}

@@ -5,6 +5,7 @@ import Modal from "../../components/Modal";
 import { useI18n } from "../../i18n";
 import Activity from "./Activity";
 import { api } from "./api";
+import Loader from "./Loader";
 import { Bars } from "./charts";
 import { RangePicker, useRange } from "./range";
 import words from "./words";
@@ -47,6 +48,7 @@ export default function UserDetail({ id, onClose }) {
 
   return (
     <Modal title={user?.name || user?.email || w("userDetail")} onClose={onClose} wide>
+      {!user && <Loader />}
       {user && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr_auto_1fr]">
           {facts.map(([key, value]) => (
@@ -59,6 +61,7 @@ export default function UserDetail({ id, onClose }) {
       )}
       <div className="an mt-4">
         <div className="an-filters"><RangePicker range={range} w={w} /></div>
+        {!data && <Loader />}
         {data && (
           <div className="an-grid">
             <Activity data={data} from={data.from} to={data.to} w={w} locale={locale} number={number} />

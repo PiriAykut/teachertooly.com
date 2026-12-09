@@ -13,6 +13,7 @@ import {
   PiPencilSimpleBold,
   PiRectangleBold,
   PiSquareBold,
+  PiTextTBold,
   PiTriangleBold,
   PiXBold,
 } from "react-icons/pi";
@@ -27,6 +28,7 @@ const sizeName = { tr: ["Çubuğu küçült", "Çubuğu büyüt"], en: ["Shrink 
 const tools = [
   ["select", "select", PiCursorBold],
   ["brush", "pen", PiPencilSimpleBold],
+  ["text", "text", PiTextTBold],
   ["eraser", "eraser", PiEraserBold],
   ["line", "line", PiLineSegmentBold],
   ["rectangle", "rectangle", PiRectangleBold],
@@ -45,6 +47,9 @@ const inks = [
 ];
 
 const freehand = (tool) => tool === "brush" || tool === "eraser";
+
+// The pen size slider sets the letters' size when writing: 5 (the pen's usual size) gives 36 px.
+const textSize = (width) => Math.round(18 + width * 3.5);
 
 // A dragged line or figure as a shape on the board, which can be selected afterwards.
 // Null for a mere tap.
@@ -131,7 +136,7 @@ const wipe = (canvas) => {
   context.restore();
 };
 
-export default function Draw({ enabled, showOptions, onClose, initialInk = null, apiRef, onChange, onShape }) {
+export default function Draw({ enabled, showOptions, onClose, initialInk = null, apiRef, onChange, onShape, onText }) {
   const { t, lang } = useI18n();
   const name = (key) => (key === "select" ? selectName[lang] ?? selectName.en : t(`draw.${key}`));
   const [tool, setTool] = useState("brush");
@@ -159,6 +164,9 @@ export default function Draw({ enabled, showOptions, onClose, initialInk = null,
   }, [enabled]);
 
   const picking = enabled && tool === "select";
+  // "text": a tap on the bare board starts a text box there, in the chosen colour and size.
+  // The canvas lets touches through meanwhile, so texts already there can be typed in and moved.
+  const writing = enabled && tool === "text";
   useEffect(() => {
     const shell = canvasRef.current?.closest(".board-shell");
     if (shell) shell.dataset.erasing = enabled && erasing ? "true" : "false";
@@ -245,13 +253,45 @@ export default function Draw({ enabled, showOptions, onClose, initialInk = null,
   // board still finds the line under it.
   const pickRef = useRef(pickAt);
   pickRef.current = pickAt;
-  const passing = !enabled || picking;
+  const passing = !enabled || picking || writing;
   const touchRef = useRef(null);
   touchRef.current = (event, reach) => onInk(pointAt(event), reach) && pickAt(event);
+  const writeRef = useRef(null);
+  const writingNow = useRef(false);
+  writingNow.current = writing;
+  writeRef.current = (point) => {
+    const size = textSize(brushWidth);
+    // The click lands inside the first line, a little after its start.
+    const remove = onText({ x: Math.round(point.x - 10), y: Math.round(point.y - size * 0.75), color, fontSize: size });
+    // Kept in the history like a drawn figure, so "undo" takes the text away again.
+    ops.current.push({ tool: "shape", remove });
+    setOpCount(ops.current.length);
+  };
+  useEffect(() => {
+    const board = canvasRef.current.parentElement;
+    if (!writing) return undefined;
+    board.style.cursor = "text";
+    // Pressed on the bare board (not on a text, note or tool): a new text starts there.
+    const down = (event) => {
+      if (event.target !== board || event.button !== 0 || !event.isPrimary) return;
+      // Not stopped: the press still reaches the page, so the text chosen before lets go.
+      // The new one starts once the press is over, or that same press would close it.
+      event.preventDefault();
+      setPicked(null);
+      const point = pointAt(event);
+      setTimeout(() => writeRef.current(point));
+    };
+    board.addEventListener("pointerdown", down, true);
+    return () => {
+      board.style.cursor = "";
+      board.removeEventListener("pointerdown", down, true);
+    };
+  }, [writing]);
   useEffect(() => {
     const board = canvasRef.current.parentElement;
     const down = (event) => {
-      if (event.target.closest(".ink-picked")) return;
+      // With the text tool, the bare board belongs to the new text (see above).
+      if (event.target.closest(".ink-picked") || (writingNow.current && event.target === board)) return;
       // The drawing lies over notes and pictures, so a tap on a line there means the line.
       const widget = event.target.closest(".board-widget:not(.curtain, .measure)");
       const reachable = event.target === board || (widget && !event.target.closest("button, .widget-handle, .corner-resize"));
@@ -450,7 +490,7 @@ export default function Draw({ enabled, showOptions, onClose, initialInk = null,
     <>
       <canvas
         ref={canvasRef}
-        className={`absolute inset-0 z-[18] h-full w-full touch-none ${!enabled || picking ? "pointer-events-none" : erasing ? "cursor-none" : "cursor-crosshair"}`}
+        className={`absolute inset-0 z-[18] h-full w-full touch-none ${!enabled || picking || writing ? "pointer-events-none" : erasing ? "cursor-none" : "cursor-crosshair"}`}
         onPointerEnter={erasing ? moveRing : undefined}
         onPointerLeave={hideRing}
         onPointerDown={(event) => {
@@ -528,8 +568,8 @@ export default function Draw({ enabled, showOptions, onClose, initialInk = null,
                 if (erasing) setTool("brush");
               }} />
           </div>
-          <label className="draw-group draw-extra gap-2 px-1" title={erasing ? t("draw.eraserSize") : t("draw.penSize")}>
-            <span className="sr-only">{erasing ? t("draw.eraserSize") : t("draw.penSize")}</span>
+          <label className="draw-group draw-extra gap-2 px-1" title={t(erasing ? "draw.eraserSize" : tool === "text" ? "draw.textSize" : "draw.penSize")}>
+            <span className="sr-only">{t(erasing ? "draw.eraserSize" : tool === "text" ? "draw.textSize" : "draw.penSize")}</span>
             <span className="grid h-11 w-8 place-items-center" aria-hidden="true">
               <span className="rounded-full" style={{
                 width: Math.min(28, Math.max(3, width)),
@@ -591,4 +631,5 @@ Draw.propTypes = {
   apiRef: PropTypes.object,
   onChange: PropTypes.func,
   onShape: PropTypes.func.isRequired,
+  onText: PropTypes.func.isRequired,
 };

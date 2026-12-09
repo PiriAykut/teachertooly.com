@@ -355,6 +355,8 @@ export default {
   "draw.pen": "Ручка",
   "draw.eraser": "Ластик",
   "draw.line": "Линия",
+  "draw.text": "Текст",
+  "draw.textSize": "Размер текста",
   "draw.rectangle": "Прямоугольник",
   "draw.square": "Квадрат",
   "draw.circle": "Круг",

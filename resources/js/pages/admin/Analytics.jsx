@@ -1,7 +1,17 @@
 /* eslint-disable react/prop-types */
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
-import { PiArrowClockwiseBold, PiDownloadSimpleBold, PiPencilSimpleBold, PiPlusBold, PiTrashDuotone } from "react-icons/pi";
+import {
+  PiArrowClockwiseBold, PiArrowUUpLeftDuotone, PiBroadcastDuotone, PiBrowsersDuotone, PiDownloadSimpleBold, PiFootprintsDuotone, PiGlobeHemisphereEastDuotone, PiPencilSimpleBold, PiPlusBold,
+  PiTimerDuotone, PiTrashDuotone, PiUserCircleCheckDuotone, PiUserCircleDashedDuotone, PiUsersDuotone, PiWrenchDuotone,
+} from "react-icons/pi";
+
+// The overview's numbers, each with its picture.
+const STATS = [
+  ["online", PiBroadcastDuotone], ["visitors", PiUsersDuotone], ["visits", PiFootprintsDuotone], ["uses", PiWrenchDuotone], ["sessions", PiBrowsersDuotone],
+  ["guests", PiUserCircleDashedDuotone], ["members", PiUserCircleCheckDuotone], ["returning", PiArrowUUpLeftDuotone], ["avg", PiTimerDuotone],
+];
 import ConfirmDialog from "../../components/ConfirmDialog";
 import Modal from "../../components/Modal";
 import { api } from "./api";
@@ -9,8 +19,10 @@ import { useI18n } from "../../i18n";
 import words from "./words";
 import Activity from "./Activity";
 import { RangePicker, buckets, fill, useRange } from "./range";
+import Loader, { LoaderRow } from "./Loader";
+import WorldMap from "./WorldMap";
+import IconSelect from "./IconSelect";
 import { Bars, Card, Columns, Heatmap } from "./charts";
-import SearchSelect from "../../components/SearchSelect";
 
 // The API's times are UTC without a zone mark.
 const utc = (text) => new Date(`${text.replace(" ", "T")}Z`);
@@ -65,7 +77,7 @@ function ToolDialog({ w, tool, onClose, onSaved }) {
 }
 
 function Definitions({ w, number, when, stamp, onChanged }) {
-  const [tools, setTools] = useState([]);
+  const [tools, setTools] = useState(null);
   const [editing, setEditing] = useState(null);
   const [removing, setRemoving] = useState(null);
   const load = useCallback(() => {
@@ -83,7 +95,8 @@ function Definitions({ w, number, when, stamp, onChanged }) {
         <table className="adm-table">
           <thead><tr>{["code", "toolName", "category", "source", "uses", "lastUsed"].map((key) => <th key={key}>{w(key)}</th>)}<th aria-label="…" /></tr></thead>
           <tbody>
-            {tools.map((tool) => (
+            {!tools && <LoaderRow cols={7} />}
+            {tools?.map((tool) => (
               <tr key={tool.id}>
                 <td dir="ltr"><code>{tool.code}</code></td>
                 <td title={tool.description ?? undefined}>{tool.name}</td>
@@ -140,20 +153,21 @@ function Logs({ w, filters, number, when, region, duration, stamp }) {
         <button type="button" className="secondary-button adm-add" onClick={exportAll}><PiDownloadSimpleBold aria-hidden="true" />{w("export")}</button>
       </header>
       <div className="an-scroll">
-        <table className="adm-table">
+        <table className="adm-table an-logs">
           <thead><tr>{["time", "tool", "event", "duration", "who", "ip", "place", "device"].map((key) => <th key={key}>{w(key)}</th>)}</tr></thead>
           <tbody>
+            {!data && <LoaderRow cols={8} />}
             {data && !data.logs.length && <tr><td colSpan={8} className="adm-empty">{w("empty")}</td></tr>}
             {data?.logs.map((row) => (
               <tr key={row.id}>
                 <td>{when(row.create_date)}</td>
                 <td dir="ltr">{row.tool_code}</td>
-                <td>{w(row.event)}</td>
+                <td><span className="an-event" data-event={row.event}>{w(row.event)}</span></td>
                 <td>{row.duration === null ? "–" : duration(row.duration)}</td>
-                <td title={row.visitor_id} dir="ltr">{row.email ?? <span className="an-hint">{row.visitor_id.slice(0, 8)}</span>}</td>
-                <td dir="ltr">{row.ip}</td>
-                <td>{[row.city, region(row.country_code)].filter(Boolean).join(", ")}</td>
-                <td>{[row.device, row.browser, row.os].join(" · ")}</td>
+                <td title={row.email ? `${row.email} · ${row.visitor_id}` : row.visitor_id} dir="ltr">{row.email ?? <span className="an-hint">{row.visitor_id.slice(0, 8)}</span>}</td>
+                <td title={row.ip} dir="ltr">{row.ip}</td>
+                <td title={[row.city, region(row.country_code)].filter(Boolean).join(", ")}>{[row.city, region(row.country_code)].filter(Boolean).join(", ")}</td>
+                <td title={[row.device, row.browser, row.os].join(" · ")}>{[row.device, row.browser, row.os].join(" · ")}</td>
               </tr>
             ))}
           </tbody>
@@ -190,6 +204,9 @@ export default function Analytics({ tab }) {
   // What the two pickers offer: seen in the unfiltered range.
   const [options, setOptions] = useState({ countries: [], tools: [] });
   const [filters, setFilters] = useState(null);
+  // The header's corner (Admin.jsx) is on the page only after the first draw.
+  const [corner, setCorner] = useState(null);
+  useEffect(() => setCorner(document.getElementById("adm-head-actions")), []);
 
   useEffect(() => {
     setFilters({ from, to, audience, country: country || null, tool: tool || null });
@@ -260,26 +277,39 @@ export default function Analytics({ tab }) {
 
   return (
     <div className="an">
-      <div className="an-filters">
-        <RangePicker range={range} w={w} />
-        <div className="adm-filter" role="group">
-          {[["all", "everyone"], ["guest", "guest"], ["user", "member"]].map(([value, key]) => <button key={value} type="button" aria-pressed={audience === value} onClick={() => setAudience(value)}>{w(key)}</button>)}
-        </div>
-        <SearchSelect aria-label={w("countries")} value={country} onChange={setCountry} options={[["", w("allCountries")], ...options.countries.map((code) => [code, region(code)])]} />
-        <SearchSelect aria-label={w("tools")} value={tool} onChange={setTool} options={[["", w("allTools")], ...options.tools]} />
-        <button type="button" className="secondary-button adm-icon" title={w("refresh")} aria-label={w("refresh")} onClick={() => setStamp((n) => n + 1)}><PiArrowClockwiseBold aria-hidden="true" /></button>
-      </div>
+      {/* The filters and Refresh sit in the page's heading, beside its title. */}
+      {corner && createPortal(
+        <div className="an-filters">
+          <RangePicker range={range} w={w} icons />
+          <IconSelect icon={PiUsersDuotone} label={w("audience")} value={audience} usual="all" onChange={setAudience} options={[["all", w("everyone")], ["guest", w("guest")], ["user", w("member")]]} />
+          <IconSelect icon={PiGlobeHemisphereEastDuotone} label={w("countries")} value={country} usual="" onChange={setCountry} options={[["", w("allCountries")], ...options.countries.map((code) => [code, region(code)])]} />
+          <IconSelect icon={PiWrenchDuotone} label={w("tools")} value={tool} usual="" onChange={setTool} options={[["", w("allTools")], ...options.tools]} />
+          <button type="button" className="secondary-button adm-icon" title={w("refresh")} aria-label={w("refresh")} onClick={() => setStamp((n) => n + 1)}><PiArrowClockwiseBold aria-hidden="true" /></button>
+        </div>,
+        corner,
+      )}
 
       {tab === "logs" && filters && <Logs w={w} filters={filters} number={number} when={when} region={region} duration={duration} stamp={stamp} />}
 
+      {tab !== "logs" && !data && <Loader />}
+
       {tab === "overview" && data && (
         <>
-          <dl className="an-stats">
-            {["online", "visitors", "visits", "uses", "sessions", "guests", "members", "returning"].map((key) => (
-              <div key={key} className="adm-stat"><dt>{w(key)}</dt><dd>{number(totals[key])}</dd></div>
+          {/* The map on the left, the numbers beside it; one under the other on narrow screens. */}
+          <div className="an-top">
+          <Card title={w("map")} w={w} table={tableOf(rowsOf(data.countries, (row) => region(row.country_code)), w("countries"))}>
+            <WorldMap rows={data.countries} w={w} number={number} region={region} />
+          </Card>
+          <dl className="an-stats an-stats-big">
+            {STATS.map(([key, Icon]) => (
+              <div key={key} className="adm-stat" data-live={key === "online" ? "" : undefined}>
+                <Icon className="an-stat-icon" aria-hidden="true" />
+                <dt>{w(key)}</dt>
+                <dd>{key === "avg" ? duration(totals.avg_duration) : number(totals[key])}</dd>
+              </div>
             ))}
-            <div className="adm-stat"><dt>{w("avg")}</dt><dd>{duration(totals.avg_duration)}</dd></div>
           </dl>
+          </div>
           <div className="an-grid">
             <Card title={w(`usage_${data.unit}`)} w={w} legend wide table={tableOf(over(), w("time"))}><Columns rows={over()} w={w} number={number} /></Card>
             <Card title={w(`visitors_${data.unit}`)} w={w} wide table={{ head: [w("time"), w("visitors")], rows: over().map((row) => [row.label, number(row.visitors)]) }}><Columns rows={over()} w={w} number={number} single /></Card>
@@ -302,6 +332,9 @@ export default function Analytics({ tab }) {
         <>
           <p className="an-hint">{w("geoNote")}</p>
           <div className="an-grid">
+            <Card title={w("map")} w={w} wide table={tableOf(rowsOf(data.countries, (row) => region(row.country_code)), w("countries"))}>
+              <WorldMap rows={data.countries} w={w} number={number} region={region} />
+            </Card>
             {bars(w("countries"), data.countries, (row) => region(row.country_code))}
             {bars(w("cities"), data.cities, (row) => `${row.city ?? w("unknown")} · ${region(row.country_code)}`)}
           </div>

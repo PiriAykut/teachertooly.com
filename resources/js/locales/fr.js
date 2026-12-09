@@ -354,6 +354,8 @@ export default {
   "draw.pen": "Stylo",
   "draw.eraser": "Gomme",
   "draw.line": "Ligne",
+  "draw.text": "Texte",
+  "draw.textSize": "Taille du texte",
   "draw.rectangle": "Rectangle",
   "draw.square": "Carré",
   "draw.circle": "Cercle",

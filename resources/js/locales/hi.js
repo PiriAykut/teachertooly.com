@@ -354,6 +354,8 @@ export default {
   "draw.pen": "पेन",
   "draw.eraser": "रबर",
   "draw.line": "रेखा",
+  "draw.text": "टेक्स्ट",
+  "draw.textSize": "टेक्स्ट का आकार",
   "draw.rectangle": "आयत",
   "draw.square": "वर्ग",
   "draw.circle": "वृत्त",

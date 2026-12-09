@@ -6,6 +6,7 @@ import ConfirmDialog from "../../components/ConfirmDialog";
 import { formatPrice } from "../../account";
 import { useI18n } from "../../i18n";
 import { api } from "./api";
+import Loader from "./Loader";
 
 // The plans' prices, each from a start day until the next one, and discounts that run
 // between two days.
@@ -118,12 +119,12 @@ export default function Pricing() {
     .then((next) => { take(next); if (done) toast.success(w(done)); })
     .catch((problem) => toast.error(w(["bad_tiers", "bad_request"].includes(problem.error) ? problem.error : "failed")));
 
-  if (!data) return null;
+  if (!data) return <Loader />;
   const day = (value) => new Date(`${value}T12:00:00`).toLocaleDateString(locale, { dateStyle: "medium" });
   const summary = (value) => (value.tiers
     ? value.tiers.map((tier, i) => `${(value.tiers[i - 1]?.upto ?? 0) + 1}${tier.upto === null ? "+" : `–${tier.upto}`}: ${formatPrice(tier.price, locale)}`).join(" · ") + ` (min ${value.min_users}, max ${value.max_users})`
     : `${w("monthly")}: ${formatPrice(value.monthly, locale)} · ${w("yearly")}: ${formatPrice(value.yearly, locale)}`);
-  const tag = (state) => <span className="adm-tag" data-you={state === "active" ? undefined : ""}>{w(state)}</span>;
+  const tag = (state) => <span className="adm-tag" data-state={state}>{w(state)}</span>;
   const actions = (onEdit, onRemove) => (
     <td className="adm-actions">
       <button type="button" className="secondary-button adm-icon" title={w("edit")} aria-label={w("edit")} onClick={onEdit}><PiPencilSimpleBold aria-hidden="true" /></button>
