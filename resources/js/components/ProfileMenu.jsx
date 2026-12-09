@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PiBuildingsDuotone, PiCrownSimpleFill, PiDevicesDuotone, PiReceiptDuotone, PiUserCheckDuotone, PiUserCircleDuotone, PiXBold } from "react-icons/pi";
+import { PiBuildingsDuotone, PiCrownSimpleFill, PiDevicesDuotone, PiEnvelopeSimpleDuotone, PiReceiptDuotone, PiUserCheckDuotone, PiUserCircleDuotone, PiXBold } from "react-icons/pi";
 import { api, useAccount } from "../account";
 import { useI18n } from "../i18n";
 import { checkoutWords } from "../pages/checkoutWords";
@@ -25,6 +25,7 @@ export default function ProfileMenu({ onClose, onLeave }) {
     ["pf-attendance", PiUserCheckDuotone, t("at.reports")],
     ordered && ["pay-orders", PiReceiptDuotone, checkoutWords(lang)("orders")],
     ["pf-sessions", PiDevicesDuotone, sessionTitle(lang)],
+    ["pf-contact", PiEnvelopeSimpleDuotone, t("land.contact.title")],
   ].filter(Boolean);
 
   return (

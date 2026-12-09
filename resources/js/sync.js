@@ -9,7 +9,7 @@ import { setTheme } from "./theme";
 
 const groups = {
   settings: ["ftt-language", "ftt-theme", "ftt-dock-side", "ftt-dock-tools", "ftt-alarms"],
-  classroom: ["ftt-attendance", "ftt-timetable", "ftt-lessonflow", "ftt-aquarium", "ftt-chart", "ftt-mathpad", "ftt-slides", "ftt-word", "ftt-excel"],
+  classroom: ["ftt-attendance", "ftt-timetable", "ftt-lessonflow", "ftt-aquarium", "ftt-badges", "ftt-chart", "ftt-mathpad", "ftt-slides", "ftt-word", "ftt-excel"],
   games: ["ftt-crossword", "ftt-wordsearch", "ftt-hangman", "ftt-flashcards", "ftt-matching", "ftt-bingo", "ftt-wordwheel", "ftt-namecity", "ftt-categoryquiz"],
 };
 

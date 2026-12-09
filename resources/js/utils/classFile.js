@@ -31,6 +31,8 @@ const TEMPLATE = {
   id: ["Nomor induk", "Nama lengkap", "daftar-kelas"],
   ur: ["اسکول نمبر", "پورا نام", "class-list"],
   ja: ["学籍番号", "氏名", "class-list"],
+  it: ["Numero di matricola", "Nome e cognome", "elenco-classe"],
+  nl: ["Leerlingnummer", "Volledige naam", "klassenlijst"],
 };
 const TEMPLATE_TITLES = new Map(Object.values(TEMPLATE).flatMap(([number, full]) => [[fold(number), "number"], [fold(full), "full"]]));
 

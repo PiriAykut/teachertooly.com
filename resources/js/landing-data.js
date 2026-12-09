@@ -53,6 +53,7 @@ import { PiFileDocDuotone, PiFileXlsDuotone,
   PiUserCheckDuotone,
   PiListChecksDuotone,
   PiFishDuotone,
+  PiMedalDuotone,
   PiListBulletsDuotone,
   PiImageSquareDuotone,
   PiFlowerLotusDuotone,
@@ -73,6 +74,8 @@ export const groupLook = {
 export const greetings = {
   en: "Hello", tr: "Merhaba", es: "Hola", de: "Hallo", fr: "Bonjour", pt: "Olá", ru: "Привет",
   ar: "مرحبا", hi: "नमस्ते", bn: "হ্যালো", id: "Halo", ur: "سلام", ja: "こんにちは",
+  it: "Ciao",
+  nl: "Hallo",
 };
 export const previewDock = [PiPaletteDuotone, PiPencilSimpleLineDuotone, PiTextTDuotone, PiImageDuotone, PiSmileyDuotone, PiSquaresFourDuotone];
 
@@ -93,6 +96,7 @@ export const sections = [
       { id: "timetable", Icon: PiCalendarDotsDuotone, tool: true },
       { id: "lessonflow", Icon: PiListChecksDuotone, tool: true },
       { id: "aquarium", Icon: PiFishDuotone, tool: true },
+      { id: "badges", Icon: PiMedalDuotone, tool: true },
     ],
   },
   {

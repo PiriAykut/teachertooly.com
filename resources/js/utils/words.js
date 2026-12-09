@@ -18,6 +18,8 @@ const alphabets = {
   hi: "अआइईउऊएऐओऔकखगघचछजझटठडढणतथदधनपफबभमयरलवशषसह",
   bn: "অআইঈউঊএঐওঔকখগঘঙচছজঝটঠডঢণতথদধনপফবভমযরলশষসহ",
   ja: "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん",
+  it: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  nl: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 };
 
 const segmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;

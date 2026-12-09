@@ -28,6 +28,8 @@ class ResetPasswordMail extends Mailable
         'id' => ['Pilih kata sandi baru', 'Gunakan tombol di bawah untuk memilih kata sandi baru TeacherTooly.', 'Pilih kata sandi baru', 'Tautan berlaku selama :minutes menit.', 'Jika Anda tidak memintanya, abaikan e-mail ini; kata sandi Anda tidak berubah.'],
         'ur' => ['نیا پاس ورڈ منتخب کریں', 'TeacherTooly کا نیا پاس ورڈ منتخب کرنے کے لیے نیچے دیا گیا بٹن استعمال کریں۔', 'نیا پاس ورڈ منتخب کریں', 'یہ لنک :minutes منٹ تک کارآمد ہے۔', 'اگر آپ نے یہ نہیں مانگا تو اس ای میل کو نظر انداز کریں؛ آپ کا پاس ورڈ نہیں بدلے گا۔'],
         'ja' => ['新しいパスワードを設定', '下のボタンから TeacherTooly の新しいパスワードを設定してください。', '新しいパスワードを設定', 'リンクは :minutes 分間有効です。', '心当たりがない場合は、このメールを無視してください。パスワードは変わりません。'],
+        'it' => ['Scegli una nuova password', 'Usa il pulsante qui sotto per scegliere una nuova password per TeacherTooly.', 'Scegli una nuova password', 'Il link è valido per :minutes minuti.', 'Se non l\'hai richiesto, puoi ignorare questa e-mail; la tua password resta la stessa.'],
+        'nl' => ['Kies een nieuw wachtwoord', 'Gebruik de knop hieronder om een nieuw wachtwoord voor TeacherTooly te kiezen.', 'Kies een nieuw wachtwoord', 'De link werkt :minutes minuten.', 'Heb je dit niet aangevraagd, dan kun je deze e-mail negeren; je wachtwoord blijft hetzelfde.'],
     ];
 
     public function __construct(public string $link, public string $language = 'en')

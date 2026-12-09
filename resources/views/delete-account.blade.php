@@ -38,7 +38,7 @@
         <h2>If you cannot sign in</h2>
         <p>Write to <a href="mailto:{{ config('seo.contact_email') }}">{{ config('seo.contact_email') }}</a> from the address of the account, or use the <a href="/#contact">contact form</a>, and ask us to delete it.</p>
         <h2>What is deleted</h2>
-        <p>Deleted at once: your name, e-mail address and password, sessions, synced settings and lists, classes and students, attendance and Aquarium records, licences and orders, usage records tied to the account, and the pairing kept for the account. Files uploaded through that pairing are removed within one day.</p>
+        <p>Deleted at once: your name, e-mail address and password, sessions, synced settings and lists, classes and students, attendance, Aquarium and Badges records, licences and orders, usage records tied to the account, and the pairing kept for the account. Files uploaded through that pairing are removed within one day.</p>
         <h2>What is kept</h2>
         <ul>
             <li>Messages you sent through the contact form, until an administrator deletes them.</li>
@@ -65,7 +65,7 @@
         <h2>Giriş yapamıyorsanız</h2>
         <p>Hesabın e-posta adresinden <a href="mailto:{{ config('seo.contact_email') }}">{{ config('seo.contact_email') }}</a> adresine yazın ya da <a href="/#contact">iletişim formunu</a> kullanıp silinmesini isteyin.</p>
         <h2>Silinenler</h2>
-        <p>Hemen silinir: adınız, e-posta adresiniz ve şifreniz, oturumlar, eşitlenen ayar ve listeler, sınıflar ve öğrenciler, yoklama ve Akvaryum kayıtları, lisans ve siparişler, hesaba bağlı kullanım kayıtları ve hesaba ait eşleşme. Bu eşleşmeden yüklenen dosyalar bir gün içinde kaldırılır.</p>
+        <p>Hemen silinir: adınız, e-posta adresiniz ve şifreniz, oturumlar, eşitlenen ayar ve listeler, sınıflar ve öğrenciler, yoklama, Akvaryum ve Rozetler kayıtları, lisans ve siparişler, hesaba bağlı kullanım kayıtları ve hesaba ait eşleşme. Bu eşleşmeden yüklenen dosyalar bir gün içinde kaldırılır.</p>
         <h2>Saklananlar</h2>
         <ul>
             <li>İletişim formundan gönderdiğiniz mesajlar, bir yönetici silene kadar.</li>

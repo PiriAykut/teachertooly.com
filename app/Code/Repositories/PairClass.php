@@ -660,7 +660,7 @@ class PairClass extends Base
         return $user && (int) $user->status === 1 ? $user : null;
     }
 
-    // {action: list|save|delete, ...as /api/attendance or /api/aquarium}: a paired board needs
+    // {action: list|save|delete, ...as /api/attendance, /api/aquarium or /api/badges}: a paired board needs
     // no sign-in of its own. `list` gives one class only (the one asked for, else the
     // teacher's active one) and says whose account it is.
     public function api_attendance(): ResultClass
@@ -671,6 +671,11 @@ class PairClass extends Base
     public function api_aquarium(): ResultClass
     {
         return $this->classDays(AquariumClass::class, 'PairClass->api_aquarium');
+    }
+
+    public function api_badges(): ResultClass
+    {
+        return $this->classDays(BadgesClass::class, 'PairClass->api_badges');
     }
 
     private function classDays(string $records, string $where): ResultClass
