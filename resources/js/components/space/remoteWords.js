@@ -13,4 +13,6 @@ export default {
   pt: { play: "Reproduzir", pause: "Pausar", sound: "Ativar som", blocked: "Se não ouvir nada, toque uma vez no botão do próprio player nesta tela." },
   ru: { play: "Воспроизвести", pause: "Пауза", sound: "Включить звук", blocked: "Если ничего не слышно, один раз нажмите кнопку самого проигрывателя на этом экране." },
   ur: { play: "چلائیں", pause: "روکیں", sound: "آواز چالو کریں", blocked: "اگر کچھ سنائی نہ دے تو اس اسکرین پر پلیئر کے اپنے بٹن کو ایک بار دبائیں۔" },
+  it: { play: "Riproduci", pause: "Pausa", sound: "Attiva l'audio", blocked: "Se non si sente nulla, tocca una volta il pulsante del lettore su questo schermo." },
+  nl: { play: "Afspelen", pause: "Pauze", sound: "Geluid aanzetten", blocked: "Hoor je niets, tik dan één keer op de knop van de speler zelf op dit scherm." },
 };

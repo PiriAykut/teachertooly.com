@@ -1,17 +1,16 @@
-import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
-import Modal from "./Modal";
+import { PiEnvelopeSimpleDuotone } from "react-icons/pi";
 import { api, useAccount } from "../account";
 import { CONTACT_EMAIL } from "../contact";
 import { useI18n } from "../i18n";
 
-// The contact form on the board. Anyone may write; a signed-in teacher also sees what they
-// wrote before, how far it has got and the answers.
+// The contact block of the profile page: write to us, and see what was written before, how
+// far it has got and the answers. (Visitors without an account use the landing page's form.)
 
 // Kept while the window is closed, so a tap outside it loses nothing.
 let draft = { subject: "", message: "" };
 
-export default function ContactDialog({ onClose }) {
+export default function ContactDialog() {
   const { t, locale, lang } = useI18n();
   const { user } = useAccount();
   const [view, setView] = useState("write");
@@ -53,7 +52,8 @@ export default function ContactDialog({ onClose }) {
   );
 
   return (
-    <Modal title={t("land.contact.title")} onClose={onClose}>
+    <section className="pf-card pf-contact" aria-labelledby="pf-contact">
+      <h2 id="pf-contact" className="pf-card-title"><PiEnvelopeSimpleDuotone aria-hidden="true" />{t("land.contact.title")}</h2>
       {user && (
         <div className="adm-filter mb-3" role="group" aria-label={t("land.contact.title")}>
           {["write", "mine"].map((id) => (
@@ -103,10 +103,6 @@ export default function ContactDialog({ onClose }) {
           ))}
         </div>
       )}
-    </Modal>
+    </section>
   );
 }
-
-ContactDialog.propTypes = {
-  onClose: PropTypes.func.isRequired,
-};

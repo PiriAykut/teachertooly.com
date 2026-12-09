@@ -46,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     Route::prefix('attendance')->group(base_path('routes/api/attendance.php'));
                     Route::prefix('lessonplans')->group(base_path('routes/api/lessonplans.php'));
                     Route::prefix('aquarium')->group(base_path('routes/api/aquarium.php'));
+                    Route::prefix('badges')->group(base_path('routes/api/badges.php'));
                     Route::prefix('orders')->group(base_path('routes/api/orders.php'));
                 });
             });

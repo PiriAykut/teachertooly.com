@@ -79,6 +79,13 @@
         "name": "Aquarium",
         "description": "Every pupil has a fish: good behaviour earns food, fish grow as they are fed, and each day has its leaderboard.",
         "window": true
+      },
+      {
+        "id": "badges",
+        "slug": "badges",
+        "name": "Badges",
+        "description": "Give pupils badges for what they do well; each one has a badge card that fills up as the collection grows.",
+        "window": true
       }
     ]
   },

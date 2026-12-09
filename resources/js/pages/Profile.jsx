@@ -16,6 +16,7 @@ import MyOrders from "../components/MyOrders";
 import Sessions from "../components/Sessions";
 import StoreBadges from "../components/StoreBadges";
 import AttendanceReports from "../components/AttendanceReports";
+import ContactDialog from "../components/ContactDialog";
 import useHashFocus from "../hooks/useHashFocus";
 import Modal from "../components/Modal";
 import { useI18n } from "../i18n";
@@ -291,6 +292,8 @@ export default function Profile() {
       <MyOrders />
 
       <Sessions />
+
+      <ContactDialog />
 
       <StoreBadges className="pf-stores" />
 

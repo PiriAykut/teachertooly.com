@@ -42,6 +42,7 @@ import Timetable from "./Timetable";
 import Attendance from "./Attendance";
 import LessonFlow from "./LessonFlow";
 import Aquarium from "./Aquarium";
+import Badges from "./Badges";
 import CategoryQuiz from "./CategoryQuiz";
 import Metronome from "./Metronome";
 import BrainBreak from "./BrainBreak";
@@ -92,7 +93,6 @@ import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
   PiHourglassMediumDuotone,
   PiCrownSimpleFill,
   PiInfoDuotone,
-  PiEnvelopeSimpleDuotone,
   PiUserCircleDuotone,
   PiCornersOutDuotone,
   PiCameraDuotone,
@@ -148,7 +148,7 @@ import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
   PiNoteBlankDuotone,
   PiCalendarDotsDuotone,
   PiUserCheckDuotone,
-  PiListChecksDuotone, PiFishDuotone,
+  PiListChecksDuotone, PiFishDuotone, PiMedalDuotone,
   PiListBulletsDuotone,
   PiImageSquareDuotone,
   PiFlowerLotusDuotone,
@@ -158,7 +158,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { languages, useI18n } from "../i18n";
 import { setTheme, themes, useTheme } from "../theme";
 import Logo from "../components/Logo";
-import ContactDialog from "../components/ContactDialog";
 import { hasUnseenUpdate } from "../updates";
 import { publish, renewShared, useShare, onRemote } from "../pair";
 import useLessonPlans from "../hooks/useLessonPlans";
@@ -169,7 +168,7 @@ import { planWords } from "./planWords";
 
 // A tool added to the board starts as new: its contents, settings, size and place from the
 // last time are let go, on this device (`ownStore`) and in the pairing (`lastUse`). What is
-// not the tool's own stays: class lists, attendance records, aquarium points, the alarms
+// not the tool's own stays: class lists, attendance records, aquarium points, badges, the alarms
 // that ring with or without the clock.
 const ownStore = {
   ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
@@ -178,7 +177,7 @@ const ownStore = {
   dayboard: ["ftt-day", "ftt-weather-place"],
 };
 // Their records stay; only the class that was chosen is let go.
-const chosenClass = { attendance: "ftt-attendance", aquarium: "ftt-aquarium" };
+const chosenClass = { attendance: "ftt-attendance", aquarium: "ftt-aquarium", badges: "ftt-badges" };
 const lastUse = {
   ...Object.fromEntries(["flashcards", "crossword", "wordsearch", "hangman", "matching", "bingo", "wordwheel", "namecity",
     "table", "lessonflow", "chart", "mathpad", "pdfviewer", "slides", "word", "excel", "metronome", "timer", "stopwatch", "poll", "calculator"].map((id) => [id, [`tool:${id}`]])),
@@ -273,6 +272,7 @@ const searchKeywords = {
   timetable: "ders programı haftalık program çizelge saat teneffüs timetable schedule weekly lessons periods",
   lessonflow: "ders akışı gündem adımlar plan sıra agenda lesson flow steps plan",
   aquarium: "akvaryum balık yem davranış ödül puan liderlik aquarium fish feed behaviour behavior reward points leaderboard",
+  badges: "rozet rozetler rozet kartı madalya ödül davranış başarı koleksiyon badge badges badge card medal award reward behaviour behavior sticker chart",
   brainbreak: "nefes mola rahatla hareket egzersiz sakinleş breathe breathing break movement calm exercise",
   protractor: "iletki açı derece ölç protractor angle degree measure",
 };
@@ -281,7 +281,7 @@ const boardToolIds = ["background", "draw", "text", "stickers", "image", "link"]
 
 // The "All tools" panel, in the About page's groups: the classroom ones first, then media.
 const launcherSections = [
-  { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow", "aquarium"] },
+  { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow", "aquarium", "badges"] },
   { id: "media", ids: ["camera", "slides", "word", "excel", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
   { id: "board", ids: ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "table", "chart", "mathpad", "timer", "stopwatch", "classclock", "dayboard", "calendar", "calculator", "ruler", "protractor", "dicecoin"] },
   { id: "games", ids: ["crossword", "wordsearch", "hangman", "flashcards", "matching", "bingo", "wordwheel", "namecity", "picturereveal", "categoryquiz"] },
@@ -345,6 +345,7 @@ const classTools = [
   { id: "timetable", Tool: Timetable, short: true, Icon: PiCalendarDotsDuotone, width: 760, tall: true },
   { id: "lessonflow", Tool: LessonFlow, short: true, Icon: PiListChecksDuotone, width: 600, tall: true },
   { id: "aquarium", Tool: Aquarium, short: true, Icon: PiFishDuotone, width: 780, tall: true },
+  { id: "badges", Tool: Badges, short: true, Icon: PiMedalDuotone, width: 780, tall: true },
   { id: "calculator", Tool: Calculator, short: true, Icon: PiCalculatorDuotone, width: 360 },
   { id: "volumemeter", Tool: VolumeMeter, short: true, Icon: PiWaveformDuotone },
   { id: "soundrecording", Tool: SoundRecording, short: true, Icon: PiMicrophoneDuotone },
@@ -456,6 +457,16 @@ const backgroundColors = [
   { id: "blue", value: "#eaf3ff" },
   { id: "lavender", value: "#f3edff" },
   { id: "pink", value: "#fff0f3" },
+  { id: "lemon", value: "#fffbd1" },
+  { id: "peach", value: "#ffeadb" },
+  { id: "sand", value: "#f5ecdc" },
+  { id: "sage", value: "#e3ecdf" },
+  { id: "aqua", value: "#ddf6f4" },
+  { id: "sky", value: "#d9ecfb" },
+  { id: "gray", value: "#eef0f3" },
+  // Two dark boards, for drawing in white or a bright colour.
+  { id: "chalkboard", value: "#2f4a3c" },
+  { id: "slate", value: "#26303d" },
 ];
 
 // A pattern tile drawn as a small SVG, ready to use as a CSS background image.
@@ -604,7 +615,6 @@ const SpaceBoard = ({ active }) => {
   const [backgroundBlob, setBackgroundBlob] = useState(null);
   // The menu open at the top corner: true for settings, "profile" for the avatar's.
   const [showSettings, setShowSettings] = useState(false);
-  const [showContact, setShowContact] = useState(false);
   // Tool search: find any tool by name or by what it does, in either language's letters.
   // The filter typed into the "All tools" panel; it starts empty each time the panel opens.
   const [launcherQuery, setLauncherQuery] = useState("");
@@ -744,7 +754,7 @@ const SpaceBoard = ({ active }) => {
   const [resets, setResets] = useState(0);
   const [showTrafficLight, setShowTrafficLight] = useState(false);
   const [stickerTab, setStickerTab] = useState("pictures");
-  const [backgroundTab, setBackgroundTab] = useState("style");
+  const [backgroundTab, setBackgroundTab] = useState("pattern");
   const [texts, setTexts] = useState([]);
   const [stickers, setStickers] = useState([]);
   const [shapes, setShapes] = useState([]);
@@ -1803,12 +1813,6 @@ const SpaceBoard = ({ active }) => {
               onClick={() => setShowSettings((open) => open !== true)}>
               <PiGearSixDuotone aria-hidden="true" />
             </button>
-            {accountsEnabled && (
-              <button type="button" className="icon-button" aria-label={t("land.contact.title")} title={t("land.contact.title")}
-                onClick={() => setShowContact(true)}>
-                <PiEnvelopeSimpleDuotone aria-hidden="true" />
-              </button>
-            )}
             <a href={unseenUpdate ? "/#updates" : "/"} onClick={exitFullscreen} className="icon-button relative"
               aria-label={unseenUpdate ? t("board.aboutNew") : t("board.about")} title={unseenUpdate ? t("board.aboutNew") : t("board.about")}>
               <PiInfoDuotone aria-hidden="true" />
@@ -2130,7 +2134,6 @@ const SpaceBoard = ({ active }) => {
         </p>
         <WelcomeDialog enabled={active} replay={resets} />
         <AccountHost />
-        {showContact && <ContactDialog onClose={() => setShowContact(false)} />}
         <ConfirmDialog
           open={Boolean(boardDelete)}
           title={t("boards.deleteTitle")}
@@ -2159,16 +2162,16 @@ const SpaceBoard = ({ active }) => {
               </button>
             </div>
             <div className="segmented mb-3 w-full" role="tablist" aria-label={t("bg.title")}>
-              {["style", "pictures"].map((id) => (
+              {/* Pattern, colour and pictures each have their own tab. */}
+              {[["pattern", "bg.pattern"], ["color", "bg.color"], ["pictures", "bg.tab.pictures"]].map(([id, key]) => (
                 <button key={id} type="button" role="tab" aria-selected={backgroundTab === id}
                   className="sticker-tab" onClick={() => setBackgroundTab(id)}>
-                  {t(`bg.tab.${id}`)}
+                  {t(key)}
                 </button>
               ))}
             </div>
-            {backgroundTab === "style" ? (
-            <div key="style" role="tabpanel">
-            <div className="picker-label">{t("bg.pattern")}</div>
+            {backgroundTab === "pattern" ? (
+            <div key="pattern" role="tabpanel" aria-label={t("bg.pattern")}>
             <div className="grid grid-cols-3 gap-1" role="group" aria-label={t("bg.pattern")}>
               {backgroundPatterns.map(({ id, images, preview }) => {
                 const free = freeBackgrounds.patterns.includes(id);
@@ -2190,8 +2193,10 @@ const SpaceBoard = ({ active }) => {
                 );
               })}
             </div>
-            <div className="picker-label">{t("bg.color")}</div>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("bg.color")}>
+            </div>
+            ) : backgroundTab === "color" ? (
+            <div key="color" role="tabpanel" aria-label={t("bg.color")}>
+            <div className="bg-colors" role="group" aria-label={t("bg.color")}>
               {backgroundColors.map(({ id, value }) => {
                 const free = freeBackgrounds.colors.includes(id);
                 return (

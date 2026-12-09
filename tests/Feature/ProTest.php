@@ -60,7 +60,7 @@ class ProTest extends TestCase
         $this->switchOn();
         $token = $this->token($this->teacher());
         $this->with($token, 'profile/info')->assertJsonPath('data.user.full', false);
-        foreach (['classes/save', 'sync/save', 'attendance/save', 'aquarium/save', 'lessonplans/save', 'lessonplans/upload'] as $path) {
+        foreach (['classes/save', 'sync/save', 'attendance/save', 'aquarium/save', 'badges/save', 'lessonplans/save', 'lessonplans/upload'] as $path) {
             $this->with($token, $path)->assertJsonPath('message', 'pro_required');
         }
         $code = $this->with(null, 'pair/create', $this->device('board'))->json('data.room.code');

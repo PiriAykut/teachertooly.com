@@ -8353,6 +8353,135 @@ html:has(.lp) { scroll-behavior: smooth; }
 @keyframes aq-bar { from { width: 0; } }
 
 /* =====================================================================
+   Badges (Rozetler): medals for behaviours, a small card per pupil on the wall, and the big
+   collector's card. `--hue` colours a medal or a pupil's card.
+   ===================================================================== */
+.bd-medal {
+  position: relative; display: grid; flex: none; width: 2.6rem; aspect-ratio: 1; place-items: center; border-radius: 99px;
+  background: radial-gradient(circle at 35% 30%, hsl(var(--hue) 100% 97%), hsl(var(--hue) 85% 86%) 70%);
+  box-shadow: inset 0 0 0 0.18rem hsl(var(--hue) 70% 62%), inset 0 0 0 0.3rem #fff, 0 2px 5px -2px hsl(var(--hue) 60% 30% / .6);
+}
+.bd-medal img { display: block; width: 66%; height: auto; }
+.bd-medal-text { font-size: 1.3em; line-height: 1; }
+.bd-medal[data-size="sm"] { width: 1.6rem; box-shadow: inset 0 0 0 0.12rem hsl(var(--hue) 70% 62%), 0 1px 2px -1px hsl(var(--hue) 60% 30% / .6); }
+.bd-medal[data-size="lg"] { width: 4.2rem; box-shadow: inset 0 0 0 0.25rem hsl(var(--hue) 70% 60%), inset 0 0 0 0.42rem #fff, 0 6px 12px -6px hsl(var(--hue) 60% 30% / .7); }
+
+.bd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: rgb(var(--brand-950)); }
+.bd-head > svg { flex: none; font-size: 1.4rem; color: #d97706; }
+.bd-head > b { font-size: 1.1rem; font-weight: 800; }
+.bd-head > span { margin-inline-start: auto; border-radius: 99px; background: #fef3c7; padding: 0.15rem 0.75rem; font-size: 0.9rem; font-weight: 700; color: #78350f; }
+.bd-head .roster-select { width: auto; max-width: 60%; min-height: 2.5rem; padding-block: 0.3rem; font-size: 1rem; font-weight: 700; }
+
+/* The wall: one small card per pupil. */
+.bd-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
+.bd-wall[data-crowded] { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.bd-mini {
+  position: relative; display: grid; justify-items: center; gap: 0.25rem; width: 100%; min-height: 7.2rem;
+  border-radius: 1rem; padding: 0.6rem 0.5rem 0.5rem; text-transform: none;
+  background: linear-gradient(170deg, hsl(var(--hue) 90% 96%), #fff 70%);
+  box-shadow: inset 0 0 0 1.5px hsl(var(--hue) 60% 85%); transition: box-shadow 140ms, scale 140ms, background-color 140ms;
+}
+.bd-mini:hover { box-shadow: inset 0 0 0 2px hsl(var(--hue) 65% 65%); }
+.bd-mini:active { scale: .97; }
+.bd-mini[aria-pressed="true"] { background: linear-gradient(170deg, #fef9c3, #fff 75%); box-shadow: inset 0 0 0 3px #eab308, 0 8px 18px -10px rgb(161 98 7 / .7); }
+.bd-mini-avatar {
+  display: grid; width: 2.6rem; aspect-ratio: 1; place-items: center; border-radius: 99px;
+  background: linear-gradient(150deg, hsl(var(--hue) 75% 60%), hsl(var(--hue) 70% 42%)); color: #fff;
+  font-size: 1rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 0 0 2px #fff, 0 3px 8px -3px hsl(var(--hue) 60% 30% / .8);
+}
+.bd-mini-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; font-weight: 700; color: rgb(15 23 42); }
+.bd-mini-row { display: flex; align-items: center; justify-content: center; gap: 0.15rem; min-height: 1.6rem; }
+.bd-mini-row .bd-medal:not(:first-child) { margin-inline-start: -0.45rem; }
+.bd-mini-row b { margin-inline-start: 0.3rem; border-radius: 99px; background: #fef3c7; padding: 0 0.45rem; font-size: 0.82rem; font-variant-numeric: tabular-nums; color: #92400e; }
+.bd-pop { position: absolute; top: 0.2rem; inset-inline-end: 0.2rem; pointer-events: none; opacity: 0; }
+.bd-mini:focus-visible { outline: 3px solid rgb(var(--brand-500)); outline-offset: 2px; }
+
+/* Giving: who is chosen, and what the badge is for. */
+.bd-give { display: grid; gap: 0.6rem; border-radius: 1.1rem; background: #fffbeb; padding: 0.75rem; box-shadow: inset 0 0 0 1px #fde68a; }
+.bd-give-who { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 2.25rem; color: #78350f; }
+.bd-give-who b { font-size: 1.15rem; font-weight: 800; }
+.bd-give-who span { font-size: 0.92rem; font-weight: 500; }
+.bd-open {
+  display: inline-flex; align-items: center; gap: 0.35rem; margin-inline-start: auto; min-height: 2.25rem; border-radius: 99px;
+  background: #fff; padding: 0.2rem 0.85rem; text-transform: none; font-size: 0.9rem; font-weight: 700; color: #92400e; box-shadow: inset 0 0 0 1.5px #fcd34d;
+}
+.bd-open svg { font-size: 1.2rem; }
+.bd-open:hover { background: #f59e0b; color: #fff; box-shadow: none; }
+.bd-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.45rem; }
+.bd-badge {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; min-height: 5.2rem;
+  border-radius: 0.9rem; background: #fff; padding: 0.5rem 0.4rem; text-transform: none;
+  font-size: 0.88rem; font-weight: 700; line-height: 1.2; text-align: center; color: rgb(30 41 59);
+  box-shadow: inset 0 0 0 1.5px hsl(var(--hue) 70% 85%); transition: background-color 140ms, box-shadow 140ms, scale 140ms;
+}
+.bd-badge:hover:not(:disabled) { background: hsl(var(--hue) 90% 96%); box-shadow: inset 0 0 0 2px hsl(var(--hue) 65% 60%); }
+.bd-badge:active:not(:disabled) { scale: .94; }
+.bd-badge:disabled { opacity: .45; cursor: not-allowed; }
+
+/* The collector's card. */
+.bd-card {
+  position: relative; display: grid; gap: 0.9rem; overflow: hidden; border-radius: 1.5rem; padding: 1.1rem 1.1rem 0.8rem;
+  background:
+    radial-gradient(120% 70% at 0% 0%, hsl(var(--hue) 90% 92%), transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, #fef3c7, transparent 70%), #fff;
+  box-shadow: inset 0 0 0 3px hsl(var(--hue) 65% 70%), inset 0 0 0 7px #fff, inset 0 0 0 8px hsl(var(--hue) 50% 85%), 0 18px 34px -22px hsl(var(--hue) 60% 25% / .9);
+  container-type: inline-size;
+}
+.bd-card-head { display: flex; align-items: center; gap: 0.9rem; }
+.bd-card-avatar {
+  display: grid; flex: none; width: clamp(3.5rem, 13cqw, 5.5rem); aspect-ratio: 1; place-items: center; border-radius: 99px;
+  background: linear-gradient(150deg, hsl(var(--hue) 75% 60%), hsl(var(--hue) 70% 40%)); color: #fff;
+  font-size: clamp(1.3rem, 5cqw, 2.1rem); font-weight: 800; box-shadow: 0 0 0 4px #fff, 0 0 0 6px hsl(var(--hue) 65% 70%);
+}
+.bd-card-who { display: grid; flex: 1; min-width: 0; justify-items: start; gap: 0.1rem; }
+.bd-card-who small { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: hsl(var(--hue) 45% 40%); }
+.bd-card-who b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(1.4rem, 5.2cqw, 2.3rem); font-weight: 800; line-height: 1.1; color: rgb(15 23 42); }
+.bd-card-rank { border-radius: 99px; background: hsl(var(--hue) 70% 92%); padding: 0.1rem 0.7rem; font-size: 0.85rem; font-weight: 800; color: hsl(var(--hue) 60% 30%); }
+.bd-card-rank[data-rank="3"], .bd-card-rank[data-rank="4"], .bd-card-rank[data-rank="5"] { background: linear-gradient(90deg, #fde047, #f59e0b); color: #422006; }
+.bd-card-total { display: grid; flex: none; justify-items: center; border-radius: 1rem; background: #fff; padding: 0.35rem 0.85rem; box-shadow: inset 0 0 0 1.5px #fcd34d; color: #92400e; }
+.bd-card-total b { font-size: clamp(1.4rem, 5cqw, 2.2rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bd-card-total small { font-size: 0.75rem; font-weight: 700; }
+.bd-card-progress { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 700; color: rgb(71 85 105); }
+.bd-card-progress i { position: relative; display: block; height: 0.55rem; overflow: hidden; border-radius: 99px; background: rgb(226 232 240); }
+.bd-card-progress i::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--fill); border-radius: inherit; background: linear-gradient(90deg, hsl(var(--hue) 70% 60%), #f59e0b); }
+.bd-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(5.5rem, 17cqw, 7.5rem), 1fr)); gap: 0.6rem; }
+.bd-slot { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.3rem; border-radius: 1rem; padding: 0.55rem 0.3rem; text-align: center; }
+.bd-slot[data-earned] { background: rgb(255 255 255 / .8); box-shadow: inset 0 0 0 1px rgb(226 232 240); }
+.bd-slot:not([data-earned]) .bd-medal { filter: grayscale(1); opacity: .35; }
+.bd-slot:not([data-earned]) .bd-slot-name { color: rgb(148 163 184); }
+.bd-slot-name { font-size: 0.82rem; font-weight: 700; line-height: 1.2; color: rgb(30 41 59); }
+.bd-slot-count { position: absolute; top: 0.2rem; inset-inline-end: 0.2rem; min-width: 1.7rem; border-radius: 99px; background: #f59e0b; padding: 0 0.35rem; font-size: 0.8rem; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.bd-slot-new { position: absolute; top: 0.2rem; inset-inline-start: 0.2rem; border-radius: 99px; background: #22c55e; padding: 0 0.4rem; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: #fff; }
+.bd-card-foot { display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 700; color: hsl(var(--hue) 35% 50%); }
+.bd-card-foot svg { font-size: 1rem; }
+
+/* Which badges are given, and the teacher's own. */
+.bd-manage { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.4rem; }
+.bd-manage li { display: flex; align-items: center; gap: 0.25rem; border-radius: 0.8rem; background: #f8fafc; padding-inline-end: 0.25rem; box-shadow: inset 0 0 0 1px #e2e8f0; }
+.bd-manage-item { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; min-height: 2.75rem; padding: 0.25rem 0.6rem; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+.bd-manage-item input { flex: none; width: 1.1rem; height: 1.1rem; accent-color: #d97706; }
+.bd-manage-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-manage-remove { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.6rem; color: rgb(100 116 139); }
+.bd-manage-remove:hover { background: #fee2e2; color: #b91c1c; }
+.bd-add { display: grid; gap: 0.6rem; border-radius: 1.1rem; background: #fffbeb; padding: 0.75rem; box-shadow: inset 0 0 0 1px #fde68a; }
+.bd-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.3rem; }
+.bd-pictures label { display: grid; aspect-ratio: 1; place-items: center; border-radius: 0.7rem; cursor: pointer; }
+.bd-pictures img { width: 70%; height: auto; pointer-events: none; }
+.bd-pictures label:hover { background: #fff; }
+.bd-pictures label:has(input:checked) { background: #fff; box-shadow: inset 0 0 0 2.5px #f59e0b; }
+.bd-pictures label:has(input:focus-visible) { outline: 3px solid rgb(var(--brand-500)); outline-offset: 1px; }
+.bd-add-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-pop { animation: bd-pop 1100ms cubic-bezier(.34, 1.56, .64, 1); }
+  .bd-slot[data-earned] { animation: bd-in 420ms cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i) * 35ms); }
+  .bd-slot-new { animation: bd-glow 1.6s ease-in-out infinite alternate; }
+}
+@keyframes bd-pop { 0% { opacity: 0; scale: .3; translate: 0 0.6rem; } 25% { opacity: 1; scale: 1.25; } 70% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; translate: 0 -1.2rem; } }
+@keyframes bd-in { from { opacity: 0; scale: .6; } }
+@keyframes bd-glow { to { box-shadow: 0 0 0 3px rgb(34 197 94 / .3); } }
+
+/* =====================================================================
    Admin panel: an ink side menu beside a calm, light workspace.
    These rules restyle the admin's own parts (.adm-*, .an-*) inside the shell.
    ===================================================================== */
@@ -8762,5 +8891,21 @@ html:has(.lp) { scroll-behavior: smooth; }
 .store-badge b { font-size: 1.05rem; font-weight: 700; }
 .store-badge[data-soon] { opacity: .72; cursor: default; }
 a.store-badge:hover { background: #2a2a2a; }
+/* In the narrow Settings window the two badges share one row: smaller, equal halves. */
+.board-popover .store-badges { flex-wrap: nowrap; gap: 0.75rem; padding-inline: 0.15rem; container-type: inline-size; }
+.board-popover .store-badge { flex: 1 1 0; min-width: 0; gap: 0.5rem; border-radius: 0.75rem; padding: 0.5rem 0.65rem; }
+.board-popover .store-badge > svg { width: 1.35rem; height: 1.35rem; }
+.board-popover .store-badge > span { min-width: 0; }
+/* A very narrow window: tighter insides so the store's name still fits. */
+@container (max-width: 17.5rem) {
+  .board-popover .store-badge { gap: 0.35rem; padding-inline: 0.5rem; }
+  .board-popover .store-badge > svg { width: 1.15rem; height: 1.15rem; }
+}
+.board-popover .store-badge small { overflow: hidden; min-height: 0.7rem; font-size: 0.58rem; letter-spacing: .02em; white-space: nowrap; text-overflow: ellipsis; }
+.board-popover .store-badge b { display: block; overflow: hidden; font-size: 0.82rem; white-space: nowrap; text-overflow: ellipsis; }
 .pf-stores { margin-block: 1.5rem; }
 .lp-stores { margin-top: 1.5rem; justify-content: flex-start; }
+
+/* The background window's colour tab: bigger swatches, in an even grid, now that they have the room. */
+.bg-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); gap: 0.6rem; padding: 0.15rem; }
+.bg-colors .color-swatch, .bg-colors .color-well { width: 100%; height: auto; inline-size: 100%; block-size: auto; aspect-ratio: 1; }
