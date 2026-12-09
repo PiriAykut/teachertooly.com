@@ -2,13 +2,30 @@
      a field people never see, filled only by robots. --}}
 <section id="contact" class="lp-band" aria-labelledby="lp-contact">
 <div class="lp-wrap lp-contact" data-reveal>
-    <div class="lp-head">
-        <h2 id="lp-contact">{{ $t('land.contact.title') }}</h2>
-        <p>{{ $t('land.contact.lead') }} <a dir="ltr" href="mailto:{{ config('seo.contact_email') }}">{{ config('seo.contact_email') }}</a></p>
+    <div class="lp-contact-side">
+        <div class="lp-head">
+            <h2 id="lp-contact">{{ $t('land.contact.title') }}</h2>
+            <p>{{ $t('land.contact.lead') }}</p>
+        </div>
+        {{-- The address, for those who would rather write from their own mail. --}}
+        <a class="lp-mail" href="mailto:{{ config('seo.contact_email') }}">
+            <span aria-hidden="true">{!! $data['icons']['PiEnvelopeSimpleDuotone'] !!}</span>
+            <span><small>{{ $t('land.contact.email') }}</small><b dir="ltr">{{ config('seo.contact_email') }}</b></span>
+        </a>
+        {{-- A note stuck on the board, and a paper plane on its way to the letter. --}}
+        <div class="lp-contact-art" aria-hidden="true">
+            <p class="lp-idea">{{ $t('about.contactTitle') }}</p>
+            <svg class="lp-trail" viewBox="0 0 300 120" fill="none" preserveAspectRatio="none"><path pathLength="1" d="M6 96c40 10 74-6 82-34s-22-44-36-22 12 52 62 46 96-34 180-72" /></svg>
+            <span class="lp-plane">{!! $data['icons']['PiPaperPlaneTiltDuotone'] !!}</span>
+        </div>
     </div>
     <form class="lp-form grid gap-3" data-contact
         data-sent="{{ $t('land.contact.sent') }}" data-failed="{{ $t('land.contact.failed') }}"
         data-invalid="{{ $t('land.contact.invalid') }}" data-many="{{ $t('land.contact.many') }}">
+        <div class="lp-letter-head" aria-hidden="true">
+            <p><b>TeacherTooly</b><span dir="ltr">{{ config('seo.contact_email') }}</span></p>
+            <span class="lp-stamp">@include('seo.logo', ['size' => 'lp-stamp-logo'])</span>
+        </div>
         <div class="grid gap-3 sm:grid-cols-2">
             <label class="grid gap-1">
                 <span class="field-label">{{ $t('land.contact.name') }}</span>
@@ -29,7 +46,7 @@
         </label>
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
         <p role="status" class="text-sm font-semibold" data-contact-status hidden></p>
-        <button type="submit" class="primary-button">{{ $t('land.contact.send') }}</button>
+        <button type="submit" class="primary-button lp-send">{{ $t('land.contact.send') }}{!! $data['icons']['PiPaperPlaneTiltDuotone'] !!}</button>
     </form>
 </div>
 </section>

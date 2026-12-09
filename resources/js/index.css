@@ -8051,8 +8051,69 @@ html:has(.lp) { scroll-behavior: smooth; }
   .lp-news-past { transition: border-color 600ms 200ms; }
   .lp-news-past > li { transition: opacity 420ms, translate 520ms var(--ease-out); transition-delay: calc(200ms + var(--i, 0) * 110ms); }
 }
-.lp-form { border-radius: 1.75rem; background: #fff; padding: clamp(1.25rem, 2.5vw, 2rem); box-shadow: 0 0 0 2px var(--lp-ink), 0.5rem 0.5rem 0 rgb(var(--brand-200)); }
-.lp-form .primary-button { min-height: 3.25rem; border-radius: 999px; font-size: 1.05rem; }
+/* The form is a letter: an airmail edge along the top, who it goes to, and a stamp. */
+.lp-form { position: relative; overflow: hidden; border-radius: 1.75rem; background: #fff; padding: clamp(1.25rem, 2.5vw, 2rem); padding-top: clamp(1.9rem, 3vw, 2.6rem); box-shadow: 0 0 0 2px var(--lp-ink), 0.5rem 0.5rem 0 rgb(var(--brand-200)); }
+.lp-form::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 0.7rem;
+  background: repeating-linear-gradient(-45deg, rgb(var(--brand-600)) 0 0.9rem, #fff 0.9rem 1.8rem, #e11d48 1.8rem 2.7rem, #fff 2.7rem 3.6rem);
+  box-shadow: 0 2px 0 var(--lp-ink);
+}
+.lp-letter-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.lp-letter-head p { display: grid; gap: 0.1rem; }
+.lp-letter-head b { font-family: var(--lp-hand); font-size: 2rem; font-weight: 700; line-height: 1; color: var(--lp-ink); }
+.lp-letter-head p span { font-size: 0.9rem; color: var(--lp-soft); }
+/* A postage stamp: perforated edges, the mark inside, a little askew. */
+.lp-stamp {
+  --hole: 0.2rem;
+  display: grid; flex: none; width: 4.4rem; aspect-ratio: 5 / 6; place-items: center; rotate: 4deg;
+  background: rgb(var(--brand-100));
+  -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole)) no-repeat,
+    radial-gradient(var(--hole) at var(--hole) var(--hole), #0000 96%, #000) calc(-1 * var(--hole)) calc(-1 * var(--hole)) / calc(2 * var(--hole)) calc(2 * var(--hole));
+  mask: linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole)) no-repeat,
+    radial-gradient(var(--hole) at var(--hole) var(--hole), #0000 96%, #000) calc(-1 * var(--hole)) calc(-1 * var(--hole)) / calc(2 * var(--hole)) calc(2 * var(--hole));
+}
+.lp-stamp-logo { width: 2.6rem; height: 2.6rem; }
+.lp-form .tool-input { border-radius: 0.8rem; background: #f8fafc; }
+.lp-form .tool-input:focus-visible { background: #fff; }
+.lp-form .primary-button { min-height: 3.4rem; border-radius: 999px; font-size: 1.1rem; }
+.lp-send { gap: 0.6rem; }
+.lp-send svg { font-size: 1.4rem; transition: translate 220ms var(--ease-out), rotate 220ms var(--ease-out); }
+.lp-send:hover svg { translate: 0.3rem -0.3rem; rotate: 8deg; }
+[dir="rtl"] .lp-send svg, [dir="rtl"] .lp-plane svg { scale: -1 1; }
+
+/* Beside the letter: the address as a card, a note on the board, a paper plane on its way. */
+.lp-contact-side { display: grid; gap: 1.5rem; justify-items: start; }
+.lp-mail {
+  display: inline-flex; align-items: center; gap: 0.9rem; max-width: 100%;
+  border-radius: 1.1rem; background: #fff; padding: 0.7rem 1.2rem 0.7rem 0.7rem; box-shadow: 0 0 0 1.5px var(--lp-line);
+  transition: box-shadow 160ms, translate 160ms var(--ease-out);
+}
+[dir="rtl"] .lp-mail { padding: 0.7rem 0.7rem 0.7rem 1.2rem; }
+.lp-mail > span:first-child { display: grid; flex: none; width: 3rem; height: 3rem; place-items: center; border-radius: 0.9rem; background: rgb(var(--brand-600)); font-size: 1.6rem; color: #fff; }
+.lp-mail > span:last-child { display: grid; min-width: 0; }
+.lp-mail small { font-size: 0.82rem; color: var(--lp-soft); }
+.lp-mail b { overflow: hidden; text-overflow: ellipsis; font-size: 1.08rem; font-weight: 700; color: var(--lp-ink); }
+.lp-mail:hover { box-shadow: 0 0 0 2px rgb(var(--brand-600)); translate: 0 -2px; }
+.lp-contact-art { position: relative; width: 100%; max-width: 30rem; min-height: 9.5rem; }
+.lp-idea {
+  position: relative; width: fit-content; max-width: 13rem; margin-top: 1.25rem; rotate: -4deg;
+  background: #ffe27a; padding: 1.1rem 1.1rem 0.9rem; font-family: var(--lp-hand); font-size: 1.75rem; font-weight: 700; line-height: 1.05; color: #3a2c00;
+  box-shadow: 0 1px 1px rgb(0 0 0 / .08), 0 14px 18px -12px rgb(var(--brand-950) / .45);
+}
+/* The strip of tape that holds the note. */
+.lp-idea::before {
+  content: ""; position: absolute; top: -0.65rem; left: 50%; width: 44%; height: 1.3rem; translate: -50% 0; rotate: 3deg;
+  background: linear-gradient(90deg, rgb(255 255 255 / .55), rgb(255 255 255 / .3) 50%, rgb(255 255 255 / .55)), rgb(226 232 240 / .5);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .15), inset 0 0 0 1px rgb(255 255 255 / .35);
+}
+.lp-trail { position: absolute; inset: 0 3.25rem 0.5rem 12.5rem; width: auto; height: auto; overflow: visible; }
+.lp-trail path { stroke: rgb(var(--brand-300)); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.012 0.028; vector-effect: non-scaling-stroke; }
+.lp-plane { position: absolute; top: -1.6rem; inset-inline-end: 0; font-size: 3.25rem; line-height: 1; color: rgb(var(--brand-600)); filter: drop-shadow(0 8px 8px rgb(var(--brand-900) / .3)); }
+[dir="rtl"] .lp-trail { scale: -1 1; inset: 0 12.5rem 0.5rem 3.25rem; }
+@media (max-width: 959px) {
+  .lp-trail, .lp-plane { display: none; }
+  .lp-contact-art { min-height: 0; }
+}
 
 /* ---------- The last call: one big sticky note, then the footer ---------- */
 .lp-final { background: #ffe27a; color: #2b2000; }
@@ -8137,6 +8198,16 @@ html:has(.lp) { scroll-behavior: smooth; }
   .lp-js .lp-contact:not([data-shown]) .lp-head { opacity: 0; }
   .lp-contact .lp-form { transition: opacity 450ms 100ms, translate 600ms var(--ease-out) 100ms; }
   .lp-contact .lp-head { transition: opacity 500ms; }
+  .lp-js .lp-contact:not([data-shown]) .lp-mail { opacity: 0; translate: 0 1rem; }
+  .lp-js .lp-contact:not([data-shown]) .lp-idea { opacity: 0; scale: 1.2; rotate: -12deg; }
+  .lp-js .lp-contact:not([data-shown]) .lp-trail { clip-path: inset(0 100% 0 0); }
+  .lp-js .lp-contact:not([data-shown]) .lp-plane { opacity: 0; translate: -9rem 5rem; rotate: -20deg; }
+  .lp-mail { transition: opacity 450ms 150ms, translate 550ms var(--ease-out) 150ms, box-shadow 160ms; }
+  .lp-idea { transition: opacity 300ms 350ms, scale 500ms cubic-bezier(.3, 1.5, .5, 1) 350ms, rotate 500ms cubic-bezier(.3, 1.5, .5, 1) 350ms; }
+  .lp-trail { clip-path: inset(0 -5% 0 0); transition: clip-path 1100ms cubic-bezier(.6, 0, .3, 1) 600ms; }
+  .lp-plane { transition: opacity 300ms 1200ms, translate 900ms cubic-bezier(.2, .8, .2, 1) 1000ms, rotate 900ms cubic-bezier(.2, .8, .2, 1) 1000ms; }
+  .lp-contact[data-shown] .lp-plane svg { animation: lp-hover-plane 4s ease-in-out 2.2s infinite; }
+  .lp-contact[data-shown] .lp-stamp { animation: lp-stamp 500ms cubic-bezier(.3, 1.6, .5, 1) 700ms backwards; }
 
   /* The last call: the marker underlines the headline. */
   .lp-final-line path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 900ms cubic-bezier(.6, 0, .3, 1) 250ms; }
@@ -8678,3 +8749,5 @@ html:has(.lp) { scroll-behavior: smooth; }
 .profile-menu a:hover, .profile-menu a:focus-visible { background: rgb(var(--brand-50)); }
 .profile-menu svg { flex: none; font-size: 1.4rem; color: rgb(var(--brand-600)); }
 .pf section[data-focused] { outline: 3px solid rgb(var(--brand-500)); outline-offset: 2px; }
+@keyframes lp-hover-plane { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0.2rem -0.45rem; rotate: 4deg; } }
+@keyframes lp-stamp { from { opacity: 0; scale: 1.6; rotate: -14deg; } }
