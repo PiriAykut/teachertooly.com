@@ -1,7 +1,5 @@
-First release:
-• Send notes, links and PDFs from your phone to the board
-• Control classroom tools remotely
-• Turn pages of presentations and documents
-• Put lesson plans on the board
-• Write charts and formulas
-• Manage your signed-in devices
+What's new:
+• Tidier board screen: boards, plans and add buttons in one card
+• Floating sync button instead of the status bar
+• Lesson plan page controls now float at the bottom
+• App name is now Teacher Tooly

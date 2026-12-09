@@ -1,7 +1,5 @@
-İlk sürüm:
-• Telefondan tahtaya not, bağlantı ve PDF gönderin
-• Sınıf araçlarını uzaktan yönetin
-• Sunum ve belge sayfalarını çevirin
-• Ders planlarını tahtaya getirin
-• Grafik ve formül yazın
-• Açık oturumlarınızı yönetin
+Yenilikler:
+• Daha düzenli tahta ekranı: tahtalar, planlar ve ekleme düğmeleri tek kartta
+• Durum satırı yerine havada duran eşitleme düğmesi
+• Ders planı sayfa düğmeleri altta havada duruyor
+• Uygulama adı artık Teacher Tooly

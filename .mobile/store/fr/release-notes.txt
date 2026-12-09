@@ -1,7 +1,5 @@
-Première version :
-• Envoyez notes, liens et PDF du téléphone au tableau
-• Pilotez les outils à distance
-• Tournez les pages de vos présentations et documents
-• Affichez vos plans de séance
-• Saisissez graphiques et formules
-• Gérez vos appareils connectés
+Nouveautés :
+• Écran du tableau plus clair : tableaux, plans et boutons d'ajout dans une seule carte
+• Bouton de synchronisation flottant au lieu de la barre d'état
+• Les commandes de page du plan de séance flottent en bas
+• L'application s'appelle désormais Teacher Tooly

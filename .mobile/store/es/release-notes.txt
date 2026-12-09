@@ -1,7 +1,5 @@
-Primera versión:
-• Envía notas, enlaces y PDF del móvil a la pizarra
-• Controla las herramientas a distancia
-• Pasa páginas de presentaciones y documentos
-• Lleva tus planes de clase a la pizarra
-• Escribe gráficos y fórmulas
-• Gestiona tus sesiones abiertas
+Novedades:
+• Pantalla de pizarra más ordenada: pizarras, planes y botones de añadir en una tarjeta
+• Botón flotante de sincronización en lugar de la barra de estado
+• Los controles de página del plan de clase flotan abajo
+• La app ahora se llama Teacher Tooly

@@ -1,7 +1,5 @@
-Erste Version:
-• Notizen, Links und PDFs vom Handy an die Tafel senden
-• Werkzeuge fernsteuern
-• In Präsentationen und Dokumenten blättern
-• Unterrichtspläne an die Tafel holen
-• Diagramme und Formeln schreiben
-• Angemeldete Geräte verwalten
+Neu:
+• Aufgeräumterer Tafel-Bildschirm: Tafeln, Pläne und Hinzufügen in einer Karte
+• Schwebende Sync-Taste statt Statuszeile
+• Seitensteuerung der Unterrichtspläne schwebt jetzt unten
+• App-Name jetzt Teacher Tooly

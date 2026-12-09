@@ -1,7 +1,5 @@
-Rilis pertama:
-• Kirim catatan, tautan, dan PDF dari ponsel ke papan
-• Kendalikan alat kelas dari jauh
-• Balik halaman presentasi dan dokumen
-• Tampilkan rencana pelajaran
-• Tulis grafik dan rumus
-• Kelola sesi yang aktif
+Yang baru:
+• Layar papan lebih rapi: papan, rencana, dan tombol tambah dalam satu kartu
+• Tombol sinkron mengambang menggantikan bilah status
+• Kontrol halaman rencana pelajaran kini mengambang di bawah
+• Nama aplikasi kini Teacher Tooly

@@ -9,124 +9,98 @@ Sürüm notu istendiğinde aşağıdaki yapıda, **tek bir `text` kod bloğu** o
 - Her dilin metni `<klasör>/release-notes.txt` dosyasında da tutulur (klasör: `en`, `ar`, `bn`, `de`, `es`, `fr`, `hi`, `id`, `ja`, `pt`, `ru`, `tr`, `ur`).
 - Yeni sürümde notlar yalnızca o sürümde değişenleri anlatır ve koddan doğrulanır.
 
-## Son kullanılan (1.0.0)
+## Son kullanılan (1.0.0, versionCode 3)
 
 ```text
 <en-US>
-First release:
-• Send notes, links and PDFs from your phone to the board
-• Control classroom tools remotely
-• Turn pages of presentations and documents
-• Put lesson plans on the board
-• Write charts and formulas
-• Manage your signed-in devices
+What's new:
+• Tidier board screen: boards, plans and add buttons in one card
+• Floating sync button instead of the status bar
+• Lesson plan page controls now float at the bottom
+• App name is now Teacher Tooly
 </en-US>
 <ar>
-الإصدار الأول:
-• أرسل الملاحظات والروابط وملفات PDF إلى السبورة
-• تحكم بأدوات الصف عن بعد
-• قلّب صفحات العروض والمستندات
-• اعرض خطط الدروس
-• اكتب الرسوم البيانية والصيغ
-• أدر جلساتك المفتوحة
+الجديد:
+• شاشة سبورة أكثر ترتيبًا: السبورات والخطط وأزرار الإضافة في بطاقة واحدة
+• زر مزامنة عائم بدل شريط الحالة
+• أزرار تقليب خطط الدروس عائمة في الأسفل
+• اسم التطبيق أصبح Teacher Tooly
 </ar>
 <bn-BD>
-প্রথম সংস্করণ:
-• ফোন থেকে বোর্ডে নোট, লিংক ও PDF পাঠান
-• ক্লাসের টুল দূর থেকে চালান
-• প্রেজেন্টেশন ও নথির পাতা উল্টান
-• পাঠ পরিকল্পনা বোর্ডে আনুন
-• গ্রাফ ও সূত্র লিখুন
-• খোলা সেশন পরিচালনা করুন
+নতুন কী:
+• আরও গোছানো বোর্ড স্ক্রিন: বোর্ড, পরিকল্পনা ও যোগ করার বোতাম এক কার্ডে
+• স্ট্যাটাস বারের বদলে ভাসমান সিঙ্ক বোতাম
+• পাঠ পরিকল্পনার পাতা বোতাম এখন নিচে ভাসে
+• অ্যাপের নাম এখন Teacher Tooly
 </bn-BD>
 <de-DE>
-Erste Version:
-• Notizen, Links und PDFs vom Handy an die Tafel senden
-• Werkzeuge fernsteuern
-• In Präsentationen und Dokumenten blättern
-• Unterrichtspläne an die Tafel holen
-• Diagramme und Formeln schreiben
-• Angemeldete Geräte verwalten
+Neu:
+• Aufgeräumterer Tafel-Bildschirm: Tafeln, Pläne und Hinzufügen in einer Karte
+• Schwebende Sync-Taste statt Statuszeile
+• Seitensteuerung der Unterrichtspläne schwebt jetzt unten
+• App-Name jetzt Teacher Tooly
 </de-DE>
 <es-ES>
-Primera versión:
-• Envía notas, enlaces y PDF del móvil a la pizarra
-• Controla las herramientas a distancia
-• Pasa páginas de presentaciones y documentos
-• Lleva tus planes de clase a la pizarra
-• Escribe gráficos y fórmulas
-• Gestiona tus sesiones abiertas
+Novedades:
+• Pantalla de pizarra más ordenada: pizarras, planes y botones de añadir en una tarjeta
+• Botón flotante de sincronización en lugar de la barra de estado
+• Los controles de página del plan de clase flotan abajo
+• La app ahora se llama Teacher Tooly
 </es-ES>
 <fr-FR>
-Première version :
-• Envoyez notes, liens et PDF du téléphone au tableau
-• Pilotez les outils à distance
-• Tournez les pages de vos présentations et documents
-• Affichez vos plans de séance
-• Saisissez graphiques et formules
-• Gérez vos appareils connectés
+Nouveautés :
+• Écran du tableau plus clair : tableaux, plans et boutons d'ajout dans une seule carte
+• Bouton de synchronisation flottant au lieu de la barre d'état
+• Les commandes de page du plan de séance flottent en bas
+• L'application s'appelle désormais Teacher Tooly
 </fr-FR>
 <hi-IN>
-पहला संस्करण:
-• फ़ोन से बोर्ड पर नोट, लिंक और PDF भेजें
-• कक्षा के टूल दूर से चलाएँ
-• प्रस्तुति और दस्तावेज़ के पन्ने पलटें
-• पाठ योजनाएँ बोर्ड पर लाएँ
-• ग्राफ़ और सूत्र लिखें
-• अपने खुले सत्र संभालें
+नया क्या है:
+• अधिक व्यवस्थित बोर्ड स्क्रीन: बोर्ड, योजनाएँ और जोड़ने के बटन एक कार्ड में
+• स्टेटस बार की जगह तैरता सिंक बटन
+• पाठ योजना के पन्ना बटन अब नीचे तैरते हैं
+• ऐप का नाम अब Teacher Tooly है
 </hi-IN>
 <id>
-Rilis pertama:
-• Kirim catatan, tautan, dan PDF dari ponsel ke papan
-• Kendalikan alat kelas dari jauh
-• Balik halaman presentasi dan dokumen
-• Tampilkan rencana pelajaran
-• Tulis grafik dan rumus
-• Kelola sesi yang aktif
+Yang baru:
+• Layar papan lebih rapi: papan, rencana, dan tombol tambah dalam satu kartu
+• Tombol sinkron mengambang menggantikan bilah status
+• Kontrol halaman rencana pelajaran kini mengambang di bawah
+• Nama aplikasi kini Teacher Tooly
 </id>
 <ja-JP>
-最初のリリース：
-• スマホから黒板に付箋・リンク・PDFを送信
-• 授業ツールを離れて操作
-• スライドや文書のページ送り
-• 授業プランを黒板に表示
-• グラフと数式の入力
-• ログイン中の端末の管理
+新機能：
+• 黒板画面をすっきり整理：黒板・プラン・追加ボタンを1枚のカードに
+• ステータス行の代わりに浮かぶ同期ボタン
+• 授業プランのページ送りが下に浮かぶ表示に
+• アプリ名がTeacher Toolyに
 </ja-JP>
 <pt-BR>
-Primeira versão:
-• Envie notas, links e PDFs do celular para a lousa
-• Controle as ferramentas à distância
-• Passe páginas de apresentações e documentos
-• Leve planos de aula para a lousa
-• Escreva gráficos e fórmulas
-• Gerencie suas sessões abertas
+Novidades:
+• Tela da lousa mais organizada: lousas, planos e botões de adicionar em um cartão
+• Botão flutuante de sincronização no lugar da barra de status
+• Os controles de página do plano de aula flutuam embaixo
+• O app agora se chama Teacher Tooly
 </pt-BR>
 <ru-RU>
-Первая версия:
-• Отправляйте заметки, ссылки и PDF с телефона на доску
-• Управляйте инструментами дистанционно
-• Листайте презентации и документы
-• Выводите планы уроков на доску
-• Набирайте графики и формулы
-• Управляйте активными сеансами
+Что нового:
+• Более аккуратный экран доски: доски, планы и кнопки добавления в одной карточке
+• Плавающая кнопка синхронизации вместо строки состояния
+• Управление страницами плана урока теперь внизу экрана
+• Приложение теперь называется Teacher Tooly
 </ru-RU>
 <tr-TR>
-İlk sürüm:
-• Telefondan tahtaya not, bağlantı ve PDF gönderin
-• Sınıf araçlarını uzaktan yönetin
-• Sunum ve belge sayfalarını çevirin
-• Ders planlarını tahtaya getirin
-• Grafik ve formül yazın
-• Açık oturumlarınızı yönetin
+Yenilikler:
+• Daha düzenli tahta ekranı: tahtalar, planlar ve ekleme düğmeleri tek kartta
+• Durum satırı yerine havada duran eşitleme düğmesi
+• Ders planı sayfa düğmeleri altta havada duruyor
+• Uygulama adı artık Teacher Tooly
 </tr-TR>
 <ur>
-پہلا ورژن:
-• فون سے بورڈ پر نوٹس، لنکس اور PDF بھیجیں
-• کلاس ٹولز دور سے چلائیں
-• پریزنٹیشن اور دستاویزات کے صفحات پلٹیں
-• سبق کے منصوبے بورڈ پر لائیں
-• گراف اور فارمولے لکھیں
-• کھلے سیشن سنبھالیں
+نیا کیا ہے:
+• زیادہ منظم بورڈ اسکرین: بورڈ، منصوبے اور شامل کرنے کے بٹن ایک کارڈ میں
+• اسٹیٹس بار کی جگہ تیرتا سنک بٹن
+• سبق کے منصوبے کے صفحہ بٹن اب نیچے تیرتے ہیں
+• ایپ کا نام اب Teacher Tooly ہے
 </ur>
 ```

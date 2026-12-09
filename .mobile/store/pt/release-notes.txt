@@ -1,7 +1,5 @@
-Primeira versão:
-• Envie notas, links e PDFs do celular para a lousa
-• Controle as ferramentas à distância
-• Passe páginas de apresentações e documentos
-• Leve planos de aula para a lousa
-• Escreva gráficos e fórmulas
-• Gerencie suas sessões abertas
+Novidades:
+• Tela da lousa mais organizada: lousas, planos e botões de adicionar em um cartão
+• Botão flutuante de sincronização no lugar da barra de status
+• Os controles de página do plano de aula flutuam embaixo
+• O app agora se chama Teacher Tooly
