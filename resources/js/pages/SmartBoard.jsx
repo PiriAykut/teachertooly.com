@@ -1009,7 +1009,7 @@ const SpaceBoard = ({ active }) => {
   // Saves what is on the board as a PNG: the background, drawings, things and open tools,
   // without the header, the dock and the selection handles. Embedded pages (YouTube, web
   // pages) come out blank, as browsers do not let a page copy them.
-  const skipInSnapshot = ".plan-bar, .board-header, .board-dock-wrap, .board-corner, .boards-strip, .board-notice, .board-popover, .widget-handle, .shape-bar, .sticky-bar, .text-toolbar, .board-media iframe";
+  const skipInSnapshot = ".plan-bar, .board-header, .board-dock-wrap, .board-corner, .boards-strip, .board-notice, .board-popover, .widget-handle, .corner-resize, .shape-bar, .sticky-bar, .text-toolbar, .board-media iframe";
   const saveSnapshot = async () => {
     if (snapshot === "busy") return;
     setSnapshot("busy");

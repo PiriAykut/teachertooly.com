@@ -63,6 +63,21 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
   }, [layout?.version]);
   const { onPointerDown, ...panelProps } = widgetProps;
 
+  // A panel that is little more than its title bar (a tool shrunk, or squeezed into a small
+  // tile) has no room for the corner grip: it would lie over the buttons.
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const panel = widgetProps.ref.current;
+    if (!panel || typeof ResizeObserver === "undefined") return undefined;
+    const measure = () => setCompact(panel.offsetHeight < 120);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(panel);
+    return () => watch.disconnect();
+    // widgetProps.ref is a stable ref object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Clean view: when nobody is using the panel, its buttons, labels and title bar fade
   // away and only the tool itself (clock, timer digits, wheel…) stays. A mouse brings
   // them back by hovering; on a touch board, a tap does, and they stay for a few seconds.
@@ -133,6 +148,7 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
       data-front={front}
       data-idle={idle}
       data-bare={idle && bare}
+      data-compact={compact}
       data-sized={height !== null}
       style={{ "--panel-x": `${position.x}px`, "--panel-y": `${position.y}px`, "--panel-w": `${width}px`, "--panel-h": `${height}px`,
         // One made big by hand lies over the dock, so its own buttons and corner stay in reach.

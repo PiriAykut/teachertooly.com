@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useI18n } from "../../i18n";
-import { PiArrowsOutCardinalBold, PiArrowsOutSimpleBold, PiXBold } from "react-icons/pi";
+import { PiArrowsOutCardinalBold, PiXBold } from "react-icons/pi";
 
 // Controls shown around a selected board widget. They are large enough to hit
 // with a finger and sit outside the widget so they never cover its content.
@@ -17,9 +17,7 @@ export default function WidgetHandles({ label, onDelete, startResize, showMove =
         <PiXBold aria-hidden="true" />
       </button>
       {startResize && (
-        <div className="widget-handle" data-kind="resize" aria-hidden="true" onPointerDown={startResize}>
-          <PiArrowsOutSimpleBold className="rotate-90" />
-        </div>
+        <div className="corner-resize" aria-hidden="true" title={t("board.dragToResize")} onPointerDown={startResize} />
       )}
     </>
   );

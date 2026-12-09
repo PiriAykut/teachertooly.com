@@ -254,7 +254,7 @@ export default function Draw({ enabled, showOptions, onClose, initialInk = null,
       if (event.target.closest(".ink-picked")) return;
       // The drawing lies over notes and pictures, so a tap on a line there means the line.
       const widget = event.target.closest(".board-widget:not(.curtain, .measure)");
-      const reachable = event.target === board || (widget && !event.target.closest("button, .widget-handle"));
+      const reachable = event.target === board || (widget && !event.target.closest("button, .widget-handle, .corner-resize"));
       if (passing && reachable && event.button === 0 && touchRef.current(event, widget ? 4 : 12)) {
         event.preventDefault();
         event.stopPropagation();

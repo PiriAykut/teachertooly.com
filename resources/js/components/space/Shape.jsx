@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
-import { PiArrowClockwiseBold, PiArrowsOutSimpleBold, PiCopyBold, PiXBold } from "react-icons/pi";
+import { PiArrowClockwiseBold, PiCopyBold, PiXBold } from "react-icons/pi";
 import { useI18n } from "../../i18n";
 import { useReport } from "../../hooks/useBoardWidget";
 
@@ -129,9 +129,7 @@ export default function Shape({ kind, initial, onChange, onDelete, onCopy }) {
               onPointerDown={start("rotate")}>
               <PiArrowClockwiseBold aria-hidden="true" />
             </button>
-            <div className="widget-handle shape-resize" aria-hidden="true" onPointerDown={start("resize")}>
-              <PiArrowsOutSimpleBold className="rotate-90" />
-            </div>
+            <div className="corner-resize shape-resize" aria-hidden="true" title={t("board.dragToResize")} onPointerDown={start("resize")} />
           </>
         )}
       </div>

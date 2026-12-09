@@ -575,7 +575,7 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, .3);
   }
 
-  .measure .widget-handle {
+  .measure :is(.widget-handle, .corner-resize) {
     @apply pointer-events-auto;
   }
 
@@ -863,12 +863,19 @@
     container-type: inline-size;
   }
 
-  .classroom-panel-resize {
-    @apply absolute bottom-0 right-0 h-11 w-11 cursor-se-resize touch-none text-slate-400;
+  /* The corner grip of every tool and board item: a bar that follows the rounded corner, a wide
+     place to grab and little to look at. Grey on a tool's panel; blue on a selected board item,
+     with a white edge so it shows on any picture. */
+  :is(.classroom-panel-resize, .corner-resize) {
+    @apply absolute bottom-0 right-0 z-10 h-11 w-11 cursor-se-resize touch-none text-slate-400;
   }
 
-  /* A bar that follows the rounded corner: a wide place to grab, little to look at. */
-  .classroom-panel-resize::after {
+  .corner-resize {
+    @apply text-brand-600;
+    filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);
+  }
+
+  :is(.classroom-panel-resize, .corner-resize)::after {
     content: "";
     position: absolute;
     right: .4rem;
@@ -881,7 +888,7 @@
     transition: color 140ms;
   }
 
-  .classroom-panel-resize:is(:hover, :active) {
+  :is(.classroom-panel-resize, .corner-resize):is(:hover, :active) {
     @apply text-brand-600;
   }
 
@@ -1574,8 +1581,12 @@
 .classroom-panel[data-bare="true"] :is(.classroom-panel-content, .panel-grip) {
   display: none;
 }
-.classroom-panel[data-bare="true"] .classroom-panel-header .icon-button {
+/* Only the first button pushes the group to the end, so the buttons stay together. */
+.classroom-panel[data-bare="true"] .classroom-panel-header .icon-button:first-of-type {
   margin-inline-start: auto;
+}
+.classroom-panel:is([data-bare="true"], [data-compact="true"]) .classroom-panel-resize {
+  display: none;
 }
 
 /* On phones only the front panel is shown, so panels never pile up. */
@@ -6739,7 +6750,6 @@
   translate: -50% 2px;
   background: rgb(var(--brand-500));
 }
-.shape-resize { right: -1.25rem; bottom: -1.25rem; cursor: se-resize; background: rgb(var(--brand-600)); }
 .shape-bar {
   position: absolute;
   left: 50%;
@@ -7051,7 +7061,7 @@ td .an-hint { margin: 0; }
   pointer-events: none;
 }
 /* With anything but the eraser in hand, a shape is picked by touching its line. */
-.board-shell[data-drawing="true"]:not([data-erasing="true"]) .shape-widget :is(.shape-body svg *, .widget-handle, .shape-bar) {
+.board-shell[data-drawing="true"]:not([data-erasing="true"]) .shape-widget :is(.shape-body svg *, .widget-handle, .corner-resize, .shape-bar) {
   pointer-events: visiblePainted;
 }
 
