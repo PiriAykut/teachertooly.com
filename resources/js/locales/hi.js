@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "उँगली से बनाएँ, लिखें और खिसकाएँ। बोर्ड आपके रास्ते में नहीं आता।",
   "land.finalTitle": "आपका बोर्ड तैयार है।",
   "land.finalText": "अभी आज़माएँ। न खाता, न इंस्टॉल।",
+  "land.store.soon": "जल्द आ रहा है",
     "land.contact.title": "संपर्क",
     "land.contact.lead": "कोई सवाल, सुझाव या समस्या? हमें लिखें।",
     "land.contact.name": "आपका नाम",

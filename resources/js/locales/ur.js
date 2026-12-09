@@ -1053,6 +1053,7 @@ export default {
   "land.step3.text": "انگلی سے بنائیں، لکھیں اور حرکت دیں۔ بورڈ کبھی رکاوٹ نہیں بنتا۔",
   "land.finalTitle": "آپ کا بورڈ تیار ہے۔",
   "land.finalText": "ابھی آزمائیں۔ نہ اکاؤنٹ، نہ انسٹال۔",
+  "land.store.soon": "جلد آ رہا ہے",
     "land.contact.title": "رابطہ",
     "land.contact.lead": "کوئی سوال، تجویز یا مسئلہ ہے؟ ہمیں لکھیں۔",
     "land.contact.name": "آپ کا نام",

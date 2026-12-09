@@ -2911,8 +2911,7 @@
   inset-inline-end: 0.35rem;
 }
 
-/* =====================================================================
-   About page
+/* ==============================================================   About page
    ===================================================================== */
 
 /* ---------- Hero: the pitch on one side, a small picture of the board on the other ---------- */
@@ -8751,3 +8750,18 @@ html:has(.lp) { scroll-behavior: smooth; }
 .pf section[data-focused] { outline: 3px solid rgb(var(--brand-500)); outline-offset: 2px; }
 @keyframes lp-hover-plane { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0.2rem -0.45rem; rotate: 4deg; } }
 @keyframes lp-stamp { from { opacity: 0; scale: 1.6; rotate: -14deg; } }
+=======
+
+/* Google Play / App Store badges ("coming soon" until the stores go live). */
+.store-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.store-badge {
+  display: inline-flex; align-items: center; gap: 0.6rem; min-width: 9.5rem; border-radius: 0.8rem;
+  background: #111; padding: 0.5rem 0.9rem; color: #fff; text-align: start; line-height: 1.15;
+}
+.store-badge > svg { flex: none; width: 1.7rem; height: 1.7rem; }
+.store-badge small { display: block; min-height: 0.8rem; font-size: 0.68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.store-badge b { font-size: 1.05rem; font-weight: 700; }
+.store-badge[data-soon] { opacity: .72; cursor: default; }
+a.store-badge:hover { background: #2a2a2a; }
+.pf-stores { margin-block: 1.5rem; }
+.lp-stores { margin-top: 1.5rem; justify-content: flex-start; }

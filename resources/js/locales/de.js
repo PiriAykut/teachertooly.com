@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "Mit dem Finger zeichnen, schreiben und verschieben. Die Tafel steht nie im Weg.",
   "land.finalTitle": "Ihre Tafel ist bereit.",
   "land.finalText": "Jetzt ausprobieren. Ohne Konto, ohne Installation.",
+  "land.store.soon": "Demnächst",
     "land.contact.title": "Kontakt",
     "land.contact.lead": "Eine Frage, eine Idee oder ein Problem? Schreiben Sie uns.",
     "land.contact.name": "Ihr Name",

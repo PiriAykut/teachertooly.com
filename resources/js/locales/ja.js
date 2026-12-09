@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "指で描く、書く、動かす。ボードが授業の邪魔をしません。",
   "land.finalTitle": "ボードの準備はできています。",
   "land.finalText": "今すぐお試しを。アカウントもインストールも不要です。",
+  "land.store.soon": "近日公開",
     "land.contact.title": "お問い合わせ",
     "land.contact.lead": "ご質問・ご提案・不具合などをお知らせください。",
     "land.contact.name": "お名前",

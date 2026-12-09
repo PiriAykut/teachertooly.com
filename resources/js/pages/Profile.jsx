@@ -14,6 +14,7 @@ import ProPrice from "../components/ProPrice";
 import CorporatePlan from "../components/CorporatePlan";
 import MyOrders from "../components/MyOrders";
 import Sessions from "../components/Sessions";
+import StoreBadges from "../components/StoreBadges";
 import AttendanceReports from "../components/AttendanceReports";
 import useHashFocus from "../hooks/useHashFocus";
 import Modal from "../components/Modal";
@@ -290,6 +291,8 @@ export default function Profile() {
       <MyOrders />
 
       <Sessions />
+
+      <StoreBadges className="pf-stores" />
 
       <section className="pf-exit">
         <Link to="/pair" className="secondary-button">

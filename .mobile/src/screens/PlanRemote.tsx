@@ -19,7 +19,9 @@ type Plans = {
 const send = (op: string, value?: string | number) =>
   void engine.publish("cmd:board", { id: Math.random().toString(36).slice(2), at: engine.serverNow(), action: "plan", op, value });
 
-export default function PlanRemote() {
+// "float" is the page turner of a plan on the board, kept at the bottom of the screen; "open" is the
+// button that picks a plan when none is on the board.
+export default function PlanRemote({ part }: { part: "open" | "float" }) {
   const theme = useTheme();
   const { dir } = useLanguage();
   const insets = useSafeAreaInsets();
@@ -31,7 +33,7 @@ export default function PlanRemote() {
   const { session, busy } = plans;
   const color = busy ? slate[400] : slate[700];
 
-  if (session) {
+  if (session && part === "float") {
     const turn = (by: number) => send("page", session.clean ? session.page : session.page + by);
     const askRevert = () =>
       Alert.alert(w("plan.revert"), w("plan.revertText"), [{ text: t("cancel"), style: "cancel" }, { text: w("plan.revert"), style: "destructive", onPress: () => send("revert") }], { cancelable: true });
@@ -58,6 +60,8 @@ export default function PlanRemote() {
       </View>
     );
   }
+
+  if (session || part === "float") return null;
 
   return (
     <>
@@ -89,11 +93,11 @@ export default function PlanRemote() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: "#fff", borderRadius: 12, paddingTop: 6, paddingHorizontal: 6 },
-  name: { fontFamily: font.semibold, fontSize: 14, textAlign: "center" },
+  card: { backgroundColor: "#fff", borderRadius: 16, paddingTop: 8, paddingHorizontal: 6, paddingBottom: 2, elevation: 5, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  name: { fontFamily: font.semibold, fontSize: 13, textAlign: "center", color: slate[600] },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center" },
   page: { minWidth: 56, textAlign: "center", fontFamily: font.bold },
-  open: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, borderRadius: 12, backgroundColor: "#fff" },
+  open: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: slate[200] },
   openText: { fontFamily: font.semibold, fontSize: 14 },
   sheet: { flex: 1 },
   head: { flexDirection: "row", alignItems: "center", paddingStart: 16, paddingEnd: 6, paddingVertical: 4 },

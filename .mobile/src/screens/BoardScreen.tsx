@@ -1,4 +1,4 @@
-import { CaretLeftIcon, CaretRightIcon, FilePdfIcon, GlobeIcon, ImageIcon, ArrowsOutCardinalIcon, LinkIcon, NoteIcon, PlayCircleIcon, SpotifyLogoIcon, AngleIcon, EraserIcon, EyeClosedIcon, FlashlightIcon, RulerIcon, TrafficSignalIcon, YoutubeLogoIcon, ScreencastIcon, ShapesIcon, StickerIcon, TextTIcon, TrashIcon, WarningIcon } from "phosphor-react-native";
+import { CaretLeftIcon, CaretRightIcon, FilePdfIcon, GlobeIcon, ImageIcon, ArrowsOutCardinalIcon, LinkIcon, NoteIcon, PlayCircleIcon, SpotifyLogoIcon, AngleIcon, EraserIcon, EyeClosedIcon, FlashlightIcon, PauseCircleIcon, RulerIcon, TrafficSignalIcon, YoutubeLogoIcon, ScreencastIcon, ShapesIcon, StickerIcon, TextTIcon, TrashIcon, WarningIcon } from "phosphor-react-native";
 import { useRef, useState } from "react";
 import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { playRef } from "../board/remote";
@@ -64,6 +64,8 @@ export default function BoardScreen() {
     }),
   ).current;
   const [placing, setPlacing] = useState<string | null>(null);
+  // The plan's page turner takes the bottom of the screen; the sync button rests above it.
+  const [planHeight, setPlanHeight] = useState(0);
   const [remote, setRemote] = useState<string | null>(null);
   const traffic = engine.get("traffic");
   const spotOn = !!engine.get("tool:spot-on")?.showSpotlight;
@@ -89,23 +91,12 @@ export default function BoardScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.top} {...flick.panHandlers}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={!room}
-          onPress={() => engine.setPaused(!paused)}
-          style={[styles.status, warn && { backgroundColor: "#fef3c7" }]}
-        >
-          {warn ? <WarningIcon size={18} weight="duotone" color="#b45309" /> : <ScreencastIcon size={18} weight="duotone" color={room && !paused ? theme.brand[700] : slate[400]} />}
-          <T numberOfLines={elsewhere ? 4 : 2} style={styles.statusText}>
-            {room ? t(paused ? "paused" : down ? "down" : elsewhere ? "away" : "syncing") : t("local")}
-            {room && pending ? ` · ${t("waiting", { n: pending })}` : ""}
-          </T>
-        </Pressable>
-
+        {/* One card: the boards, the lesson plan and what can be added. */}
+        <View style={styles.panel}>
         <View onTouchStart={() => (onBoards.current = true)} onTouchEnd={() => (onBoards.current = false)} onTouchCancel={() => (onBoards.current = false)}>
           <BoardsBar />
         </View>
-        <PlanRemote />
+        <PlanRemote part="open" />
 
         <View style={styles.row}>
           {adds.map(({ label, Icon, onPress }) => (
@@ -114,6 +105,7 @@ export default function BoardScreen() {
               <T numberOfLines={1} style={styles.addName}>{label}</T>
             </Pressable>
           ))}
+        </View>
         </View>
 
         <View style={styles.tabs}>
@@ -218,6 +210,26 @@ export default function BoardScreen() {
           </View>
         ))}
       </ScrollView>
+      <View pointerEvents="box-none" style={styles.planFloat} onLayout={(e) => setPlanHeight(e.nativeEvent.layout.height)}><PlanRemote part="float" /></View>
+      {room ? (
+        <View pointerEvents="box-none" style={[styles.float, planHeight ? { bottom: 24 + planHeight } : null]}>
+          {warn || paused ? (
+            <View style={styles.floatNote}>
+              <T numberOfLines={elsewhere ? 4 : 2} style={styles.floatText}>{t(paused ? "paused" : down ? "down" : "away")}</T>
+            </View>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(paused ? "paused" : down ? "down" : elsewhere ? "away" : "syncing")}
+            accessibilityState={{ selected: !paused }}
+            onPress={() => engine.setPaused(!paused)}
+            style={[styles.fab, !paused && !warn && { backgroundColor: theme.brand[600] }, warn && { backgroundColor: "#fef3c7" }]}
+          >
+            {warn ? <WarningIcon size={26} weight="duotone" color="#b45309" /> : paused ? <PauseCircleIcon size={26} weight="duotone" color={slate[500]} /> : <ScreencastIcon size={26} weight="duotone" color="#fff" />}
+            {pending ? <View style={styles.dot} /> : null}
+          </Pressable>
+        </View>
+      ) : null}
       {placing ? <PlaceSheet itemKey={placing} onClose={() => setPlacing(null)} /> : null}
       {remote ? <RemoteSheet tool={remote} onClose={() => setRemote(null)} /> : null}
       {editing ? <ItemSheet editing={editing} onClose={() => setEditing(null)} /> : null}
@@ -229,16 +241,21 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: 8, gap: 8 },
   top: { paddingHorizontal: 12, gap: 8 },
   pager: { flex: 1, direction: "ltr" },
-  status: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#fff" },
-  statusText: { flex: 1, fontSize: 13, color: slate[600] },
-  row: { flexDirection: "row", gap: 6 },
-  add: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 58, borderRadius: 14, backgroundColor: "#fff", borderWidth: 1, borderColor: slate[200] },
+  panel: { backgroundColor: "#fff", borderRadius: 16, overflow: "hidden" },
+  planFloat: { position: "absolute", bottom: 16, start: 16, end: 16 },
+  float: { position: "absolute", bottom: 16, end: 16, alignItems: "flex-end", gap: 8 },
+  floatNote: { maxWidth: 220, borderRadius: 12, backgroundColor: "#fff", paddingHorizontal: 12, paddingVertical: 8, elevation: 3 },
+  floatText: { fontSize: 12, color: slate[700] },
+  fab: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: "#fff", elevation: 5, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
+  dot: { position: "absolute", top: 12, end: 12, width: 9, height: 9, borderRadius: 5, backgroundColor: "#f59e0b" },
+  row: { flexDirection: "row", gap: 4, padding: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: slate[200] },
+  add: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 56, borderRadius: 12 },
   addName: { fontFamily: font.medium, fontSize: 11, color: slate[700] },
   tabs: { flexDirection: "row", backgroundColor: slate[200], borderRadius: 12, padding: 3 },
   tab: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   picked: { backgroundColor: "#fff" },
   tabName: { fontFamily: font.semibold, fontSize: 13, color: slate[600] },
-  list: { gap: 6, paddingHorizontal: 12, paddingBottom: 16 },
+  list: { gap: 6, paddingHorizontal: 12, paddingBottom: 150 },
   empty: { color: slate[500], textAlign: "center", paddingVertical: 24 },
   item: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", borderRadius: 12, paddingStart: 12, minHeight: 48 },
   name: { flex: 1, fontSize: 14 },

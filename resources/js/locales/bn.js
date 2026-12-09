@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "আঙুল দিয়ে আঁকুন, লিখুন, সরান। বোর্ড কখনো বাধা হয় না।",
   "land.finalTitle": "আপনার বোর্ড প্রস্তুত।",
   "land.finalText": "এখনই চেষ্টা করুন। অ্যাকাউন্ট নেই, ইনস্টল নেই।",
+  "land.store.soon": "শীঘ্রই আসছে",
     "land.contact.title": "যোগাযোগ",
     "land.contact.lead": "কোনো প্রশ্ন, পরামর্শ বা সমস্যা? আমাদের লিখুন।",
     "land.contact.name": "আপনার নাম",

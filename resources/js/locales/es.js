@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "Dibuja, escribe y mueve con el dedo. La pizarra no estorba.",
   "land.finalTitle": "Tu pizarra está lista.",
   "land.finalText": "Pruébala ahora. Sin cuenta, sin instalar nada.",
+  "land.store.soon": "Próximamente",
     "land.contact.title": "Contacto",
     "land.contact.lead": "¿Una pregunta, una idea o un problema? Escríbenos.",
     "land.contact.name": "Tu nombre",

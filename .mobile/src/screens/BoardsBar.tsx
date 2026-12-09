@@ -60,7 +60,7 @@ export default function BoardsBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", borderRadius: 12, paddingStart: 6 },
+  bar: { flexDirection: "row", alignItems: "center", paddingStart: 8, paddingVertical: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: slate[200] },
   boards: { alignItems: "center", gap: 6, paddingVertical: 2 },
   board: { minWidth: 40, height: 36, borderRadius: 10, borderWidth: 1.5, borderColor: slate[200], alignItems: "center", justifyContent: "center" },
   apart: { borderStyle: "dashed" },

@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "Dessinez, écrivez et déplacez au doigt. Le tableau ne vous gêne jamais.",
   "land.finalTitle": "Votre tableau est prêt.",
   "land.finalText": "Essayez maintenant. Sans compte, sans installation.",
+  "land.store.soon": "Bientôt disponible",
     "land.contact.title": "Contact",
     "land.contact.lead": "Une question, une idée ou un problème ? Écrivez-nous.",
     "land.contact.name": "Votre nom",

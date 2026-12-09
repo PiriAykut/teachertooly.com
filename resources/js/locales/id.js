@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "Menggambar, menulis, dan memindahkan dengan jari. Papan tidak menghalangi.",
   "land.finalTitle": "Papan Anda siap.",
   "land.finalText": "Coba sekarang. Tanpa akun, tanpa instalasi.",
+  "land.store.soon": "Segera hadir",
     "land.contact.title": "Kontak",
     "land.contact.lead": "Ada pertanyaan, ide, atau masalah? Tulis kepada kami.",
     "land.contact.name": "Nama Anda",

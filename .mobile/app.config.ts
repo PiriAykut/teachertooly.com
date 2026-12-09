@@ -1,7 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
-  name: "TeacherTooly",
+  name: "Teacher Tooly",
   slug: "teachertooly",
   version: "1.0.0",
   scheme: "ftt",

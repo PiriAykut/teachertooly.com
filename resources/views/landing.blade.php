@@ -421,6 +421,11 @@
             </h2>
             <p>{{ $t('land.finalText') }}</p>
             <a href="/board" class="lp-btn lp-btn-ink">{{ $t('about.openBoard') }}{!! $i['PiArrowRightBold'] !!}</a>
+            <div class="store-badges lp-stores">
+                @foreach ([['PiGooglePlayLogoFill', 'Google Play'], ['PiAppStoreLogoFill', 'App Store']] as [$icon, $name])
+                <span class="store-badge" data-soon role="img" aria-label="{{ $name }}: {{ $t('land.store.soon') }}">{!! $i[$icon] !!}<span><small>{{ $t('land.store.soon') }}</small><b>{{ $name }}</b></span></span>
+                @endforeach
+            </div>
         </div>
     </section>
 

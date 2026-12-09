@@ -1052,6 +1052,7 @@ export default {
   "land.step3.text": "Desenhe, escreva e mova com o dedo. A lousa não atrapalha.",
   "land.finalTitle": "Sua lousa está pronta.",
   "land.finalText": "Experimente agora. Sem conta, sem instalar nada.",
+  "land.store.soon": "Em breve",
     "land.contact.title": "Contato",
     "land.contact.lead": "Uma dúvida, uma ideia ou um problema? Escreva para nós.",
     "land.contact.name": "Seu nome",

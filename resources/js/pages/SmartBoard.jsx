@@ -1,3 +1,4 @@
+import StoreBadges from "../components/StoreBadges";
 import PropTypes from "prop-types";
 import { trackClose, trackOpen } from "../track";
 import useBoardMirror from "../hooks/useBoardMirror";
@@ -2064,6 +2065,7 @@ const SpaceBoard = ({ active }) => {
                 {languages.map(({ id, label }) => <option key={id} value={id} lang={id}>{label}</option>)}
               </select>
             </label>
+            <StoreBadges className="mt-4" />
             <fieldset className="mt-4 max-sm:hidden">
               <legend className="picker-label">{t("settings.dock")}</legend>
               <div className="segmented mx-0 w-full">

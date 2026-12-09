@@ -1054,6 +1054,7 @@ export default {
   "land.step3.text": "ارسم واكتب وحرّك بإصبعك. السبورة لا تعيقك.",
   "land.finalTitle": "سبورتك جاهزة.",
   "land.finalText": "جرّبها الآن. بلا حساب وبلا تثبيت.",
+  "land.store.soon": "قريبًا",
     "land.contact.title": "اتصل بنا",
     "land.contact.lead": "لديك سؤال أو فكرة أو مشكلة؟ راسلنا.",
     "land.contact.name": "اسمك",

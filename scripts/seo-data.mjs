@@ -93,7 +93,7 @@ const languages = Object.fromEntries(app.languages.map(({ id, label, dir = "ltr"
   }];
 }));
 
-const icons = Object.fromEntries(["PiArrowRightBold", "PiCheckCircleFill", "PiCheckBold", "PiCrownSimpleFill", "PiUserCircleDuotone", "PiEnvelopeSimpleDuotone",
+const icons = Object.fromEntries(["PiGooglePlayLogoFill", "PiAppStoreLogoFill", "PiArrowRightBold", "PiCheckCircleFill", "PiCheckBold", "PiCrownSimpleFill", "PiUserCircleDuotone", "PiEnvelopeSimpleDuotone",
   "PiSparkleDuotone", "PiCaretDownBold", "PiHourglassMediumDuotone", "PiChartBarDuotone", "PiSpinnerBallDuotone", "PiPresentationChartDuotone",
   "PiSquaresFourDuotone", "PiHandPointingDuotone", "PiDevicesDuotone", "PiQrCodeDuotone", "PiPlayPauseDuotone", "PiPauseCircleDuotone", "PiTranslateDuotone", "PiListChecksDuotone", "PiFloppyDiskDuotone", "PiPaperPlaneTiltDuotone"]
   .map((name) => [name, svg(app.icons[name], name === "PiArrowRightBold" ? { className: "rtl-flip" } : {})]));

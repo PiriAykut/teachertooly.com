@@ -1053,6 +1053,7 @@ export default {
   "land.step3.text": "Рисуйте, пишите и перемещайте пальцем. Доска не мешает.",
   "land.finalTitle": "Ваша доска готова.",
   "land.finalText": "Попробуйте сейчас. Без аккаунта и установки.",
+  "land.store.soon": "Скоро",
     "land.contact.title": "Контакты",
     "land.contact.lead": "Есть вопрос, идея или проблема? Напишите нам.",
     "land.contact.name": "Ваше имя",
