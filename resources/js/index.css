@@ -8750,7 +8750,6 @@ html:has(.lp) { scroll-behavior: smooth; }
 .pf section[data-focused] { outline: 3px solid rgb(var(--brand-500)); outline-offset: 2px; }
 @keyframes lp-hover-plane { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0.2rem -0.45rem; rotate: 4deg; } }
 @keyframes lp-stamp { from { opacity: 0; scale: 1.6; rotate: -14deg; } }
-=======
 
 /* Google Play / App Store badges ("coming soon" until the stores go live). */
 .store-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
