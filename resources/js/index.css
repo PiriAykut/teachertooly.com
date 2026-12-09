@@ -9103,25 +9103,25 @@ html:has(.lp) { scroll-behavior: smooth; }
 .store-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 .store-badge {
   display: inline-flex; align-items: center; gap: 0.6rem; min-width: 9.5rem; border-radius: 0.8rem;
-  background: #111; padding: 0.5rem 0.9rem; color: #fff; text-align: start; line-height: 1.15;
+  border: 1px solid #4b5563; background: #000; padding: 0.5rem 0.9rem; color: #fff; text-align: start; line-height: 1.15;
 }
-.store-badge > svg { flex: none; width: 1.7rem; height: 1.7rem; }
-.store-badge small { display: block; min-height: 0.8rem; font-size: 0.68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.store-badge > img { flex: none; width: 1.7rem; height: 1.7rem; }
+.store-badge small { display: block; min-height: 0.8rem; font-size: 0.68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #fbbf24; }
 .store-badge b { font-size: 1.05rem; font-weight: 700; }
-.store-badge[data-soon] { opacity: .72; cursor: default; }
-a.store-badge:hover { background: #2a2a2a; }
+.store-badge[data-soon] { cursor: default; }
+a.store-badge:hover { background: #222; }
 /* In the narrow Settings window the two badges share one row: smaller, equal halves. */
 .board-popover .store-badges { flex-wrap: nowrap; gap: 0.75rem; padding-inline: 0.15rem; container-type: inline-size; }
-.board-popover .store-badge { flex: 1 1 0; min-width: 0; gap: 0.5rem; border-radius: 0.75rem; padding: 0.5rem 0.65rem; }
-.board-popover .store-badge > svg { width: 1.35rem; height: 1.35rem; }
+.board-popover .store-badge { flex: 1 1 0; min-width: 0; gap: 0.4rem; border-radius: 0.75rem; padding: 0.5rem; }
+.board-popover .store-badge > img { width: 1.35rem; height: 1.35rem; }
 .board-popover .store-badge > span { min-width: 0; }
 /* A very narrow window: tighter insides so the store's name still fits. */
 @container (max-width: 17.5rem) {
-  .board-popover .store-badge { gap: 0.35rem; padding-inline: 0.5rem; }
-  .board-popover .store-badge > svg { width: 1.15rem; height: 1.15rem; }
+  .board-popover .store-badge { gap: 0.3rem; padding-inline: 0.4rem; }
+  .board-popover .store-badge > img { width: 1.15rem; height: 1.15rem; }
 }
 .board-popover .store-badge small { overflow: hidden; min-height: 0.7rem; font-size: 0.58rem; letter-spacing: .02em; white-space: nowrap; text-overflow: ellipsis; }
-.board-popover .store-badge b { display: block; overflow: hidden; font-size: 0.82rem; white-space: nowrap; text-overflow: ellipsis; }
+.board-popover .store-badge b { display: block; overflow: hidden; font-size: min(0.82rem, 4.6cqw); line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
 .pf-stores { margin-block: 1.5rem; }
 .lp-stores { margin-top: 1.5rem; justify-content: flex-start; }
 .pay-free { font-weight: 700; color: rgb(180 83 9); }

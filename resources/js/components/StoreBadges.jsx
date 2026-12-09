@@ -1,22 +1,21 @@
 import PropTypes from "prop-types";
-import { PiAppStoreLogoFill, PiGooglePlayLogoFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
 
 // Where the mobile app will live. Both stores say "coming soon" for now: when a store goes
 // live, put its address in `url` and the badge becomes a link.
 export const stores = [
-  { id: "play", name: "Google Play", Icon: PiGooglePlayLogoFill, url: null /* https://play.google.com/store/apps/details?id=com.noktaparantez.teachertooly */ },
-  { id: "apple", name: "App Store", Icon: PiAppStoreLogoFill, url: null },
+  { id: "play", name: "Google Play", logo: "/stores/google-play.svg", url: null /* https://play.google.com/store/apps/details?id=com.noktaparantez.teachertooly */ },
+  { id: "apple", name: "App Store", logo: "/stores/app-store.svg", url: null },
 ];
 
 export default function StoreBadges({ className = "" }) {
   const { t } = useI18n();
   return (
     <div className={`store-badges ${className}`.trim()}>
-      {stores.map(({ id, name, Icon, url }) => {
+      {stores.map(({ id, name, logo, url }) => {
         const body = (
           <>
-            <Icon aria-hidden="true" />
+            <img src={logo} alt="" />
             <span><small>{url ? "" : t("land.store.soon")}</small><b>{name}</b></span>
           </>
         );
