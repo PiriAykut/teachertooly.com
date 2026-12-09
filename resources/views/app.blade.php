@@ -14,6 +14,7 @@
     </style>
     <noscript><style>.app-loading { display: none; } .sr-until-noscript { position: static; width: auto; height: auto; clip-path: none; }</style></noscript>
     @if (config('project.google_client_id'))
+    @include('seo.gtm-head')
     <meta name="ftt-pro-active" content="{{ \App\Code\Services\Plan::active() ? '1' : '0' }}">
     <meta name="ftt-google-client" content="{{ config('project.google_client_id') }}">
     @endif
@@ -21,6 +22,7 @@
     @vite('resources/js/main.jsx')
 </head>
 <body>
+    @include('seo.gtm-body')
     <div id="root">
         {{-- Only a quiet mark while the app loads; the words are for readers without scripts. --}}
         <div class="app-loading" aria-hidden="true"><img src="/icon.svg" alt="" width="64" height="64"></div>

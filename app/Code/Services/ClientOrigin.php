@@ -52,6 +52,17 @@ class ClientOrigin
         return $place;
     }
 
+    // web, or the app's own user agent: "TeacherTooly (Android 15)", "TeacherTooly (iPhone 18)".
+    public static function platform(?string $agent = null): string
+    {
+        $agent ??= (string) request()->userAgent();
+        if (!str_starts_with($agent, 'TeacherTooly (')) {
+            return 'web';
+        }
+
+        return preg_match('/^TeacherTooly \((iPhone|iPad|iOS)/', $agent) ? 'ios' : 'android';
+    }
+
     public static function device(string $agent): array
     {
         $first = function (array $patterns) use ($agent) {

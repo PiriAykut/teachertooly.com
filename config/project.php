@@ -17,6 +17,15 @@ return [
     // Shared secret for POST /api/subscriptionhook/plan.
     'billing_secret' => env('FTT_BILLING_SECRET'),
 
+    // Pro bought in the Android app (Google Play). The service account's key file (JSON, kept
+    // outside the web root) lets the server ask Play about a purchase; the secret goes in the
+    // address of Play's notices (/api/playhook/notify?secret=...); products are the
+    // subscription ids made in Play Console. Empty keeps in-app buying closed.
+    'play_package' => env('FTT_PLAY_PACKAGE', 'com.noktaparantez.teachertooly'),
+    'play_service_account' => env('FTT_PLAY_SERVICE_ACCOUNT'),
+    'play_secret' => env('FTT_PLAY_SECRET'),
+    'play_products' => env('FTT_PLAY_PRODUCTS', 'pro'),
+
     // "Sign in with Google": the OAuth client ID (Google Cloud Console > Credentials > OAuth client
     // ID, type Web, with the site's address among the authorized JavaScript origins). Empty
     // hides the button and closes /api/auth/google.

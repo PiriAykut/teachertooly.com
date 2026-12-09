@@ -1081,6 +1081,8 @@ export default {
   "price.perMonth": "/ 月",
   "price.orMonthly": "または月額 {price}",
   "price.save": "年額なら {n}% お得",
+  "price.monthsFree": "{n}か月分無料",
+  "price.monthlyRef": "月払いなら月{price}",
   "price.forever": "ずっと無料",
   "plans.corp": "学校向け",
   "plans.corpLead": "学校のすべての先生に Pro を。",

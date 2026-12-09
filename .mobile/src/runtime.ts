@@ -46,6 +46,12 @@ export type Profile = { avatar: string | null; plan: "free" | "pro"; pro_until: 
 /** The account as the site has it now: its picture and plan. */
 export const profile = async () => (await api<{ user: Profile }>("/profile/info", {})).user;
 
+/** Pro bought in the app (Google Play): the server asks Play, never takes the app's word. */
+export const billing = {
+  account: () => api<{ account_id: string; products: string[] }>("/billing/account", {}),
+  verify: async (token: string) => (await api<{ user: Profile }>("/billing/play", { token })).user,
+};
+
 export type Session = { id: number; current: boolean; name: string | null; platform: string | null; user_agent: string | null; ip: string | null; last_used: string | null };
 /** Where the account is signed in; ending one signs that device out. */
 export const sessions = {

@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
                 // Tightly limited: these check passwords and send e-mail.
                 Route::prefix('auth')->middleware('throttle:auth')->group(base_path('routes/api/auth.php'));
+                // Google Play's notices of renewals and endings: its own secret in the address.
+                Route::prefix('playhook')->middleware('throttle:120,1')->group(base_path('routes/api/playhook.php'));
                 Route::prefix('subscriptionhook')->middleware('throttle:60,1')->group(base_path('routes/api/subscriptionhook.php'));
 
                 // Device pairing: with or without an account.
@@ -47,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     Route::prefix('lessonplans')->group(base_path('routes/api/lessonplans.php'));
                     Route::prefix('aquarium')->group(base_path('routes/api/aquarium.php'));
                     Route::prefix('orders')->group(base_path('routes/api/orders.php'));
+                    Route::prefix('billing')->group(base_path('routes/api/billing.php'));
                 });
             });
 

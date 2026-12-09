@@ -1081,6 +1081,8 @@ export default {
   "price.perMonth": "/ bulan",
   "price.orMonthly": "atau {price} per bulan",
   "price.save": "Hemat {n}% dengan paket tahunan",
+  "price.monthsFree": "Gratis {n} bulan",
+  "price.monthlyRef": "{price} per bulan jika bayar bulanan",
   "price.forever": "gratis selamanya",
   "plans.corp": "Sekolah",
   "plans.corpLead": "Pro untuk setiap guru di sekolah Anda.",

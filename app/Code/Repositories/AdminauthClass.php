@@ -19,7 +19,7 @@ class AdminauthClass extends Base
             $email = Read::email();
             $user = Users::where('email', $email)->where('status', Users::STATUS_ACTIVE)->first();
             // A wrong password and a teacher's account answer the same.
-            if (!$user || !Hash::check(Read::raw('password'), $user->password) || !$user->isAdmin()) {
+            if (!Hash::check(Read::raw('password'), $user->password ?? Hash::make('x')) || !$user || !$user->isAdmin()) {
                 Log::warning('admin sign-in refused', ['email' => $email, 'ip' => request()->ip()]);
 
                 return $this->fail('wrong_login');

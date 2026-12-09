@@ -53,7 +53,7 @@ const notice = {
         "Hesabınızı uygulamada eşleştirme ekranındaki Hesap bölümünden, sitede profil sayfasından silebilirsiniz; uygulamayı kullanamıyorsanız iletişim formundan silinmesini isteyebilirsiniz. Ayrıntılar: teachertooly.com/delete-account",
       ]],
       ["Üçüncü taraf hizmetler", [
-        "Site Google AdSense, Google Fonts ve monstistics.com adresinden betik veya dosya yükler. Bu sağlayıcılar IP adresinizi ve tarayıcı bilgilerinizi alır; çerez veya benzeri teknolojiler kullanabilirler.",
+        "Site Google AdSense, Google Fonts, Google Tag Manager ve monstistics.com adresinden betik veya dosya yükler. Bu sağlayıcılar IP adresinizi ve tarayıcı bilgilerinizi alır; çerez veya benzeri teknolojiler kullanabilirler.",
         "Hava durumunu kullanırsanız aradığınız yer adı ya da yaklaşık konumunuz Open-Meteo'ya gönderilir.",
         "Video, müzik veya web sayfası eklerseniz içerik YouTube, Spotify ya da ilgili siteden yüklenir ve onların gizlilik kuralları geçerli olur.",
       ]],
@@ -111,7 +111,7 @@ const notice = {
         "You can delete your account in the app (the Account section of the pairing screen) or on the profile page of the site; if you cannot use the app, ask us to delete it through the contact form. Details: teachertooly.com/delete-account",
       ]],
       ["Third-party services", [
-        "The site loads scripts or files from Google AdSense, Google Fonts and monstistics.com. These providers receive your IP address and browser details, and may use cookies or similar technologies.",
+        "The site loads scripts or files from Google AdSense, Google Fonts, Google Tag Manager and monstistics.com. These providers receive your IP address and browser details, and may use cookies or similar technologies.",
         "If you use the weather, the place name you search or your approximate position is sent to Open-Meteo.",
         "If you add a video, music or a web page, it is loaded from YouTube, Spotify or that site, and their privacy rules apply.",
       ]],

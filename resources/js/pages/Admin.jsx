@@ -16,6 +16,7 @@ import { useI18n } from "../i18n";
 import Analytics from "./admin/Analytics";
 import analyticsWords from "./admin/words";
 import Licenses from "./admin/Licenses";
+import Members from "./admin/Members";
 import Sync from "./admin/Sync";
 import Pricing from "./admin/Pricing";
 import Orders from "./admin/Orders";
@@ -32,7 +33,7 @@ import { dayOf } from "../utils/day";
 // in the thirteen language files.
 const words = {
   tr: {
-    groupAnalytics: "Analiz", groupManage: "Yönetim", details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
+    groupAnalytics: "Analiz", groupManage: "Yönetim", newmembers: "Yeni üyeler", details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
     joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Açık oturum", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
@@ -51,7 +52,7 @@ const words = {
     requests: "Pro isteği", wants: "Pro istiyor", done: "Tamam", planSaved: "Plan güncellendi", signedOut: "Oturumlar kapatıldı", removed: "Hesap silindi",
   },
   en: {
-    groupAnalytics: "Analytics", groupManage: "Management", details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
+    groupAnalytics: "Analytics", groupManage: "Management", newmembers: "New members", details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
     title: "Admin", lead: "Usage analytics, tools and accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
     joined: "Joined", seen: "Last seen", never: "Never", devices: "Sessions", noEnd: "No end date", until: "until {date}",
@@ -74,7 +75,7 @@ const words = {
 
 // The side menu: what is measured, then what is managed.
 const MENU = [
-  { id: "groupAnalytics", items: [["overview", PiGaugeDuotone], ["tools", PiWrenchDuotone], ["geography", PiGlobeHemisphereEastDuotone], ["audience", PiUsersDuotone], ["logs", PiListMagnifyingGlassDuotone]] },
+  { id: "groupAnalytics", items: [["overview", PiGaugeDuotone], ["tools", PiWrenchDuotone], ["geography", PiGlobeHemisphereEastDuotone], ["audience", PiUsersDuotone], ["newmembers", PiUserPlusBold], ["logs", PiListMagnifyingGlassDuotone]] },
   { id: "groupManage", items: [["users", PiUserListDuotone], ["messages", PiEnvelopeSimpleDuotone], ["orders", PiReceiptDuotone], ["licenses", PiCertificateDuotone], ["pricing", PiTagDuotone], ["sync", PiArrowsClockwiseDuotone]] },
 ];
 const TABS = MENU.flatMap((group) => group.items.map(([id]) => id));
@@ -444,7 +445,8 @@ export default function Admin() {
         </button>
       </header>
 
-      {!["users", "messages", "orders", "licenses", "pricing", "sync"].includes(tab) && <Analytics tab={tab} />}
+      {!["users", "newmembers", "messages", "orders", "licenses", "pricing", "sync"].includes(tab) && <Analytics tab={tab} />}
+      {tab === "newmembers" && <Members />}
       {tab === "sync" && <Sync />}
       {tab === "messages" && <Messages />}
       {tab === "licenses" && <Licenses />}

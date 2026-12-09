@@ -17,6 +17,14 @@ const en = {
   accountLead: "With an account, the phone connects to your board without a code.",
   busy: "That device is managing another, or is being managed.", connectedTo: "You are connected to", person: "User name", mail: "E-mail", deviceName: "Device name", system: "System", ip: "IP address", ownName: "Name of this device", unknown: "Not known yet",
   away: "The board is being managed from another device. What you send shows on it when that ends.",
+  playPro: "Get TeacherTooly Pro",
+  playLead: "Subscribe with Google Play. It also works on the site and on your other devices.",
+  playMonthly: "Monthly",
+  playYearly: "Yearly",
+  playFailed: "The purchase did not go through. Try again.",
+  playPending: "Your payment is being processed. Pro turns on when it completes.",
+  playTaken: "This subscription belongs to another account.",
+  playDone: "Pro is on. Thank you!",
 };
 
 export type AppWords = Record<keyof typeof en, string>;
@@ -38,6 +46,14 @@ const tr: AppWords = {
   accountLead: "Hesabınızla girince telefon tahtanıza kodsuz bağlanır.",
   busy: "Bu cihaz şu anda başka bir cihazı yönetiyor ya da yönetiliyor.", connectedTo: "Bağlı olduğunuz cihaz", person: "Kullanıcı adı", mail: "E-posta", deviceName: "Cihazın adı", system: "Sistem", ip: "IP adresi", ownName: "Bu cihazın adı", unknown: "Henüz bilinmiyor",
   away: "Tahta şu anda başka bir cihazdan yönetiliyor. Gönderdikleriniz, yönetim bitince tahtada görünür.",
+  playPro: "TeacherTooly Pro'ya geç",
+  playLead: "Google Play ile abone olun. Sitede ve diğer cihazlarınızda da geçerli olur.",
+  playMonthly: "Aylık",
+  playYearly: "Yıllık",
+  playFailed: "Satın alma tamamlanamadı. Yeniden deneyin.",
+  playPending: "Ödemeniz işleniyor. Tamamlanınca Pro açılır.",
+  playTaken: "Bu abonelik başka bir hesaba ait.",
+  playDone: "Pro açıldı. Teşekkürler!",
 };
 
 const es: AppWords = {
@@ -57,6 +73,14 @@ const es: AppWords = {
   accountLead: "Con una cuenta, el teléfono se conecta a tu pizarra sin código.",
   busy: "Ese dispositivo está gestionando otro o está siendo gestionado.", connectedTo: "Estás conectado a", person: "Nombre de usuario", mail: "Correo", deviceName: "Nombre del dispositivo", system: "Sistema", ip: "Dirección IP", ownName: "Nombre de este dispositivo", unknown: "Aún no se sabe",
   away: "La pizarra se está gestionando desde otro dispositivo. Lo que envíes aparecerá cuando termine.",
+  playPro: "Hazte Pro en TeacherTooly",
+  playLead: "Suscríbete con Google Play. También vale en el sitio y en tus otros dispositivos.",
+  playMonthly: "Mensual",
+  playYearly: "Anual",
+  playFailed: "La compra no se completó. Inténtalo de nuevo.",
+  playPending: "Tu pago se está procesando. Pro se activa al completarse.",
+  playTaken: "Esta suscripción pertenece a otra cuenta.",
+  playDone: "Pro activado. ¡Gracias!",
 };
 
 const de: AppWords = {
@@ -76,6 +100,14 @@ const de: AppWords = {
   accountLead: "Mit einem Konto verbindet sich das Telefon ohne Code mit Ihrer Tafel.",
   busy: "Dieses Gerät verwaltet gerade ein anderes oder wird verwaltet.", connectedTo: "Verbunden mit", person: "Benutzername", mail: "E-Mail", deviceName: "Gerätename", system: "System", ip: "IP-Adresse", ownName: "Name dieses Geräts", unknown: "Noch unbekannt",
   away: "Die Tafel wird gerade von einem anderen Gerät verwaltet. Gesendetes erscheint, wenn das endet.",
+  playPro: "TeacherTooly Pro holen",
+  playLead: "Abonniere über Google Play. Gilt auch auf der Website und auf deinen anderen Geräten.",
+  playMonthly: "Monatlich",
+  playYearly: "Jährlich",
+  playFailed: "Der Kauf ist nicht zustande gekommen. Versuche es erneut.",
+  playPending: "Deine Zahlung wird verarbeitet. Pro wird danach freigeschaltet.",
+  playTaken: "Dieses Abo gehört zu einem anderen Konto.",
+  playDone: "Pro ist aktiv. Danke!",
 };
 
 const fr: AppWords = {
@@ -95,6 +127,14 @@ const fr: AppWords = {
   accountLead: "Avec un compte, le téléphone se connecte à votre tableau sans code.",
   busy: "Cet appareil en gère un autre ou est géré.", connectedTo: "Vous êtes connecté à", person: "Nom d'utilisateur", mail: "E-mail", deviceName: "Nom de l'appareil", system: "Système", ip: "Adresse IP", ownName: "Nom de cet appareil", unknown: "Pas encore connu",
   away: "Le tableau est géré depuis un autre appareil. Vos envois s'afficheront quand ce sera terminé.",
+  playPro: "Passer à TeacherTooly Pro",
+  playLead: "Abonnez-vous via Google Play. Valable aussi sur le site et vos autres appareils.",
+  playMonthly: "Mensuel",
+  playYearly: "Annuel",
+  playFailed: "L'achat n'a pas abouti. Réessayez.",
+  playPending: "Votre paiement est en cours de traitement. Pro s'active à la fin.",
+  playTaken: "Cet abonnement appartient à un autre compte.",
+  playDone: "Pro est activé. Merci !",
 };
 
 const pt: AppWords = {
@@ -114,6 +154,14 @@ const pt: AppWords = {
   accountLead: "Com uma conta, o telefone se conecta ao seu quadro sem código.",
   busy: "Esse dispositivo está gerenciando outro ou sendo gerenciado.", connectedTo: "Você está conectado a", person: "Nome de usuário", mail: "E-mail", deviceName: "Nome do dispositivo", system: "Sistema", ip: "Endereço IP", ownName: "Nome deste dispositivo", unknown: "Ainda desconhecido",
   away: "O quadro está sendo gerenciado por outro dispositivo. O que você enviar aparece quando isso terminar.",
+  playPro: "Assinar o TeacherTooly Pro",
+  playLead: "Assine pelo Google Play. Vale também no site e nos seus outros dispositivos.",
+  playMonthly: "Mensal",
+  playYearly: "Anual",
+  playFailed: "A compra não foi concluída. Tente novamente.",
+  playPending: "Seu pagamento está sendo processado. O Pro liga quando terminar.",
+  playTaken: "Esta assinatura pertence a outra conta.",
+  playDone: "Pro ativado. Obrigado!",
 };
 
 const ru: AppWords = {
@@ -133,6 +181,14 @@ const ru: AppWords = {
   accountLead: "С аккаунтом телефон подключается к вашей доске без кода.",
   busy: "Это устройство управляет другим или само управляется.", connectedTo: "Вы подключены к", person: "Имя пользователя", mail: "Эл. почта", deviceName: "Имя устройства", system: "Система", ip: "IP-адрес", ownName: "Имя этого устройства", unknown: "Пока неизвестно",
   away: "Доской сейчас управляют с другого устройства. Отправленное появится на ней после этого.",
+  playPro: "Подключить TeacherTooly Pro",
+  playLead: "Оформите подписку через Google Play. Она действует и на сайте, и на других ваших устройствах.",
+  playMonthly: "В месяц",
+  playYearly: "В год",
+  playFailed: "Покупка не завершилась. Попробуйте ещё раз.",
+  playPending: "Платёж обрабатывается. Pro включится после завершения.",
+  playTaken: "Эта подписка относится к другому аккаунту.",
+  playDone: "Pro включён. Спасибо!",
 };
 
 const ar: AppWords = {
@@ -152,6 +208,14 @@ const ar: AppWords = {
   accountLead: "مع حسابك يتصل الهاتف بسبورتك دون رمز.",
   busy: "هذا الجهاز يدير جهازًا آخر أو تتم إدارته.", connectedTo: "أنت متصل بـ", person: "اسم المستخدم", mail: "البريد الإلكتروني", deviceName: "اسم الجهاز", system: "النظام", ip: "عنوان IP", ownName: "اسم هذا الجهاز", unknown: "غير معروف بعد",
   away: "تتم إدارة السبورة من جهاز آخر. سيظهر ما ترسله عليها عند انتهاء ذلك.",
+  playPro: "اشترك في TeacherTooly Pro",
+  playLead: "اشترك عبر Google Play. يعمل أيضًا على الموقع وعلى أجهزتك الأخرى.",
+  playMonthly: "شهريًا",
+  playYearly: "سنويًا",
+  playFailed: "لم تكتمل عملية الشراء. حاول مرة أخرى.",
+  playPending: "جارٍ معالجة الدفع. سيُفعَّل Pro عند اكتماله.",
+  playTaken: "هذا الاشتراك يخص حسابًا آخر.",
+  playDone: "تم تفعيل Pro. شكرًا لك!",
 };
 
 const hi: AppWords = {
@@ -171,6 +235,14 @@ const hi: AppWords = {
   accountLead: "खाते से साइन इन करने पर फ़ोन बिना कोड आपके बोर्ड से जुड़ता है।",
   busy: "वह डिवाइस किसी दूसरे को प्रबंधित कर रहा है या प्रबंधित हो रहा है।", connectedTo: "आप इससे जुड़े हैं", person: "उपयोगकर्ता नाम", mail: "ईमेल", deviceName: "डिवाइस का नाम", system: "सिस्टम", ip: "IP पता", ownName: "इस डिवाइस का नाम", unknown: "अभी पता नहीं",
   away: "बोर्ड अभी किसी दूसरे डिवाइस से प्रबंधित हो रहा है। आपका भेजा हुआ उसके बाद दिखेगा।",
+  playPro: "TeacherTooly Pro लें",
+  playLead: "Google Play से सब्सक्राइब करें। यह साइट और आपके दूसरे उपकरणों पर भी चलेगा।",
+  playMonthly: "मासिक",
+  playYearly: "वार्षिक",
+  playFailed: "खरीदारी पूरी नहीं हुई। फिर कोशिश करें।",
+  playPending: "आपका भुगतान प्रोसेस हो रहा है। पूरा होते ही Pro चालू हो जाएगा।",
+  playTaken: "यह सब्सक्रिप्शन किसी और खाते का है।",
+  playDone: "Pro चालू हो गया। धन्यवाद!",
 };
 
 const bn: AppWords = {
@@ -190,6 +262,14 @@ const bn: AppWords = {
   accountLead: "অ্যাকাউন্টে সাইন ইন করলে ফোন কোড ছাড়াই আপনার বোর্ডে যুক্ত হয়।",
   busy: "ওই ডিভাইসটি অন্য একটি পরিচালনা করছে বা পরিচালিত হচ্ছে।", connectedTo: "আপনি যার সঙ্গে যুক্ত", person: "ব্যবহারকারীর নাম", mail: "ইমেল", deviceName: "ডিভাইসের নাম", system: "সিস্টেম", ip: "IP ঠিকানা", ownName: "এই ডিভাইসের নাম", unknown: "এখনও জানা নেই",
   away: "বোর্ডটি এখন অন্য ডিভাইস থেকে পরিচালিত হচ্ছে। আপনার পাঠানো জিনিস তা শেষ হলে দেখাবে।",
+  playPro: "TeacherTooly Pro নিন",
+  playLead: "Google Play দিয়ে সাবস্ক্রাইব করুন। সাইটে ও আপনার অন্য ডিভাইসেও চলবে।",
+  playMonthly: "মাসিক",
+  playYearly: "বার্ষিক",
+  playFailed: "কেনা সম্পন্ন হয়নি। আবার চেষ্টা করুন।",
+  playPending: "আপনার পেমেন্ট প্রক্রিয়া হচ্ছে। শেষ হলে Pro চালু হবে।",
+  playTaken: "এই সাবস্ক্রিপশন অন্য অ্যাকাউন্টের।",
+  playDone: "Pro চালু হয়েছে। ধন্যবাদ!",
 };
 
 const id: AppWords = {
@@ -209,6 +289,14 @@ const id: AppWords = {
   accountLead: "Dengan akun, ponsel terhubung ke papan Anda tanpa kode.",
   busy: "Perangkat itu sedang mengelola perangkat lain atau sedang dikelola.", connectedTo: "Anda terhubung ke", person: "Nama pengguna", mail: "Email", deviceName: "Nama perangkat", system: "Sistem", ip: "Alamat IP", ownName: "Nama perangkat ini", unknown: "Belum diketahui",
   away: "Papan sedang dikelola dari perangkat lain. Kiriman Anda tampil setelah itu selesai.",
+  playPro: "Ambil TeacherTooly Pro",
+  playLead: "Berlangganan lewat Google Play. Berlaku juga di situs dan perangkat Anda yang lain.",
+  playMonthly: "Bulanan",
+  playYearly: "Tahunan",
+  playFailed: "Pembelian tidak berhasil. Coba lagi.",
+  playPending: "Pembayaran Anda sedang diproses. Pro aktif setelah selesai.",
+  playTaken: "Langganan ini milik akun lain.",
+  playDone: "Pro aktif. Terima kasih!",
 };
 
 const ur: AppWords = {
@@ -228,6 +316,14 @@ const ur: AppWords = {
   accountLead: "اکاؤنٹ کے ساتھ فون کوڈ کے بغیر آپ کے بورڈ سے جڑ جاتا ہے۔",
   busy: "وہ ڈیوائس کسی اور کو منظم کر رہی ہے یا منظم ہو رہی ہے۔", connectedTo: "آپ اس سے جڑے ہیں", person: "صارف کا نام", mail: "ای میل", deviceName: "ڈیوائس کا نام", system: "سسٹم", ip: "IP پتہ", ownName: "اس ڈیوائس کا نام", unknown: "ابھی معلوم نہیں",
   away: "بورڈ ابھی کسی اور ڈیوائس سے منظم ہو رہا ہے۔ آپ کی بھیجی ہوئی چیزیں اس کے بعد دکھیں گی۔",
+  playPro: "TeacherTooly Pro حاصل کریں",
+  playLead: "Google Play سے سبسکرائب کریں۔ یہ سائٹ اور آپ کے دوسرے آلات پر بھی چلے گا۔",
+  playMonthly: "ماہانہ",
+  playYearly: "سالانہ",
+  playFailed: "خریداری مکمل نہیں ہوئی۔ دوبارہ کوشش کریں۔",
+  playPending: "آپ کی ادائیگی پر کارروائی ہو رہی ہے۔ مکمل ہوتے ہی Pro چل جائے گا۔",
+  playTaken: "یہ سبسکرپشن کسی اور اکاؤنٹ کی ہے۔",
+  playDone: "Pro چل گیا۔ شکریہ!",
 };
 
 const ja: AppWords = {
@@ -247,6 +343,14 @@ const ja: AppWords = {
   accountLead: "アカウントでログインすると、コードなしでボードに接続できます。",
   busy: "その端末は別の端末を管理中か、管理されています。", connectedTo: "接続先", person: "ユーザー名", mail: "メール", deviceName: "端末名", system: "システム", ip: "IPアドレス", ownName: "この端末の名前", unknown: "まだ不明",
   away: "ボードは別の端末から管理されています。送った内容は管理が終わると表示されます。",
+  playPro: "TeacherTooly Proを利用する",
+  playLead: "Google Playで登録できます。サイトや他の端末でも使えます。",
+  playMonthly: "月額",
+  playYearly: "年額",
+  playFailed: "購入が完了しませんでした。もう一度お試しください。",
+  playPending: "お支払いを処理しています。完了するとProが有効になります。",
+  playTaken: "このサブスクリプションは別のアカウントのものです。",
+  playDone: "Proが有効になりました。ありがとうございます！",
 };
 
 export const appWords = { tr, en, es, de, fr, pt, ru, ar, hi, bn, id, ur, ja };

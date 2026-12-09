@@ -214,6 +214,47 @@ trait AdminAnalyticsTrait
     }
 
     // {from?, to?, audience?, tool?, country?, search?, page?, export?}: the single events.
+    // {unit: day|month|year, from?, to?}: accounts made, by day, month or year and by where
+    // they were made, with the countries and cities they came from.
+    public function api_members(): ResultClass
+    {
+        try {
+            $unit = Read::get('unit', 'day');
+            if (!in_array($unit, ['day', 'month', 'year'], true)) {
+                return $this->fail('bad_request');
+            }
+            $local = $this->localDate();
+            $bucket = match ($unit) {
+                'day' => "date($local)",
+                'month' => "date_format($local, '%Y-%m')",
+                default => "date_format($local, '%Y')",
+            };
+            $users = fn () => DB::table('users')->whereBetween('create_date', $this->range());
+            $platforms = ['web', 'android', 'ios', 'admin'];
+            $series = $users()->selectRaw("$bucket as bucket, coalesce(signup_platform, 'unknown') as platform, count(*) as total")
+                ->groupByRaw("$bucket, coalesce(signup_platform, 'unknown')")->orderBy('bucket')->get()
+                ->groupBy('bucket')->map(function ($rows, $key) {
+                    $row = ['bucket' => $key, 'total' => (int) $rows->sum('total')];
+                    foreach ($rows as $found) {
+                        $row[$found->platform] = (int) $found->total;
+                    }
+
+                    return $row;
+                })->values();
+
+            return $this->ok([
+                'unit' => $unit,
+                'platforms' => $platforms,
+                'series' => $series,
+                'totals' => $users()->selectRaw("coalesce(signup_platform, 'unknown') as platform, count(*) as total")->groupByRaw("coalesce(signup_platform, 'unknown')")->pluck('total', 'platform'),
+                'countries' => $users()->whereNotNull('country_code')->selectRaw('country_code, count(*) as total')->groupBy('country_code')->orderByDesc('total')->limit(20)->get(),
+                'cities' => $users()->whereNotNull('city')->selectRaw('city, country_code, count(*) as total')->groupBy('city', 'country_code')->orderByDesc('total')->limit(20)->get(),
+            ]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_members');
+        }
+    }
+
     public function api_logs(): ResultClass
     {
         try {

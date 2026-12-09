@@ -51,6 +51,7 @@ class SiteTest extends TestCase
         $this->get('/tools/nothing')->assertNotFound();
         $this->get('/sitemap.xml')->assertOk()
             ->assertSee('<loc>https://teachertooly.com/tools/name-picker</loc>', false)
+            ->assertSee('<loc>https://teachertooly.com/delete-account</loc>', false)
             ->assertDontSee('/login', false);
 
         // Every language's address is listed, and the file is well-formed XML.

@@ -1083,6 +1083,8 @@ export default {
   "price.perMonth": "/ شهر",
   "price.orMonthly": "أو {price} شهريًا",
   "price.save": "وفّر {n}% مع الاشتراك السنوي",
+  "price.monthsFree": "{n} شهر مجانًا",
+  "price.monthlyRef": "{price} شهريًا عند الدفع الشهري",
   "price.forever": "مجاني دائمًا",
   "plans.corp": "المؤسسات",
   "plans.corpLead": "اشتراك Pro لكل معلم في مدرستك.",

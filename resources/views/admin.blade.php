@@ -8,10 +8,12 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Yönetim | {{ config('seo.name') }}</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    @include('seo.gtm-head')
     @viteReactRefresh
     @vite('resources/js/admin.jsx')
 </head>
 <body>
+@include('seo.gtm-body')
     <div id="root"></div>
 </body>
 </html>

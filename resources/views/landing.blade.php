@@ -8,6 +8,7 @@
 <!DOCTYPE html>
 <html lang="{{ $lang }}" dir="{{ $page['dir'] }}">
 <head>
+    @include('seo.gtm-head')
     @include('seo.head')
     @include('seo.language')
     @vite('resources/js/index.css')
@@ -17,6 +18,7 @@
     @endif
 </head>
 <body>
+@include('seo.gtm-body')
 <article class="lp">
     <nav class="lp-nav" aria-label="TeacherTooly">
         <div class="lp-wrap lp-nav-row">
@@ -294,6 +296,8 @@
             $year = \App\Code\Services\Pricing::final($pro['yearly'], $pro['discount']);
             $month = \App\Code\Services\Pricing::final($pro['monthly'], $pro['discount']);
             $saving = (int) round((1 - $year / ($month * 12)) * 100);
+            // Whole months a year gives away (the same rule as freeMonths in pricing.js); "2 months free" is what is said from two on.
+            $free = $month > 0 ? (int) floor(12 - $year / $month + 1e-9) : 0;
             // Only the periods the admin sells are shown.
             $byYear = in_array('yearly', $pricing['periods'], true);
             $both = count($pricing['periods']) > 1;
@@ -301,7 +305,7 @@
             $users = max($corp['min_users'], min(10, $corp['max_users']));
             $unit = \App\Code\Services\Pricing::final(\App\Code\Services\Pricing::unit($corp['tiers'], $users), $corp['discount']);
             $off = (int) round((1 - $unit / $corp['tiers'][0]['price']) * 100);
-            $priceWords = ['off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save'), 'perYear' => $t('price.perYear'), 'perMonth' => $t('price.perMonth')];
+            $priceWords = ['free' => $t('price.monthsFree'), 'ref' => $t('price.monthlyRef'), 'off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save'), 'perYear' => $t('price.perYear'), 'perMonth' => $t('price.perMonth')];
         @endphp
     <section id="plans" class="lp-band" aria-labelledby="about-plans">
         <div class="lp-wrap">
@@ -329,7 +333,7 @@
                     <div class="pro-price">
                         <p class="pro-price-main"><s class="price-old" data-pro-old @if (!$pro['discount']) hidden @endif>{{ $money($pro[$byYear ? 'yearly' : 'monthly']) }}</s><b data-pro-year>{{ $money($byYear ? $year : $month) }}</b><span data-pro-per>{{ $t($byYear ? 'price.perYear' : 'price.perMonth') }}</span></p>
                         <p class="price-off" data-pro-off @if (!$pro['discount']) hidden @endif>@if ($pro['discount']){{ $t('price.off', ['n' => $pro['discount']['percent']]) }} · {{ $t('price.until', ['date' => $pro['discount']['until']]) }}@endif</p>
-                        <p class="pro-price-alt" data-pro-alt @if (!$both) hidden @endif><span data-pro-month>{{ $t('price.orMonthly', ['price' => $money($month)]) }}</span><span class="pro-price-save" data-pro-save @if ($saving <= 0) hidden @endif>{{ $t('price.save', ['n' => $saving]) }}</span></p>
+                        <p class="pro-price-alt" data-pro-alt @if (!$byYear) hidden @endif><span data-pro-month>{{ $t($both ? 'price.orMonthly' : 'price.monthlyRef', ['price' => $money($month)]) }}</span><span class="pro-price-save" data-pro-save @if ($free < 2 && $saving <= 0) hidden @endif>{{ $free >= 2 ? $t('price.monthsFree', ['n' => 2]) : $t('price.save', ['n' => $saving]) }}</span></p>
                     </div>
                     <ul class="ab-plan-list">
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.proKeep') }}</li>
@@ -561,14 +565,15 @@
                 var year = final(pro.yearly, pro.discount);
                 var month = final(pro.monthly, pro.discount);
                 var saving = Math.round((1 - year / (month * 12)) * 100);
+                var free = month > 0 ? Math.floor(12 - year / month + 1e-9) : 0;
                 var byYear = pricing.periods.indexOf('yearly') > -1;
                 show(one('pro-old'), pro.discount ? money(byYear ? pro.yearly : pro.monthly) : '');
                 one('pro-year').textContent = money(byYear ? year : month);
                 one('pro-per').textContent = byYear ? words.perYear : words.perMonth;
-                one('pro-alt').hidden = pricing.periods.length < 2;
+                one('pro-alt').hidden = !byYear;
                 show(one('pro-off'), pro.discount ? fill(words.off, { n: pro.discount.percent }) + ' · ' + fill(words.until, { date: day(pro.discount.until) }) : '');
-                one('pro-month').textContent = fill(words.month, { price: money(month) });
-                show(one('pro-save'), saving > 0 ? fill(words.save, { n: saving }) : '');
+                one('pro-month').textContent = fill(pricing.periods.length > 1 ? words.month : words.ref, { price: money(month) });
+                show(one('pro-save'), free >= 2 ? fill(words.free, { n: 2 }) : saving > 0 ? fill(words.save, { n: saving }) : '');
                 range.min = pricing.corporate.min_users;
                 range.max = pricing.corporate.max_users;
                 school();

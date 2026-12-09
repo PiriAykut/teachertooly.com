@@ -14,7 +14,7 @@ const config: ExpoConfig = {
   android: {
     package: "com.noktaparantez.teachertooly",
     // Goes up by one with every upload to Play.
-    versionCode: 3,
+    versionCode: 4,
     // Drawing over other apps is only for the developer menu.
     blockedPermissions: ["android.permission.SYSTEM_ALERT_WINDOW"],
     // The pairing secret must not travel to another phone with a backup.
@@ -25,6 +25,7 @@ const config: ExpoConfig = {
   plugins: [
     ["expo-camera", { cameraPermission: "QR kodunu okutmak için kamera kullanılır.", recordAudioAndroid: false }],
     "expo-font",
+    "expo-iap",
     "expo-localization",
     "expo-sqlite",
     "expo-status-bar",

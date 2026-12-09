@@ -15,6 +15,9 @@ return [
     'adsense' => env('SEO_ADSENSE_CLIENT', 'ca-pub-1890076986755185'),
     'analytics_script' => env('SEO_ANALYTICS_SCRIPT', 'https://monstistics.com/ea98f91a-8fa8-4f46-ada9-4abd233e3830.js'),
 
+    // Google Tag Manager container; empty turns it off.
+    'gtm' => env('SEO_GTM_ID', 'GTM-TKR7WT5W'),
+
     'pro_url' => env('VITE_PRO_URL', ''),
 
     // The app's own addresses. `index` false: kept out of search results.

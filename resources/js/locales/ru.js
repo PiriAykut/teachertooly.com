@@ -1082,6 +1082,8 @@ export default {
   "price.perMonth": "/ мес.",
   "price.orMonthly": "или {price} в месяц",
   "price.save": "Экономия {n}% при оплате за год",
+  "price.monthsFree": "{n} мес. бесплатно",
+  "price.monthlyRef": "{price} в месяц при помесячной оплате",
   "price.forever": "бесплатно навсегда",
   "plans.corp": "Для школ",
   "plans.corpLead": "Pro для каждого учителя вашей школы.",

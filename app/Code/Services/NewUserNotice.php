@@ -14,8 +14,31 @@ class NewUserNotice
     // server never gets in the way of signing up.
     public static function send(Users $user, string $how): void
     {
+        self::record($user, $how);
         $id = $user->id;
         dispatch(fn () => self::tellAdmins($id, $how))->afterResponse();
+    }
+
+    // Where the account was made and from what: kept with it, for the panel's analyses and the
+    // mail. An account added in the panel carries the admin's place, not its owner's.
+    private static function record(Users $user, string $how): void
+    {
+        try {
+            if ($how === 'admin') {
+                $user->forceFill(['signup_platform' => 'admin'])->save();
+
+                return;
+            }
+            $place = ClientOrigin::place(request()->ip(), ClientTime::valid(request()->header('X-Timezone')));
+            $user->forceFill([
+                'signup_platform' => ClientOrigin::platform(),
+                'country_code' => $place['country_code'] ?? $user->country_code,
+                'city' => $place['city'] ?? $user->city,
+            ])->save();
+        } catch (\Throwable $th) {
+            // Never in the way of signing up (a deploy may be between the code and its migration).
+            General::error_message($th, 'NewUserNotice::record');
+        }
     }
 
     // One mail each, so the admins don't see each other's addresses.

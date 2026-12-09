@@ -33,12 +33,22 @@ class NewUserAdminMail extends Mailable
             'admin' => $tr ? 'Yönetim panelinden eklendi' : 'Added in the admin panel',
         ][$this->how] ?? $this->how;
 
+        $platform = [
+            'web' => 'Web',
+            'android' => $tr ? 'Mobil - Android' : 'Mobile - Android',
+            'ios' => $tr ? 'Mobil - iOS' : 'Mobile - iOS',
+            'admin' => $tr ? 'Yönetim paneli' : 'Admin panel',
+        ][(string) $this->user->signup_platform] ?? null;
+
         return new Content(view: 'mail.new-user-admin', with: [
             'title' => $tr ? 'Yeni bir kullanıcı kaydoldu' : 'A new user signed up',
             'rows' => array_filter([
                 ($tr ? 'Ad' : 'Name') => $this->user->name,
                 ($tr ? 'E-posta' : 'E-mail') => $this->user->email,
                 ($tr ? 'Kayıt yolu' : 'How') => $how,
+                'Platform' => $platform,
+                ($tr ? 'Ülke' : 'Country') => $this->how === 'admin' ? null : $this->user->country_code,
+                ($tr ? 'Şehir' : 'City') => $this->how === 'admin' ? null : $this->user->city,
                 ($tr ? 'Dil' : 'Language') => $this->user->langcode,
                 // An account added in the panel carries the admin's address, not its owner's.
                 'IP' => $this->how === 'admin' ? null : $this->user->create_ip,

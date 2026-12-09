@@ -2,6 +2,8 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\ClientOrigin;
+use App\Code\Services\ClientTime;
 use App\Code\Services\Plan;
 use App\Code\Services\Sessions;
 use App\Code\Services\NewUserNotice;
@@ -25,6 +27,10 @@ class AuthClass extends Base
         $user->last_login_date = now();
         $user->last_seen_date = now();
         $user->last_ip = request()->ip();
+        // Where the teacher is now, kept with the account for the panel.
+        $place = ClientOrigin::place($user->last_ip, ClientTime::valid(request()->header('X-Timezone')));
+        $user->country_code = $place['country_code'] ?? $user->country_code;
+        $user->city = $place['city'] ?? $user->city;
         $user->save();
         $token = $user->createToken(mb_substr((string) Read::get('device', 'browser'), 0, 64));
         Sessions::note($token->accessToken);
@@ -65,7 +71,8 @@ class AuthClass extends Base
         try {
             $user = Users::where('email', Read::email())->where('status', Users::STATUS_ACTIVE)->first();
             // Whether the account exists is never told apart.
-            if (!$user || !Hash::check(Read::raw('password'), $user->password)) {
+            // A missing account is hashed against too, so the time taken does not tell it apart.
+            if (!Hash::check(Read::raw('password'), $user->password ?? Hash::make('x')) || !$user) {
                 return $this->fail('wrong_login');
             }
 

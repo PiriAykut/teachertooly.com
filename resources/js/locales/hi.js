@@ -1081,6 +1081,8 @@ export default {
   "price.perMonth": "/ माह",
   "price.orMonthly": "या {price} प्रति माह",
   "price.save": "सालाना में {n}% बचत",
+  "price.monthsFree": "{n} महीने मुफ़्त",
+  "price.monthlyRef": "मासिक भुगतान पर {price} प्रति माह",
   "price.forever": "हमेशा मुफ़्त",
   "plans.corp": "संस्थान",
   "plans.corpLead": "आपके स्कूल के हर शिक्षक के लिए Pro।",

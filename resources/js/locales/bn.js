@@ -1081,6 +1081,8 @@ export default {
   "price.perMonth": "/ মাস",
   "price.orMonthly": "অথবা মাসে {price}",
   "price.save": "বার্ষিকে {n}% সাশ্রয়",
+  "price.monthsFree": "{n} মাস বিনামূল্যে",
+  "price.monthlyRef": "মাসিক দিলে প্রতি মাসে {price}",
   "price.forever": "সবসময় বিনামূল্যে",
   "plans.corp": "প্রতিষ্ঠান",
   "plans.corpLead": "আপনার স্কুলের প্রত্যেক শিক্ষকের জন্য Pro।",

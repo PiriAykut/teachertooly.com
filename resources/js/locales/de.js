@@ -1081,6 +1081,8 @@ export default {
   "price.perMonth": "/ Monat",
   "price.orMonthly": "oder {price} im Monat",
   "price.save": "{n} % sparen mit Jahresplan",
+  "price.monthsFree": "{n} Monate gratis",
+  "price.monthlyRef": "{price} im Monat bei monatlicher Zahlung",
   "price.forever": "für immer kostenlos",
   "plans.corp": "Schule",
   "plans.corpLead": "Pro für alle Lehrkräfte Ihrer Schule.",

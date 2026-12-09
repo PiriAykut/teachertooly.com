@@ -4,6 +4,7 @@ import Svg, { Path } from "react-native-svg";
 import { currentLanguage, errorText, t } from "../i18n";
 import { API_URL, account, deviceTitle, engine, profile, useAccount, useTheme, type Profile } from "../runtime";
 import { Button, Card, Input, T, font } from "../ui/kit";
+import ProOffer from "./ProOffer";
 import { slate } from "../ui/themes";
 
 // The same button as the site's: white, bordered, with the colored G.
@@ -92,6 +93,8 @@ export default function AccountCard({ lead }: { lead?: string }) {
           {found?.plan === "pro" ? (
             <T style={styles.name}>{`TeacherTooly Pro${found.pro_until ? ` · ${new Date(found.pro_until).toLocaleDateString(currentLanguage())}` : ""}`}</T>
           ) : found?.full === false ? <T style={styles.muted}>{t("freePlan")}</T> : null}
+          {/* Where the paid plan is in force and this account has none, Play may sell it. */}
+          {found?.full === false ? <ProOffer onProfile={setFound} /> : null}
           <Button label={t("signOut")} icon={busy === "out" ? spinner : undefined} disabled={!!busy} onPress={signOut} />
           <Pressable accessibilityRole="button" disabled={!!busy} onPress={deleteAccount} style={styles.delete}>
             {busy === "delete" ? spinner : <T style={styles.error}>{t("deleteAccount")}</T>}

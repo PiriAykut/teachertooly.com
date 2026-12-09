@@ -8764,3 +8764,5 @@ html:has(.lp) { scroll-behavior: smooth; }
 a.store-badge:hover { background: #2a2a2a; }
 .pf-stores { margin-block: 1.5rem; }
 .lp-stores { margin-top: 1.5rem; justify-content: flex-start; }
+.pay-free { font-weight: 700; color: rgb(180 83 9); }
+.adm-filter button[aria-pressed="true"] .pay-free { color: inherit; }

@@ -9,6 +9,7 @@ import { useI18n } from "../i18n";
 import { accountsEnabled, api, formatPrice, useAccount } from "../account";
 import { checkoutWords } from "./checkoutWords";
 import SearchSelect from "../components/SearchSelect";
+import { FREE_MONTHS_SHOWN, finalPrice, freeMonths, usePricing } from "../pricing";
 
 // Buying Pro or the school package: choose a way to pay and give the billing address.
 // No card number is asked here: when a payment provider is connected, its own secure page
@@ -63,6 +64,7 @@ export default function Checkout() {
   const wanted = params.get("period") === "monthly" && plan === "pro" ? "monthly" : "yearly";
   const seats = plan === "corporate" ? Math.max(1, Number(params.get("users")) || 10) : 1;
 
+  const pricing = usePricing();
   const [info, setInfo] = useState(null); // { quote, methods, bank }, or false when it failed
   const [method, setMethod] = useState("");
   const [billing, setBilling] = useState(EMPTY);
@@ -88,6 +90,10 @@ export default function Checkout() {
   if (!accountsEnabled) return <Navigate to="/board" replace />;
 
   const money = (amount) => formatPrice(amount, locale);
+  // What the yearly plan gives away against twelve months of the monthly one.
+  const monthly = finalPrice(pricing.pro.monthly, pricing.pro.discount);
+  const yearlyNow = info?.quote?.plan === "pro" && info.quote.period === "yearly" ? info.quote.total : finalPrice(pricing.pro.yearly, pricing.pro.discount);
+  const freeNote = freeMonths(yearlyNow, monthly) >= FREE_MONTHS_SHOWN ? t("price.monthsFree", { n: FREE_MONTHS_SHOWN }) : "";
   const back = encodeURIComponent(`/checkout?plan=${plan}${plan === "corporate" ? `&users=${seats}` : ""}`);
 
   const send = async (event) => {
@@ -170,14 +176,19 @@ export default function Checkout() {
           <section className="pf-card pay-summary">
             <h2 className="pf-card-title">{words(plan === "pro" ? "pro" : "corp")}</h2>
             {plan === "pro" ? (
-              // A choice only when the admin has both periods open.
-              info.periods.length > 1 ? (
-                <div className="adm-filter" role="group" aria-label={words("pro")}>
-                  {info.periods.map((id) => (
-                    <button key={id} type="button" aria-pressed={info.quote.period === id} onClick={() => setParams({ plan, period: id }, { replace: true })}>{words(id)}</button>
-                  ))}
-                </div>
-              ) : <p className="pf-muted">{words(info.quote.period)}</p>
+              <>
+                {/* A choice only when the admin has both periods open. */}
+                {info.periods.length > 1 ? (
+                  <div className="adm-filter" role="group" aria-label={words("pro")}>
+                    {info.periods.map((id) => (
+                      <button key={id} type="button" aria-pressed={info.quote.period === id} onClick={() => setParams({ plan, period: id }, { replace: true })}>
+                        {words(id)}{id === "yearly" && freeNote && <span className="pay-free"> · {freeNote}</span>}
+                      </button>
+                    ))}
+                  </div>
+                ) : <p className="pf-muted">{words(info.quote.period)}{info.quote.period === "yearly" && freeNote && <span className="pay-free"> · {freeNote}</span>}</p>}
+                {info.quote.period === "yearly" && monthly > 0 && <p className="pf-muted">{t("price.monthlyRef", { price: money(monthly) })}</p>}
+              </>
             ) : (
               <p className="pf-muted">{words("users", { n: info.quote.seats })} · {money(info.quote.unit_price)} {words("perUser")}</p>
             )}

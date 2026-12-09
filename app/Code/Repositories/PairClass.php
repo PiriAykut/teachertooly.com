@@ -640,7 +640,7 @@ class PairClass extends Base
             return $this->ok();
         }, 'PairClass->api_file');
 
-        return $found ? Storage::disk('local')->response($found, null, ['Content-Type' => str_ends_with($found, '.pdf') ? 'application/pdf' : 'application/octet-stream']) : $result;
+        return $found ? Storage::disk('local')->response($found, null, ['Content-Type' => str_ends_with($found, '.pdf') ? 'application/pdf' : 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "sandbox; default-src 'none'"]) : $result;
     }
 
     // Whose account an attendance taken on this device belongs to. A board connected by a
