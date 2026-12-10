@@ -1,10 +1,14 @@
 {
-  "_boot-zpOoyz5k.js": {
-    "file": "assets/boot-zpOoyz5k.js",
+  "_boot-!~{008}~.js": {
+    "file": "assets/boot-IWriMp8R.css",
+    "src": "_boot-!~{008}~.js"
+  },
+  "_boot-DJxfqLFG.js": {
+    "file": "assets/boot-DJxfqLFG.js",
     "name": "boot",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CtqTOFDW.js",
+      "_index-CO84hm7i.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -18,6 +22,9 @@
       "_browser-r_pDzzCF.js",
       "resources/js/pages/Licenses.jsx",
       "resources/js/pages/MyAnalytics.jsx"
+    ],
+    "css": [
+      "assets/boot-IWriMp8R.css"
     ]
   },
   "_browser-r_pDzzCF.js": {
@@ -26,29 +33,29 @@
     "isDynamicEntry": true
   },
   "_index-!~{005}~.js": {
-    "file": "assets/index-nLW74XcM.css",
+    "file": "assets/index-ErFGHQV4.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-CtqTOFDW.js": {
-    "file": "assets/index-CtqTOFDW.js",
+  "_index-CO84hm7i.js": {
+    "file": "assets/index-CO84hm7i.js",
     "name": "index",
     "imports": [
       "_preload-helper-DfRI6vxC.js"
     ],
     "css": [
-      "assets/index-nLW74XcM.css"
+      "assets/index-ErFGHQV4.css"
     ]
   },
   "_preload-helper-DfRI6vxC.js": {
     "file": "assets/preload-helper-DfRI6vxC.js",
     "name": "preload-helper"
   },
-  "_range-aIi4Pnjr.js": {
-    "file": "assets/range-aIi4Pnjr.js",
+  "_range-BBKRerj5.js": {
+    "file": "assets/range-BBKRerj5.js",
     "name": "range",
     "imports": [
-      "_index-CtqTOFDW.js"
+      "_index-CO84hm7i.js"
     ]
   },
   "node_modules/fflate/esm/browser.js": {
@@ -77,13 +84,13 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-iQcCqd5F.js",
+    "file": "assets/admin-CJtnnHj3.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-CtqTOFDW.js",
-      "_range-aIi4Pnjr.js",
+      "_index-CO84hm7i.js",
+      "_range-BBKRerj5.js",
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
@@ -91,12 +98,12 @@
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-nLW74XcM.css",
+    "file": "assets/index-ErFGHQV4.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-BydXRQls.js",
+    "file": "assets/main-HKlL59ur.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -104,28 +111,28 @@
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
-      "_boot-zpOoyz5k.js"
+      "_boot-DJxfqLFG.js"
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-eLMOJK54.js",
+    "file": "assets/Licenses-DOaqDA0h.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CtqTOFDW.js",
+      "_index-CO84hm7i.js",
       "_preload-helper-DfRI6vxC.js"
     ]
   },
   "resources/js/pages/MyAnalytics.jsx": {
-    "file": "assets/MyAnalytics-BWTrDNok.js",
+    "file": "assets/MyAnalytics-DPSRSzbB.js",
     "name": "MyAnalytics",
     "src": "resources/js/pages/MyAnalytics.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CtqTOFDW.js",
-      "_boot-zpOoyz5k.js",
-      "_range-aIi4Pnjr.js",
+      "_index-CO84hm7i.js",
+      "_boot-DJxfqLFG.js",
+      "_range-BBKRerj5.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
