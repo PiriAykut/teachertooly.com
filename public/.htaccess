@@ -1,3 +1,11 @@
+# The service worker decides which version of the app a browser shows: neither Cloudflare
+# nor the browser may keep an old copy of it.
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </Files>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
