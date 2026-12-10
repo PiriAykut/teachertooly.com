@@ -36,6 +36,12 @@ const notice = {
         "Kurumsal pakette yazdığınız e-posta adresleri saklanır ve her birine davet e-postası gönderilir. Bu adresleri eklemeye yetkiniz olmalıdır.",
         "Hesabınızı silerseniz siparişleriniz de silinir. Yasaların saklamamızı istediği fatura kayıtları ayrıca tutulabilir.",
       ]],
+      ["Kurumsal paket: okulun erişimi", [
+        "Bir okulun kurumsal paketinde yeriniz varsa, paketi satın alan kişi bir API anahtarı oluşturup adınıza, e-posta adresinize, sınıflarınıza, öğrenci adlarınıza ve numaralarına, yoklama kayıtlarınıza ve verdiğiniz rozet ile Akvaryum yemlerine erişebilir; bunları okulun kendi yazılımına aktarabilir.",
+        "Aynı anahtarla sınıf adlarınız ve öğrenci listeleriniz değiştirilebilir ya da size yeni sınıf eklenebilir.",
+        "Tahtalarınız, ders planlarınız ve araç geçmişiniz bu erişime dahil değildir.",
+        "Paket listesinden çıkarıldığınızda veya paketin süresi dolduğunda erişim sona erer. Daha önce okulun yazılımına aktarılan bilgiler için okulunuza başvurun.",
+      ]],
       ["İletişim formu", [
         "İletişim formundan yazarsanız adınız, e-posta adresiniz, konu, mesajınız, diliniz, IP adresiniz ve verdiğimiz yanıtlar saklanır. Sitenin yöneticileri bunları görebilir ve mesajınızı e-postayla alır. Bir yönetici silene kadar saklanır. Giriş yapmışken yazdığınız mesaj hesabınıza bağlanır: mesajı ve yanıtları tahtadan izleyebilirsiniz, yöneticiler de hesap bilgilerinizi mesajla birlikte görür.",
       ]],
@@ -94,6 +100,12 @@ const notice = {
         "If you order a package we store your name, billing address, company name and tax details if you give them, the package and payment method you chose, the amount, your IP address and the time. The site's administrators see them and are told about the order by e-mail. Card details are not taken or stored by us.",
         "For a school package the e-mail addresses you enter are stored and each receives an invitation. You must be allowed to add them.",
         "Deleting your account also deletes your orders. Invoice records the law requires us to keep may be held separately.",
+      ]],
+      ["School package: your school's access", [
+        "If you hold a place in a school's package, the person who bought it can create an API key and access your name, e-mail address, classes, student names and numbers, attendance records, and the badges and Aquarium food you gave, and copy them into the school's own software.",
+        "With the same key your class names and student lists can be changed, or new classes added for you.",
+        "Your boards, lesson plans and tool history are not part of this access.",
+        "The access ends when you are taken off the package's list or the package ends. For information already copied into the school's software, ask your school.",
       ]],
       ["Contact form", [
         "If you write to us with the contact form we store your name, e-mail address, subject, message, language and IP address, and our answers. The site's administrators can see them and receive your message by e-mail. They are kept until an administrator deletes them. A message written while signed in is tied to your account: you can follow it and its answers on the board, and the administrators see your account details with it.",
