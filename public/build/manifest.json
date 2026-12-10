@@ -1,6 +1,6 @@
 {
-  "_boot-C_Hbi0yG.js": {
-    "file": "assets/boot-C_Hbi0yG.js",
+  "_boot-BBzrVpnO.js": {
+    "file": "assets/boot-BBzrVpnO.js",
     "name": "boot",
     "isDynamicEntry": true,
     "imports": [
@@ -96,7 +96,7 @@
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-CdnyvUP-.js",
+    "file": "assets/main-CZPAwXKB.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -104,7 +104,7 @@
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
-      "_boot-C_Hbi0yG.js"
+      "_boot-BBzrVpnO.js"
     ]
   },
   "resources/js/pages/Licenses.jsx": {
@@ -118,13 +118,13 @@
     ]
   },
   "resources/js/pages/MyAnalytics.jsx": {
-    "file": "assets/MyAnalytics-Csy0usy8.js",
+    "file": "assets/MyAnalytics-CVlKPU1h.js",
     "name": "MyAnalytics",
     "src": "resources/js/pages/MyAnalytics.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-BTokwd-n.js",
-      "_boot-C_Hbi0yG.js",
+      "_boot-BBzrVpnO.js",
       "_range-fzUYqvbh.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
