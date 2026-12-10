@@ -8,7 +8,7 @@ import { CONTACT_EMAIL } from "../contact";
 
 const notice = {
   tr: {
-    title: "Gizlilik bildirimi", updated: "Son güncelleme: 8 Aralık 2026",
+    title: "Gizlilik bildirimi", updated: "Son güncelleme: 10 Aralık 2026",
     lead: "Bu sayfa TeacherTooly'un hangi bilgileri topladığını, nerede tuttuğunu ve ne kadar sakladığını anlatır.",
     sections: [
       ["Cihazınızda kalanlar", [
@@ -26,6 +26,7 @@ const notice = {
       ["Hesap", [
         "Hesap açarsanız e-posta adresiniz, adınız (yazdıysanız), şifrenizin geri çevrilemez özeti, diliniz, plan ve lisans bilgileriniz, IP adresiniz, ülke ve şehriniz ile son görülme zamanınız saklanır. Her oturumun cihazı, tarayıcı bilgisi, IP adresi ve son kullanım zamanı da tutulur; profil sayfasında görür ve kapatabilirsiniz.",
         "Giriş yaptığınızda dil, tema ve araç çubuğu ayarları, yoklama, ders programı, ders akışı ve oyun listeleri hesabınızla eşitlenir. Kaydettiğiniz sınıflar, bitirdiğiniz yoklamalar, Akvaryum'da sınıf bazında verilen yemler, Rozetler'de verilen rozetler ve ders planlarınız (şifreli olarak) da hesabınızda tutulur. Ders planına koyduğunuz resim, PDF, sunum ve belge dosyaları da hesabınıza yüklenir. Bunlar öğrenci adları içerebilir.",
+        "Giriş yaptığınızda araçlarda kullandığınız video, müzik, web sayfası ve QR kod bağlantıları ile açtığınız dosyaların adları, profilinizdeki analiz ekranında görebilmeniz için hesabınıza kaydedilir. Dosyaların kendisi bu kayıt için sunucuya gönderilmez. Bu geçmişi analiz ekranından silebilirsiniz.",
         "Profil sayfasından bilgilerinizi düzeltebilir veya hesabınızı silebilirsiniz. Hesap silinince hesaba bağlı kayıtlar da silinir.",
         "Şifre sıfırlama gibi işlemler için ve Pro süreniz bitmeden önce ve bittiğinde e-posta adresinize ileti gönderilir.",
         "Yeni bir hesap açıldığında sitenin yöneticilerine adınız, e-posta adresiniz, diliniz, IP adresiniz ve kayıt zamanı e-postayla bildirilir.",
@@ -66,7 +67,7 @@ const notice = {
     ],
   },
   en: {
-    title: "Privacy notice", updated: "Last updated: 8 December 2026",
+    title: "Privacy notice", updated: "Last updated: 10 December 2026",
     lead: "This page explains what TeacherTooly collects, where it is kept and for how long.",
     sections: [
       ["What stays on your device", [
@@ -84,6 +85,7 @@ const notice = {
       ["Account", [
         "If you make an account we store your e-mail address, your name (if given), a one-way hash of your password, your language, plan and licence details, your IP address, country and city, and when you were last seen. Each session's device, browser details, IP address and last use are kept too; your profile page lists them and lets you end them.",
         "While you are signed in, language, theme and toolbar settings, attendance, timetable, lesson flow and game lists are synced with your account. Classes you save, the attendances you finish, each class's Aquarium food and Badges and your lesson plans (stored encrypted), together with the pictures, PDFs, presentations and documents a plan uses, are kept with it too. These may contain student names.",
+        "While you are signed in, the links of videos, music, web pages and QR codes you use in the tools, and the names of files you open, are saved to your account so you can see them on your analytics page. The files themselves are not sent to the server for this. You can delete this history on that page.",
         "You can correct your details or delete your account on the profile page. Deleting the account also deletes the records tied to it.",
         "We send e-mail to your address for things such as resetting your password, and before and when your Pro ends.",
         "When an account is made, the site's administrators are told your name, e-mail address, language, IP address and the time by e-mail.",

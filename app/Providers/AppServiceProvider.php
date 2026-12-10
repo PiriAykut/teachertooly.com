@@ -76,6 +76,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(30)->by('contactday|' . $request->ip()),
         ]);
 
+        // The school's REST API: counted per key, and per address so keys can't be guessed in bulk.
+        RateLimiter::for('v1', fn (Request $request) => [
+            Limit::perMinute(120)->by('v1|' . hash('sha256', (string) $request->bearerToken())),
+            Limit::perMinute(600)->by('v1ip|' . $request->ip()),
+        ]);
+
         // Everything else, per signed-in teacher.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
     }

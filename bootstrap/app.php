@@ -2,6 +2,7 @@
 
 use App\Code\Tools\ResultClass;
 use App\Http\Middleware\Project\ProjectAdmin;
+use App\Http\Middleware\Project\ProjectApiKey;
 use App\Http\Middleware\Project\ProjectAuth;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -30,6 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 // What the plans cost today.
                 Route::prefix('plans')->middleware('throttle:60,1')->group(base_path('routes/api/plans.php'));
 
+                // The school package's REST API, for the school's own software: an API key, not a sign-in.
+                Route::prefix('v1')->middleware(['throttle:v1', 'project.apikey'])->group(base_path('routes/api/v1.php'));
+
                 // The contact form: no account, and only a few messages from one address.
                 Route::prefix('contact')->middleware('throttle:contact')->group(base_path('routes/api/contact.php'));
 
@@ -46,6 +50,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     Route::prefix('classes')->group(base_path('routes/api/classes.php'));
                     Route::prefix('sync')->group(base_path('routes/api/sync.php'));
                     Route::prefix('attendance')->group(base_path('routes/api/attendance.php'));
+                    Route::prefix('analytics')->group(base_path('routes/api/analytics.php'));
                     Route::prefix('lessonplans')->group(base_path('routes/api/lessonplans.php'));
                     Route::prefix('aquarium')->group(base_path('routes/api/aquarium.php'));
                     Route::prefix('badges')->group(base_path('routes/api/badges.php'));
@@ -65,6 +70,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'project.auth' => ProjectAuth::class,
             'project.admin' => ProjectAdmin::class,
+            'project.apikey' => ProjectApiKey::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

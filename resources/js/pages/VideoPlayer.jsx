@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PiArrowsClockwiseBold, PiPlayFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { useShare } from "../pair";
+import { remember, rename, youTubeLink } from "../history";
 import YouTubeFrame from "../components/space/YouTubeFrame";
 
 // Accepts the link forms people actually paste: watch?v=, youtu.be/, shorts/, live/, embed/,
@@ -40,7 +41,9 @@ export default function VideoPlayer() {
         event.preventDefault();
         const parsed = parseYouTube(link);
         setError(!parsed);
-        if (parsed) setVideo(parsed);
+        if (!parsed) return;
+        setVideo(parsed);
+        remember("videoplayer", "youtube", `YouTube · ${parsed.id}`, { link: youTubeLink(parsed.id, parsed.start) });
       }}>
         <label className="tool-stack">
           <span className="field-label">{t("video.label")}</span>
@@ -61,7 +64,8 @@ export default function VideoPlayer() {
   // youtube-nocookie avoids tracking cookies until the video is played.
   return (
     <div className="tool-stack">
-      <YouTubeFrame key={video.id} videoId={video.id} start={video.start} shareKey="play:tool" title={t("tool.videoplayer")}
+      <YouTubeFrame key={video.id} videoId={video.id} start={video.start} shareKey="play:tool"
+        onTitle={(title) => rename(youTubeLink(video.id, video.start), title)} title={t("tool.videoplayer")}
         className="aspect-video w-full overflow-hidden rounded-2xl border-0 bg-black" />
       <button className="secondary-button" onClick={() => setVideo(null)}>
         <PiArrowsClockwiseBold aria-hidden="true" />

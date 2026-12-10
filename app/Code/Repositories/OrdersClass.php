@@ -5,15 +5,19 @@ namespace App\Code\Repositories;
 use App\Code\Services\OrderService;
 use App\Code\Services\Payments;
 use App\Code\Services\Pricing;
+use App\Code\Services\School;
 use App\Code\Tools\General;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
+use App\Models\ApiKeys;
 use App\Models\Orders;
 use Illuminate\Support\Facades\Validator;
 
 // Buying a package and, for a school, saying who gets it. Signed-in teachers only.
 class OrdersClass extends Base
 {
+    private const MOST_KEYS = 5;
+
     // {plan, period?, seats?}: today's price, the ways to pay and the billing details last used.
     public function api_quote(): ResultClass
     {
@@ -120,6 +124,63 @@ class OrdersClass extends Base
         } catch (\Throwable $th) {
             return $this->error($th, 'OrdersClass->api_members');
         }
+    }
+
+    // The REST API keys of a school package's buyer, and whether a package is running.
+    public function api_keys(): ResultClass
+    {
+        try {
+            return $this->keys();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_keys');
+        }
+    }
+
+    // {name}: a new key. It is in this answer only; later nobody can read it.
+    public function api_key_add(): ResultClass
+    {
+        try {
+            if (School::orders($this->user())->isEmpty()) {
+                return $this->fail('no_package');
+            }
+            $name = trim((string) Read::get('name', ''));
+            if ($name === '' || mb_strlen($name) > 60) {
+                return $this->fail('bad_request');
+            }
+            if (ApiKeys::where('user_id', $this->user()->id)->count() >= self::MOST_KEYS) {
+                return $this->fail('too_many');
+            }
+            [, $key] = ApiKeys::make($this->user()->id, $name);
+
+            return $this->keys(['key' => $key]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_key_add');
+        }
+    }
+
+    // {id}: the key stops working at once. Allowed without a running package too.
+    public function api_key_delete(): ResultClass
+    {
+        try {
+            if (!ApiKeys::where('user_id', $this->user()->id)->where('id', (int) Read::get('id', 0))->delete()) {
+                return $this->fail('not_found');
+            }
+
+            return $this->keys();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'OrdersClass->api_key_delete');
+        }
+    }
+
+    private function keys(array $more = []): ResultClass
+    {
+        $keys = ApiKeys::where('user_id', $this->user()->id)->orderBy('id')->get();
+
+        return $this->ok($more + [
+            'keys' => $keys->map->toApi()->all(),
+            'max' => self::MOST_KEYS,
+            'package' => School::orders($this->user())->isNotEmpty(),
+        ]);
     }
 
     // For a price, a number of users outside the package's limits is brought inside them

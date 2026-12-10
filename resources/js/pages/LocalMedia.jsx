@@ -4,6 +4,7 @@ import {
   PiSkipForwardBold, PiSpeakerHighBold, PiSpeakerXBold, PiUploadSimpleBold, PiXBold,
 } from "react-icons/pi";
 import { useI18n } from "../i18n";
+import { remember } from "../history";
 
 // Plays video and audio files from this computer: no internet needed, nothing uploaded.
 // Several files make a playlist. Big controls for a touch board: play, a seek bar, speed,
@@ -43,6 +44,7 @@ export default function LocalMedia() {
   const add = (files) => {
     const usable = [...files].filter((file) => /^(audio|video)\//.test(file.type) || /\.(mp3|m4a|wav|ogg|oga|flac|aac|mp4|m4v|webm|mov|mkv)$/i.test(file.name));
     if (!usable.length) return;
+    usable.forEach((file) => remember("localmedia", "media", file.name));
     setList((old) => {
       if (!old.length) setIndex(0);
       return [...old, ...usable.map((file) => ({ file, url: URL.createObjectURL(file), id: `${file.name}-${file.size}-${Math.random()}` }))];

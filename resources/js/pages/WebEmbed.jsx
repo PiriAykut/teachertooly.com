@@ -3,6 +3,7 @@ import { PiArrowSquareOutBold, PiArrowsClockwiseBold, PiGlobeBold } from "react-
 import { useI18n } from "../i18n";
 import { hostOf, normalizeUrl } from "../utils/url";
 import { useShare } from "../pair";
+import { remember } from "../history";
 
 export default function WebEmbed() {
   const { t } = useI18n();
@@ -17,7 +18,9 @@ export default function WebEmbed() {
         event.preventDefault();
         const next = normalizeUrl(input);
         setError(!next);
-        if (next) setUrl(next);
+        if (!next) return;
+        setUrl(next);
+        remember("webembed", "web", hostOf(next), { link: next });
       }}>
         <label className="tool-stack">
           <span className="field-label">{t("web.label")}</span>

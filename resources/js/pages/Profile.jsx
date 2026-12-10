@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   PiCameraBold, PiCheckBold, PiImageDuotone, PiTrashBold, PiUploadSimpleBold, PiCloudCheckDuotone, PiDevicesDuotone, PiCrownSimpleFill, PiEnvelopeSimpleDuotone,
-  PiIdentificationCardDuotone, PiKeyDuotone, PiPencilSimpleBold, PiSignOutBold, PiTrashDuotone,
+  PiCaretRightBold, PiChartBarDuotone, PiIdentificationCardDuotone, PiKeyDuotone, PiPencilSimpleBold, PiSignOutBold, PiTrashDuotone,
   PiUserCircleDuotone,
 } from "react-icons/pi";
 import toast from "react-hot-toast";
@@ -13,6 +13,7 @@ import GoPro from "../components/GoPro";
 import ProPrice from "../components/ProPrice";
 import CorporatePlan from "../components/CorporatePlan";
 import MyOrders from "../components/MyOrders";
+import ApiKeys from "../components/ApiKeys";
 import Sessions from "../components/Sessions";
 import StoreBadges from "../components/StoreBadges";
 import AttendanceReports from "../components/AttendanceReports";
@@ -25,6 +26,7 @@ import {
 } from "../account";
 import { PasswordField, useSubmit } from "./Auth";
 import { checkoutWords } from "./checkoutWords";
+import analyticsWords from "./analyticsWords";
 import { daysLeft } from "../utils/day";
 
 // The signed-in teacher's own page: who they are, their plan, and the way
@@ -188,6 +190,15 @@ export default function Profile() {
         </div>
       </header>
 
+      <Link id="pf-analytics" to="/profile/analytics" className="pf-card pf-analytics">
+        <span className="pf-analytics-icon" aria-hidden="true"><PiChartBarDuotone /></span>
+        <span className="min-w-0 flex-1">
+          <b>{analyticsWords(lang)("title")}</b>
+          <span className="pf-muted">{analyticsWords(lang)("doorLead")}</span>
+        </span>
+        <PiCaretRightBold className="rtl-flip" aria-hidden="true" />
+      </Link>
+
           <section className="pf-card pf-account" aria-labelledby="pf-account">
             <h2 id="pf-account" className="pf-card-title"><PiUserCircleDuotone aria-hidden="true" />{t("acct.title")}</h2>
             <dl className="pf-rows">
@@ -290,6 +301,7 @@ export default function Profile() {
 
       <AttendanceReports />
       <MyOrders />
+      <ApiKeys />
 
       <Sessions />
 

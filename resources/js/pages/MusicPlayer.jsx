@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PiArrowsClockwiseBold, PiPlayFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { useShare } from "../pair";
+import { remember } from "../history";
 import SpotifyFrame from "../components/space/SpotifyFrame";
 
 // Spotify links come as open.spotify.com/(intl-xx/)<type>/<id> or spotify:<type>:<id>.
@@ -35,7 +36,9 @@ export default function MusicPlayer() {
         event.preventDefault();
         const parsed = parseSpotify(link);
         setError(!parsed);
-        if (parsed) setItem(parsed);
+        if (!parsed) return;
+        setItem(parsed);
+        remember("musicplayer", "spotify", `Spotify · ${parsed.kind} · ${parsed.id.slice(0, 8)}`, { link: `https://open.spotify.com/${parsed.kind}/${parsed.id}` });
       }}>
         <label className="tool-stack">
           <span className="field-label">{t("music.label")}</span>

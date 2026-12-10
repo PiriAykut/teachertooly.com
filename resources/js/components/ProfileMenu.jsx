@@ -1,10 +1,11 @@
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PiBuildingsDuotone, PiCrownSimpleFill, PiDevicesDuotone, PiEnvelopeSimpleDuotone, PiReceiptDuotone, PiUserCheckDuotone, PiUserCircleDuotone, PiXBold } from "react-icons/pi";
+import { PiBuildingsDuotone, PiChartBarDuotone, PiCrownSimpleFill, PiDevicesDuotone, PiEnvelopeSimpleDuotone, PiReceiptDuotone, PiUserCheckDuotone, PiUserCircleDuotone, PiXBold } from "react-icons/pi";
 import { api, useAccount } from "../account";
 import { useI18n } from "../i18n";
 import { checkoutWords } from "../pages/checkoutWords";
+import analyticsWords from "../pages/analyticsWords";
 import { sessionTitle } from "./Sessions";
 
 // The menu behind the board's avatar: the blocks of the profile page. Each one opens the
@@ -37,6 +38,9 @@ export default function ProfileMenu({ onClose, onLeave }) {
         </button>
       </div>
       <nav className="profile-menu">
+        <Link to="/profile/analytics" onClick={() => { onClose(); onLeave(); }}>
+          <PiChartBarDuotone aria-hidden="true" />{analyticsWords(lang)("title")}
+        </Link>
         {blocks.map(([id, Icon, label]) => (
           <Link key={id} to={`/profile#${id}`} onClick={() => { onClose(); onLeave(); }}>
             <Icon aria-hidden="true" />{label}

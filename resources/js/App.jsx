@@ -9,6 +9,8 @@ import NotFound from "./pages/NotFound";
 
 // The licence texts are only downloaded when someone opens that page.
 const Licenses = lazy(() => import("./pages/Licenses"));
+// The same for the teacher's analytics and its words.
+const MyAnalytics = lazy(() => import("./pages/MyAnalytics"));
 import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth";
 import Profile from "./pages/Profile";
 import Checkout from "./pages/Checkout";
@@ -68,6 +70,7 @@ const App = () => {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/profile/analytics" element={<Suspense fallback={null}><MyAnalytics /></Suspense>} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/class" element={<ClassList />} />
               <Route path="/class/add" element={<StudentEdit />} />

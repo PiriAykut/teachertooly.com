@@ -15,6 +15,7 @@ import { cachedFile, keepFile, localName, painted, readBytes } from "../utils/fi
 import { ZOOMS, loadPdfjs, usePdfPage } from "../utils/pdf";
 import { loadSaved, save } from "../utils/words";
 import { boardWords } from "./boardWords";
+import { remember } from "../history";
 
 const storageKey = "ftt-pdfviewer";
 
@@ -69,6 +70,7 @@ export default function PdfViewer() {
       setPage(1);
       setZoom(0);
       setFile(kept);
+      remember("pdfviewer", "pdf", chosen.name, { file: kept });
     } catch {
       setStatus("error");
     }

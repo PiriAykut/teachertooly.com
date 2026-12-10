@@ -1,6 +1,7 @@
 import StoreBadges from "../components/StoreBadges";
 import PropTypes from "prop-types";
 import { trackClose, trackOpen } from "../track";
+import { remember } from "../history";
 import useBoardMirror from "../hooks/useBoardMirror";
 import ClassroomPanel from "../components/space/ClassroomPanel";
 import DockTip from "../components/DockTip";
@@ -72,7 +73,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import WelcomeDialog from "../components/WelcomeDialog";
 import { toJpeg, toPng } from "html-to-image";
 import { useAlarmRinger } from "../utils/alarms";
-import { normalizeUrl } from "../utils/url";
+import { normalizeUrl, hostOf } from "../utils/url";
 import { emojiSrc } from "../utils/emoji";
 import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
   PiGearSixDuotone,
@@ -319,7 +320,7 @@ const loadDock = () => {
   return defaultDock;
 };
 
-const classTools = [
+export const classTools = [
   { id: "dayboard", Tool: DayBoard, short: true, Icon: PiCalendarCheckDuotone, width: 440 },
   { id: "calendar", Tool: CalendarTool, short: true, Icon: PiCalendarDuotone, width: 420 },
   { id: "classclock", Tool: ClassClock, Icon: PiClockDuotone, width: 440 },
@@ -1154,9 +1155,10 @@ const SpaceBoard = ({ active }) => {
     setLinks((items) => [...items, { id, url, title: linkDraft.title.trim(), ...spot(420, 84, (id % 5) * 20) }]);
     setLinkDraft({ url: "", title: "", error: false });
     setTray(null);
+    remember("link", "link", linkDraft.title.trim() || hostOf(url), { link: url });
   };
 
-  const remember = async (file) => {
+  const keepPicture = async (file) => {
     const item = await addToLibrary(file);
     if (item) setLibrary((items) => [{ ...item, url: URL.createObjectURL(item.blob) }, ...items]);
   };
@@ -1165,7 +1167,11 @@ const SpaceBoard = ({ active }) => {
   const addImage = (file, fromLibrary = false) => {
     const id = nextImageId.current++;
     setImages((items) => [...items, { id, blob: file, url: URL.createObjectURL(file), size: 320, ...spot(320, 240, (id % 5) * 20) }]);
-    if (!fromLibrary) remember(file);
+    if (!fromLibrary) {
+      keepPicture(file);
+      // Camera snapshots all share one made-up name: nothing to look back on.
+      if (file.name && file.name !== "camera.jpg") remember("image", "image", file.name);
+    }
   };
 
   useEffect(() => {
@@ -2254,7 +2260,7 @@ const SpaceBoard = ({ active }) => {
                 if (file && file.type.startsWith("image/")) {
                   setBackgroundBlob(file);
                   setBackgroundImage(URL.createObjectURL(file));
-                  remember(file);
+                  keepPicture(file);
                 }
               }}
             />

@@ -8,6 +8,7 @@ import { fetchFile, publish, sendFile, usePair, useRoomFile, useShare } from "..
 import { cachedFile, keepFile, localName, painted, readBytes } from "../utils/files";
 import { loadSaved, save } from "../utils/words";
 import { boardWords } from "./boardWords";
+import { remember } from "../history";
 
 // PowerPoint, Word and Excel: a tool for each. The file on the board: The file stays on this device (and goes to
 // the paired devices and into a lesson plan that uses it).
@@ -226,6 +227,7 @@ function Documents({ kind }) {
     setPage(0);
     setZoom(1);
     setFile(kept);
+    remember(own.id, own.id, chosen.name, { file: kept });
     return undefined;
   };
 

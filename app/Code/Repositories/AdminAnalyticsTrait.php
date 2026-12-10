@@ -5,7 +5,6 @@ namespace App\Code\Repositories;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
 use App\Models\Tools;
-use App\Code\Services\ClientTime;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -15,6 +14,8 @@ use Illuminate\Support\Facades\Validator;
 // admin's time zone. One day is drawn by the hour, up to three months by the day, more by month.
 trait AdminAnalyticsTrait
 {
+    use RangeTrait;
+
     // {from?, to?, audience?: all|guest|user, tool?, country?, user?}
     private function logs(bool $uses = true)
     {
@@ -38,57 +39,6 @@ trait AdminAnalyticsTrait
         }
 
         return $query;
-    }
-
-    // The asked days, from the first moment to the last, as UTC times.
-    private function range(): array
-    {
-        $zone = ClientTime::zone();
-
-        return [
-            Carbon::parse(Read::get('from', now($zone)->subDays(29)->toDateString()), $zone)->startOfDay()->utc(),
-            Carbon::parse(Read::get('to', now($zone)->toDateString()), $zone)->endOfDay()->utc(),
-        ];
-    }
-
-    // SQL for create_date on the admin's clock. The offsets come from PHP, so the database
-    // needs no time zone tables, and summer time changes inside the range are kept.
-    private function localDate(): string
-    {
-        [$from, $to] = $this->range();
-        $changes = (new \DateTimeZone(ClientTime::zone()))->getTransitions($from->getTimestamp(), max($from->getTimestamp(), $to->getTimestamp())) ?: [['offset' => 0]];
-        $minutes = (string) intdiv($changes[0]['offset'], 60);
-        if (count($changes) > 1) {
-            $cases = '';
-            foreach (array_reverse(array_slice($changes, 1)) as $change) {
-                $cases .= " when create_date >= '" . gmdate('Y-m-d H:i:s', $change['ts']) . "' then " . intdiv($change['offset'], 60);
-            }
-            $minutes = "(case$cases else $minutes end)";
-        }
-
-        return "date_add(create_date, interval $minutes minute)";
-    }
-
-    // How finely the asked range is drawn.
-    private function unit(): string
-    {
-        $zone = ClientTime::zone();
-        [$from, $to] = $this->range();
-        $days = (int) $from->copy()->setTimezone($zone)->startOfDay()->diffInDays($to->copy()->setTimezone($zone)->startOfDay());
-
-        return $days < 1 ? 'hour' : ($days <= 92 ? 'day' : 'month');
-    }
-
-    // SQL naming the hour (0-23), day (2026-12-07) or month (2026-12) of a row.
-    private function bucket(): string
-    {
-        $local = $this->localDate();
-
-        return match ($this->unit()) {
-            'hour' => "hour($local)",
-            'day' => "date($local)",
-            default => "date_format($local, '%Y-%m')",
-        };
     }
 
     // Everything else that happened in the range, counted by the same hours, days or months, and
@@ -140,14 +90,6 @@ trait AdminAnalyticsTrait
             'totals' => collect(array_keys($sources))->mapWithKeys(fn (string $type) => [$type => array_sum(array_column($series, $type))])->all(),
             'feed' => array_slice($feed, 0, 40),
         ];
-    }
-
-    private function filtersValid(): bool
-    {
-        return Validator::make(request()->all(), [
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date'],
-        ])->passes();
     }
 
     // Uses grouped by one or more columns, split into visitors with and without an account.

@@ -37,6 +37,9 @@ Route::get('tools/{slug}', [SiteController::class, 'tools'])->where('slug', '[a-
 // Account deletion, for people without the app at hand; the Play listing links here.
 Route::view('delete-account', 'delete-account');
 
+// The documentation of the school package's REST API (routes/api/v1.php), in English or ?lang=tr.
+Route::get('api-docs', fn (Request $request) => view('api-docs', ['tr' => $request->query('lang') === 'tr']));
+
 // The admin panel: a page and a bundle of its own, with nothing of the board in it.
 Route::get('admin/{path?}', fn () => response()->view('admin')->header('X-Robots-Tag', 'noindex, nofollow'))->where('path', '.*');
 

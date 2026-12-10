@@ -154,8 +154,8 @@ class SiteController extends Controller
         $paths = collect(config('seo.pages'))
             ->filter(fn (array $page, string $path) => $page['index'] && ($page['canonical'] ?? $path) === $path)
             ->keys()
-            // delete-account is a page of its own (routes/web.php), not one of the app's addresses.
-            ->push('', 'tools', 'delete-account')
+            // delete-account and api-docs are pages of their own (routes/web.php), not the app's addresses.
+            ->push('', 'tools', 'delete-account', 'api-docs')
             ->merge($this->allTools()->map(fn (array $tool) => 'tools/' . $tool['slug']));
         // The landing page and the tool pages have one address per language; each of them is
         // listed, with all of its alternates (the same set as the page's hreflang tags).

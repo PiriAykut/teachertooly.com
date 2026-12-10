@@ -3,6 +3,8 @@ import { PiDownloadSimpleBold, PiPencilSimpleBold, PiQrCodeBold } from "react-ic
 import { useI18n } from "../i18n";
 import { useTheme } from "../theme";
 import { useShare } from "../pair";
+import { remember } from "../history";
+import { hostOf, normalizeUrl } from "../utils/url";
 
 // The QR library is loaded only when this tool is used.
 const makeQr = async (text, dark) => {
@@ -34,6 +36,9 @@ export default function QrCode() {
         setImage(null);
         setError(false);
         setShown(text.trim());
+        // Only addresses are remembered; other text typed here stays on the device.
+        const link = /\s/.test(text.trim()) ? null : normalizeUrl(text);
+        if (link) remember("qrcode", "qr", hostOf(link), { link });
       }}>
         <label className="tool-stack">
           <span className="field-label">{t("qr.label")}</span>

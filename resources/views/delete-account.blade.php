@@ -75,6 +75,7 @@
         </ul>
         <p><a href="/privacy">Gizlilik bildirimi</a></p>
     </section>
+    <footer style="margin-top: 3rem; text-align: center; font-size: .85rem; opacity: .65;">&copy; 2026 Nokta Parantez</footer>
 </main>
 </body>
 </html>

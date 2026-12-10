@@ -72,6 +72,10 @@ Her uç `POST /api/<alan>/<işlem>`, gövde JSON (`GET /api/health` hariç). Otu
 | `admin/user_signout`, `admin/user_delete` | `id` | `user` (signout) |
 | `track/events` (oturumsuz da) | `visitor_id, session_id, timezone?, langcode?, screen?, referrer?, events: [{uid, tool, event: open|close|view, at, duration?}]` | `accepted` |
 | `admin/dashboard` | `from?, to?, audience?: all|guest|user, tool?, country?` | toplamlar, günlük, araçlar, ülke, şehir, cihaz, saat |
+| `analytics/summary` | `from?, to?` | `unit, totals, previous, series, tools, hours, devices, year, classroom` |
+| `analytics/history` | `from?, to?` | `items` |
+| `analytics/history_add` | `items: [{uid, tool, kind, name, link?, file?, at}]` | |
+| `analytics/history_delete` | `item` ya da `all: true` | |
 | `admin/logs` | aynı süzgeçler + `search?, page?, export?` | `logs, page, pages, found` |
 | `admin/tools`, `admin/tool_save`, `admin/tool_delete` | `id?, code, name, category?, description?` | `tools` |
 | `subscriptionhook/plan` + `X-FTT-Secret` | `email, plan, pro_until?` | `user` |
@@ -97,6 +101,19 @@ Yeni bir hesap açıldığında (kayıt formu, Google ya da panelden ekleme) etk
 **İletişim:** tahtadaki zarf düğmesinden girişsiz de yazılır (`contact/send`). Giriş yapmışken yazılan mesaj hesaba bağlanır; kullanıcı durumunu ve yanıtları `contact/mine` ile görür. Her yeni mesaj yöneticilere e-postayla gider.
 
 **Analizler:** Bugün, dün, bu hafta, bu ay, bu yıl, son 7/30/90 gün ya da iki tarih arası. Tek gün saat saat, üç aya kadar gün gün, daha uzunu ay ay çizilir. `admin/dashboard` kullanımın yanında yeni hesap, mesaj, yanıt, lisans ve eşleşen cihazları da sayar (`activity`). `{user: id}` ile tek bir hesap izlenir; panelde kullanıcıya tıklamak ayrıntılarını açar (`admin/user_detail`).
+
+## Kurumsal REST API (`/api/v1`)
+
+Kurumsal paketin sahibi profilindeki **REST API** kartından anahtar üretir (en çok 5; `orders/keys`, `orders/key_add {name}`, `orders/key_delete {id}`). Anahtar `Authorization: Bearer ttk_…` ile gönderilir ve pakette yeri olan tüm öğretmenlerin verisine erişir. Paket bitince 403 döner, yenilenince aynı anahtar çalışır. Sunucuda yalnızca anahtarın özeti tutulur (`api_keys`).
+
+| Uç | İş |
+| --- | --- |
+| `GET teachers`, `GET classes` | paketteki öğretmenler ve sınıfları |
+| `GET`, `PUT teachers/{id}/classes/{sınıf}` | sınıf ve öğrencileri; PUT yoksa oluşturur |
+| `GET`, `PUT teachers/{id}/classes/{sınıf}/students` | öğrenci listesi |
+| `GET attendance`, `GET analytics` | yoklama kayıtları ve toplamlar |
+
+Hatalar HTTP koduyla döner (401, 403, 404, 422, 429). Kullanıcıya dönük dokümantasyon `/api-docs` (`?lang=tr`), dosyası `resources/views/api-docs.blade.php`; uçlar değişince güncellenmeli.
 
 ## İletişim formu
 
@@ -139,9 +156,13 @@ Cihazların aynı ağda olması gerekmez; her şey API üzerinden geçer. Hız i
 - `php artisan ftt:socket` systemd/supervisor ile çalışmalı, web sunucusu `wss://` bağlantısını 8090'a iletmeli (`FTT_SOCKET_URL`), yönetici panelinde WebSocket seçilmeli.
 - PHP'de OPcache açık olmalı.
 
+## Öğretmen analizleri
+
+`/profile/analytics`: öğretmenin kendi araç kullanımı (gün, ay, yıl ya da iki tarih arası), sınıf rakamları ve kullandığı video, sayfa ve dosyaların geçmişi. Geçmiş (`tool_history`) yalnızca girişli kullanıcıda tutulur; sunucuda yalnızca ad ve bağlantı vardır (şifreli), dosyanın kendisi cihazda kalır. Öğretmen başına en yeni 3000 kayıt saklanır.
+
 ## Kullanım kayıtları
 
-- Her ziyaret ve araç açma/kapama `usage_logs` tablosuna yazılır (girişli ve girişsiz). Araca yazılan içerik gönderilmez.
+- Her ziyaret ve araç açma/kapama `usage_logs` tablosuna yazılır (girişli ve girişsiz). Araca yazılan içerik bu kayda girmez.
 - Tanımsız araç kodu `tools` tablosuna otomatik eklenir (en çok 300); yönetim panelinden adlandırılır.
 - Konum sırası: CDN başlıkları (`FTT_GEO_HEADERS=true`, yalnızca Cloudflare arkasında), `storage/app/GeoLite2-City.mmdb` (MaxMind'den ayrıca indirilir), yoksa saat diliminden yalnızca ülke. IP'ler dış servise gönderilmez.
 - Kayıtlar IP içerir: `FTT_LOG_DAYS` (365) günden eskileri `ftt:prune-logs` siler. Bunun için sunucuda cron gerekir: `* * * * * php artisan schedule:run`.

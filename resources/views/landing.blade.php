@@ -365,6 +365,7 @@
                     <ul class="ab-plan-list">
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.corp1') }}</li>
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.corp2') }}</li>
+                        <li>{!! $i['PiCheckBold'] !!}<a href="/api-docs{{ $lang === 'tr' ? '?lang=tr' : '' }}" class="font-semibold underline underline-offset-2">REST API</a></li>
                     </ul>
                     <a href="/checkout?plan=corporate&users={{ $users }}" class="secondary-button mt-auto w-full" data-corp-buy>{{ $t('plans.corpBuy') }}</a>
                 </div>
@@ -435,15 +436,21 @@
 
     <footer class="lp-footer">
         <div class="lp-wrap lp-footer-row">
-            <span class="lp-brand">@include('seo.logo', ['size' => 'h-7 w-7'])<span>TeacherTooly</span></span>
-            <p id="about-contact" class="lp-footer-contact">
-                {!! $i['PiEnvelopeSimpleDuotone'] !!}<span>{{ $t('about.contactTitle') }}</span>
-                <a href="mailto:{{ config('seo.contact_email') }}">{{ config('seo.contact_email') }}</a>
-            </p>
-            <a href="/tools{{ $query }}">{{ $t('land.navTools') }}</a>
-            <a href="/licenses">{{ $t('licenses.title') }}</a>
-            <a href="/privacy">{{ $t('privacy.link') }}</a>
+            <div class="lp-footer-about">
+                <span class="lp-brand">@include('seo.logo', ['size' => 'h-7 w-7'])<span>TeacherTooly</span></span>
+                <p id="about-contact" class="lp-footer-contact">
+                    {!! $i['PiEnvelopeSimpleDuotone'] !!}<span>{{ $t('about.contactTitle') }}</span>
+                    <a href="mailto:{{ config('seo.contact_email') }}">{{ config('seo.contact_email') }}</a>
+                </p>
+            </div>
+            <nav class="lp-footer-links">
+                <a href="/tools{{ $query }}">{{ $t('land.navTools') }}</a>
+                <a href="/api-docs{{ $lang === 'tr' ? '?lang=tr' : '' }}">REST API</a>
+                <a href="/licenses">{{ $t('licenses.title') }}</a>
+                <a href="/privacy">{{ $t('privacy.link') }}</a>
+            </nav>
         </div>
+        <div class="lp-wrap"><p class="lp-copyright" dir="ltr">&copy; 2026 Nokta Parantez</p></div>
     </footer>
 </article>
 <script>

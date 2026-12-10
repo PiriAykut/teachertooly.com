@@ -9,7 +9,7 @@ import words from "./remoteWords";
 // messages to the embedded player, so no script from YouTube is loaded on the page.
 const ORIGIN = "https://www.youtube-nocookie.com";
 
-export default function YouTubeFrame({ videoId, start = 0, shareKey, title, className, style }) {
+export default function YouTubeFrame({ videoId, start = 0, shareKey, title, className, style, onTitle }) {
   const { lang } = useI18n();
   const w = words[lang] ?? words.en;
   const { room, paused } = usePair();
@@ -46,6 +46,9 @@ export default function YouTubeFrame({ videoId, start = 0, shareKey, title, clas
 
   const latest = useRef(apply);
   latest.current = apply;
+  // The video's own name, as the player reports it.
+  const named = useRef(onTitle);
+  named.current = onTitle;
   useEffect(() => {
     const onMessage = (event) => {
       if (event.origin !== ORIGIN || event.source !== frame.current?.contentWindow) return;
@@ -59,6 +62,7 @@ export default function YouTubeFrame({ videoId, start = 0, shareKey, title, clas
       if (data.event === "onReady" && wanted.current) latest.current(wanted.current);
       const info = data.info;
       if (!info || typeof info !== "object") return;
+      if (info.videoData?.title) named.current?.(info.videoData.title);
       if (typeof info.currentTime === "number") time.current = info.currentTime;
       if (typeof info.playerState === "number") {
         state.current = info.playerState;
@@ -119,4 +123,5 @@ YouTubeFrame.propTypes = {
   title: PropTypes.string.isRequired,
   className: PropTypes.string,
   style: PropTypes.object,
+  onTitle: PropTypes.func,
 };
