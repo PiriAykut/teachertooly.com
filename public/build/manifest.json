@@ -1,34 +1,23 @@
 {
-  "../tt/node_modules/fflate/esm/browser.js": {
-    "file": "assets/browser-igZ1KgeZ.js",
-    "name": "browser",
-    "src": "../tt/node_modules/fflate/esm/browser.js",
-    "isDynamicEntry": true
-  },
-  "../tt/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs": {
-    "file": "assets/pdf.min-VbSDxkHg.js",
-    "name": "pdf.min",
-    "src": "../tt/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
-    "isDynamicEntry": true
-  },
-  "../tt/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs": {
-    "file": "assets/pdf.worker.min-rsCePomN.js",
-    "src": "../tt/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
-  },
-  "../tt/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url": {
-    "file": "assets/pdf.worker.min-BsYRphLT.js",
-    "name": "pdf.worker.min",
-    "src": "../tt/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+  "_boot-C_Hbi0yG.js": {
+    "file": "assets/boot-C_Hbi0yG.js",
+    "name": "boot",
     "isDynamicEntry": true,
-    "assets": [
-      "assets/pdf.worker.min-rsCePomN.js"
-    ]
-  },
-  "_account-CO3H94LG.js": {
-    "file": "assets/account-CO3H94LG.js",
-    "name": "account",
     "imports": [
-      "_preload-helper-DfRI6vxC.js"
+      "_index-BTokwd-n.js",
+      "_preload-helper-DfRI6vxC.js",
+      "resources/js/main.jsx"
+    ],
+    "dynamicImports": [
+      "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
+      "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+      "resources/js/utils/office.js",
+      "_browser-r_pDzzCF.js",
+      "node_modules/fflate/esm/browser.js",
+      "node_modules/fflate/esm/browser.js",
+      "_browser-r_pDzzCF.js",
+      "resources/js/pages/Licenses.jsx",
+      "resources/js/pages/MyAnalytics.jsx"
     ]
   },
   "_browser-r_pDzzCF.js": {
@@ -36,57 +25,78 @@
     "name": "browser",
     "isDynamicEntry": true
   },
+  "_index-!~{005}~.js": {
+    "file": "assets/index-nLW74XcM.css",
+    "src": "resources/js/index.css",
+    "isEntry": true
+  },
+  "_index-BTokwd-n.js": {
+    "file": "assets/index-BTokwd-n.js",
+    "name": "index",
+    "imports": [
+      "_preload-helper-DfRI6vxC.js"
+    ],
+    "css": [
+      "assets/index-nLW74XcM.css"
+    ]
+  },
   "_preload-helper-DfRI6vxC.js": {
     "file": "assets/preload-helper-DfRI6vxC.js",
     "name": "preload-helper"
   },
+  "_range-fzUYqvbh.js": {
+    "file": "assets/range-fzUYqvbh.js",
+    "name": "range",
+    "imports": [
+      "_index-BTokwd-n.js"
+    ]
+  },
+  "node_modules/fflate/esm/browser.js": {
+    "file": "assets/browser-igZ1KgeZ.js",
+    "name": "browser",
+    "src": "node_modules/fflate/esm/browser.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs": {
+    "file": "assets/pdf.min-VbSDxkHg.js",
+    "name": "pdf.min",
+    "src": "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs": {
+    "file": "assets/pdf.worker.min-rsCePomN.js",
+    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
+  },
+  "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url": {
+    "file": "assets/pdf.worker.min-BsYRphLT.js",
+    "name": "pdf.worker.min",
+    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/pdf.worker.min-rsCePomN.js"
+    ]
+  },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-5VmTIOad.js",
+    "file": "assets/admin-CB8pJMGT.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_account-CO3H94LG.js",
+      "_index-BTokwd-n.js",
+      "_range-fzUYqvbh.js",
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
       "resources/js/pages/admin/worldMap.data.js"
-    ],
-    "css": [
-      "assets/index-BR04dMng.css"
-    ]
-  },
-  "resources/js/boot.jsx": {
-    "file": "assets/boot-CB-Rdy4e.js",
-    "name": "boot",
-    "src": "resources/js/boot.jsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_account-CO3H94LG.js",
-      "_preload-helper-DfRI6vxC.js",
-      "resources/js/main.jsx"
-    ],
-    "dynamicImports": [
-      "../tt/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs",
-      "../tt/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
-      "resources/js/utils/office.js",
-      "_browser-r_pDzzCF.js",
-      "../tt/node_modules/fflate/esm/browser.js",
-      "../tt/node_modules/fflate/esm/browser.js",
-      "_browser-r_pDzzCF.js",
-      "resources/js/pages/Licenses.jsx"
-    ],
-    "css": [
-      "assets/index-BR04dMng.css"
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-BR04dMng.css",
+    "file": "assets/index-nLW74XcM.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-CXWJ2DbD.js",
+    "file": "assets/main-CdnyvUP-.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -94,17 +104,33 @@
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
-      "resources/js/boot.jsx"
+      "_boot-C_Hbi0yG.js"
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-BGIm_vFl.js",
+    "file": "assets/Licenses-C9pqiaga.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_account-CO3H94LG.js",
+      "_index-BTokwd-n.js",
       "_preload-helper-DfRI6vxC.js"
+    ]
+  },
+  "resources/js/pages/MyAnalytics.jsx": {
+    "file": "assets/MyAnalytics-Csy0usy8.js",
+    "name": "MyAnalytics",
+    "src": "resources/js/pages/MyAnalytics.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_index-BTokwd-n.js",
+      "_boot-C_Hbi0yG.js",
+      "_range-fzUYqvbh.js",
+      "_preload-helper-DfRI6vxC.js",
+      "resources/js/main.jsx"
+    ],
+    "css": [
+      "assets/MyAnalytics-BsB8HZzQ.css"
     ]
   },
   "resources/js/pages/admin/worldMap.data.js": {
@@ -119,7 +145,7 @@
     "src": "resources/js/utils/office.js",
     "isDynamicEntry": true,
     "imports": [
-      "../tt/node_modules/fflate/esm/browser.js"
+      "node_modules/fflate/esm/browser.js"
     ]
   }
 }
