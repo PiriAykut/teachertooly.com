@@ -1,39 +1,45 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  PiArrowRightBold, PiChalkboardTeacherDuotone, PiFileXlsDuotone, PiCheckBold, PiCheckCircleFill, PiDownloadSimpleBold, PiLockSimpleDuotone, PiPlusBold, PiPresentationChartDuotone, PiTrashDuotone, PiUsersThreeDuotone,
+  PiArrowRightBold, PiCheckBold, PiLockSimpleDuotone, PiMagnifyingGlassBold, PiPencilSimpleBold, PiPlusBold,
+  PiNotePencilBold, PiPresentationChartDuotone, PiTrashDuotone, PiUserPlusBold, PiUsersThreeDuotone,
 } from "react-icons/pi";
-import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
+import Modal from "../components/Modal";
 import GoPro from "../components/GoPro";
 import { useI18n } from "../i18n";
 import { accountsEnabled, limitsEnabled, useAccount, usePlan } from "../account";
-import { parseNames, useRoster } from "../hooks/useClassList";
-import { classTemplate, downloadXlsx, readClassFile } from "../utils/classFile";
+import { parseNames, splitStudent, useRoster } from "../hooks/useClassList";
 
-// The signed-in teacher's classes: on one side the classes, on the other the chosen
-// class's name and students. The class marked "on the board" is the one the tools
-// (Name Picker, Group Maker, the seating plan) start from. Kept on this device for this
-// account; see useClassList.
+// Öğrencilerim: every student of the signed-in teacher, in one table (school number, name,
+// class), narrowed by class or by a search. Adding and changing a student is a page of its
+// own (StudentEdit). The class chosen here can be renamed, deleted or put on the board,
+// whose tools (Name Picker, Group Maker, the seating plan) start from it. Kept on this device
+// for this account, and synced with it; see useClassList.
 export default function ClassList() {
   const { t, lang } = useI18n();
   const { user } = useAccount();
   const { isPro, limits } = usePlan();
   const roster = useRoster();
-  const [chosen, setChosen] = useState(roster.active?.id ?? null);
-  const current = roster.classes.find((item) => item.id === chosen) ?? roster.classes[0] ?? null;
-  const [name, setName] = useState(current?.name ?? "");
-  const [names, setNames] = useState(current?.names ?? "");
-  const [removing, setRemoving] = useState(false);
-  const picker = useRef(null);
-  const currentId = current?.id;
-  // Another class chosen: its name and students go into the form.
-  useEffect(() => {
-    setName(current?.name ?? "");
-    setNames(current?.names ?? "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentId]);
+  const navigate = useNavigate();
+  // The class shown is kept in the address (?class=…), so "back" from a student returns here.
+  const [params, setParams] = useSearchParams();
+  const shown = roster.classes.find((item) => item.id === params.get("class")) ?? null;
+  const show = (id) => setParams(id ? { class: id } : {}, { replace: true });
+  const [search, setSearch] = useState("");
+  const [removing, setRemoving] = useState(null); // a student: { classId, index, label }
+  const [removingClass, setRemovingClass] = useState(false);
+  const [naming, setNaming] = useState(null); // { id?, name }: the new-class or rename window
+
+  const label = (item) => item.name || t("classes.default", { n: roster.classes.indexOf(item) + 1 });
+  const students = useMemo(() => roster.classes.flatMap((item) => parseNames(item.names).map((line, index) => ({
+    classId: item.id, className: item.name || t("classes.default", { n: roster.classes.indexOf(item) + 1 }), index, ...splitStudent(line),
+  }))), [roster.classes, t]);
+  const query = search.trim().toLocaleLowerCase(lang);
+  const rows = students.filter((row) => (!shown || row.classId === shown.id)
+    && (!query || row.name.toLocaleLowerCase(lang).includes(query) || row.no.startsWith(query)));
+  useEffect(() => setSearch(""), [shown?.id]);
 
   if (!accountsEnabled) return <Navigate to="/board" replace />;
   if (!user) {
@@ -48,8 +54,7 @@ export default function ClassList() {
           <PiUsersThreeDuotone aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <h1>{t("classes.title")}</h1>
-            <p>{t("classes.lead")}</p>
-          </div>
+            </div>
         </header>
         <section className="pf-card cl-guest">
           <div className="cl-guest-preview" aria-hidden="true">
@@ -83,40 +88,17 @@ export default function ClassList() {
     );
   }
 
-  const label = (item, index) => item.name || t("classes.default", { n: index + 1 });
   const maxClasses = limitsEnabled && !isPro ? limits.class_lists ?? 1 : null;
   const full = maxClasses !== null && roster.classes.length >= maxClasses;
-  const count = parseNames(names).length;
-  const unchanged = Boolean(current) && name === current.name && names === current.names;
-  const onBoard = Boolean(current) && roster.active?.id === current.id;
-  // The file's students are added under the ones already written; nothing is saved until
-  // the teacher presses Save.
-  const importFile = async (event) => {
-    const file = event.target.files[0];
-    event.target.value = ""; // the same file can be picked again
-    if (!file) return;
-    try {
-      const found = await readClassFile(file);
-      if (!found.length) return toast.error(t("classes.importNone"));
-      const have = new Set(parseNames(names));
-      const fresh = found.filter((line) => !have.has(line));
-      setNames((old) => [old.trimEnd(), ...fresh].filter(Boolean).join("\n"));
-      toast.success(t("classes.imported", { n: fresh.length }), { duration: 6000 });
-    } catch (problem) {
-      toast.error(t(problem.message === "old" ? "classes.importOld" : "classes.importBad"), { duration: 8000 });
-    }
-    return undefined;
+  const onBoard = shown && roster.active?.id === shown.id;
+  const saveName = (event) => {
+    event.preventDefault();
+    const name = naming.name.trim();
+    if (naming.id) roster.update(naming.id, { name });
+    else show(roster.add(name || t("classes.default", { n: roster.classes.length + 1 })));
+    setNaming(null);
   };
-  const downloadTemplate = async () => {
-    const { name: fileName, bytes } = await classTemplate(lang);
-    downloadXlsx(fileName, bytes);
-  };
-  const add = () => setChosen(roster.add(t("classes.default", { n: roster.classes.length + 1 })));
-  const save = () => {
-    // The class on the board: the board follows what was just saved.
-    if (onBoard) roster.use(current.id, { name: name.trim(), names });
-    else roster.update(current.id, { name: name.trim(), names });
-  };
+  const addLink = `/class/add${shown ? `?class=${shown.id}` : ""}`;
 
   return (
     <div>
@@ -128,13 +110,57 @@ export default function ClassList() {
         <PiUsersThreeDuotone aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h1>{t("classes.title")}</h1>
-          <p>{t("classes.lead")}</p>
         </div>
-        <button type="button" className="primary-button adm-add" disabled={full} onClick={add}>
-          <PiPlusBold aria-hidden="true" />
-          {t("classes.add")}
-        </button>
+        <div className="st-head-actions">
+          <button type="button" className="secondary-button adm-add" disabled={full} onClick={() => setNaming({ name: "" })}>
+            <PiPlusBold aria-hidden="true" />{t("classes.add")}
+          </button>
+          <Link to={addLink} className="primary-button adm-add">
+            <PiUserPlusBold aria-hidden="true" />
+            {t("classes.addStudent")}
+          </Link>
+        </div>
       </header>
+
+      {/* Which class: all of them, or one, with what can be done to that class. */}
+      <div className="st-bar">
+        <label className="st-class">
+          <span className="sr-only">{t("classes.choose")}</span>
+          <select className="language-select" value={shown?.id ?? ""} onChange={(event) => show(event.target.value)}>
+            <option value="">{t("classes.all")} ({students.length})</option>
+            {roster.classes.map((item) => (
+              <option key={item.id} value={item.id}>{label(item)} ({parseNames(item.names).length})</option>
+            ))}
+          </select>
+        </label>
+        <label className="st-search">
+          <PiMagnifyingGlassBold aria-hidden="true" />
+          <input type="text" inputMode="search" className="tool-input w-full" placeholder={t("classes.search")} aria-label={t("classes.search")}
+            value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        {shown && (
+          <div className="st-class-actions">
+            {onBoard ? (
+              <span className="cl-on-board"><PiPresentationChartDuotone aria-hidden="true" />{t("classes.inUse")}</span>
+            ) : (
+              <button type="button" className="secondary-button" onClick={() => roster.use(shown.id)}>
+                <PiPresentationChartDuotone aria-hidden="true" />{t("classes.use")}
+              </button>
+            )}
+            <Link to={`/class/bulk/${shown.id}`} className="secondary-button">
+              <PiNotePencilBold aria-hidden="true" />{t("classes.bulkEdit")}
+            </Link>
+            <button type="button" className="secondary-button st-icon" title={t("classes.rename")} aria-label={t("classes.rename")}
+              onClick={() => setNaming({ id: shown.id, name: shown.name })}>
+              <PiPencilSimpleBold aria-hidden="true" />
+            </button>
+            <button type="button" className="secondary-button st-icon cl-delete" title={t("classes.delete")} aria-label={t("classes.delete")}
+              onClick={() => setRemovingClass(true)}>
+              <PiTrashDuotone aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
 
       {full && (
         <div className="cl-limit">
@@ -143,81 +169,85 @@ export default function ClassList() {
         </div>
       )}
 
-      {!current ? (
+      {students.length === 0 ? (
         <section className="pf-card cl-empty">
-          <PiChalkboardTeacherDuotone aria-hidden="true" />
-          <p>{t("classes.lead")}</p>
-          <button type="button" className="primary-button min-h-12 px-6" onClick={add}>
-            <PiPlusBold aria-hidden="true" />
-            {t("classes.add")}
-          </button>
+          <PiUserPlusBold aria-hidden="true" />
+          <p>{t("classes.empty")}</p>
+          <Link to={addLink} className="primary-button min-h-12 px-6">
+            <PiUserPlusBold aria-hidden="true" />
+            {t("classes.addStudent")}
+          </Link>
         </section>
       ) : (
-        <div className="cl-grid">
-          <nav className="cl-list" aria-label={t("classes.title")}>
-            {roster.classes.map((item, index) => (
-              <button key={item.id} type="button" className="cl-item" aria-current={item.id === current.id ? "true" : undefined} onClick={() => setChosen(item.id)}>
-                <span className="cl-item-mark" aria-hidden="true">{label(item, index).charAt(0).toUpperCase()}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="cl-item-name">{label(item, index)}</span>
-                  <span className="cl-item-count">{parseNames(item.names).length === 1 ? t("names.countOne") : t("names.count", { n: parseNames(item.names).length })}</span>
-                </span>
-                {roster.active?.id === item.id && <PiPresentationChartDuotone className="cl-item-board" title={t("classes.inUse")} aria-label={t("classes.inUse")} />}
-              </button>
-            ))}
-          </nav>
-
-          <section className="pf-card">
-            <label className="auth-field">
-              <span className="field-label">{t("classes.name")}</span>
-              <input className="tool-input w-full" type="text" maxLength={60} value={name} placeholder={t("classes.default", { n: roster.classes.indexOf(current) + 1 })}
-                onChange={(event) => setName(event.target.value)} />
-            </label>
-            <label className="tool-stack mt-4">
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="field-label">{t("classes.students")}</span>
-                <span className="cl-count">{count === 1 ? t("names.countOne") : t("names.count", { n: count })}</span>
-              </span>
-              <textarea className="tool-input cl-names w-full" placeholder={t("names.placeholder")}
-                value={names} onChange={(event) => setNames(event.target.value)} />
-            </label>
-            <div className="cl-import">
-              <input ref={picker} type="file" hidden accept=".xlsx,.xls,.csv" onChange={importFile} />
-              <button type="button" className="secondary-button" onClick={() => picker.current.click()}>
-                <PiFileXlsDuotone aria-hidden="true" />
-                {t("classes.import")}
-              </button>
-              <button type="button" className="auth-link cl-template" onClick={() => downloadTemplate().catch(() => toast.error(t("acct.error")))}>
-                <PiDownloadSimpleBold aria-hidden="true" />
-                {t("classes.template")}
-              </button>
-              <p className="tool-hint">{t("classes.importHint")}</p>
-            </div>
-            <div className="cl-actions">
-              <button type="button" className="primary-button" disabled={unchanged} onClick={save}>{t("classes.save")}</button>
-              {unchanged && current.names.trim() && <p className="pf-ok" role="status"><PiCheckCircleFill aria-hidden="true" />{t("classes.saved")}</p>}
-              <span className="flex-1" />
-              {onBoard ? (
-                <p className="cl-on-board"><PiPresentationChartDuotone aria-hidden="true" />{t("classes.inUse")}</p>
-              ) : (
-                <button type="button" className="secondary-button" onClick={() => roster.use(current.id, { name: name.trim(), names })}>
-                  <PiPresentationChartDuotone aria-hidden="true" />
-                  {t("classes.use")}
-                </button>
-              )}
-              <button type="button" className="secondary-button cl-delete" title={t("classes.delete")} aria-label={t("classes.delete")} onClick={() => setRemoving(true)}>
-                <PiTrashDuotone aria-hidden="true" />
-              </button>
-            </div>
-          </section>
+        <div className="st-table-wrap">
+          <table className="st-table">
+            <thead>
+              <tr>
+                <th className="st-no">{t("classes.number")}</th>
+                <th>{t("classes.fullName")}</th>
+                {!shown && <th>{t("classes.choose")}</th>}
+                <th><span className="sr-only">{t("classes.editStudent")}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length === 0 && <tr><td colSpan={4} className="st-none">{t("classes.none")}</td></tr>}
+              {rows.map((row) => {
+                const edit = `/class/edit/${row.classId}/${row.index}`;
+                return (
+                  <tr key={`${row.classId}-${row.index}`} onClick={(event) => { if (!event.target.closest("a, button")) navigate(edit); }}>
+                    <td className="st-no">{row.no || "–"}</td>
+                    <td className="st-name">{row.name}</td>
+                    {!shown && <td className="st-in">{row.className}</td>}
+                    <td className="st-actions">
+                      <Link to={edit} className="secondary-button st-icon" title={t("classes.editStudent")} aria-label={`${t("classes.editStudent")}: ${row.name}`}>
+                        <PiPencilSimpleBold aria-hidden="true" />
+                      </Link>
+                      <button type="button" className="secondary-button st-icon cl-delete" title={t("classes.deleteStudent")} aria-label={`${t("classes.deleteStudent")}: ${row.name}`}
+                        onClick={() => setRemoving({ classId: row.classId, index: row.index, label: row.name })}>
+                        <PiTrashDuotone aria-hidden="true" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="st-foot">{rows.length === 1 ? t("names.countOne") : t("names.count", { n: rows.length })}</p>
         </div>
       )}
 
-      <ConfirmDialog open={removing} title={t("classes.delete")}
-        message={current ? t("classes.deleteConfirm", { name: label(current, roster.classes.indexOf(current)) }) : ""}
+      {naming && (
+        <Modal title={t(naming.id ? "classes.rename" : "classes.newClass")} onClose={() => setNaming(null)}>
+          <form className="adm-form" onSubmit={saveName}>
+            <label className="auth-field">
+              <span className="field-label">{t("classes.name")}</span>
+              <input className="tool-input w-full" type="text" maxLength={60} value={naming.name}
+                placeholder={t("classes.default", { n: naming.id ? roster.classes.findIndex((item) => item.id === naming.id) + 1 : roster.classes.length + 1 })}
+                onChange={(event) => setNaming({ ...naming, name: event.target.value })} />
+            </label>
+            <div className="adm-dialog-foot">
+              <button type="button" className="secondary-button" onClick={() => setNaming(null)}>{t("settings.cancel")}</button>
+              <button className="primary-button"><PiCheckBold aria-hidden="true" />{t("classes.save")}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      <ConfirmDialog open={Boolean(removing)} title={t("classes.deleteStudent")}
+        message={removing ? t("classes.deleteStudentConfirm", { name: removing.label }) : ""}
+        confirmLabel={t("classes.deleteStudent")} cancelLabel={t("settings.cancel")}
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          const { classId, index } = removing;
+          const item = roster.classes.find((one) => one.id === classId);
+          setRemoving(null);
+          if (item) roster.apply({ [classId]: { names: parseNames(item.names).filter((_, i) => i !== index).join("\n") } });
+        }} />
+      <ConfirmDialog open={removingClass} title={t("classes.delete")}
+        message={shown ? t("classes.deleteConfirm", { name: label(shown) }) : ""}
         confirmLabel={t("classes.delete")} cancelLabel={t("settings.cancel")}
-        onCancel={() => setRemoving(false)}
-        onConfirm={() => { setRemoving(false); roster.remove(current.id); setChosen(null); }} />
+        onCancel={() => setRemovingClass(false)}
+        onConfirm={() => { setRemovingClass(false); roster.remove(shown.id); show(null); }} />
     </div>
   );
 }

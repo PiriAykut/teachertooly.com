@@ -7288,6 +7288,55 @@ td .an-hint { margin: 0; }
 .ss-list li.ss-none { cursor: default; color: #64748b; }
 
 /* Class list: the Excel upload under the students box */
+/* Öğrencilerim: one table of every student, the class picker and search above it. */
+.st-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.st-class { flex: 0 1 16rem; min-width: 11rem; }
+.st-class select { width: 100%; }
+.st-search { position: relative; flex: 1 1 14rem; min-width: 0; }
+.st-search > svg { position: absolute; inset-inline-start: 0.85rem; top: 50%; translate: 0 -50%; color: rgb(100 116 139); pointer-events: none; }
+.st-search .tool-input { padding-inline-start: 2.4rem; }
+.st-head-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (max-width: 479px) {
+  .st-head-actions { width: 100%; }
+  .st-head-actions > * { flex: 1 1 0; }
+}
+.st-class-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.st-icon { width: 2.75rem; padding-inline: 0; }
+.st-table-wrap { overflow-x: auto; border-radius: 1.25rem; background: #fff; box-shadow: 0 0 0 1px rgb(var(--brand-950) / .08); }
+.st-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.st-table th { position: sticky; top: 0; background: rgb(248 250 252); padding: 0.75rem 0.9rem; text-align: start; font-size: 0.875rem; font-weight: 600; color: rgb(51 65 85); box-shadow: inset 0 -1px 0 rgb(var(--brand-950) / .08); }
+.st-table td { border-top: 1px solid rgb(var(--brand-950) / .05); padding: 0.45rem 0.9rem; color: rgb(30 41 59); }
+.st-table tbody tr { cursor: pointer; }
+.st-table tbody tr:nth-child(even) td { background: rgb(var(--brand-950) / .018); }
+.st-table tbody tr:hover td { background: rgb(var(--brand-50)); }
+.st-no { width: 7.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.st-no { font-weight: 600; color: rgb(71 85 105); }
+.st-name { font-weight: 600; color: rgb(15 23 42); }
+.st-in { white-space: nowrap; color: rgb(71 85 105); }
+.st-actions { width: 1%; white-space: nowrap; text-align: end; }
+.st-actions .st-icon { min-height: 2.4rem; width: 2.4rem; border-color: transparent; background: transparent; box-shadow: none; color: rgb(51 65 85); }
+.st-actions .st-icon:hover { background: #fff; box-shadow: 0 0 0 1px rgb(var(--brand-950) / .12); }
+.st-actions .cl-delete:hover { background: rgb(254 242 242); color: rgb(185 28 28); }
+.st-none { padding: 2rem 1rem !important; text-align: center; color: rgb(71 85 105) !important; cursor: default; }
+.st-foot { padding: 0.7rem 0.9rem; font-size: 0.875rem; color: rgb(71 85 105); border-top: 1px solid rgb(var(--brand-950) / .06); }
+/* The page of one student. */
+.st-back { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; font-weight: 600; }
+.st-form { display: grid; gap: 1rem; max-width: 40rem; }
+.st-fields { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.75rem; }
+@media (max-width: 479px) {
+  .st-fields { grid-template-columns: 1fr; }
+}
+.st-form .tool-input[aria-invalid] { border-color: rgb(220 38 38); }
+.st-bulk { display: grid; gap: 0.4rem; max-width: 40rem; margin-top: 1rem; }
+.tool-input.st-bulk-edit { height: clamp(14rem, calc(100dvh - 26rem), 36rem); }
+/* Sentences in these labels keep their own capitals (the app's labels raise every word). */
+.st-form label, .st-bulk label { text-transform: none; }
+.st-columns { display: grid; gap: 1rem; align-items: start; }
+.st-columns > .st-form, .st-columns > .st-bulk { max-width: none; margin-top: 0; }
+@media (min-width: 1024px) {
+  .st-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.st-bulk h2 { font-size: 1.05rem; font-weight: 700; color: rgb(15 23 42); }
 .cl-import { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .6rem; }
 .cl-import > p { flex: 1 1 100%; }
 /* A link rather than a second button: it is only for who has no list of their own yet. */

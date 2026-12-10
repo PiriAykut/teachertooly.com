@@ -161,12 +161,21 @@ export function useRoster() {
       else change({ classes: [{ id: newId(), name: "", names: text }], active: null });
     },
     load: () => active && setClassList(active.names),
-    add: (name) => {
+    // A new class, with its students if they are already written (the "new class" page).
+    add: (name, names = "") => {
       const id = newId();
-      change({ classes: [...roster.classes, { id, name, names: "" }], active: roster.active ?? id });
+      change({ classes: [...roster.classes, { id, name, names }], active: roster.active ?? id });
       return id;
     },
     update: (id, patch) => change({ ...roster, classes: roster.classes.map((item) => (item.id === id ? { ...item, ...patch } : item)) }),
+    // Several classes changed in one step ({ [id]: patch }), e.g. a student moved from one
+    // class to another. The board follows when its own class's students change.
+    apply: (patches) => {
+      const classes = roster.classes.map((item) => (patches[item.id] ? { ...item, ...patches[item.id] } : item));
+      change({ ...roster, classes });
+      const onBoard = classes.find((item) => item.id === roster.active);
+      if (onBoard && patches[onBoard.id]?.names !== undefined) setClassList(onBoard.names);
+    },
     remove: (id) => {
       const classes = roster.classes.filter((item) => item.id !== id);
       change({ classes, active: roster.active === id ? classes[0]?.id ?? null : roster.active });
@@ -184,6 +193,14 @@ export function useRoster() {
 }
 
 export const parseNames = (text) => text.split("\n").map((name) => name.trim()).filter(Boolean);
+
+// A student's line is "number name" when the teacher gave a school number (as the Excel
+// import writes it), otherwise just the name.
+export const splitStudent = (line) => {
+  const found = line.trim().match(/^(\d+)\s+(.+)$/s);
+  return found ? { no: found[1], name: found[2].trim() } : { no: "", name: line.trim() };
+};
+export const joinStudent = ({ no, name }) => (no ? `${no} ${name.trim()}` : name.trim());
 
 export default function useClassList() {
   const names = useSyncExternalStore(subscribe, () => current);

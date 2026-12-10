@@ -15,6 +15,8 @@ import Checkout from "./pages/Checkout";
 import Pair from "./pages/Pair";
 import Privacy from "./pages/Privacy";
 import ClassList from "./pages/ClassList";
+import StudentEdit from "./pages/StudentEdit";
+import ClassBulkEdit from "./pages/ClassBulkEdit";
 
 
 
@@ -68,6 +70,9 @@ const App = () => {
               <Route path="/profile" element={<Profile />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/class" element={<ClassList />} />
+              <Route path="/class/add" element={<StudentEdit />} />
+              <Route path="/class/edit/:classId/:index" element={<StudentEdit />} />
+              <Route path="/class/bulk/:classId" element={<ClassBulkEdit />} />
               <Route path="/pair" element={<Pair />} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="*" element={<NotFound />} />

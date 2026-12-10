@@ -6,7 +6,7 @@ export default function PageLayout() {
   const { t } = useI18n();
   const { pathname } = useLocation();
   // The account's pages (signing in included) have no footer.
-  const plain = /^\/(profile|class|pair|login|register|forgot-password|reset-password)\/?$/.test(pathname);
+  const plain = /^\/(profile|class(\/.*)?|pair|login|register|forgot-password|reset-password)\/?$/.test(pathname);
   // The landing page (/about) runs edge to edge and brings its own bar and footer.
   const landing = /^\/about\/?$/.test(pathname);
   return (
