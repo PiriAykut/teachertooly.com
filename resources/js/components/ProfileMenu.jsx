@@ -23,6 +23,8 @@ export default function ProfileMenu({ onClose, onLeave }) {
     ["pf-account", PiUserCircleDuotone, t("acct.title")],
     ["pf-plan", PiCrownSimpleFill, t("profile.plan")],
     ["corp-title", PiBuildingsDuotone, t("plans.corp")],
+    // A page of its own rather than a block of the profile page.
+    ["analytics", PiChartBarDuotone, analyticsWords(lang)("title"), "/profile/analytics"],
     ["pf-attendance", PiUserCheckDuotone, t("at.reports")],
     ordered && ["pay-orders", PiReceiptDuotone, checkoutWords(lang)("orders")],
     ["pf-sessions", PiDevicesDuotone, sessionTitle(lang)],
@@ -38,11 +40,8 @@ export default function ProfileMenu({ onClose, onLeave }) {
         </button>
       </div>
       <nav className="profile-menu">
-        <Link to="/profile/analytics" onClick={() => { onClose(); onLeave(); }}>
-          <PiChartBarDuotone aria-hidden="true" />{analyticsWords(lang)("title")}
-        </Link>
-        {blocks.map(([id, Icon, label]) => (
-          <Link key={id} to={`/profile#${id}`} onClick={() => { onClose(); onLeave(); }}>
+        {blocks.map(([id, Icon, label, page]) => (
+          <Link key={id} to={page ?? `/profile#${id}`} onClick={() => { onClose(); onLeave(); }}>
             <Icon aria-hidden="true" />{label}
           </Link>
         ))}
