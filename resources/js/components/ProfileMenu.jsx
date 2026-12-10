@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PiBuildingsDuotone, PiChartBarDuotone, PiCrownSimpleFill, PiDevicesDuotone, PiEnvelopeSimpleDuotone, PiReceiptDuotone, PiUserCheckDuotone, PiUserCircleDuotone, PiXBold } from "react-icons/pi";
+import { PiChartBarDuotone, PiCrownSimpleFill, PiDevicesDuotone, PiEnvelopeSimpleDuotone, PiReceiptDuotone, PiUserCheckDuotone, PiUserCircleDuotone, PiXBold } from "react-icons/pi";
 import { api, useAccount } from "../account";
 import { useI18n } from "../i18n";
 import { checkoutWords } from "../pages/checkoutWords";
@@ -22,7 +22,6 @@ export default function ProfileMenu({ onClose, onLeave }) {
   const blocks = [
     ["pf-account", PiUserCircleDuotone, t("acct.title")],
     ["pf-plan", PiCrownSimpleFill, t("profile.plan")],
-    ["corp-title", PiBuildingsDuotone, t("plans.corp")],
     // A page of its own rather than a block of the profile page.
     ["analytics", PiChartBarDuotone, analyticsWords(lang)("title"), "/profile/analytics"],
     ["pf-attendance", PiUserCheckDuotone, t("at.reports")],
