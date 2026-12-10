@@ -1,5 +1,6 @@
 Neu:
-• Aufgeräumterer Tafel-Bildschirm: Tafeln, Pläne und Hinzufügen in einer Karte
-• Schwebende Sync-Taste statt Statuszeile
-• Seitensteuerung der Unterrichtspläne schwebt jetzt unten
-• App-Name jetzt Teacher Tooly
+• Neu: Puzzle für deine Tafel, gesteuert vom Handy
+• 50 Bilder nach Themen oder zufällig wählen
+• Eigenes Foto aus Galerie oder Kamera senden, auf Wunsch zugeschnitten
+• 6 Stufen von 9 bis 120 Teilen
+• Hilfe-Joker einsetzen, neu starten oder beenden und die Punktzahl von 100 sehen

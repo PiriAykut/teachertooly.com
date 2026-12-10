@@ -1,5 +1,6 @@
 Novidades:
-• Tela da lousa mais organizada: lousas, planos e botões de adicionar em um cartão
-• Botão flutuante de sincronização no lugar da barra de status
-• Os controles de página do plano de aula flutuam embaixo
-• O app agora se chama Teacher Tooly
+• Novo: quebra-cabeça na sua lousa, controlado pelo celular
+• Escolha entre 50 imagens por tema ou sorteie uma
+• Envie sua foto da galeria ou da câmera, recortada se quiser
+• 6 níveis, de 9 a 120 peças
+• Use coringas de ajuda, reinicie ou termine e veja a nota de 0 a 100

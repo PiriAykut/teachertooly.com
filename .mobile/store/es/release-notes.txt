@@ -1,5 +1,6 @@
 Novedades:
-• Pantalla de pizarra más ordenada: pizarras, planes y botones de añadir en una tarjeta
-• Botón flotante de sincronización en lugar de la barra de estado
-• Los controles de página del plan de clase flotan abajo
-• La app ahora se llama Teacher Tooly
+• Nuevo: puzle en tu pizarra, controlado desde el móvil
+• Elige entre 50 imágenes por temas o deja que salga una al azar
+• Envía tu foto desde la galería o la cámara, recortada si quieres
+• 6 niveles, de 9 a 120 piezas
+• Usa comodines de ayuda, reinicia o termina y mira la nota sobre 100

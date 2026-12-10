@@ -1,5 +1,6 @@
 What's new:
-• Tidier board screen: boards, plans and add buttons in one card
-• Floating sync button instead of the status bar
-• Lesson plan page controls now float at the bottom
-• App name is now Teacher Tooly
+• New: jigsaw puzzle for your board, run from your phone
+• Pick one of 50 pictures by theme, or let the app choose at random
+• Send your own photo from the gallery or camera, cropped if you like
+• 6 levels, from 9 to 120 pieces
+• Give hint jokers, reset, or finish and see the score out of 100

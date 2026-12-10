@@ -1,5 +1,6 @@
 Yenilikler:
-• Daha düzenli tahta ekranı: tahtalar, planlar ve ekleme düğmeleri tek kartta
-• Durum satırı yerine havada duran eşitleme düğmesi
-• Ders planı sayfa düğmeleri altta havada duruyor
-• Uygulama adı artık Teacher Tooly
+• Yeni: tahtada puzzle oyunu, telefondan yönetin
+• Temalara ayrılmış 50 resimden seçin ya da rastgele seçtirin
+• Galeriden veya kamerayla kendi fotoğrafınızı gönderin, isterseniz kırpın
+• 9 parçadan 120 parçaya 6 zorluk seviyesi
+• Yardım jokeri kullanın, sıfırlayın ya da bitirip 100 üzerinden puanı görün

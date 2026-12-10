@@ -1,5 +1,6 @@
 Yang baru:
-• Layar papan lebih rapi: papan, rencana, dan tombol tambah dalam satu kartu
-• Tombol sinkron mengambang menggantikan bilah status
-• Kontrol halaman rencana pelajaran kini mengambang di bawah
-• Nama aplikasi kini Teacher Tooly
+• Baru: puzzle gambar di papan Anda, dikendalikan dari ponsel
+• Pilih dari 50 gambar menurut tema, atau secara acak
+• Kirim foto sendiri dari galeri atau kamera, bisa dipotong
+• 6 tingkat, dari 9 hingga 120 keping
+• Pakai joker bantuan, ulangi, atau selesaikan dan lihat skor dari 100

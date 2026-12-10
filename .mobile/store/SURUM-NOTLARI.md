@@ -9,98 +9,111 @@ Sürüm notu istendiğinde aşağıdaki yapıda, **tek bir `text` kod bloğu** o
 - Her dilin metni `<klasör>/release-notes.txt` dosyasında da tutulur (klasör: `en`, `ar`, `bn`, `de`, `es`, `fr`, `hi`, `id`, `ja`, `pt`, `ru`, `tr`, `ur`).
 - Yeni sürümde notlar yalnızca o sürümde değişenleri anlatır ve koddan doğrulanır.
 
-## Son kullanılan (1.0.0, versionCode 3)
+## Son kullanılan (1.0.0, versionCode 4)
 
 ```text
 <en-US>
 What's new:
-• Tidier board screen: boards, plans and add buttons in one card
-• Floating sync button instead of the status bar
-• Lesson plan page controls now float at the bottom
-• App name is now Teacher Tooly
+• New: jigsaw puzzle for your board, run from your phone
+• Pick one of 50 pictures by theme, or let the app choose at random
+• Send your own photo from the gallery or camera, cropped if you like
+• 6 levels, from 9 to 120 pieces
+• Give hint jokers, reset, or finish and see the score out of 100
 </en-US>
 <ar>
 الجديد:
-• شاشة سبورة أكثر ترتيبًا: السبورات والخطط وأزرار الإضافة في بطاقة واحدة
-• زر مزامنة عائم بدل شريط الحالة
-• أزرار تقليب خطط الدروس عائمة في الأسفل
-• اسم التطبيق أصبح Teacher Tooly
+• جديد: لعبة تركيب الصور على سبورتك، تديرها من هاتفك
+• اختر من ٥٠ صورة حسب الموضوع أو دع التطبيق يختار عشوائيًا
+• أرسل صورتك من المعرض أو الكاميرا، مع قصّها إن شئت
+• ٦ مستويات من ٩ إلى ١٢٠ قطعة
+• استخدم جوكر المساعدة، أو أعد البدء، أو أنهِ اللعبة لترى النتيجة من ١٠٠
 </ar>
 <bn-BD>
 নতুন কী:
-• আরও গোছানো বোর্ড স্ক্রিন: বোর্ড, পরিকল্পনা ও যোগ করার বোতাম এক কার্ডে
-• স্ট্যাটাস বারের বদলে ভাসমান সিঙ্ক বোতাম
-• পাঠ পরিকল্পনার পাতা বোতাম এখন নিচে ভাসে
-• অ্যাপের নাম এখন Teacher Tooly
+• নতুন: আপনার বোর্ডে জিগস পাজল, চালান ফোন থেকে
+• বিষয় অনুযায়ী ৫০টি ছবি থেকে বাছুন বা এলোমেলো নিন
+• গ্যালারি বা ক্যামেরা থেকে নিজের ছবি পাঠান, চাইলে কেটে নিন
+• ৯ থেকে ১২০ টুকরো পর্যন্ত ৬টি স্তর
+• সাহায্যের জোকার দিন, আবার শুরু করুন বা শেষ করে ১০০-তে স্কোর দেখুন
 </bn-BD>
 <de-DE>
 Neu:
-• Aufgeräumterer Tafel-Bildschirm: Tafeln, Pläne und Hinzufügen in einer Karte
-• Schwebende Sync-Taste statt Statuszeile
-• Seitensteuerung der Unterrichtspläne schwebt jetzt unten
-• App-Name jetzt Teacher Tooly
+• Neu: Puzzle für deine Tafel, gesteuert vom Handy
+• 50 Bilder nach Themen oder zufällig wählen
+• Eigenes Foto aus Galerie oder Kamera senden, auf Wunsch zugeschnitten
+• 6 Stufen von 9 bis 120 Teilen
+• Hilfe-Joker einsetzen, neu starten oder beenden und die Punktzahl von 100 sehen
 </de-DE>
 <es-ES>
 Novedades:
-• Pantalla de pizarra más ordenada: pizarras, planes y botones de añadir en una tarjeta
-• Botón flotante de sincronización en lugar de la barra de estado
-• Los controles de página del plan de clase flotan abajo
-• La app ahora se llama Teacher Tooly
+• Nuevo: puzle en tu pizarra, controlado desde el móvil
+• Elige entre 50 imágenes por temas o deja que salga una al azar
+• Envía tu foto desde la galería o la cámara, recortada si quieres
+• 6 niveles, de 9 a 120 piezas
+• Usa comodines de ayuda, reinicia o termina y mira la nota sobre 100
 </es-ES>
 <fr-FR>
 Nouveautés :
-• Écran du tableau plus clair : tableaux, plans et boutons d'ajout dans une seule carte
-• Bouton de synchronisation flottant au lieu de la barre d'état
-• Les commandes de page du plan de séance flottent en bas
-• L'application s'appelle désormais Teacher Tooly
+• Nouveau : un puzzle sur votre tableau, piloté depuis le téléphone
+• 50 images classées par thème, ou tirage au hasard
+• Envoyez votre photo depuis la galerie ou l'appareil photo, recadrée au besoin
+• 6 niveaux, de 9 à 120 pièces
+• Jokers d'aide, remise à zéro, ou terminez pour voir la note sur 100
 </fr-FR>
 <hi-IN>
 नया क्या है:
-• अधिक व्यवस्थित बोर्ड स्क्रीन: बोर्ड, योजनाएँ और जोड़ने के बटन एक कार्ड में
-• स्टेटस बार की जगह तैरता सिंक बटन
-• पाठ योजना के पन्ना बटन अब नीचे तैरते हैं
-• ऐप का नाम अब Teacher Tooly है
+• नया: आपके बोर्ड पर जिगसॉ पहेली, फ़ोन से चलाएँ
+• विषय के अनुसार 50 तस्वीरों में से चुनें या कोई भी एक अपने आप लें
+• गैलरी या कैमरे से अपनी फ़ोटो भेजें, चाहें तो काटकर
+• 9 से 120 टुकड़ों तक 6 स्तर
+• मदद के जोकर दें, दोबारा शुरू करें या खत्म करके 100 में से अंक देखें
 </hi-IN>
 <id>
 Yang baru:
-• Layar papan lebih rapi: papan, rencana, dan tombol tambah dalam satu kartu
-• Tombol sinkron mengambang menggantikan bilah status
-• Kontrol halaman rencana pelajaran kini mengambang di bawah
-• Nama aplikasi kini Teacher Tooly
+• Baru: puzzle gambar di papan Anda, dikendalikan dari ponsel
+• Pilih dari 50 gambar menurut tema, atau secara acak
+• Kirim foto sendiri dari galeri atau kamera, bisa dipotong
+• 6 tingkat, dari 9 hingga 120 keping
+• Pakai joker bantuan, ulangi, atau selesaikan dan lihat skor dari 100
 </id>
 <ja-JP>
 新機能：
-• 黒板画面をすっきり整理：黒板・プラン・追加ボタンを1枚のカードに
-• ステータス行の代わりに浮かぶ同期ボタン
-• 授業プランのページ送りが下に浮かぶ表示に
-• アプリ名がTeacher Toolyに
+• ジグソーパズルを追加。黒板をスマホから操作できます
+• テーマ別の50枚から選ぶか、ランダムで決定
+• ギャラリーやカメラの写真を送信（切り抜きも可能）
+• 9ピースから120ピースまで6段階
+• ヒントのジョーカー、リセット、終了して100点満点で採点
 </ja-JP>
 <pt-BR>
 Novidades:
-• Tela da lousa mais organizada: lousas, planos e botões de adicionar em um cartão
-• Botão flutuante de sincronização no lugar da barra de status
-• Os controles de página do plano de aula flutuam embaixo
-• O app agora se chama Teacher Tooly
+• Novo: quebra-cabeça na sua lousa, controlado pelo celular
+• Escolha entre 50 imagens por tema ou sorteie uma
+• Envie sua foto da galeria ou da câmera, recortada se quiser
+• 6 níveis, de 9 a 120 peças
+• Use coringas de ajuda, reinicie ou termine e veja a nota de 0 a 100
 </pt-BR>
 <ru-RU>
 Что нового:
-• Более аккуратный экран доски: доски, планы и кнопки добавления в одной карточке
-• Плавающая кнопка синхронизации вместо строки состояния
-• Управление страницами плана урока теперь внизу экрана
-• Приложение теперь называется Teacher Tooly
+• Новинка: пазл на вашей доске с управлением с телефона
+• 50 картинок по темам или случайный выбор
+• Отправьте своё фото из галереи или с камеры, при желании обрезав
+• 6 уровней: от 9 до 120 деталей
+• Подсказки-джокеры, сброс или завершение с оценкой из 100
 </ru-RU>
 <tr-TR>
 Yenilikler:
-• Daha düzenli tahta ekranı: tahtalar, planlar ve ekleme düğmeleri tek kartta
-• Durum satırı yerine havada duran eşitleme düğmesi
-• Ders planı sayfa düğmeleri altta havada duruyor
-• Uygulama adı artık Teacher Tooly
+• Yeni: tahtada puzzle oyunu, telefondan yönetin
+• Temalara ayrılmış 50 resimden seçin ya da rastgele seçtirin
+• Galeriden veya kamerayla kendi fotoğrafınızı gönderin, isterseniz kırpın
+• 9 parçadan 120 parçaya 6 zorluk seviyesi
+• Yardım jokeri kullanın, sıfırlayın ya da bitirip 100 üzerinden puanı görün
 </tr-TR>
 <ur>
 نیا کیا ہے:
-• زیادہ منظم بورڈ اسکرین: بورڈ، منصوبے اور شامل کرنے کے بٹن ایک کارڈ میں
-• اسٹیٹس بار کی جگہ تیرتا سنک بٹن
-• سبق کے منصوبے کے صفحہ بٹن اب نیچے تیرتے ہیں
-• ایپ کا نام اب Teacher Tooly ہے
+• نیا: آپ کے بورڈ پر جگسا پزل، فون سے چلائیں
+• موضوع کے لحاظ سے 50 تصاویر میں سے چنیں یا کوئی ایک خود بخود لیں
+• گیلری یا کیمرے سے اپنی تصویر بھیجیں، چاہیں تو کاٹ کر
+• 9 سے 120 ٹکڑوں تک 6 درجے
+• مدد کے جوکر دیں، دوبارہ شروع کریں یا ختم کر کے 100 میں سے نمبر دیکھیں
 </ur>
 ```

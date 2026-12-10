@@ -1,5 +1,6 @@
 Nouveautés :
-• Écran du tableau plus clair : tableaux, plans et boutons d'ajout dans une seule carte
-• Bouton de synchronisation flottant au lieu de la barre d'état
-• Les commandes de page du plan de séance flottent en bas
-• L'application s'appelle désormais Teacher Tooly
+• Nouveau : un puzzle sur votre tableau, piloté depuis le téléphone
+• 50 images classées par thème, ou tirage au hasard
+• Envoyez votre photo depuis la galerie ou l'appareil photo, recadrée au besoin
+• 6 niveaux, de 9 à 120 pièces
+• Jokers d'aide, remise à zéro, ou terminez pour voir la note sur 100
