@@ -1,10 +1,10 @@
 {
-  "_boot-C-vAcNFp.js": {
-    "file": "assets/boot-C-vAcNFp.js",
+  "_boot-zpOoyz5k.js": {
+    "file": "assets/boot-zpOoyz5k.js",
     "name": "boot",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CDNnKbM-.js",
+      "_index-CtqTOFDW.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -30,8 +30,8 @@
     "src": "resources/js/index.css",
     "isEntry": true
   },
-  "_index-CDNnKbM-.js": {
-    "file": "assets/index-CDNnKbM-.js",
+  "_index-CtqTOFDW.js": {
+    "file": "assets/index-CtqTOFDW.js",
     "name": "index",
     "imports": [
       "_preload-helper-DfRI6vxC.js"
@@ -44,11 +44,11 @@
     "file": "assets/preload-helper-DfRI6vxC.js",
     "name": "preload-helper"
   },
-  "_range-CJW5h9S3.js": {
-    "file": "assets/range-CJW5h9S3.js",
+  "_range-aIi4Pnjr.js": {
+    "file": "assets/range-aIi4Pnjr.js",
     "name": "range",
     "imports": [
-      "_index-CDNnKbM-.js"
+      "_index-CtqTOFDW.js"
     ]
   },
   "node_modules/fflate/esm/browser.js": {
@@ -77,13 +77,13 @@
     ]
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-CaRmQJtZ.js",
+    "file": "assets/admin-iQcCqd5F.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_index-CDNnKbM-.js",
-      "_range-CJW5h9S3.js",
+      "_index-CtqTOFDW.js",
+      "_range-aIi4Pnjr.js",
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
@@ -96,7 +96,7 @@
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-B_iDTuV_.js",
+    "file": "assets/main-BydXRQls.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -104,28 +104,28 @@
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
-      "_boot-C-vAcNFp.js"
+      "_boot-zpOoyz5k.js"
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-Ckor42_m.js",
+    "file": "assets/Licenses-eLMOJK54.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CDNnKbM-.js",
+      "_index-CtqTOFDW.js",
       "_preload-helper-DfRI6vxC.js"
     ]
   },
   "resources/js/pages/MyAnalytics.jsx": {
-    "file": "assets/MyAnalytics-vPNvneEK.js",
+    "file": "assets/MyAnalytics-BWTrDNok.js",
     "name": "MyAnalytics",
     "src": "resources/js/pages/MyAnalytics.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_index-CDNnKbM-.js",
-      "_boot-C-vAcNFp.js",
-      "_range-CJW5h9S3.js",
+      "_index-CtqTOFDW.js",
+      "_boot-zpOoyz5k.js",
+      "_range-aIi4Pnjr.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
