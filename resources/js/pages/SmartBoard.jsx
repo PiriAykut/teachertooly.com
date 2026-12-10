@@ -39,6 +39,7 @@ import Bingo from "./Bingo";
 import WordWheel from "./WordWheel";
 import NameCity from "./NameCity";
 import PictureReveal from "./PictureReveal";
+import Puzzle from "./Puzzle";
 import LocalMedia from "./LocalMedia";
 import Timetable from "./Timetable";
 import Attendance from "./Attendance";
@@ -153,6 +154,7 @@ import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
   PiListChecksDuotone, PiFishDuotone, PiMedalDuotone,
   PiListBulletsDuotone,
   PiImageSquareDuotone,
+  PiGridFourDuotone,
   PiFlowerLotusDuotone,
   PiStarFill,
 } from "react-icons/pi";
@@ -177,6 +179,7 @@ const ownStore = {
     "categoryquiz", "picturereveal", "table", "lessonflow", "chart", "mathpad", "pdfviewer", "slides", "word", "excel", "metronome",
     "calendar", "classroom", "timetable"].map((id) => [id, [`ftt-${id}`]])),
   dayboard: ["ftt-day", "ftt-weather-place"],
+  puzzle: ["ftt-puzzle", "ftt-puzzle-pic"],
 };
 // Their records stay; only the class that was chosen is let go.
 const chosenClass = { attendance: "ftt-attendance", aquarium: "ftt-aquarium", badges: "ftt-badges" };
@@ -188,6 +191,7 @@ const lastUse = {
   classroom: ["tool:seating"],
   timetable: ["tool:timetable"],
   picturereveal: ["tool:reveal"],
+  puzzle: ["tool:puzzle", "tool:puzzlepic"],
   dayboard: ["tool:day"],
   classclock: ["tool:clock"],
   volumemeter: ["tool:noise"],
@@ -266,6 +270,7 @@ const searchKeywords = {
   matching: "eşleştir eşleştirme eş bul kavram matching match pairs connect",
   bingo: "tombala bingo loto sayı çek kart numbers draw cards",
   namecity: "isim şehir harf kategori süre stop bus scattergories letter categories",
+  puzzle: "puzzle yapboz parça birleştir resim bulmaca jigsaw pieces picture",
   picturereveal: "resmi bul resim tahmin gizli kare bulanık picture reveal guess hidden image",
   categoryquiz: "kategori yarışması bilgi yarışması soru puan takım quiz category jeopardy points teams",
   wordwheel: "kelime çarkı çarkıfelek çark tahmin harf takım yarışma wheel fortune spin guess letters teams",
@@ -286,7 +291,7 @@ const launcherSections = [
   { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow", "aquarium", "badges"] },
   { id: "media", ids: ["camera", "slides", "word", "excel", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
   { id: "board", ids: ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "table", "chart", "mathpad", "timer", "stopwatch", "classclock", "dayboard", "calendar", "calculator", "ruler", "protractor", "dicecoin"] },
-  { id: "games", ids: ["crossword", "wordsearch", "hangman", "flashcards", "matching", "bingo", "wordwheel", "namecity", "picturereveal", "categoryquiz"] },
+  { id: "games", ids: ["crossword", "wordsearch", "hangman", "flashcards", "matching", "bingo", "wordwheel", "namecity", "picturereveal", "categoryquiz", "puzzle"] },
 ];
 // The toolbar of a teacher who hasn't arranged their own; everything else is in "All tools".
 const defaultDock = ["background", "draw", "text", "image", "pdfviewer", "stickers"];
@@ -342,6 +347,7 @@ export const classTools = [
   { id: "namecity", Tool: NameCity, short: true, Icon: PiListBulletsDuotone, width: 620, tall: true },
   { id: "picturereveal", Tool: PictureReveal, short: true, Icon: PiImageSquareDuotone, width: 680, tall: true },
   { id: "categoryquiz", Tool: CategoryQuiz, short: true, Icon: PiSquaresFourDuotone, width: 860, tall: true },
+  { id: "puzzle", Tool: Puzzle, short: true, Icon: PiGridFourDuotone, width: 900, tall: true },
   { id: "brainbreak", Tool: BrainBreak, short: true, Icon: PiFlowerLotusDuotone, width: 460 },
   { id: "attendance", Tool: Attendance, short: true, Icon: PiUserCheckDuotone, width: 680, tall: true },
   { id: "timetable", Tool: Timetable, short: true, Icon: PiCalendarDotsDuotone, width: 760, tall: true },

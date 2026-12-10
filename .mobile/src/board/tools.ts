@@ -1,5 +1,5 @@
 // Generated from the web's tool list (SmartBoard.jsx, i18n.jsx): same ids and icons; names are in i18n.
-import { CalendarCheckIcon, CalendarIcon, ClockIcon, HourglassMediumIcon, TimerIcon, SpinnerBallIcon, UsersThreeIcon, DeskIcon, TableIcon, ChartBarIcon, DiceFiveIcon, PuzzlePieceIcon, BinocularsIcon, PersonSimpleIcon, CardsIcon, ArrowsLeftRightIcon, GridNineIcon, PokerChipIcon, ListBulletsIcon, ImageSquareIcon, SquaresFourIcon, FlowerLotusIcon, UserCheckIcon, CalendarDotsIcon, ListChecksIcon, CalculatorIcon, FishIcon, WaveformIcon, MicrophoneIcon, SpeakerHighIcon, MetronomeIcon, WebcamIcon, FilePdfIcon, FilePptIcon, FileDocIcon, FileXlsIcon, ChartLineIcon, FunctionIcon, YoutubeLogoIcon, FilmStripIcon, GlobeIcon, QrCodeIcon, SpotifyLogoIcon } from "phosphor-react-native";
+import { CalendarCheckIcon, CalendarIcon, ClockIcon, HourglassMediumIcon, TimerIcon, SpinnerBallIcon, UsersThreeIcon, DeskIcon, TableIcon, ChartBarIcon, DiceFiveIcon, PuzzlePieceIcon, BinocularsIcon, PersonSimpleIcon, CardsIcon, ArrowsLeftRightIcon, GridNineIcon, PokerChipIcon, ListBulletsIcon, ImageSquareIcon, SquaresFourIcon, GridFourIcon, FlowerLotusIcon, UserCheckIcon, CalendarDotsIcon, ListChecksIcon, CalculatorIcon, FishIcon, WaveformIcon, MicrophoneIcon, SpeakerHighIcon, MetronomeIcon, WebcamIcon, FilePdfIcon, FilePptIcon, FileDocIcon, FileXlsIcon, ChartLineIcon, FunctionIcon, YoutubeLogoIcon, FilmStripIcon, GlobeIcon, QrCodeIcon, SpotifyLogoIcon } from "phosphor-react-native";
 
 export const tools = [
   { id: "dayboard", Icon: CalendarCheckIcon },
@@ -23,6 +23,7 @@ export const tools = [
   { id: "namecity", Icon: ListBulletsIcon },
   { id: "picturereveal", Icon: ImageSquareIcon },
   { id: "categoryquiz", Icon: SquaresFourIcon },
+  { id: "puzzle", Icon: GridFourIcon },
   { id: "brainbreak", Icon: FlowerLotusIcon },
   { id: "attendance", Icon: UserCheckIcon },
   { id: "timetable", Icon: CalendarDotsIcon },

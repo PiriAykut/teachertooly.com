@@ -51,6 +51,11 @@ export default defineConfig(({ command }) => ({
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         runtimeCaching: [{
+          // The ready puzzle pictures: kept once seen, so they open without a connection.
+          urlPattern: ({ url }) => url.pathname.startsWith("/puzzles/"),
+          handler: "CacheFirst",
+          options: { cacheName: "puzzles", expiration: { maxEntries: 120 } },
+        }, {
           urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/$|^\/(api|up|tools|about|admin)(\/|$)|\.\w+$/.test(url.pathname),
           handler: "NetworkOnly",
           options: { precacheFallback: { fallbackURL: "/board" } },

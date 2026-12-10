@@ -419,6 +419,13 @@
         "name": "Category Quiz",
         "description": "Categories of 100 to 500 point questions; teams pick a card and win or lose its points.",
         "window": true
+      },
+      {
+        "id": "puzzle",
+        "slug": "jigsaw-puzzle",
+        "name": "Jigsaw Puzzle",
+        "description": "Put a picture together from 9 to 120 pieces: 50 ready pictures or your own, with jokers and a score.",
+        "window": true
       }
     ]
   }

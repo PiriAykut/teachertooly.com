@@ -9,6 +9,7 @@ import { currentLanguage, t } from "../i18n";
 import { engine, useTheme } from "../runtime";
 import { Button, IconButton, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
+import { PuzzleRemote } from "./PuzzleRemote";
 import { Big, Chips, Field, Row, Step, get, numbers, put, styles as bits, w } from "./bits";
 
 // These hold the teacher's own work: nothing is written before the board has sent it.
@@ -313,6 +314,7 @@ export const moreRemotes = {
   calculator: () => <CalculatorRemote />,
   volumemeter: () => <NoiseRemote />,
   picturereveal: () => <RevealRemote />,
+  puzzle: () => <PuzzleRemote />,
 };
 
 const styles = StyleSheet.create({

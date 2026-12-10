@@ -186,7 +186,7 @@ const reset = () => {
 
 // A device that joins takes the other device's lists and settings while paired. What it had
 // is put aside first and comes back when it leaves.
-const toolKeys = ["aquarium", "attendance", "badges", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "pdfviewer", "picturereveal", "slides", "word", "excel", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
+const toolKeys = ["aquarium", "attendance", "badges", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "pdfviewer", "picturereveal", "puzzle", "puzzle-pic", "slides", "word", "excel", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
 function keepOwn(room) {
   const kept = read("ftt-pair-backup");
   if (room && !room.is_owner && !kept) {

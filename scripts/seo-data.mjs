@@ -24,7 +24,7 @@ const groups = {
   classroom: "randomnames groupmaker classroom poll traffic volumemeter brainbreak attendance timetable lessonflow aquarium badges",
   media: "camera slides word excel pdfviewer localmedia videoplayer webembed qrcode musicplayer soundboard soundrecording metronome",
   board: "background draw text notes image stickers shapes link curtain spotlight table chart mathpad timer stopwatch classclock dayboard calendar calculator ruler protractor dicecoin",
-  games: "crossword wordsearch hangman flashcards matching bingo wordwheel namecity picturereveal categoryquiz",
+  games: "crossword wordsearch hangman flashcards matching bingo wordwheel namecity picturereveal categoryquiz puzzle",
 };
 const onBoard = { traffic: "dock.trafficLight" };
 for (const id of ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "ruler", "protractor"]) onBoard[id] = `dock.${id}`;

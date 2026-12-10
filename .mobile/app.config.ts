@@ -23,9 +23,11 @@ const config: ExpoConfig = {
   },
   ios: { bundleIdentifier: "com.noktaparantez.teachertooly" },
   plugins: [
-    ["expo-camera", { cameraPermission: "QR kodunu okutmak için kamera kullanılır.", recordAudioAndroid: false }],
+    ["expo-camera", { cameraPermission: "QR kodunu okutmak ve puzzle için fotoğraf çekmek üzere kamera kullanılır.", recordAudioAndroid: false }],
     "expo-font",
     "expo-iap",
+    // Photos for the jigsaw puzzle.
+    ["expo-image-picker", { cameraPermission: "QR kodunu okutmak ve puzzle için fotoğraf çekmek üzere kamera kullanılır.", photosPermission: "Puzzle yapılacak fotoğrafı seçmek için kullanılır.", microphonePermission: false }],
     "expo-localization",
     "expo-sqlite",
     "expo-status-bar",

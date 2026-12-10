@@ -1,0 +1,454 @@
+/* The jigsaw puzzle. Its buttons have their own classes: the panel's clean view hides the
+   shared ones when idle, and a table that jumps under the finger cannot be played on. */
+
+.classroom-panel[data-tool="puzzle"][data-idle="true"] .classroom-panel-header {
+  position: static;
+}
+.classroom-panel[data-tool="puzzle"][data-idle="true"] .classroom-panel-content {
+  padding: 0.25rem 1rem 1.5rem;
+}
+
+.pz-btn,
+.pz-chip,
+.pz-level {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #1e293b;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.pz-btn:active:not(:disabled),
+.pz-chip:active,
+.pz-level:active {
+  transform: scale(0.97);
+}
+.pz-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.pz-btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.pz-btn:hover:not(:disabled) {
+  background: rgb(var(--brand-50));
+  border-color: rgb(var(--brand-200));
+}
+.pz-btn.pz-main {
+  background: rgb(var(--brand-600));
+  border-color: rgb(var(--brand-600));
+  color: #fff;
+}
+.pz-btn.pz-main:hover:not(:disabled) {
+  background: rgb(var(--brand-700));
+}
+.pz-btn.pz-big {
+  min-width: 9rem;
+  font-size: 1.1rem;
+}
+
+.pz-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pz-center {
+  justify-content: center;
+}
+.pz-space {
+  flex: 1;
+}
+
+/* ---------- Choosing ---------- */
+
+.pz-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.pz-chip {
+  min-height: 2.25rem;
+  border-radius: 999px;
+  padding: 0 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.pz-chip[aria-pressed="true"] {
+  background: rgb(var(--brand-600));
+  border-color: rgb(var(--brand-600));
+  color: #fff;
+}
+
+.pz-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  align-content: start;
+  gap: 0.5rem;
+  height: 17.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1rem;
+  background: #f1f5f9;
+  padding: 0.5rem;
+}
+.pz-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 0.75rem;
+  background: #cbd5e1;
+  cursor: pointer;
+}
+.pz-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pz-thumb span {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  padding: 0.9rem 0.35rem 0.2rem;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pz-thumb[aria-pressed="true"] {
+  border-color: rgb(var(--brand-600));
+  box-shadow: 0 0 0 3px rgb(var(--brand-500) / 0.35);
+}
+.pz-check {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  border-radius: 999px;
+  background: #fff;
+  color: rgb(var(--brand-600));
+  font-size: 1.35rem;
+}
+
+.pz-levels {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.375rem;
+}
+@container (max-width: 34rem) {
+  .pz-levels {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.pz-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 0.75rem;
+  padding: 0.4rem 0.25rem;
+  line-height: 1.25;
+}
+.pz-level b {
+  font-size: 0.9rem;
+}
+.pz-level span {
+  font-size: 0.8rem;
+}
+.pz-level small {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+.pz-level[aria-pressed="true"] {
+  background: rgb(var(--brand-600));
+  border-color: rgb(var(--brand-600));
+  color: #fff;
+}
+.pz-level[aria-pressed="true"] small {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.pz-start {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.pz-start img {
+  width: 4.5rem;
+  height: 3.25rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+.pz-start p {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+/* ---------- Playing ---------- */
+
+.pz-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+}
+.pz-status span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.pz-status small {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+.pz-status b {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.pz-progress {
+  flex: 1;
+  min-width: 6rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+.pz-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #16a34a;
+  transition: width 0.3s;
+}
+
+.pz-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 40%, #475569, #1e293b);
+}
+.pz-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pz-under,
+.pz-over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pz-over {
+  z-index: 500;
+}
+.pz-board {
+  fill: rgb(255 255 255 / 0.09);
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 3;
+  stroke-dasharray: 14 8;
+}
+.pz-ghost {
+  opacity: 0.22;
+  filter: blur(3px);
+  animation: pz-appear 0.4s;
+}
+.pz-slot {
+  fill: rgb(253 224 71 / 0.05);
+  stroke: rgb(253 224 71 / 0.55);
+  stroke-width: 1.5;
+  animation: pz-appear 0.4s;
+}
+.pz-target {
+  fill: rgb(253 224 71 / 0.45);
+  stroke: #fde047;
+  stroke-width: 5;
+  filter: drop-shadow(0 0 14px #fde047) drop-shadow(0 0 30px #facc15);
+  animation: pz-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.pz-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.pz-piece canvas {
+  position: absolute;
+  max-width: none;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.5));
+  transition: filter 0.12s, scale 0.12s;
+}
+.pz-piece[data-held="true"] canvas {
+  scale: 1.04;
+  filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.55));
+}
+.pz-piece[data-lit="true"] canvas {
+  filter: drop-shadow(0 0 8px #fde047) drop-shadow(0 3px 4px rgb(0 0 0 / 0.5));
+}
+.pz-piece[data-done="true"] canvas {
+  filter: none;
+}
+/* A short slide into place, and a flash that says "right". */
+.pz-piece[data-done="true"] {
+  transition: transform 0.12s ease-out;
+}
+.pz-piece[data-clicked="true"][data-done="true"] canvas {
+  animation: pz-click 0.6s ease-out;
+}
+.pz-complete {
+  position: absolute;
+  z-index: 900;
+  max-width: none;
+  pointer-events: none;
+  box-shadow: 0 0 40px 6px rgb(253 224 71 / 0.7);
+  animation: pz-appear 0.9s;
+}
+
+.pz-joker b {
+  min-width: 1.75rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  padding: 0 0.35rem;
+  color: #92400e;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.pz-joker[data-on="true"] {
+  background: #fde047;
+  border-color: #eab308;
+  color: #422006;
+}
+.pz-joker[data-on="true"]:hover:not(:disabled) {
+  background: #fde047;
+}
+
+/* ---------- Result ---------- */
+
+.pz-result {
+  align-items: center;
+  text-align: center;
+}
+.pz-result h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.pz-score {
+  display: grid;
+  width: 9rem;
+  height: 9rem;
+  place-items: center;
+  border-radius: 999px;
+  background: conic-gradient(#16a34a calc(var(--score) * 1%), #e2e8f0 0);
+  animation: pz-pop 0.5s ease-out;
+}
+.pz-score div {
+  display: flex;
+  width: 7.25rem;
+  height: 7.25rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #fff;
+}
+.pz-score b {
+  font-size: 2.75rem;
+  line-height: 1;
+}
+.pz-score small {
+  color: #64748b;
+}
+.pz-cheer {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.pz-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.pz-result figure img {
+  max-height: 8rem;
+  margin: 0 auto;
+  border-radius: 0.75rem;
+}
+.pz-result figcaption {
+  margin-top: 0.25rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+.pz-stats {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+@container (max-width: 34rem) {
+  .pz-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.pz-stats div {
+  border-radius: 0.75rem;
+  background: #f1f5f9;
+  padding: 0.5rem;
+}
+.pz-stats dt {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+.pz-stats dd {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pz-appear {
+  from { opacity: 0; }
+}
+@keyframes pz-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+@keyframes pz-click {
+  0% { filter: brightness(1.9) drop-shadow(0 0 16px #4ade80); }
+  100% { filter: brightness(1) drop-shadow(0 0 0 transparent); }
+}
+@keyframes pz-pop {
+  from { scale: 0.6; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pz-target,
+  .pz-score,
+  .pz-piece canvas {
+    animation: none !important;
+  }
+}

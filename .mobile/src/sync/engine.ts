@@ -37,6 +37,7 @@ const lastUse: Record<string, string[]> = {
   classroom: ["tool:seating"],
   timetable: ["tool:timetable"],
   picturereveal: ["tool:reveal"],
+  puzzle: ["tool:puzzle", "tool:puzzlepic"],
   dayboard: ["tool:day"],
   classclock: ["tool:clock"],
   volumemeter: ["tool:noise"],
