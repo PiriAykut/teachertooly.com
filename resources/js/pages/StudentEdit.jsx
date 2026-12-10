@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { PiArrowLeftBold, PiCheckBold, PiDownloadSimpleBold, PiFileXlsDuotone, PiTrashDuotone, PiUserPlusBold } from "react-icons/pi";
+import { PiArrowLeftBold, PiCheckBold, PiDownloadSimpleBold, PiFileXlsDuotone, PiTrashDuotone, PiUserGearBold, PiUserPlusBold } from "react-icons/pi";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
 import GoPro from "../components/GoPro";
@@ -152,7 +152,7 @@ export default function StudentEdit() {
         {t("classes.title")}
       </Link>
       <header className="adm-head">
-        <PiUserPlusBold aria-hidden="true" />
+        {editing ? <PiUserGearBold aria-hidden="true" /> : <PiUserPlusBold aria-hidden="true" />}
         <div className="min-w-0 flex-1">
           <h1>{title}</h1>
           {editing && <p>{start.no ? `${start.no} · ${start.name}` : start.name}</p>}

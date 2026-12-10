@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { trackClose, trackOpen } from "../track";
 import useBoardMirror from "../hooks/useBoardMirror";
 import ClassroomPanel from "../components/space/ClassroomPanel";
+import DockTip from "../components/DockTip";
 import useBringToFront from "../hooks/useBringToFront";
 import PairToggle from "../components/space/PairToggle";
 import ClassClock from "./ClassClock";
@@ -819,6 +820,7 @@ const SpaceBoard = ({ active }) => {
   const [snapshot, setSnapshot] = useState(null);
   const boardRef = useRef(null);
   const dockRef = useRef(null);
+  const dockFrameRef = useRef(null);
   // Clean board: the name, the top-right buttons and the dock fade out while the mouse
   // rests, and come back with any movement, tap or key press.
   const [headerIdle, setHeaderIdle] = useState(false);
@@ -1800,11 +1802,6 @@ const SpaceBoard = ({ active }) => {
           </a>
           <div className="board-chip header-tools">
             {accountsEnabled && (
-              <Link to="/class" onClick={exitFullscreen} className="icon-button" aria-label={t("classes.title")} title={t("classes.title")}>
-                <PiUsersThreeDuotone aria-hidden="true" />
-              </Link>
-            )}
-            {accountsEnabled && (
               <button type="button" className="icon-button" aria-label={words("title")} title={words("title")} aria-pressed={Boolean(boards.session)}
                 onClick={() => { lessons.refresh(); setShowPlans(true); }}>
                 <PiNotebookDuotone aria-hidden="true" />
@@ -2557,6 +2554,7 @@ const SpaceBoard = ({ active }) => {
             )}
           </section>
         )}
+        {showToolbar && !editingDock && <DockTip frameRef={dockFrameRef} side={dockSide} />}
         <div className="board-dock-wrap" data-idle={headerIdle}>
           {/* A drawer handle on the dock's top edge; when the dock is hidden it is all that stays. */}
           <button
@@ -2583,7 +2581,7 @@ const SpaceBoard = ({ active }) => {
               </>
             )}
           </button>
-          <div className="dock-frame" hidden={!showToolbar}>
+          <div ref={dockFrameRef} className="dock-frame" hidden={!showToolbar}>
             <div className="dock-scroll">
             <nav
               ref={dockRef}
@@ -2618,7 +2616,6 @@ const SpaceBoard = ({ active }) => {
                         data-popover={popover ? "" : undefined}
                         aria-pressed={pressed}
                         aria-label={label}
-                        title={`${label} · ${t("dockEdit.holdHint")}`}
                         {...holdHandlers()}
                         onClick={() => {
                           // The hold that just started arranging shouldn't also open the tool.
@@ -2666,12 +2663,21 @@ const SpaceBoard = ({ active }) => {
                 </button>
               </>
             ) : (
-              <button type="button" className="dock-item dock-all" data-popover="" aria-pressed={tray === "all"}
-                aria-label={t("dock.allTools")} title={`${t("dock.allTools")} (Ctrl+K)`}
-                onClick={() => { setStarted(true); setLauncherQuery(""); toggleTray("all"); }}>
-                <PiSquaresFourDuotone aria-hidden="true" />
-                <span>{t("dock.allTools")}</span>
-              </button>
+              <>
+                <button type="button" className="dock-item dock-all" data-popover="" aria-pressed={tray === "all"}
+                  aria-label={t("dock.allTools")} data-tip={`${t("dock.allTools")} (Ctrl+K)`}
+                  onClick={() => { setStarted(true); setLauncherQuery(""); toggleTray("all"); }}>
+                  <PiSquaresFourDuotone aria-hidden="true" />
+                  <span>{t("dock.allTools")}</span>
+                </button>
+                {/* The teacher's students and classes, one press from the board. */}
+                {accountsEnabled && (
+                  <Link to="/class" onClick={exitFullscreen} className="dock-item dock-all" aria-label={t("classes.title")}>
+                    <PiUsersThreeDuotone aria-hidden="true" />
+                    <span>{t("classes.title")}</span>
+                  </Link>
+                )}
+              </>
             )}
           </div>
         </div>

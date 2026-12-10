@@ -2887,6 +2887,16 @@
   white-space: nowrap;
 }
 
+/* The toolbar's name labels (DockTip): a dark tag above the tool, or beside it on a side bar. */
+.dock-tip { position: fixed; z-index: 90; display: grid; gap: 0.1rem; max-width: calc(100vw - 1rem); border-radius: 0.65rem; background: rgb(15 23 42); padding: 0.4rem 0.65rem; color: #fff; text-align: center; pointer-events: none; box-shadow: 0 0.5rem 1.25rem -0.4rem rgb(0 0 0 / .45); animation: dock-tip-in 120ms ease-out; }
+.dock-tip b { font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.dock-tip small { font-size: 0.72rem; font-weight: 500; white-space: nowrap; color: rgb(203 213 225); }
+.dock-tip[data-side="left"], .dock-tip[data-side="right"] { text-align: start; }
+@keyframes dock-tip-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dock-tip { animation: none; }
+}
+
 /* ---------- Top-right menu ---------- */
 /* A round pill as tall as the logo, with two-tone icons in the theme color like the dock. */
 .board-chip.header-tools {
@@ -7302,6 +7312,21 @@ td .an-hint { margin: 0; }
 }
 .st-class-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .st-icon { width: 2.75rem; padding-inline: 0; }
+@media (max-width: 639px) {
+  .st-class { flex: 1 1 100%; }
+}
+/* The chosen class's actions: one button, a short list under it. */
+.st-menu { position: relative; flex: none; }
+.st-menu > .secondary-button svg { font-size: 0.9rem; }
+.st-menu-list { position: absolute; top: calc(100% + 0.35rem); inset-inline-end: 0; z-index: 30; display: grid; min-width: 14rem; border-radius: 1rem; background: #fff; padding: 0.35rem; box-shadow: 0 0 0 1px rgb(var(--brand-950) / .08), 0 1.25rem 2.5rem -0.75rem rgb(var(--brand-950) / .35); }
+.st-menu-list > * { display: flex; align-items: center; gap: 0.6rem; border-radius: 0.65rem; padding: 0.6rem 0.75rem; font-size: 0.95rem; font-weight: 500; text-align: start; color: rgb(30 41 59); text-transform: none; }
+.st-menu-list > * svg { flex: none; font-size: 1.15rem; color: rgb(71 85 105); }
+.st-menu-list > *:hover:not(:disabled), .st-menu-list > *:focus-visible { background: rgb(var(--brand-50)); }
+.st-menu-list > *:disabled { cursor: default; color: rgb(var(--brand-700)); }
+.st-menu-list > *:disabled svg { color: rgb(var(--brand-600)); }
+.st-menu-list > [data-danger] { color: rgb(185 28 28); }
+.st-menu-list > [data-danger] svg { color: rgb(185 28 28); }
+.st-menu-list > [data-danger]:hover { background: rgb(254 242 242); }
 .st-table-wrap { overflow-x: auto; border-radius: 1.25rem; background: #fff; box-shadow: 0 0 0 1px rgb(var(--brand-950) / .08); }
 .st-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
 .st-table th { position: sticky; top: 0; background: rgb(248 250 252); padding: 0.75rem 0.9rem; text-align: start; font-size: 0.875rem; font-weight: 600; color: rgb(51 65 85); box-shadow: inset 0 -1px 0 rgb(var(--brand-950) / .08); }
@@ -7318,7 +7343,46 @@ td.st-no { font-weight: 600; color: rgb(71 85 105); }
 .st-actions .st-icon:hover { background: #fff; box-shadow: 0 0 0 1px rgb(var(--brand-950) / .12); }
 .st-actions .cl-delete:hover { background: rgb(254 242 242); color: rgb(185 28 28); }
 .st-none { padding: 2rem 1rem !important; text-align: center; color: rgb(71 85 105) !important; cursor: default; }
-.st-foot { padding: 0.7rem 0.9rem; font-size: 0.875rem; color: rgb(71 85 105); border-top: 1px solid rgb(var(--brand-950) / .06); }
+.st-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.6rem 0.9rem; font-size: 0.875rem; color: rgb(71 85 105); border-top: 1px solid rgb(var(--brand-950) / .06); }
+.st-foot .secondary-button { min-height: 2.5rem; padding-inline: 0.9rem; font-size: 0.92rem; }
+.st-picked { font-weight: 700; color: rgb(var(--brand-800)); }
+/* The tick column: the whole cell answers a press, so a small box is easy to hit. */
+.st-pick { width: 3rem; text-align: center; padding-inline: 0.5rem !important; }
+td.st-pick { cursor: pointer; }
+.st-pick input { width: 1.15rem; height: 1.15rem; vertical-align: middle; accent-color: rgb(var(--brand-600)); cursor: pointer; }
+.st-table tbody tr[data-picked] td { background: rgb(var(--brand-50)); }
+/* ---------- Öğrenciler: finish ---------- */
+.st-search .tool-input { padding-inline-end: 2.4rem; }
+.st-clear { position: absolute; inset-inline-end: 0.4rem; top: 50%; translate: 0 -50%; display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 0.6rem; color: rgb(100 116 139); }
+.st-clear:hover { background: rgb(241 245 249); color: rgb(15 23 42); }
+/* Column titles that sort. */
+.st-table th:has(.st-sort) { padding-block: 0.4rem; }
+.st-sort { display: inline-flex; align-items: center; gap: 0.35rem; margin-inline-start: -0.5rem; border-radius: 0.55rem; padding: 0.35rem 0.5rem; font: inherit; color: inherit; text-transform: none; }
+.st-sort:hover { background: rgb(226 232 240 / .7); color: rgb(15 23 42); }
+.st-sort[data-on] { color: rgb(var(--brand-800)); }
+.st-sort svg { font-size: 0.8rem; }
+/* A student: their initial in a soft circle, the name beside it. */
+.st-person { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.st-avatar { display: grid; flex: none; width: 2.1rem; height: 2.1rem; place-items: center; border-radius: 99px; background: rgb(var(--brand-100)); font-size: 0.9rem; font-weight: 700; color: rgb(var(--brand-800)); }
+.st-table tbody tr[data-picked] .st-avatar { background: rgb(var(--brand-600)); color: #fff; }
+.st-person-name { display: block; overflow-wrap: anywhere; }
+.st-sub { display: none; }
+.st-table td { padding-block: 0.55rem; }
+/* The row's buttons are quiet until the row is pointed at; on touch screens they stay. */
+@media (hover: hover) {
+  .st-actions .st-icon { opacity: .55; transition: opacity 120ms; }
+  .st-table tbody tr:hover .st-icon, .st-actions .st-icon:focus-visible { opacity: 1; }
+}
+/* Phones: one column of people; number and class under the name, edit at the end
+   (deleting is on the student's page). */
+@media (max-width: 639px) {
+  .st-table th.st-no, .st-table td.st-no, .st-table th.st-in, .st-table td.st-in { display: none; }
+  .st-table td { padding-inline: 0.5rem; }
+  .st-pick { width: 2.5rem; }
+  .st-sub { display: block; margin-top: 0.1rem; font-size: 0.8rem; font-weight: 500; color: rgb(71 85 105); }
+  .st-actions .cl-delete { display: none; }
+  .st-avatar { width: 1.9rem; height: 1.9rem; }
+}
 /* The page of one student. */
 .st-back { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; font-weight: 600; }
 .st-form { display: grid; gap: 1rem; max-width: 40rem; }
