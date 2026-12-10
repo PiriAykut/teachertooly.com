@@ -24,8 +24,8 @@
       "assets/pdf.worker.min-rsCePomN.js"
     ]
   },
-  "_account-C67m41pI.js": {
-    "file": "assets/account-C67m41pI.js",
+  "_account-CO3H94LG.js": {
+    "file": "assets/account-CO3H94LG.js",
     "name": "account",
     "imports": [
       "_preload-helper-DfRI6vxC.js"
@@ -41,28 +41,28 @@
     "name": "preload-helper"
   },
   "resources/js/admin.jsx": {
-    "file": "assets/admin-Bpy5Ju6z.js",
+    "file": "assets/admin-5VmTIOad.js",
     "name": "admin",
     "src": "resources/js/admin.jsx",
     "isEntry": true,
     "imports": [
-      "_account-C67m41pI.js",
+      "_account-CO3H94LG.js",
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
       "resources/js/pages/admin/worldMap.data.js"
     ],
     "css": [
-      "assets/index-DPPJi-J7.css"
+      "assets/index-BR04dMng.css"
     ]
   },
   "resources/js/boot.jsx": {
-    "file": "assets/boot-Bmu_lvPa.js",
+    "file": "assets/boot-CB-Rdy4e.js",
     "name": "boot",
     "src": "resources/js/boot.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_account-C67m41pI.js",
+      "_account-CO3H94LG.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -77,16 +77,16 @@
       "resources/js/pages/Licenses.jsx"
     ],
     "css": [
-      "assets/index-DPPJi-J7.css"
+      "assets/index-BR04dMng.css"
     ]
   },
   "resources/js/index.css": {
-    "file": "assets/index-DPPJi-J7.css",
+    "file": "assets/index-BR04dMng.css",
     "src": "resources/js/index.css",
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-Bo1HQzf2.js",
+    "file": "assets/main-CXWJ2DbD.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -98,12 +98,12 @@
     ]
   },
   "resources/js/pages/Licenses.jsx": {
-    "file": "assets/Licenses-BIoQdMtW.js",
+    "file": "assets/Licenses-BGIm_vFl.js",
     "name": "Licenses",
     "src": "resources/js/pages/Licenses.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_account-C67m41pI.js",
+      "_account-CO3H94LG.js",
       "_preload-helper-DfRI6vxC.js"
     ]
   },
