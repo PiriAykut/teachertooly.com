@@ -148,8 +148,7 @@ export default function WelcomeDialog({ enabled, replay }) {
           // Two ways in: start right away on the free plan, or go for Pro.
           <div className="welcome-plans">
             <button ref={startRef} type="button" className="welcome-plan" onClick={close}>
-              <span className="welcome-plan-name">{t("acct.free")}</span>
-              <span className="welcome-plan-price">{formatPrice(0, locale)}</span>
+              <span className="welcome-plan-price">{t("acct.free")}</span>
               <span className="welcome-plan-line">{t("welcome.freeLine")}</span>
               <span className="welcome-plan-line">{t("plans.freeTrial", { n: TRIAL_DAYS })}</span>
               <span className="welcome-plan-go">

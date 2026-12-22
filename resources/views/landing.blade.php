@@ -317,9 +317,8 @@
             <div class="lp-head"><h2 id="about-plans">{{ $t('plans.allFree') }}</h2></div>
             <div class="ab-plans" data-one="" data-reveal>
                 <div class="ab-plan">
-                    <h3 class="ab-plan-name">{{ $t('acct.free') }}</h3>
+                    <h3 class="ab-plan-name" data-free>{{ $t('acct.free') }}</h3>
                     <div class="pro-price">
-                        <p class="pro-price-main"><b>{{ $page['prices']['free'] }}</b></p>
                         @if ($closed['until'])<p class="price-off">{{ $t('price.until', ['date' => $dayName($closed['until'])]) }}</p>@endif
                         <p class="pf-muted">{{ $t('plans.allFreeLead') }}</p>
                     </div>
@@ -341,8 +340,8 @@
             <div class="lp-head"><h2 id="about-plans">{{ $t('plans.title') }}</h2></div>
             <div class="ab-plans" data-reveal>
                 <div class="ab-plan">
-                    <h3 class="ab-plan-name">{{ $t('acct.free') }}</h3>
-                    <div class="pro-price"><p class="pro-price-main"><b>{{ $page['prices']['free'] }}</b><span>{{ $t('price.forever') }}</span></p></div>
+                    <h3 class="ab-plan-name" data-free>{{ $t('acct.free') }}</h3>
+                    <div class="pro-price"><p class="pro-price-main"><span>{{ $t('price.forever') }}</span></p></div>
                     <ul class="ab-plan-list">
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.free1', ['n' => $count]) }}</li>
                         <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.free2') }}</li>
