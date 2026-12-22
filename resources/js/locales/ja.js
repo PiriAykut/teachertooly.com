@@ -1141,6 +1141,8 @@ export default {
   "plans.corpBuy": "購入する",
   "price.off": "{n}% オフ",
   "price.until": "{date} まで",
+  "plans.allFree": "すべて無料",
+  "plans.allFreeLead": "すべての機能をどなたでも無料でご利用いただけます。",
   "welcome.startFree": "無料ではじめる",
   "welcome.startPro": "Proにする",
   "welcome.freeLine": "すべてのツール、アカウント不要",

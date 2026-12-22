@@ -1141,6 +1141,8 @@ export default {
   "plans.corpBuy": "Beli",
   "price.off": "Diskon {n}%",
   "price.until": "sampai {date}",
+  "plans.allFree": "Semuanya gratis",
+  "plans.allFreeLead": "Semua fitur terbuka untuk semua orang, tanpa biaya.",
   "welcome.startFree": "Mulai gratis",
   "welcome.startPro": "Ambil Pro",
   "welcome.freeLine": "Semua alat, tanpa akun",

@@ -306,7 +306,36 @@
             $unit = \App\Code\Services\Pricing::final(\App\Code\Services\Pricing::unit($corp['tiers'], $users), $corp['discount']);
             $off = (int) round((1 - $unit / $corp['tiers'][0]['price']) * 100);
             $priceWords = ['free' => $t('price.monthsFree'), 'ref' => $t('price.monthlyRef'), 'off' => $t('price.off'), 'until' => $t('price.until'), 'month' => $t('price.orMonthly'), 'save' => $t('price.save'), 'perYear' => $t('price.perYear'), 'perMonth' => $t('price.perMonth')];
+            // A day as the page's language writes it.
+            $dayName = fn (string $day) => class_exists(\IntlDateFormatter::class)
+                ? (new \IntlDateFormatter($lang, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE, 'UTC'))->format(new \DateTime($day . ' 12:00', new \DateTimeZone('UTC'))) : $day;
         @endphp
+    @if ($closed = $pricing['closed'])
+    {{-- The packages are closed in the panel: everything is free, and no price is on the page. --}}
+    <section id="plans" class="lp-band" aria-labelledby="about-plans">
+        <div class="lp-wrap">
+            <div class="lp-head"><h2 id="about-plans">{{ $t('plans.allFree') }}</h2></div>
+            <div class="ab-plans" data-one="" data-reveal>
+                <div class="ab-plan">
+                    <h3 class="ab-plan-name">{{ $t('acct.free') }}</h3>
+                    <div class="pro-price">
+                        <p class="pro-price-main"><b>{{ $page['prices']['free'] }}</b></p>
+                        @if ($closed['until'])<p class="price-off">{{ $t('price.until', ['date' => $dayName($closed['until'])]) }}</p>@endif
+                        <p class="pf-muted">{{ $t('plans.allFreeLead') }}</p>
+                    </div>
+                    <ul class="ab-plan-list">
+                        <li>{!! $i['PiCheckBold'] !!}{{ $t('plans.free1', ['n' => $count]) }}</li>
+                        @foreach (['plans.free2', 'plans.proKeep', 'pro.f7', 'pro.f6', 'pro.f5', 'pro.f4'] as $line)
+                        <li>{!! $i['PiCheckBold'] !!}{{ $t($line) }}</li>
+                        @endforeach
+                    </ul>
+                    <a href="/register" class="hero-button mt-auto w-full" data-guest>{{ $t('auth.register') }}</a>
+                    <a href="/board" class="hero-button mt-auto w-full" data-member hidden>{{ $t('about.openBoard') }}</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    @else
     <section id="plans" class="lp-band" aria-labelledby="about-plans">
         <div class="lp-wrap">
             <div class="lp-head"><h2 id="about-plans">{{ $t('plans.title') }}</h2></div>
@@ -372,6 +401,8 @@
             </div>
         </div>
     </section>
+
+    @endif
 
     <section id="updates" class="lp-band lp-band-tint" aria-labelledby="about-updates">
         {{-- The newest release large on one side; the ones before it down a timeline on the other. --}}
@@ -508,7 +539,8 @@
             all('[data-guest]').forEach(function (e) { e.hidden = true; });
             all('[data-member]').forEach(function (e) { e.hidden = false; });
             document.querySelector('[data-name]').textContent = user.name || user.email;
-            document.querySelector(user.plan === 'pro' ? '[data-have]' : '[data-upgrade]').hidden = false;
+            var offer = document.querySelector(user.plan === 'pro' ? '[data-have]' : '[data-upgrade]');
+            if (offer) offer.hidden = false;
         }
 
         // The tool groups are tabs: one group at a time, the first one to begin with.
@@ -536,6 +568,7 @@
         show(false);
         more.addEventListener('click', function () { show(more.getAttribute('aria-expanded') !== 'true'); });
 
+        @unless ($pricing['closed'])
         // Prices: drawn from what the server sent, then from the visitor's own day.
         (function () {
             var pricing = @json($pricing);
@@ -594,6 +627,7 @@
                 .then(function (result) { if (result.status) { pricing = result.data; draw(); } })
                 .catch(function () {});
         })();
+        @endunless
 
         // The saved color theme, as the app applies it.
         var themes = @json($data['themeColors']);

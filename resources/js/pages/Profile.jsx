@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
 import GoPro from "../components/GoPro";
 import ProPrice from "../components/ProPrice";
+import FreeNotice from "../components/FreeNotice";
 import CorporatePlan from "../components/CorporatePlan";
 import MyOrders from "../components/MyOrders";
 import ApiKeys from "../components/ApiKeys";
@@ -22,7 +23,7 @@ import useHashFocus from "../hooks/useHashFocus";
 import Modal from "../components/Modal";
 import { useI18n } from "../i18n";
 import {
-  accountsEnabled, avatarOf, changeAvatar, removeAvatar, changeEmail, changePassword, deleteAccount, forgotPassword, initialOf, limitsEnabled, refreshAccount, TRIAL_DAYS, signOut, updateProfile, useAccount, usePlan,
+  accountsEnabled, avatarOf, changeAvatar, removeAvatar, changeEmail, changePassword, deleteAccount, forgotPassword, initialOf, limitsEnabled, plansClosed, refreshAccount, TRIAL_DAYS, signOut, updateProfile, useAccount, usePlan,
 } from "../account";
 import { PasswordField, useSubmit } from "./Auth";
 import { checkoutWords } from "./checkoutWords";
@@ -261,7 +262,7 @@ export default function Profile() {
               {user.pro_until && (
                 <>
                   <p className="pf-muted">{t("profile.proUntil", { date: date(user.pro_until) })} · {checkoutWords(lang)("daysLeft", { n: daysLeft(user.pro_until) })}</p>
-                  <Link className="secondary-button" to="/checkout?plan=pro">{checkoutWords(lang)("renew")}</Link>
+                  {!plansClosed && <Link className="secondary-button" to="/checkout?plan=pro">{checkoutWords(lang)("renew")}</Link>}
                 </>
               )}
               <ul className="pf-list">
@@ -277,6 +278,13 @@ export default function Profile() {
                 <PiCloudCheckDuotone aria-hidden="true" />
                 {t(sync === "offline" ? "acct.offline" : sync === "syncing" ? "acct.syncing" : "acct.synced")}
               </p>
+            </>
+          ) : plansClosed ? (
+            <>
+              <FreeNotice />
+              <ul className="pf-list">
+                {["plans.proKeep", "pro.f6", "pro.f7", "pro.f1", "pro.f4", "pro.f5"].map((key) => <li key={key}><PiCheckBold aria-hidden="true" />{t(key)}</li>)}
+              </ul>
             </>
           ) : (
             <>

@@ -4,7 +4,8 @@ import { PiGiftDuotone, PiSquaresFourDuotone, PiShieldCheckDuotone } from "react
 import { useNavigate } from "react-router-dom";
 import { PiArrowRightBold, PiCrownSimpleFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
-import { accountsEnabled, formatPrice, limitsEnabled, openDialog, TRIAL_DAYS, useAccount } from "../account";
+import { accountsEnabled, formatPrice, limitsEnabled, openDialog, plansClosed, TRIAL_DAYS, useAccount } from "../account";
+import FreeNotice from "./FreeNotice";
 import { finalPrice, usePricing } from "../pricing";
 
 const seenKey = "ftt-welcome-seen";
@@ -142,6 +143,7 @@ export default function WelcomeDialog({ enabled, replay }) {
             </li>
           ))}
         </ul>
+        {plansClosed && <FreeNotice />}
         {accountsEnabled && limitsEnabled ? (
           // Two ways in: start right away on the free plan, or go for Pro.
           <div className="welcome-plans">

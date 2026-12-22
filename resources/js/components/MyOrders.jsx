@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import ConfirmDialog from "./ConfirmDialog";
 import { useI18n } from "../i18n";
 import { daysLeft } from "../utils/day";
-import { api, formatPrice, refreshAccount } from "../account";
+import { api, formatPrice, plansClosed, refreshAccount } from "../account";
 import { checkoutWords } from "../pages/checkoutWords";
 import { BankDetails } from "../pages/Checkout";
 
@@ -91,7 +91,7 @@ export default function MyOrders() {
             {order.running && order.end && ` · ${words("validUntil", { date: date(order.end) })} · ${words("daysLeft", { n: daysLeft(order.end) })}`}
           </p>
           {/* A school buys again here; a teacher's own Pro is renewed on the plan card. */}
-          {order.plan === "corporate" && order.status === "approved" && daysLeft(order.end) <= 30 && (
+          {!plansClosed && order.plan === "corporate" && order.status === "approved" && daysLeft(order.end) <= 30 && (
             <Link className="secondary-button" to={`/checkout?plan=corporate&users=${order.seats}`}>{words("renew")}</Link>
           )}
           {order.status === "pending" && (

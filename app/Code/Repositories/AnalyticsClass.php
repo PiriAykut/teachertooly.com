@@ -26,7 +26,7 @@ class AnalyticsClass extends Base
     // The newest of a teacher's history that is kept.
     private const MOST_HISTORY = 3000;
     // A tool left open overnight must not count as a night of teaching.
-    private const LONGEST_USE = 14400;
+    public const LONGEST_USE = 14400;
 
     private function events(string $event, array $span)
     {

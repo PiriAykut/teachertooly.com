@@ -1143,6 +1143,8 @@ export default {
   "plans.corpBuy": "شراء",
   "price.off": "خصم {n}%",
   "price.until": "حتى {date}",
+  "plans.allFree": "كل شيء مجاني",
+  "plans.allFreeLead": "جميع الميزات متاحة للجميع دون أي دفع.",
   "welcome.startFree": "ابدأ مجانًا",
   "welcome.startPro": "اشترك في Pro",
   "welcome.freeLine": "كل الأدوات بلا حساب",

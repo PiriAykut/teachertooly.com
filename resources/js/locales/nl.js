@@ -965,6 +965,8 @@ export default {
   "plans.corpBuy": "Kopen",
   "price.off": "{n}% korting",
   "price.until": "tot {date}",
+  "plans.allFree": "Alles is gratis",
+  "plans.allFreeLead": "Alle functies zijn open voor iedereen, zonder te betalen.",
   "welcome.startFree": "Gratis starten",
   "welcome.startPro": "Neem Pro",
   "welcome.freeLine": "Elk hulpmiddel, zonder account",

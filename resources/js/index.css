@@ -9299,3 +9299,22 @@ a.store-badge:hover { background: #222; }
 /* The background window's colour tab: bigger swatches, in an even grid, now that they have the room. */
 .bg-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); gap: 0.6rem; padding: 0.15rem; }
 .bg-colors .color-swatch, .bg-colors .color-well { width: 100%; height: auto; inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+
+/* The packages are closed: "everything is free" where the prices would be. */
+.free-notice { display: flex; align-items: flex-start; gap: 0.85rem; border-radius: 1rem; background: rgb(var(--brand-50)); padding: 0.9rem 1rem; text-align: start; }
+.free-notice > svg { flex: none; font-size: 1.9rem; color: rgb(var(--brand-600)); }
+.free-notice p { display: grid; justify-items: start; gap: 0.2rem; }
+.free-notice b { font-size: 1.1rem; color: rgb(15 23 42); }
+.free-notice span { font-size: 0.9rem; font-weight: 400; color: rgb(100 116 139); }
+.free-notice span.price-off { margin-top: 0.25rem; font-weight: 700; color: rgb(21 128 61); }
+.lp .ab-plans[data-one], .ab-plans[data-one] { grid-template-columns: minmax(0, 28rem); justify-content: center; }
+
+/* Users against tools: the user and the headings stay in sight while the rest scrolls. */
+.an-range { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.adm-main .an-matrix th, .adm-main .an-matrix td { white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+.adm-main .an-matrix thead th { position: sticky; top: 0; z-index: 1; background: #fff; }
+.adm-main .an-matrix th:first-child, .adm-main .an-matrix td:first-child { position: sticky; inset-inline-start: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; text-align: start; background: #fff; }
+.adm-main .an-matrix thead th:first-child { z-index: 2; }
+.adm-main .an-matrix td:first-child span { overflow: hidden; text-overflow: ellipsis; }
+.adm-main .an-matrix td[data-none] { color: rgb(203 213 225); }
+@media (max-width: 640px) { .adm-main .an-matrix th:first-child, .adm-main .an-matrix td:first-child { max-width: 9rem; } }

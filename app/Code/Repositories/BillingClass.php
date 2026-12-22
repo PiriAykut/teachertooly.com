@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
 use App\Code\Services\PlayBilling;
 use App\Code\Tools\ResultClass;
 use Illuminate\Support\Facades\Validator;
@@ -9,11 +10,12 @@ use Illuminate\Support\Facades\Validator;
 // Buying Pro inside the Android app (Google Play).
 class BillingClass extends Base
 {
-    // What the app needs before it opens Play's purchase sheet.
+    // What the app needs before it opens Play's purchase sheet. Nothing is sold while the
+    // packages are closed; purchases already made are still taken in (api_play).
     public function api_account(): ResultClass
     {
         try {
-            if (!PlayBilling::configured()) {
+            if (!PlayBilling::configured() || Plan::closed()) {
                 return $this->fail('billing_off');
             }
 

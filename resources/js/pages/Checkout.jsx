@@ -6,10 +6,11 @@ import { PiBankDuotone, PiCheckCircleFill, PiCreditCardDuotone } from "react-ico
 import { FaApple } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { useI18n } from "../i18n";
-import { accountsEnabled, api, formatPrice, useAccount } from "../account";
+import { accountsEnabled, api, formatPrice, plansClosed, useAccount } from "../account";
 import { checkoutWords } from "./checkoutWords";
 import SearchSelect from "../components/SearchSelect";
 import { FREE_MONTHS_SHOWN, finalPrice, freeMonths, usePricing } from "../pricing";
+import FreeNotice from "../components/FreeNotice";
 
 // Buying Pro or the school package: choose a way to pay and give the billing address.
 // No card number is asked here: when a payment provider is connected, its own secure page
@@ -74,7 +75,7 @@ export default function Checkout() {
   const [done, setDone] = useState(null);
 
   useEffect(() => {
-    if (!user) return undefined;
+    if (!user || plansClosed) return undefined;
     let stale = false;
     api("/orders/quote", { plan, period: wanted, seats }).then((data) => {
       if (stale) return;
@@ -141,9 +142,14 @@ export default function Checkout() {
         <title>{`${words("title")} | TeacherTooly`}</title>
         <meta name="robots" content="noindex" />
       </Helmet>
-      <h1 className="pay-title">{words("title")}</h1>
+      {!plansClosed && <h1 className="pay-title">{words("title")}</h1>}
 
-      {!user ? (
+      {plansClosed ? (
+        <section className="pf-card pay-narrow">
+          <FreeNotice />
+          <Link className="primary-button justify-center" to="/board">{t("about.openBoard")}</Link>
+        </section>
+      ) : !user ? (
         <section className="pf-card pay-narrow">
           <p>{words("needAccount")}</p>
           <div className="pay-actions">

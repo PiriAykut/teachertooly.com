@@ -18,6 +18,7 @@ import { api } from "./api";
 import { useI18n } from "../../i18n";
 import words from "./words";
 import Activity from "./Activity";
+import UserTools from "./UserTools";
 import { RangePicker, buckets, fill, useRange } from "./range";
 import Loader, { LoaderRow } from "./Loader";
 import WorldMap from "./WorldMap";
@@ -343,6 +344,7 @@ export default function Analytics({ tab }) {
 
       {tab === "audience" && data && (
         <div className="an-grid">
+          {filters && <UserTools w={w} filters={filters} range={range} number={number} locale={locale} stamp={stamp} download={downloadCsv} />}
           {split && (
             <section className="an-card" data-wide="">
               <header><h2>{w("compare")}</h2></header>

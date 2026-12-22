@@ -14,7 +14,7 @@ const words = {
     cancelText: "{email} için bu lisans kapanır; başka etkin lisansı yoksa ücretsiz plana döner.", keep: "Vazgeç", empty: "Lisans yok.", failed: "İşlem yapılamadı. Yeniden deneyin.",
     found: "{n} lisans", page: "Sayfa {page} / {pages}", prev: "Önceki", next: "Sonraki", hint: "Yeni Pro lisansı ya da kurumsal paket, Kullanıcılar sekmesindeki “Plan” düğmesiyle verilir.",
     trial: "Deneme (15 gün)", "corp-admin": "Kurumsal paket", byAdmin: "Admin ekledi", note: "Açıklama", packages: "Admin tarafından eklenen kurumsal paketler", seats: "Kullanıcı", owner: "Paket sahibi", by: "Ekleyen",
-    proTitle: "Pro kısıtlamaları", proOn: "Açık: ücretsiz hesaplar kayıt, eşleştirme ve çoklu cihaz kullanamaz; yeni üyeler {n} gün Pro dener.", proOff: "Kapalı: herkes Pro özelliklerini kullanır.", saved: "Kaydedildi",
+    proTitle: "Pro kısıtlamaları", proOn: "Açık: ücretsiz hesaplar kayıt, eşleştirme ve çoklu cihaz kullanamaz; yeni üyeler {n} gün Pro dener.", proOff: "Kapalı: herkes Pro özelliklerini kullanır.", saved: "Kaydedildi", plansClosed: "Paketler şu an kapalı: bu ayar ne olursa olsun herkes Pro özelliklerini kullanır.",
     onTitle: "Pro kısıtlamaları açılsın mı?", onText: "Pro lisansı olmayan hesaplar hemen kısıtlanır: kayıt ve eşleştirme kapanır, yalnızca son giriş yapılan cihazdaki oturum açık kalır.", turnOn: "Aç",
   },
   en: {
@@ -24,7 +24,7 @@ const words = {
     cancelText: "This licence of {email} is closed; without another active one they go back to the free plan.", keep: "Keep it", empty: "No licences.", failed: "That didn't work. Try again.",
     found: "{n} licences", page: "Page {page} of {pages}", prev: "Previous", next: "Next", hint: "A new Pro licence or school package is given with the “Plan” button on the Users tab.",
     trial: "Trial (15 days)", "corp-admin": "School package", byAdmin: "Added by an admin", note: "Note", packages: "School packages added by an admin", seats: "Users", owner: "Package owner", by: "Added by",
-    proTitle: "Pro restrictions", proOn: "On: free accounts cannot save, pair or use several devices; new members try Pro for {n} days.", proOff: "Off: everyone has the Pro features.", saved: "Saved",
+    proTitle: "Pro restrictions", proOn: "On: free accounts cannot save, pair or use several devices; new members try Pro for {n} days.", proOff: "Off: everyone has the Pro features.", saved: "Saved", plansClosed: "The plans are closed now: whatever this says, everyone has the Pro features.",
     onTitle: "Switch Pro restrictions on?", onText: "Accounts without a Pro licence are limited at once: saving and pairing close, and only the device signed in last stays signed in.", turnOn: "Switch on",
   },
 };
@@ -64,6 +64,7 @@ export default function Licenses() {
           <span>
             <span className="block font-semibold text-slate-950">{w("proTitle")}</span>
             <span className="block text-slate-600">{w(pro.active ? "proOn" : "proOff", { n: pro.trial_days })}</span>
+            {pro.closed && <span className="block font-semibold text-slate-800">{w("plansClosed")}</span>}
           </span>
         </label>
       )}

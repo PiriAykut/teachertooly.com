@@ -4,6 +4,8 @@
 @php
     $x = fn (string $en, string $turkish) => $tr ? $turkish : $en;
     $name = config('seo.name');
+    // While the packages are closed nothing here tells of buying one.
+    $closed = \App\Code\Services\Plan::closed();
     $site = rtrim(config('seo.url'), '/');
     $base = "$site/api/v1";
     $url = "$site/api-docs";
@@ -297,7 +299,7 @@
     <main>
         <section id="overview">
             <h1>{{ $title }}</h1>
-            <p class="lead">{{ $lead }} {{ $x('Included in the school package.', 'Kurumsal pakete dahildir.') }}</p>
+            <p class="lead">{{ $lead }} @unless ($closed){{ $x('Included in the school package.', 'Kurumsal pakete dahildir.') }}@endunless</p>
             <div class="table">
                 <table>
                     <thead><tr><th>{{ $x('What you want to do', 'Yapmak istediğiniz') }}</th><th>{{ $x('Address', 'Adres') }}</th></tr></thead>
@@ -316,8 +318,10 @@
         <section id="start">
             <h2>{{ $x('Quick start', 'Hızlı başlangıç') }}</h2>
             <ol class="steps">
+                @unless ($closed)
                 <li><b>{{ $x('Get the school package', 'Kurumsal paketi alın') }}</b><br>
                     {!! $x('Buy the <a href="/#plans">school package</a> and add your teachers’ e-mail addresses on your <a href="/profile">profile</a>.', '<a href="/?lang=tr#plans">Kurumsal paketi</a> alın ve <a href="/profile">profilinizde</a> öğretmenlerinizin e-posta adreslerini ekleyin.') !!}</li>
+                @endunless
                 <li><b>{{ $x('Create an API key', 'API anahtarı oluşturun') }}</b><br>
                     {!! $x('On your profile, open the <b>REST API</b> card and create a key. Copy it right away: it is shown only once.', 'Profilinizdeki <b>REST API</b> kartından anahtar oluşturun. Hemen kopyalayın: yalnızca bir kez gösterilir.') !!}</li>
                 <li><b>{{ $x('Make your first request', 'İlk isteğinizi gönderin') }}</b><br>

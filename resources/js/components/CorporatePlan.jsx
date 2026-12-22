@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PiBuildingsDuotone } from "react-icons/pi";
 import { useI18n } from "../i18n";
-import { formatPrice } from "../account";
+import { formatPrice, plansClosed } from "../account";
 import { finalPrice, lastDay, unitOf, usePricing } from "../pricing";
 
 // The school package: choose how many users, see the price per user and the total, buy.
@@ -10,7 +10,7 @@ export default function CorporatePlan() {
   const { t, locale } = useI18n();
   const corporate = usePricing().corporate;
   const [chosen, setChosen] = useState(10);
-  if (!corporate) return null;
+  if (!corporate || plansClosed) return null;
   const { tiers, min_users: min = 5, max_users: max, discount } = corporate;
   const users = Math.max(min, Math.min(chosen, max));
   // The first step's price is the usual one; more users and a campaign bring it down.

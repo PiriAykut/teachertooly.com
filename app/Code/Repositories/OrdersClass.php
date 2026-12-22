@@ -4,6 +4,7 @@ namespace App\Code\Repositories;
 
 use App\Code\Services\OrderService;
 use App\Code\Services\Payments;
+use App\Code\Services\Plan;
 use App\Code\Services\Pricing;
 use App\Code\Services\School;
 use App\Code\Tools\General;
@@ -22,6 +23,9 @@ class OrdersClass extends Base
     public function api_quote(): ResultClass
     {
         try {
+            if (Plan::closed()) {
+                return $this->fail('plans_closed');
+            }
             if (!$quote = $this->wanted(true)) {
                 return $this->fail('bad_request');
             }
@@ -43,6 +47,9 @@ class OrdersClass extends Base
     public function api_create(): ResultClass
     {
         try {
+            if (Plan::closed()) {
+                return $this->fail('plans_closed');
+            }
             if (!$quote = $this->wanted()) {
                 return $this->fail('bad_request');
             }

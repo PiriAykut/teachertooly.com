@@ -9,6 +9,11 @@ const API = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/
 export const accountsEnabled = Boolean(API);
 // The page says whether the panel has switched the paid plan on (app.blade.php).
 export const limitsEnabled = accountsEnabled && typeof document !== "undefined" && document.querySelector('meta[name="ftt-pro-active"]')?.content === "1";
+// The panel has closed the packages: no prices and nothing to buy, everything is free. Until
+// when is known only when the admin shows it.
+const closedMark = accountsEnabled && typeof document !== "undefined" ? document.querySelector('meta[name="ftt-plans-closed"]') : null;
+export const plansClosed = Boolean(closedMark);
+export const freeUntil = closedMark?.content || null;
 export const TRIAL_DAYS = 15;
 export const proUrl = import.meta.env.VITE_PRO_URL || "";
 

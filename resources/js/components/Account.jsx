@@ -5,7 +5,7 @@ import { useI18n } from "../i18n";
 import GoPro from "./GoPro";
 import ProPrice from "./ProPrice";
 import {
-  accountsEnabled, closeDialog, limitsEnabled, openDialog, refreshAccount, TRIAL_DAYS, useAccount, usePlan,
+  accountsEnabled, closeDialog, limitsEnabled, openDialog, plansClosed, refreshAccount, TRIAL_DAYS, useAccount, usePlan,
 } from "../account";
 import { startSync } from "../sync";
 
@@ -68,7 +68,7 @@ function ProWindow({ kind = "pro" }) {
 // the other pages get this one from App.
 export function ProDialog() {
   const { dialog } = useAccount();
-  if (!accountsEnabled) return null;
+  if (!accountsEnabled || plansClosed) return null;
   return ["pro", "promo", "need"].includes(dialog) ? <ProWindow kind={dialog} /> : null;
 }
 

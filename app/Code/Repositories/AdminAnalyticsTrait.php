@@ -155,7 +155,46 @@ trait AdminAnalyticsTrait
         }
     }
 
-    // {from?, to?, audience?, tool?, country?, search?, page?, export?}: the single events.
+    // {from?, to?, tool?, country?, page?, export?}: the signed-in users of the range, the busiest
+    // first, with how long they used the tools and how often each one. `tools` are the columns.
+    public function api_user_tools(): ResultClass
+    {
+        try {
+            if (!$this->filtersValid()) {
+                return $this->fail('bad_request');
+            }
+            $uses = "sum(case when event = 'open' then 1 else 0 end) as uses";
+            $seconds = "sum(case when event = 'close' then least(coalesce(duration, 0), " . AnalyticsClass::LONGEST_USE . ') else 0 end) as seconds';
+            $logs = fn () => $this->logs(false)->whereNotNull('usage_logs.user_id')->whereIn('event', ['open', 'close'])->where('tool_code', '!=', 'visit');
+
+            $page = $logs()->select('user_id')->selectRaw("$uses, $seconds")->groupBy('user_id')
+                ->orderByDesc('uses')->orderByDesc('seconds')->orderBy('user_id')->paginate(Read::get('export') ? 5000 : 50);
+            $ids = array_column($page->items(), 'user_id');
+            $people = DB::table('users')->whereIn('id', $ids)->get(['id', 'name', 'email'])->keyBy('id');
+            $cells = $logs()->whereIn('usage_logs.user_id', $ids)->select('user_id', 'tool_code')->selectRaw("$uses, $seconds")
+                ->groupBy('user_id', 'tool_code')->get()->groupBy('user_id');
+            $names = Tools::pluck('name', 'code');
+            $tools = $logs()->select('tool_code')->selectRaw("$uses, $seconds")->groupBy('tool_code')->orderByDesc('uses')->orderBy('tool_code')->get();
+
+            return $this->ok([
+                'tools' => $tools->map(fn ($row) => ['code' => $row->tool_code, 'name' => $names[$row->tool_code] ?? $row->tool_code, 'uses' => (int) $row->uses, 'seconds' => (int) $row->seconds]),
+                'users' => array_map(fn ($row) => [
+                    'id' => (int) $row->user_id,
+                    'name' => $people[$row->user_id]->name ?? null,
+                    'email' => $people[$row->user_id]->email ?? null,
+                    'uses' => (int) $row->uses,
+                    'seconds' => (int) $row->seconds,
+                    'tools' => (object) ($cells[$row->user_id] ?? collect())->mapWithKeys(fn ($cell) => [$cell->tool_code => ['uses' => (int) $cell->uses, 'seconds' => (int) $cell->seconds]])->all(),
+                ], $page->items()),
+                'page' => $page->currentPage(),
+                'pages' => $page->lastPage(),
+                'found' => $page->total(),
+            ]);
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_user_tools');
+        }
+    }
+
     // {unit: day|month|year, from?, to?}: accounts made, by day, month or year and by where
     // they were made, with the countries and cities they came from.
     public function api_members(): ResultClass
@@ -197,6 +236,7 @@ trait AdminAnalyticsTrait
         }
     }
 
+    // {from?, to?, audience?, tool?, country?, search?, page?, export?}: the single events.
     public function api_logs(): ResultClass
     {
         try {

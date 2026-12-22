@@ -20,6 +20,9 @@ const words = {
     now: "Bugün geçerli", builtIn: "Henüz fiyat girilmedi: varsayılan fiyatlar gösteriliyor.", active: "Yürürlükte", upcoming: "Gelecek", past: "Geçmiş",
     name: "İndirim adı", percent: "İndirim oranı (%)", applies: "Geçerli olduğu paket", all: "Tüm paketler", empty: "Kayıt yok.",
     removePrice: "Bu fiyat silinsin mi?", removeDiscount: "Bu indirim silinsin mi?", removeText: "Silinen kayıt geri gelmez.",
+    plansTitle: "Paketleri Kapat", plansOpen: "Paketler satışta. Fiyatlar sitede görünüyor.", plansClosed: "Paketler süresiz kapalı. Sitede yalnızca ücretsiz bilgisi görünüyor.", plansClosedUntil: "Paketler {date} günü sonuna kadar kapalı. Sitede yalnızca ücretsiz bilgisi görünüyor.",
+    plansHint: "Kapalıyken fiyatlar ve satın alma siteden kalkar, tüm özellikler herkese açılır. Alınmış paketler geçerliliğini korur. Paketler yeniden açılınca, Lisanslar sayfasındaki Pro kısıtlamaları açıksa yeniden uygulanır.",
+    closeUntil: "Kapalı Kalacağı Son Gün (İsteğe Bağlı)", closeUntilHint: "Boş bırakılırsa siz açana kadar kapalı kalır.", showDate: "Tarihi Sitede Göster", showDateHint: "İşaretlenirse sitede “… tarihine kadar” yazar, işaretlenmezse tarih hiç görünmez.", closePlans: "Paketleri Kapat", openPlans: "Paketleri Aç", update: "Güncelle", stateOpen: "Satışta", stateClosed: "Kapalı",
     bad_tiers: "Kademelerin kullanıcı sayıları artarak gitmeli.", bad_request: "Alanları kontrol edin.", failed: "İşlem yapılamadı. Yeniden deneyin.",
   },
   en: {
@@ -31,6 +34,9 @@ const words = {
     now: "In force today", builtIn: "No price entered yet: the built-in prices are shown.", active: "In force", upcoming: "Coming", past: "Past",
     name: "Discount name", percent: "Discount (%)", applies: "Plan it applies to", all: "All plans", empty: "Nothing yet.",
     removePrice: "Delete this price?", removeDiscount: "Delete this discount?", removeText: "It cannot be brought back.",
+    plansTitle: "Close The Plans", plansOpen: "The plans are on sale. Prices are shown on the site.", plansClosed: "The plans are closed with no end date. The site only says that it is free.", plansClosedUntil: "The plans are closed until the end of {date}. The site only says that it is free.",
+    plansHint: "While closed, prices and buying leave the site and every feature is open to everyone. Plans already bought stay valid. When the plans open again, the Pro restrictions on the Licences page apply again if they are on.",
+    closeUntil: "Last Closed Day (Optional)", closeUntilHint: "Left empty, they stay closed until you open them.", showDate: "Show The Date On The Site", showDateHint: "When ticked the site says “until …”; otherwise no date is shown.", closePlans: "Close The Plans", openPlans: "Open The Plans", update: "Update", stateOpen: "On Sale", stateClosed: "Closed",
     bad_tiers: "The steps' user numbers must go up.", bad_request: "Please check the fields.", failed: "That didn't work. Try again.",
   },
 };
@@ -95,6 +101,44 @@ function PriceForm({ w, plan, initial, onSave }) {
   );
 }
 
+// Takes every plan off the site, with or without a last day, or puts them back.
+function CloseForm({ w, closing, today, day, onSave }) {
+  const [until, setUntil] = useState(closing?.until ?? "");
+  const [show, setShow] = useState(closing?.show_date ?? false);
+  useEffect(() => {
+    setUntil(closing?.until ?? "");
+    setShow(closing?.show_date ?? false);
+  }, [closing]);
+  return (
+    <section className="an-card mb-4">
+      <header>
+        <h2>{w("plansTitle")}</h2>
+        <span className="adm-tag" data-state={closing ? "expired" : "active"}>{w(closing ? "stateClosed" : "stateOpen")}</span>
+      </header>
+      <p className="mb-1 text-slate-700" role="status">{closing ? (closing.until ? w("plansClosedUntil").replace("{date}", day(closing.until)) : w("plansClosed")) : w("plansOpen")}</p>
+      <p className="an-hint">{w("plansHint")}</p>
+      <form className="adm-form" onSubmit={(event) => { event.preventDefault(); onSave("plans_close", { closed: true, until: until || null, show_date: Boolean(until) && show }); }}>
+        <label className="auth-field max-w-sm">
+          <span className="field-label">{w("closeUntil")}</span>
+          <input className="tool-input w-full" type="date" min={today} value={until} onChange={(event) => setUntil(event.target.value)} />
+          <span className="tool-hint">{w("closeUntilHint")}</span>
+        </label>
+        <div>
+          <label className="adm-check">
+            <input type="checkbox" disabled={!until} checked={Boolean(until) && show} onChange={(event) => setShow(event.target.checked)} />
+            {w("showDate")}
+          </label>
+          <span className="tool-hint">{w("showDateHint")}</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button className={closing ? "secondary-button" : "primary-button"}>{w(closing ? "update" : "closePlans")}</button>
+          {closing && <button type="button" className="primary-button" onClick={() => onSave("plans_close", { closed: false })}>{w("openPlans")}</button>}
+        </div>
+      </form>
+    </section>
+  );
+}
+
 const emptyDiscount = (today) => ({ name: "", percent: 10, plan: "all", start_date: today, end_date: today });
 
 export default function Pricing() {
@@ -134,6 +178,7 @@ export default function Pricing() {
 
   return (
     <div className="an">
+      <CloseForm w={w} closing={data.closing} today={data.today} day={day} onSave={send} />
       <p className="an-hint">{w("priceHint")}</p>
       <div className="adm-prices">
         {["pro", "corporate"].map((plan) => {

@@ -1141,6 +1141,8 @@ export default {
   "plans.corpBuy": "ख़रीदें",
   "price.off": "{n}% छूट",
   "price.until": "{date} तक",
+  "plans.allFree": "सब कुछ मुफ़्त है",
+  "plans.allFreeLead": "सभी सुविधाएँ सबके लिए खुली हैं, कोई भुगतान नहीं।",
   "welcome.startFree": "मुफ़्त शुरू करें",
   "welcome.startPro": "Pro लें",
   "welcome.freeLine": "सभी टूल, बिना खाते के",

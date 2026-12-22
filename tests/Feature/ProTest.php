@@ -136,4 +136,51 @@ class ProTest extends TestCase
         $this->get('/')->assertOk()->assertSee('15');
         $this->panel($admin, 'pro_settings_save', ['active' => false])->assertJsonPath('data.active', false);
     }
+
+    public function test_closed_packages_are_free_for_everyone_and_not_sold(): void
+    {
+        $this->switchOn();
+        $admin = $this->teacher('admin@example.com', true);
+        $token = $this->token($this->teacher());
+        $this->get('/')->assertOk()->assertSee('data-corp-range', false);
+        $this->panel($admin, 'plans_close', ['closed' => true, 'until' => now()->subDays(2)->toDateString()])->assertJsonPath('message', 'bad_request');
+
+        // Without a day: until the admin opens them.
+        $this->panel($admin, 'plans_close', ['closed' => true])->assertJsonPath('data.closing.until', null);
+        $this->with($token, 'profile/info')->assertJsonPath('data.user.full', true);
+        $this->with(null, 'plans/info')->assertJsonPath('data.closed', ['until' => null]);
+        $this->with($token, 'orders/quote', ['plan' => 'pro'])->assertJsonPath('message', 'plans_closed');
+        $this->with($token, 'orders/create', ['plan' => 'pro'])->assertJsonPath('message', 'plans_closed');
+        $this->panel($admin, 'pro_settings')->assertJsonPath('data.active', true)->assertJsonPath('data.closed', true);
+        $this->get('/')->assertOk()->assertSee('Everything Is Free')->assertDontSee('data-corp-range', false)->assertDontSee('/checkout', false);
+        $this->get('/board')->assertOk()->assertSee('<meta name="ftt-plans-closed" content="">', false);
+        $this->get('/api-docs')->assertOk()->assertDontSee('Get the school package');
+
+        $this->panel($admin, 'plans_close', ['closed' => false])->assertJsonPath('data.closing', null);
+        $this->with($token, 'profile/info')->assertJsonPath('data.user.full', false);
+        $this->get('/board')->assertOk()->assertDontSee('ftt-plans-closed', false);
+    }
+
+    public function test_packages_closed_until_a_day_open_by_themselves(): void
+    {
+        $this->switchOn();
+        $admin = $this->teacher('admin@example.com', true);
+        $token = $this->token($this->teacher());
+        $until = now()->addDays(10)->toDateString();
+
+        // The day is told to visitors only when the admin wants it.
+        $this->panel($admin, 'plans_close', ['closed' => true, 'until' => $until, 'show_date' => false])->assertJsonPath('data.closing.until', $until);
+        $this->with(null, 'plans/info')->assertJsonPath('data.closed', ['until' => null]);
+        $this->get('/board')->assertDontSee($until);
+        $this->panel($admin, 'plans_close', ['closed' => true, 'until' => $until, 'show_date' => true])->assertJsonPath('status', true);
+        $this->with(null, 'plans/info')->assertJsonPath('data.closed', ['until' => $until]);
+        $this->get('/board')->assertSee('<meta name="ftt-plans-closed" content="' . $until . '">', false);
+        $this->get('/')->assertSee('class="price-off"', false);
+
+        $this->travelTo(now()->addDays(10)->setTime(23, 0));
+        $this->with(null, 'plans/info')->assertJsonPath('data.closed', ['until' => $until]);
+        $this->travelTo(now()->addHours(2));
+        $this->with(null, 'plans/info')->assertJsonPath('data.closed', null);
+        $this->with($token, 'profile/info')->assertJsonPath('data.user.full', false);
+    }
 }

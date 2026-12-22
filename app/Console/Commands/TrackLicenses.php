@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Code\Services\Plan;
 use App\Code\Tools\General;
 use App\Mail\LicenseMail;
 use App\Models\Licenses;
@@ -23,6 +24,8 @@ class TrackLicenses extends Command
     public function handle(): int
     {
         $sent = 0;
+        // While the packages are closed everything is free and nothing can be renewed: no mails.
+        $closed = Plan::closed();
         foreach (Licenses::with('user')->where('status', 1)->where('notice', '<', 3)->whereNotNull('end_date')->where('end_date', '<=', now()->addDays(7))->get() as $license) {
             $stage = $this->stage($license->end_date);
             $user = $license->user;
@@ -36,7 +39,7 @@ class TrackLicenses extends Command
             $longer = $user->licenses()->where('status', 1)->where('id', '!=', $license->id)
                 ->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>', $license->end_date))->exists();
             $link = str_starts_with($license->source, 'corp') ? '/profile' : '/checkout?plan=pro';
-            if ($longer || $this->tooLate($license->end_date) || $this->send($user->email, new LicenseMail($user, $license->end_date, $stage === 3, false, $link), $sent)) {
+            if ($longer || $closed || $this->tooLate($license->end_date) || $this->send($user->email, new LicenseMail($user, $license->end_date, $stage === 3, false, $link), $sent)) {
                 $license->forceFill(['notice' => $stage])->save();
             }
         }
@@ -48,7 +51,7 @@ class TrackLicenses extends Command
                 continue;
             }
             $mail = new LicenseMail($order->user, $order->end_date, $stage === 3, true, "/checkout?plan=corporate&users={$order->seats}");
-            if ($this->tooLate($order->end_date) || $this->send($order->user->email, $mail, $sent)) {
+            if ($closed || $this->tooLate($order->end_date) || $this->send($order->user->email, $mail, $sent)) {
                 $order->update(['notice' => $stage]);
             }
         }

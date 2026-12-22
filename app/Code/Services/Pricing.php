@@ -61,7 +61,7 @@ class Pricing
     public static function shown(?string $day = null): array
     {
         $day ??= self::today();
-        $result = ['currency' => self::CURRENCY, 'periods' => Payments::periods()];
+        $result = ['currency' => self::CURRENCY, 'periods' => Payments::periods(), 'closed' => Plan::notice()];
         foreach (self::PLANS as $plan) {
             $discount = self::discount($plan, $day);
             $result[$plan] = self::price($plan, $day)['data'] + ['discount' => $discount ? ['percent' => (int) $discount->percent, 'until' => $discount->end_date] : null];

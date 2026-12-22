@@ -115,7 +115,7 @@ class AdminClass extends Base
     // Whether the paid plan is enforced.
     public function api_pro_settings(): ResultClass
     {
-        return $this->ok(['active' => Plan::active(), 'trial_days' => Plan::TRIAL_DAYS]);
+        return $this->ok(['active' => Plan::enforced(), 'closed' => Plan::closed(), 'trial_days' => Plan::TRIAL_DAYS]);
     }
 
     public function api_pro_settings_save(): ResultClass

@@ -965,6 +965,8 @@ export default {
   "plans.corpBuy": "Acquista",
   "price.off": "{n}% di sconto",
   "price.until": "fino al {date}",
+  "plans.allFree": "È tutto gratis",
+  "plans.allFreeLead": "Tutte le funzioni sono aperte a tutti, senza pagare nulla.",
   "welcome.startFree": "Inizia gratis",
   "welcome.startPro": "Prendi Pro",
   "welcome.freeLine": "Tutti gli strumenti, senza account",

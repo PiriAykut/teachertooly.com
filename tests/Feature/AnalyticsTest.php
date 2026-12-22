@@ -90,4 +90,38 @@ class AnalyticsTest extends TestCase
         $this->as($teacher, 'analytics/history_delete', ['all' => true])->assertJsonPath('status', true);
         $this->as($teacher, 'analytics/history')->assertJsonCount(0, 'data.items');
     }
+
+    public function test_the_panel_lists_who_used_which_tool(): void
+    {
+        $admin = Users::add('admin@example.com', 'gizli-sifre', '', 'tr');
+        $admin->forceFill(['type_id' => Users::TYPE_ADMIN])->save();
+        $busy = Users::add('cok@example.com', 'gizli-sifre', 'Çok', 'tr');
+        $calm = Users::add('az@example.com', 'gizli-sifre', '', 'tr');
+        $this->used($calm, 'timer', 'open', now());
+        $this->used($calm, 'visit', 'view', now());
+        foreach (['poll', 'poll', 'timer'] as $tool) {
+            $this->used($busy, $tool, 'open', now());
+        }
+        $this->used($busy, 'poll', 'close', now(), 300);
+        // Left open overnight: four hours at most.
+        $this->used($busy, 'timer', 'close', now(), 80000);
+        // Before the range.
+        $this->used($calm, 'poll', 'open', now()->subDays(20));
+        DB::table('usage_logs')->insert(['uid' => 'guest', 'tool_code' => 'poll', 'event' => 'open', 'visitor_id' => 'g', 'session_id' => 'g', 'create_date' => now()]);
+
+        $this->app['auth']->forgetGuards();
+        $ask = fn (array $body) => $this->withToken($admin->createToken('admin-panel', [Users::PANEL])->plainTextToken)->postJson('/api/admin/user_tools', $body);
+        $range = ['from' => now()->subDays(6)->toDateString(), 'to' => now()->toDateString()];
+        $ask($range)->assertJsonPath('status', true)
+            ->assertJsonPath('data.found', 2)
+            ->assertJsonPath('data.users.0.email', 'cok@example.com')
+            ->assertJsonPath('data.users.0.uses', 3)
+            ->assertJsonPath('data.users.0.seconds', 14700)
+            ->assertJsonPath('data.users.0.tools.poll', ['uses' => 2, 'seconds' => 300])
+            ->assertJsonPath('data.users.1.uses', 1)
+            ->assertJsonMissingPath('data.users.1.tools.poll')
+            ->assertJsonCount(2, 'data.tools');
+        $ask(['tool' => 'poll'] + $range)->assertJsonPath('data.found', 1)->assertJsonCount(1, 'data.tools');
+        $ask(['from' => 'dün'])->assertJsonPath('status', false);
+    }
 }

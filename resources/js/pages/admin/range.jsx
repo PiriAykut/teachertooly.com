@@ -36,21 +36,40 @@ export function useRange(initial = "last30") {
   return { preset, setPreset, custom, setCustom, from: span.from, to: span.to };
 }
 
-// `icons`: the choice sits behind a calendar icon (the panel's heading) instead of in a box.
-export function RangePicker({ range, w, icons = false }) {
-  const date = (key) => (
-    <label className="flex items-center gap-1 text-sm font-semibold text-slate-600">
+// The first and last day, when any two dates may be chosen.
+function CustomDates({ range, w }) {
+  if (range.preset !== "custom") return null;
+  return ["from", "to"].map((key) => (
+    <label key={key} className="flex items-center gap-1 text-sm font-semibold text-slate-600">
       {w(key)}
       <input type="date" className="tool-input" max={dayOf(new Date())} value={range.custom[key]}
         onChange={(event) => event.target.value && range.setCustom({ ...range.custom, [key]: event.target.value })} />
     </label>
+  ));
+}
+
+// The everyday ranges as buttons, for a card that is read by day, week or month.
+export function RangeButtons({ range, w }) {
+  return (
+    <div className="an-range">
+      <div className="adm-filter" role="group" aria-label={w("range")}>
+        {["today", "week", "month", "custom"].map((id) => (
+          <button key={id} type="button" aria-pressed={range.preset === id} onClick={() => range.setPreset(id)}>{w(`pick_${id}`)}</button>
+        ))}
+      </div>
+      <CustomDates range={range} w={w} />
+    </div>
   );
+}
+
+// `icons`: the choice sits behind a calendar icon (the panel's heading) instead of in a box.
+export function RangePicker({ range, w, icons = false }) {
   return (
     <>
       {icons
         ? <IconSelect icon={PiCalendarDotsDuotone} label={w("range")} value={range.preset} usual="last30" onChange={range.setPreset} options={PRESETS.map((id) => [id, w(id)])} />
         : <SearchSelect aria-label={w("range")} value={range.preset} onChange={range.setPreset} options={PRESETS.map((id) => [id, w(id)])} />}
-      {range.preset === "custom" && <>{date("from")}{date("to")}</>}
+      <CustomDates range={range} w={w} />
     </>
   );
 }

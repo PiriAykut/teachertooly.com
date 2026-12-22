@@ -2,6 +2,7 @@
 
 namespace App\Code\Repositories;
 
+use App\Code\Services\Plan;
 use App\Code\Services\Pricing;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
@@ -44,7 +45,31 @@ trait AdminPricingTrait
             'state' => $row->start_date > $today ? 'upcoming' : ($row->end_date < $today ? 'past' : 'active'),
         ]);
 
-        return $this->ok(['today' => $today, 'current' => $current, 'prices' => $prices, 'discounts' => $discounts]);
+        return $this->ok(['closing' => Plan::closing(), 'today' => $today, 'current' => $current, 'prices' => $prices, 'discounts' => $discounts]);
+    }
+
+    // {closed, until?, show_date?}: takes every package off the site, or puts them back.
+    public function api_plans_close(): ResultClass
+    {
+        try {
+            $validator = Validator::make(request()->all(), [
+                'closed' => ['required', 'boolean'],
+                'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:' . Pricing::today()],
+                'show_date' => ['nullable', 'boolean'],
+            ]);
+            if ($validator->fails()) {
+                return $this->fail('bad_request');
+            }
+            if (request()->boolean('closed')) {
+                Plan::close(request()->input('until') ?: null, request()->boolean('show_date'));
+            } else {
+                Plan::open();
+            }
+
+            return $this->pricing();
+        } catch (\Throwable $th) {
+            return $this->error($th, 'AdminClass->api_plans_close');
+        }
     }
 
     // {plan, start_date, monthly, yearly} or {plan, start_date, min_users, max_users, tiers: [{upto, price}]}.

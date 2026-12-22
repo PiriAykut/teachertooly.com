@@ -18,6 +18,10 @@
     <meta name="ftt-pro-active" content="{{ \App\Code\Services\Plan::active() ? '1' : '0' }}">
     <meta name="ftt-google-client" content="{{ config('project.google_client_id') }}">
     @endif
+    @if ($closed = \App\Code\Services\Plan::notice())
+    {{-- Nothing is for sale: the app shows no prices. The day is there only when it may be told. --}}
+    <meta name="ftt-plans-closed" content="{{ $closed['until'] ?? '' }}">
+    @endif
     @viteReactRefresh
     @vite('resources/js/main.jsx')
 </head>
