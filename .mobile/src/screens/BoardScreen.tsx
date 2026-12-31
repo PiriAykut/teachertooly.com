@@ -1,12 +1,13 @@
-import { CaretLeftIcon, CaretRightIcon, FilePdfIcon, GlobeIcon, ImageIcon, ArrowsOutCardinalIcon, LinkIcon, NoteIcon, PlayCircleIcon, SpotifyLogoIcon, AngleIcon, EraserIcon, EyeClosedIcon, FlashlightIcon, PauseCircleIcon, RulerIcon, TrafficSignalIcon, YoutubeLogoIcon, ScreencastIcon, ShapesIcon, StickerIcon, TextTIcon, TrashIcon, WarningIcon } from "phosphor-react-native";
+import { CaretLeftIcon, CaretRightIcon, FilePdfIcon, GlobeIcon, ImageIcon, ArrowsOutCardinalIcon, LinkIcon, MagnifyingGlassIcon, NoteIcon, PlayCircleIcon, SpotifyLogoIcon, AngleIcon, EraserIcon, EyeClosedIcon, FlashlightIcon, PauseCircleIcon, RulerIcon, TrafficSignalIcon, YoutubeLogoIcon, ScreencastIcon, ShapesIcon, StickerIcon, TextTIcon, TrashIcon, WarningIcon, XIcon } from "phosphor-react-native";
 import { useRef, useState } from "react";
 import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { playRef } from "../board/remote";
+import { matches } from "../board/search";
 import { tools } from "../board/tools";
-import { currentLanguage, t, useLanguage, type Word } from "../i18n";
+import { currentLanguage, searchWords, t, toolGroups, useLanguage, type Word } from "../i18n";
 import { engine, useEngine, useTheme } from "../runtime";
 import { pickPdf } from "../share/inbox";
-import { IconButton, T, font } from "../ui/kit";
+import { IconButton, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
 import BoardsBar from "./BoardsBar";
 import ItemSheet, { type Editing } from "./ItemSheet";
@@ -67,6 +68,7 @@ export default function BoardScreen() {
   // The plan's page turner takes the bottom of the screen; the sync button rests above it.
   const [planHeight, setPlanHeight] = useState(0);
   const [remote, setRemote] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const traffic = engine.get("traffic");
   const spotOn = !!engine.get("tool:spot-on")?.showSpotlight;
   const chip = (label: string, Icon: typeof EraserIcon, on: boolean, onPress: () => void) => (
@@ -76,6 +78,26 @@ export default function BoardScreen() {
     </Pressable>
   );
   const open = engine.panels();
+  // Everything on the tools page, by id: what opens a tool and the board's own helpers.
+  const chips: { [id: string]: { label: string; Icon: typeof EraserIcon; on: boolean; onPress: () => void } } = {
+    ...Object.fromEntries(tools.map(({ id, Icon }) => [id, {
+      label: t(`tool.${id}` as Word), Icon, on: open.includes(id),
+      // A tap opens the tool on the board and its remote here.
+      onPress: () => {
+        if (!open.includes(id)) engine.setPanel(id, true);
+        setRemote(id);
+      },
+    }])),
+    ...Object.fromEntries(helpers.map(({ key, name, Icon, start }) => [key, { label: t(name as Word), Icon, on: !!engine.get(key), onPress: () => engine.publish(key, engine.get(key) ? null : start) }])),
+    spotlight: { label: t("dock.spotlight" as Word), Icon: FlashlightIcon, on: spotOn, onPress: () => engine.publish("tool:spot-on", { showSpotlight: !spotOn }) },
+    clearink: { label: t("clearInk"), Icon: EraserIcon, on: false, onPress: () => engine.publish("ink", null) },
+  };
+  const grid = (ids: string[]) => <View style={styles.grid}>{ids.map((id) => chip(chips[id].label, chips[id].Icon, chips[id].on, chips[id].onPress))}</View>;
+  // The web's groups, with what the phone has of each; clearing the ink belongs to the board's tools.
+  const groups = toolGroups
+    .map(({ id, ids }) => ({ id, ids: [...ids, ...(id === "board" ? ["clearink"] : [])].filter((one) => one in chips) }))
+    .filter((group) => group.ids.length);
+  const found = query.trim() ? groups.flatMap((group) => group.ids).filter((id) => matches(`${chips[id].label} ${searchWords(id)}`, query)) : null;
   const items = kinds.flatMap((kind) => engine.items(kind.list).map((item) => ({ ...item, kind })));
   const down = !!room && !paused && !online;
   const elsewhere = !!room && !paused && online && away;
@@ -139,7 +161,7 @@ export default function BoardScreen() {
       >
         {pages.map((page) => (
           <View key={page} style={{ width, direction: dir }}>
-            <ScrollView nestedScrollEnabled contentContainerStyle={styles.list}>
+            <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list}>
               {page === "items" ? (
                 <>
             {!items.length ? <T style={styles.empty}>{t("empty")}</T> : null}
@@ -183,20 +205,17 @@ export default function BoardScreen() {
                 </>
               ) : (
                 <>
-            <View style={styles.grid}>
-              {tools.map(({ id, Icon }) =>
-                // A tap opens the tool on the board and its remote here.
-                chip(t(`tool.${id}` as Word), Icon, open.includes(id), () => {
-                  if (!open.includes(id)) engine.setPanel(id, true);
-                  setRemote(id);
-                }),
-              )}
+            <View style={styles.search}>
+              <MagnifyingGlassIcon size={20} weight="bold" color={slate[400]} />
+              <Input value={query} onChangeText={setQuery} placeholder={t("searchTools")} accessibilityLabel={t("searchTools")} autoCorrect={false} autoCapitalize="none" returnKeyType="search" style={styles.searchInput} />
+              {query ? <IconButton label={t("remove")} onPress={() => setQuery("")}><XIcon size={18} weight="bold" color={slate[500]} /></IconButton> : null}
             </View>
-            <View style={styles.grid}>
-              {helpers.map(({ key, name, Icon, start }) => chip(t(name as Word), Icon, !!engine.get(key), () => engine.publish(key, engine.get(key) ? null : start)))}
-              {chip(t("dock.spotlight" as Word), FlashlightIcon, spotOn, () => engine.publish("tool:spot-on", { showSpotlight: !spotOn }))}
-              {chip(t("clearInk"), EraserIcon, false, () => engine.publish("ink", null))}
-            </View>
+            {found ? (found.length ? grid(found) : <T style={styles.empty}>{t("noTool")}</T>) : groups.map((group) => (
+              <View key={group.id} style={styles.group}>
+                <T accessibilityRole="header" style={styles.groupTitle}>{t(`toolgroup.${group.id}` as Word)}</T>
+                {grid(group.ids)}
+              </View>
+            ))}
             {traffic ? (
               <View style={styles.lamps}>
                 {lamps.map(([light, color]) => (
@@ -260,6 +279,10 @@ const styles = StyleSheet.create({
   item: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", borderRadius: 12, paddingStart: 12, minHeight: 48 },
   name: { flex: 1, fontSize: 14 },
   pages: { flexDirection: "row", alignItems: "center", direction: "ltr" },
+  search: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", borderRadius: 14, paddingStart: 12, minHeight: 46 },
+  searchInput: { flex: 1, borderWidth: 0, backgroundColor: "transparent", paddingHorizontal: 8 },
+  group: { gap: 4, marginTop: 6 },
+  groupTitle: { fontFamily: font.bold, fontSize: 15, color: slate[800], paddingHorizontal: 6 },
   grid: { flexDirection: "row", flexWrap: "wrap", backgroundColor: "#fff", borderRadius: 16, padding: 4 },
   tool: { width: "20%", alignItems: "center", gap: 2, paddingVertical: 8, paddingHorizontal: 1, borderRadius: 12 },
   lamps: { flexDirection: "row", justifyContent: "center", gap: 24, backgroundColor: "#fff", borderRadius: 16, padding: 12 },

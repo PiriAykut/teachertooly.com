@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { PiArrowsClockwiseBold, PiPlayFill, PiStopFill } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { emojiSrc } from "../utils/emoji";
+import { nextMove } from "../utils/names";
 import { playEffect } from "../utils/sounds";
+import Countdown from "../components/space/Countdown";
 import { useShare } from "../pair";
 
 // Two ways to reset a class: breathe along with a circle that grows and shrinks, or get
@@ -111,7 +113,9 @@ function Move() {
   const [seconds, setSeconds] = useState(30);
   const [ends, setEnds] = useState(null);
   const [left, setLeft] = useState(null);
-  useShare("tool:move", { index, seconds, ends, left: ends ? null : left }, { index: setIndex, seconds: setSeconds, ends: setEnds, left: setLeft });
+  // The moves already shown: none comes back before all the others have had their turn.
+  const [seen, setSeen] = useState([]);
+  useShare("tool:move", { index, seconds, ends, left: ends ? null : left, seen }, { index: setIndex, seconds: setSeconds, ends: setEnds, left: setLeft, seen: setSeen });
 
   useEffect(() => {
     if (!ends) return undefined;
@@ -130,11 +134,9 @@ function Move() {
   const another = () => {
     setEnds(null);
     setLeft(null);
-    setIndex((current) => {
-      let next = current;
-      while (next === current) next = Math.floor(Math.random() * moves.length);
-      return next;
-    });
+    const next = nextMove(index, seen, moves.length);
+    setIndex(next.index);
+    setSeen(next.seen);
   };
   const [id, emoji] = moves[index];
   const done = left === 0;
@@ -144,7 +146,9 @@ function Move() {
       <div className="br-card" data-done={done}>
         <img className="br-emoji" src={emojiSrc(emoji)} alt="" draggable="false" />
         <p className="br-move">{t(`br.move.${id}`)}</p>
-        <p className="br-timer" role="timer">{done ? t("br.done") : `${left ?? seconds}`}</p>
+        {ends && left
+          ? <Countdown key={ends} at={ends - seconds * 1000} ends={ends} now={Date.now()} />
+          : <p className="br-timer" role="timer">{done ? t("br.done") : `${left ?? seconds}`}</p>}
       </div>
       <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label={t("br.seconds")}>
         {durations.map((n) => (

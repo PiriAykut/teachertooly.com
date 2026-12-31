@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PiArrowClockwiseBold, PiHandPalmBold, PiPencilSimpleBold, PiPlayFill, PiShuffleBold } from "react-icons/pi";
 import { useI18n } from "../i18n";
-import { alphabetFor, loadSaved, save } from "../utils/words";
+import { drawLetters, loadSaved, save } from "../utils/words";
 import { playEffect } from "../utils/sounds";
 import { useShare } from "../pair";
 
@@ -11,8 +11,6 @@ import { useShare } from "../pair";
 
 const storageKey = "ftt-namecity";
 const durations = [60, 90, 120, 180];
-// Letters that start almost no words in the language, left out of the draw.
-const skipped = { tr: "ĞJ", en: "QXZ", es: "ÑKWXY", de: "QXY", fr: "KQWXYZ", pt: "KWXY", id: "QXVZ", ru: "ЁЪЫЬЙ" };
 
 export default function NameCity() {
   const { t, lang } = useI18n();
@@ -29,7 +27,7 @@ export default function NameCity() {
   useShare("tool:namecity", { text, seconds, editing, used, letter, ends, left: ends ? null : left }, { text: setText, seconds: setSeconds, editing: setEditing, used: setUsed, letter: setLetter, ends: setEnds, left: setLeft });
 
   const categories = text.split("\n").map((line) => line.trim()).filter(Boolean);
-  const pool = alphabetFor(lang).filter((l) => !(skipped[lang] ?? "").includes(l));
+  const pool = drawLetters(lang);
   const fresh = pool.filter((l) => !used.includes(l));
 
   useEffect(() => save(storageKey, { text, seconds, used, letter }), [text, seconds, used, letter]);

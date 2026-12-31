@@ -11,6 +11,7 @@ import ClassClock from "./ClassClock";
 import StopWatch from "./StopWatch";
 import Timer from "./Timer";
 import RandomNames from "./RandomNames";
+import { searchKeywords, toolGroups as launcherGroups } from "../toolGroups";
 import SoundRecording from "./SoundRecording";
 import VolumeMeter from "./VolumeMeter";
 import VideoPlayer from "./VideoPlayer";
@@ -180,6 +181,7 @@ const ownStore = {
     "calendar", "classroom", "timetable"].map((id) => [id, [`ftt-${id}`]])),
   dayboard: ["ftt-day", "ftt-weather-place"],
   puzzle: ["ftt-puzzle", "ftt-puzzle-pic"],
+  randomnames: ["ftt-randomnames"],
 };
 // Their records stay; only the class that was chosen is let go.
 const chosenClass = { attendance: "ftt-attendance", aquarium: "ftt-aquarium", badges: "ftt-badges" };
@@ -221,78 +223,8 @@ const fillTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "mu
 
 const dockSides = ["bottom", "left", "right"];
 
-// Extra words teachers might type when searching, in Turkish and English.
-// Other languages add their own under "search.<id>" in their locale file.
-const searchKeywords = {
-  background: "arka plan renk desen color pattern wallpaper",
-  draw: "kalem çiz silgi pen pencil eraser",
-  text: "yazı metin başlık text write title",
-  notes: "yapışkan not not kağıdı post-it beyin fırtınası sticky note post it brainstorm",
-  stickers: "emoji çıkartma ödül sticker reward",
-  shapes: "şekil şekiller ok kare daire üçgen yıldız çizgi balon shapes arrow square circle triangle star line",
-  image: "resim fotoğraf görsel picture photo",
-  link: "bağlantı adres url hyperlink",
-  dayboard: "hava durumu tarih gün weather date today",
-  calendar: "takvim ay tarih calendar month",
-  classclock: "saat zaman clock time",
-  timer: "geri sayım sayaç süre countdown",
-  stopwatch: "kronometre süre stopwatch",
-  randomnames: "isim seç kura çark rastgele öğrenci wheel random student",
-  groupmaker: "grup takım ekip team group",
-  poll: "anket oylama oy soru vote survey",
-  table: "tablo excel hesap çizelge spreadsheet grid",
-  dicecoin: "zar yazı tura para dice coin",
-  volumemeter: "gürültü ses sessiz noise loud quiet",
-  soundrecording: "ses kayıt mikrofon record microphone audio",
-  camera: "kamera webcam belge fotoğraf document camera",
-  pdfviewer: "pdf belge doküman document",
-  slides: "powerpoint pptx ppt sunum slayt presentation slides",
-  word: "word docx doc belge doküman yazı document text",
-  excel: "excel xlsx xls tablo hesap sayfa çizelge spreadsheet sheet",
-  chart: "grafik sütun çizgi daire pasta fonksiyon chart graph bar line pie plot function",
-  mathpad: "matematik ifade formül denklem kesir kök üs math formula equation fraction root",
-  videoplayer: "video youtube film",
-  localmedia: "video ses dosya mp4 mp3 oynat yerel film müzik kayıt video audio file local play offline",
-  webembed: "web site sayfa internet embed page",
-  qrcode: "qr kod karekod code",
-  musicplayer: "müzik şarkı spotify music song",
-  traffic: "trafik ışık sessizlik sıra traffic light",
-  crossword: "bulmaca kelime oyun ipucu çapraz crossword puzzle word game clue",
-  classroom: "sınıf oturma planı sıra masa yerleşim düzen classroom seating plan desk layout chart",
-  calculator: "hesap makinesi hesapla toplama çıkarma çarpma bölme işlem calculator math sum",
-  soundboard: "ses efekt alkış zil davul tebrik sound effect applause bell drum cheer",
-  curtain: "perde ört gizle kapat cevap curtain cover hide reveal answer",
-  spotlight: "spot ışık odak vurgula karart spotlight focus highlight dim",
-  ruler: "cetvel ölç uzunluk santimetre ruler measure length cm",
-  wordsearch: "kelime avı bulmaca harf bul tablo word search find letters puzzle",
-  hangman: "adam asmaca kelime tahmin harf hangman guess word letters",
-  flashcards: "bilgi kartı kart ezber kelime çeviri tekrar flashcards cards vocabulary review",
-  matching: "eşleştir eşleştirme eş bul kavram matching match pairs connect",
-  bingo: "tombala bingo loto sayı çek kart numbers draw cards",
-  namecity: "isim şehir harf kategori süre stop bus scattergories letter categories",
-  puzzle: "puzzle yapboz parça birleştir resim bulmaca jigsaw pieces picture",
-  picturereveal: "resmi bul resim tahmin gizli kare bulanık picture reveal guess hidden image",
-  categoryquiz: "kategori yarışması bilgi yarışması soru puan takım quiz category jeopardy points teams",
-  wordwheel: "kelime çarkı çarkıfelek çark tahmin harf takım yarışma wheel fortune spin guess letters teams",
-  metronome: "metronom ritim tempo müzik vuruş metronome rhythm tempo music beat",
-  attendance: "yoklama devam var yok geç devamsızlık attendance register present absent late roll call",
-  timetable: "ders programı haftalık program çizelge saat teneffüs timetable schedule weekly lessons periods",
-  lessonflow: "ders akışı gündem adımlar plan sıra agenda lesson flow steps plan",
-  aquarium: "akvaryum balık yem davranış ödül puan liderlik aquarium fish feed behaviour behavior reward points leaderboard",
-  badges: "rozet rozetler rozet kartı madalya ödül davranış başarı koleksiyon badge badges badge card medal award reward behaviour behavior sticker chart",
-  brainbreak: "nefes mola rahatla hareket egzersiz sakinleş breathe breathing break movement calm exercise",
-  protractor: "iletki açı derece ölç protractor angle degree measure",
-};
-
 const boardToolIds = ["background", "draw", "text", "stickers", "image", "link"];
 
-// The "All tools" panel, in the About page's groups: the classroom ones first, then media.
-const launcherSections = [
-  { id: "classroom", ids: ["randomnames", "groupmaker", "classroom", "poll", "traffic", "volumemeter", "brainbreak", "attendance", "timetable", "lessonflow", "aquarium", "badges"] },
-  { id: "media", ids: ["camera", "slides", "word", "excel", "pdfviewer", "localmedia", "videoplayer", "webembed", "qrcode", "musicplayer", "soundboard", "soundrecording", "metronome"] },
-  { id: "board", ids: ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "table", "chart", "mathpad", "timer", "stopwatch", "classclock", "dayboard", "calendar", "calculator", "ruler", "protractor", "dicecoin"] },
-  { id: "games", ids: ["crossword", "wordsearch", "hangman", "flashcards", "matching", "bingo", "wordwheel", "namecity", "picturereveal", "categoryquiz", "puzzle"] },
-];
 // The toolbar of a teacher who hasn't arranged their own; everything else is in "All tools".
 const defaultDock = ["background", "draw", "text", "image", "pdfviewer", "stickers"];
 
@@ -1760,7 +1692,7 @@ const SpaceBoard = ({ active }) => {
     return words.every((word) => haystack.includes(word));
   };
   const launcherFound = launcherQuery.trim()
-    ? launcherSections.flatMap((section) => section.ids).map((id) => allTools.find((item) => item.id === id))
+    ? launcherGroups.flatMap((section) => section.ids).map((id) => allTools.find((item) => item.id === id))
       .filter((item) => item && matches(item, launcherQuery))
     : null;
   // The "more below" cue is worked out again whenever the panel opens or its list changes.
@@ -2432,9 +2364,9 @@ const SpaceBoard = ({ active }) => {
               ) : <p className="px-2 py-6 text-center text-slate-500">{t("search.none")}</p>
             ) : (
               <>
-              {launcherSections.map((section) => (
+              {launcherGroups.map((section) => (
                 <div key={section.id} id={`launcher-${section.id}`} className="launcher-section">
-                  <h3 className="launcher-title">{t(`about.section.${section.id}`)}</h3>
+                  <h3 className="launcher-title">{t(`toolgroup.${section.id}`)}</h3>
                   <ul className="launcher-grid">
                     {section.ids.map((id) => allTools.find((item) => item.id === id)).filter(Boolean).map((item) => {
                       const pinned = favorites.includes(item.id);

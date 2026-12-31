@@ -3,9 +3,9 @@ import { getLocales } from "expo-localization";
 import { useSyncExternalStore } from "react";
 import { store } from "../runtime";
 import { appWords } from "./app";
-import { languages, webWords } from "./web.generated";
+import { cityLetters, languages, toolGroups, toolSearch, webWords } from "./web.generated";
 
-export { languages };
+export { languages, toolGroups };
 export type Lang = keyof typeof webWords;
 export type Word = keyof typeof appWords.en | keyof typeof webWords.en;
 
@@ -36,6 +36,10 @@ export const useLanguage = () => {
   return { lang, picked, dir };
 };
 export const currentLanguage = () => lang;
+/** The letters Name-City draws from in the phone's language. */
+export const drawLetters = () => cityLetters[lang];
+/** What a tool can be searched by, beside its name. */
+export const searchWords = (tool: string) => toolSearch[lang][tool] ?? "";
 
 export const t = (key: Word, values: Record<string, string | number> = {}) => {
   const words: Record<string, string> = { ...webWords[lang], ...appWords[lang] };

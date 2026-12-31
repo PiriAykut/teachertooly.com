@@ -40,11 +40,11 @@ export function Button({ label, onPress, icon, primary, danger, disabled }: { la
         styles.button,
         primary ? { backgroundColor: pressed ? theme.brand[800] : theme.brand[600] } : [styles.secondary, pressed && { backgroundColor: slate[100] }],
         pressed && { transform: [{ scale: 0.98 }] },
-        disabled && { opacity: 0.45 },
+        disabled && (primary ? { backgroundColor: slate[300] } : { opacity: 0.45 }),
       ]}
     >
       {icon}
-      <T style={[styles.buttonText, { color: primary ? "#fff" : danger ? "#b91c1c" : slate[800] }]}>{label}</T>
+      <T style={[styles.buttonText, { color: disabled && primary ? slate[600] : primary ? "#fff" : danger ? "#b91c1c" : slate[800] }]}>{label}</T>
     </Pressable>
   );
 }

@@ -29,6 +29,10 @@ export const lettersOf = (text) => (segmenter ? [...segmenter.segment(text)].map
 
 export const alphabetFor = (lang) => lettersOf(alphabets[lang] ?? alphabets.en);
 
+// Letters that start almost no words in the language, left out of Name-City's draw.
+const rarelyFirst = { tr: "ĞJ", en: "QXZ", es: "ÑKWXY", de: "QXY", fr: "KQWXYZ", pt: "KWXY", id: "QXVZ", ru: "ЁЪЫЬЙ" };
+export const drawLetters = (lang) => alphabetFor(lang).filter((letter) => !(rarelyFirst[lang] ?? "").includes(letter));
+
 export const upper = (text, lang) => text.toLocaleUpperCase(lang);
 
 // Only the letters and digits of a word, in capitals: "Güneş!" → "GÜNEŞ".

@@ -87,8 +87,9 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
   }
 
+  /* While it can't be pressed it is plain gray, so nobody waits for it on the board. */
   .primary-button {
-    @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 disabled:shadow-none;
+    @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 disabled:bg-slate-300 disabled:text-slate-600 disabled:opacity-100 disabled:shadow-none;
     box-shadow: var(--shadow-button);
   }
 
@@ -1023,7 +1024,8 @@
   /* ---------- Name wheel ---------- */
 
   .name-wheel {
-    @apply mx-auto;
+    /* The turning square around the wheel would otherwise give the panel scrollbars. */
+    @apply relative mx-auto overflow-clip;
     width: min(100%, 52dvh);
   }
 
@@ -1033,6 +1035,81 @@
     height: auto;
     max-height: none;
     aspect-ratio: 1;
+  }
+
+  .countdown {
+    @apply relative grid aspect-square place-items-center rounded-full bg-white text-brand-900;
+    width: clamp(7rem, 45cqw, 16rem);
+    container-type: inline-size;
+    box-shadow: 0 6px 20px rgb(var(--brand-950) / .3);
+  }
+
+  /* On the middle of the wheel. */
+  .name-wheel > .countdown {
+    @apply absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2;
+    width: 34%;
+  }
+
+  .countdown-stage {
+    @apply grid place-items-center py-4;
+  }
+
+  .countdown svg {
+    @apply absolute inset-0 h-full w-full -rotate-90;
+  }
+
+  .countdown circle {
+    fill: none;
+    stroke: rgb(var(--brand-100));
+    stroke-width: 8;
+  }
+
+  .countdown .countdown-ring {
+    stroke: rgb(var(--brand-600));
+    stroke-dasharray: 100;
+    animation: countdown linear both;
+  }
+
+  .countdown b {
+    @apply font-bold leading-none tabular-nums;
+    font-size: 44cqw;
+    animation: countdown-beat 300ms var(--ease-out);
+  }
+
+  .duration {
+    @apply flex items-center justify-center gap-2;
+  }
+
+  .duration output {
+    @apply min-w-[4.5rem] text-center text-lg font-semibold tabular-nums;
+  }
+
+  .picked-list {
+    @apply grid gap-2 border-t border-slate-200 pt-3;
+  }
+
+  .picked-list h3 {
+    @apply font-semibold;
+  }
+
+  .picked-list h3 span {
+    @apply text-sm font-normal tabular-nums text-slate-500;
+  }
+
+  .picked-list .secondary-button {
+    @apply min-h-10 px-3 py-1 text-sm;
+  }
+
+  .picked-list ol {
+    @apply grid gap-1;
+  }
+
+  .picked-list li {
+    @apply flex items-baseline gap-2 break-words rounded-xl bg-slate-50 px-3 py-2;
+  }
+
+  .picked-list li span {
+    @apply min-w-5 text-sm tabular-nums text-slate-500;
   }
 
   .winner-banner {
@@ -1567,7 +1644,7 @@
   padding: 1rem;
 }
 
-.classroom-panel[data-idle="true"] .classroom-panel-content :not(.tool-full:fullscreen *, .classroom-panel:fullscreen *, .classroom-panel[data-sized="true"] *):is(.tool-control, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"], [role="group"]:has(> .chip), label:has(> .tool-input)) {
+.classroom-panel[data-idle="true"] .classroom-panel-content :not(.tool-full:fullscreen *, .classroom-panel:fullscreen *, .classroom-panel[data-sized="true"] *, .tool-stack[data-counting="true"] *):is(.tool-control, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"], [role="group"]:has(> .chip), label:has(> .tool-input)) {
   display: none;
 }
 
@@ -2500,6 +2577,17 @@
   .br-circle {
     transition-duration: 0s !important;
   }
+}
+
+/* A countdown: the ring says how long is left, so it stays with reduced motion. */
+@keyframes countdown {
+  to { stroke-dashoffset: 100; }
+}
+@keyframes countdown-beat {
+  from { scale: 1.35; opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown b { animation: none; }
 }
 
 /* ---------- All tools ---------- */
@@ -9320,7 +9408,14 @@ a.store-badge:hover { background: #222; }
 .adm-main .an-matrix th, .adm-main .an-matrix td { white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
 .adm-main .an-matrix thead th { position: sticky; top: 0; z-index: 1; background: #fff; }
 .adm-main .an-matrix th:first-child, .adm-main .an-matrix td:first-child { position: sticky; inset-inline-start: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; text-align: start; background: #fff; }
+/* The person stays in place while the tools pass under it, so its striped and pointed-at rows are solid. */
+.adm-main .adm-table.an-matrix tbody tr:nth-child(even) td:first-child { background: #fbfbfc; }
+.adm-main .adm-table.an-matrix tbody tr:hover td:first-child { background: rgb(var(--brand-50)); }
 .adm-main .an-matrix thead th:first-child { z-index: 2; }
 .adm-main .an-matrix td:first-child span { overflow: hidden; text-overflow: ellipsis; }
 .adm-main .an-matrix td[data-none] { color: rgb(203 213 225); }
 @media (max-width: 640px) { .adm-main .an-matrix th:first-child, .adm-main .an-matrix td:first-child { max-width: 9rem; } }
+
+/* Tables that can be held and moved with the mouse (pages/admin/dragScroll.js). */
+[data-grab] { cursor: grab; }
+html[data-dragging], html[data-dragging] * { cursor: grabbing !important; user-select: none !important; scroll-behavior: auto !important; }

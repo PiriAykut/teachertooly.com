@@ -5,14 +5,15 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { normalizeUrl } from "../board/items";
-import { below, cardsOf, groups, lesson, lessonSteps, lines, shuffled, playRef, timer, watch, type Lesson, type Timer, type Watch } from "../board/remote";
-import { t, useLanguage } from "../i18n";
+import { below, cardsOf, city, draws, groups, lesson, lessonSteps, lines, nextMove, rollDice, shuffled, playRef, timer, watch, type City, type Dice, type Lesson, type Timer, type Watch } from "../board/remote";
+import { drawLetters, t, useLanguage } from "../i18n";
 import { engine, useEngine, useTheme } from "../runtime";
 import { spotify, youTube } from "../share/classify";
 import { Button, IconButton, Input, T, font } from "../ui/kit";
 import { slate } from "../ui/themes";
 import { AquariumRemote, AttendanceRemote } from "./ClassRemotes";
 import { Big, Chips, ListEditor, Row, Step, get, numbers, put, w } from "./bits";
+import Countdown from "./Countdown";
 import { moreRemotes } from "./MoreRemotes";
 import { docRemotes } from "./DocRemotes";
 import PlayButtons from "./PlayButtons";
@@ -74,31 +75,51 @@ function StopwatchRemote() {
 function NamesRemote() {
   useTick();
   const v = get("tool:names", { names: "", editing: false });
-  const spin = engine.get("tool:spin");
+  const draw = draws.from(engine.get("tool:spin"));
   const names = lines(v.names);
-  // The board's wheel needs a moment before the name may be told.
-  const winner = spin && engine.serverNow() - spin.at > 4500 ? lines(spin.names)[spin.prize] : null;
+  const { left, picked, running, winner } = draws.read(draw, names, engine.serverNow());
+  const step = (up: boolean) => {
+    if (!running) put("tool:spin", { ...draw, seconds: draws.step(draw.seconds, up) });
+  };
   return (
     <>
-      <Big>{winner ?? (spin ? "…" : "?")}</Big>
+      {running ? <Countdown key={draw.at} at={draw.at} ends={draw.ends} /> : <Big>{winner ?? "?"}</Big>}
+      <Step label={`${w("names.duration")}: ${w("names.seconds", { n: draw.seconds })}`} onLess={() => step(false)} onMore={() => step(true)} />
       <Button
         primary
-        disabled={!names.length}
-        label={w("names.spin")}
+        disabled={running || !left.length}
+        label={w("names.pick")}
         onPress={() => {
-          put("tool:names", { names: v.names, editing: false });
-          put("tool:spin", { prize: below(names.length), names: v.names, at: engine.serverNow() });
+          put("tool:names", { ...v, editing: false });
+          put("tool:spin", draws.next(draw, names, engine.serverNow()));
         }}
       />
-      <ListEditor label={w("names.label")} text={v.names} onSave={(text) => put("tool:names", { names: text, editing: false })} />
+      {names.length && !running && !left.length ? <T style={styles.center}>{w("names.allPicked")}</T> : null}
+      {picked.length ? (
+        <View style={styles.block}>
+          <View style={styles.pickedHead}>
+            <T style={styles.pickedTitle}>{w("names.picked")}<T style={styles.pickedCount}>{`  ${picked.length} / ${names.length}`}</T></T>
+            <Button label={w("common.reset")} disabled={running} onPress={() => put("tool:spin", draws.reset(draw))} />
+          </View>
+          {picked.map((name, i) => (
+            <View key={i} style={styles.step}>
+              <T style={styles.stepMark}>{String(i + 1)}</T>
+              <T style={styles.stepTitle}>{name}</T>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <ListEditor label={w("names.label")} text={v.names} onSave={(text) => put("tool:names", { ...v, names: text, editing: false })} />
     </>
   );
 }
 
 /** Group maker and seating share one class list. */
 function ClassListRemote({ grouping }: { grouping: boolean }) {
+  useTick();
   const list: string = engine.get("tool:list")?.list ?? "";
-  const v = get("tool:groups", { editing: false, mode: "count" as "count" | "size", amount: 4, groups: null as string[][] | null });
+  const v = get("tool:groups", { editing: false, mode: "count" as "count" | "size", amount: 4, groups: null as string[][] | null, seconds: 3, ends: null as number | null });
+  const counting = !!v.groups && !!v.ends && engine.serverNow() < v.ends;
   const names = [...new Set(lines(list))];
   const set = (more: Partial<typeof v>) => put("tool:groups", { ...v, ...more });
   return (
@@ -107,8 +128,9 @@ function ClassListRemote({ grouping }: { grouping: boolean }) {
         <>
           <Chips value={v.mode} onPick={(mode) => set({ mode })} options={[["count", w("groups.by.count")], ["size", w("groups.by.size")]]} />
           <Step label={String(v.amount)} onLess={() => set({ amount: Math.max(1, v.amount - 1) })} onMore={() => set({ amount: Math.min(40, v.amount + 1) })} />
-          <Button primary disabled={names.length < 2} label={w(v.groups ? "groups.reshuffle" : "groups.make")} onPress={() => set({ editing: false, groups: groups(names, v.mode, v.amount) })} />
-          {v.groups?.map((group, i) => (
+          <Step label={`${w("names.duration")}: ${w("names.seconds", { n: v.seconds })}`} onLess={() => { if (!counting) set({ seconds: draws.step(v.seconds, false, 0) }); }} onMore={() => { if (!counting) set({ seconds: draws.step(v.seconds, true, 0) }); }} />
+          <Button primary disabled={counting || names.length < 2} label={w(v.groups ? "groups.reshuffle" : "groups.make")} onPress={() => set({ editing: false, groups: groups(names, v.mode, v.amount), ends: engine.serverNow() + v.seconds * 1000 })} />
+          {counting ? <Countdown key={v.ends} at={v.ends! - v.seconds * 1000} ends={v.ends!} /> : v.groups?.map((group, i) => (
             <T key={i}>
               <T style={styles.label}>{w("groups.groupN", { n: i + 1 })}: </T>
               {group.join(", ")}
@@ -123,7 +145,7 @@ function ClassListRemote({ grouping }: { grouping: boolean }) {
 
 function DiceRemote() {
   const mode: string = engine.get("tool:dicecoin")?.mode ?? "dice";
-  const dice = get("tool:dice", { count: 2, values: [4, 2, 6] });
+  const dice = get<Dice>("tool:dice", { count: 2, values: [4, 2, 6], history: [] });
   const coin = get("tool:coin", { side: null as "heads" | "tails" | null, tally: { heads: 0, tails: 0 } });
   const count = (n: number) => put("tool:dice", { ...dice, count: Math.max(1, Math.min(3, n)) });
   return (
@@ -133,7 +155,20 @@ function DiceRemote() {
         <>
           <Big>{dice.values.slice(0, dice.count).join("   ")}</Big>
           <Step label={`${w("dice.count")}: ${dice.count}`} onLess={() => count(dice.count - 1)} onMore={() => count(dice.count + 1)} />
-          <Button primary label={w("dice.roll")} onPress={() => put("tool:dice", { ...dice, values: [1, 2, 3].map(() => below(6) + 1) })} />
+          <Button primary label={w("dice.roll")} onPress={() => put("tool:dice", rollDice(dice))} />
+          {dice.history.length ? (
+            <View style={styles.block}>
+              <View style={styles.pickedHead}>
+                <T style={styles.pickedTitle}>{w("dice.history")}</T>
+                <Button label={w("common.reset")} onPress={() => put("tool:dice", { ...dice, history: [] })} />
+              </View>
+              {dice.history.map((one, i) => (
+                <View key={i} style={styles.step}>
+                  <T style={styles.stepTitle}>{one.length > 1 ? `${one.join(" + ")} = ${one.reduce((sum, value) => sum + value, 0)}` : String(one[0])}</T>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </>
       ) : (
         <>
@@ -188,7 +223,7 @@ function BreakRemote() {
   useTick();
   const mode: string = engine.get("tool:break")?.mode ?? "breathe";
   const breathe = get("tool:breathe", { pattern: "calm", running: false });
-  const move = get("tool:move", { index: 0, seconds: 30, ends: null as number | null, left: null as number | null });
+  const move = get("tool:move", { index: 0, seconds: 30, ends: null as number | null, left: null as number | null, seen: [] as number[] });
   const running = !!move.ends && move.ends > Date.now();
   const set = (more: Partial<typeof move>) => put("tool:move", { ...move, ...more });
   return (
@@ -202,11 +237,11 @@ function BreakRemote() {
       ) : (
         <>
           <T style={styles.center}>{w(`br.move.${moves[move.index] ?? moves[0]}`)}</T>
-          <Big>{running ? String(Math.ceil((move.ends! - Date.now()) / 1000)) : String(move.seconds)}</Big>
-          <Chips value={move.seconds} onPick={(seconds) => set({ seconds, ends: null, left: null })} options={numbers([20, 30, 60])} />
+          {running ? <Countdown key={move.ends} at={move.ends! - move.seconds * 1000} ends={move.ends!} clock={Date.now} /> : <Big>{move.left === 0 ? w("br.done") : String(move.seconds)}</Big>}
+          <Chips value={move.seconds} onPick={(seconds) => { if (!running) set({ seconds, ends: null, left: null }); }} options={numbers([20, 30, 60])} />
           <Row>
             <Button primary label={w(running ? "common.stop" : "common.start")} onPress={() => set(running ? { ends: null, left: null } : { ends: Date.now() + move.seconds * 1000, left: null })} />
-            <Button label={w("br.another")} onPress={() => set({ index: (move.index + 1 + below(moves.length - 1)) % moves.length, ends: null, left: null })} />
+            <Button label={w("br.another")} onPress={() => set({ ...nextMove(move.index, move.seen, moves.length), ends: null, left: null })} />
           </Row>
         </>
       )}
@@ -285,6 +320,44 @@ function CardsRemote() {
   );
 }
 
+/** Short things already drawn: numbers, words or letters. */
+const Tokens = ({ items }: { items: (string | number)[] }) => (
+  <View style={styles.tokens}>{items.map((item) => <View key={item} style={styles.token}><T style={styles.chipText}>{String(item)}</T></View>)}</View>
+);
+
+const cityTimes = [60, 90, 120, 180];
+
+/** Name-City: draws a letter that was not used yet and starts the time. */
+function CityRemote() {
+  useTick();
+  const v = get<City>("tool:namecity", { text: w("nc.defaults"), seconds: 90, editing: false, used: [], letter: null, ends: null, left: null });
+  const save = (next: City) => put("tool:namecity", next);
+  const running = !!v.ends && v.ends > Date.now();
+  const fresh = drawLetters().some((letter) => !v.used.includes(letter));
+  return (
+    <>
+      <Big>{v.letter ?? "?"}</Big>
+      {running ? <Countdown key={v.ends} at={v.ends! - v.seconds * 1000} ends={v.ends!} clock={Date.now} /> : v.left === 0 ? <T style={styles.clock}>{w("nc.timeUp")}</T> : null}
+      <Row>
+        <Button primary disabled={running || !fresh} label={w(v.letter ? "nc.newLetter" : "nc.draw")} onPress={() => save(city.draw(v, drawLetters(), Date.now()))} />
+        {running ? <Button label={w("nc.stop")} onPress={() => save(city.stop(v))} /> : null}
+      </Row>
+      {!fresh ? <T style={styles.center}>{w("nc.allUsed")}</T> : null}
+      <Chips value={v.seconds} onPick={(seconds) => { if (!running) save({ ...v, seconds, left: null }); }} options={cityTimes.map((n) => [n, n < 120 ? w("nc.seconds", { n }) : w("nc.minutes", { n: n / 60 })] as const)} />
+      {v.used.length ? (
+        <View style={styles.block}>
+          <View style={styles.pickedHead}>
+            <T style={styles.pickedTitle}>{w("nc.used")}</T>
+            <Button label={w("common.reset")} disabled={running} onPress={() => save(city.reset(v))} />
+          </View>
+          <Tokens items={v.used} />
+        </View>
+      ) : null}
+      <ListEditor label={w("nc.categories")} hint={w("nc.categoriesHint")} text={v.text} onSave={(text) => save({ ...v, text, editing: false })} />
+    </>
+  );
+}
+
 function BingoRemote() {
   const v = get("tool:bingo", { mode: "numbers", max: 90, text: "", drawn: [] as (string | number)[], playing: false, cards: 30 });
   const items: (string | number)[] = v.mode === "numbers" ? Array.from({ length: v.max }, (_, i) => i + 1) : [...new Set(lines(v.text).map((line) => line.split(":")[0].trim()))];
@@ -298,6 +371,13 @@ function BingoRemote() {
         <Button primary disabled={!left.length} label={w("bg.draw")} onPress={() => set({ playing: true, drawn: [...v.drawn, left[below(left.length)]] })} />
         <Button label={w("bg.newGame")} onPress={() => set({ drawn: [] })} />
       </Row>
+      {items.length && !left.length ? <T style={styles.center}>{w("bg.done")}</T> : null}
+      {v.drawn.length > 1 ? (
+        <View style={styles.block}>
+          <T style={styles.pickedTitle}>{w("bg.recent")}</T>
+          <Tokens items={v.drawn.slice(0, -1).reverse()} />
+        </View>
+      ) : null}
       <ListEditor label={w("bg.words")} text={v.text} onSave={(text) => set({ text, mode: "words", drawn: [], playing: false })} />
     </>
   );
@@ -391,7 +471,7 @@ const remotes: { [tool: string]: () => ReactNode } = {
   wordwheel: () => game("wordwheel", "ww"),
   categoryquiz: () => game("quiz", "cq"),
   matching: () => game("matching"),
-  namecity: () => game("namecity"),
+  namecity: () => <CityRemote />,
   videoplayer: () => <LinkRemote tool="videoplayer" />,
   webembed: () => <LinkRemote tool="webembed" />,
   musicplayer: () => <LinkRemote tool="musicplayer" />,
@@ -429,6 +509,11 @@ const styles = StyleSheet.create({
   body: { padding: 12, gap: 14, paddingBottom: 40 },
   clock: { fontFamily: font.bold, fontSize: 28, lineHeight: 38, textAlign: "center" },
   center: { textAlign: "center", color: slate[600] },
+  tokens: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  token: { minWidth: 38, alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: "#fff" },
+  pickedHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  pickedTitle: { flex: 1, fontFamily: font.bold, fontSize: 17 },
+  pickedCount: { fontSize: 13, color: slate[500] },
   chipText: { fontFamily: font.medium, fontSize: 14 },
   block: { gap: 8 },
   label: { fontFamily: font.semibold, fontSize: 14 },

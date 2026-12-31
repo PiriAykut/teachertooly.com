@@ -3,7 +3,8 @@ import { PiArrowsClockwiseBold, PiMinusBold, PiPencilSimpleBold, PiPlusBold, PiU
 import { useI18n } from "../i18n";
 import useClassList, { parseNames } from "../hooks/useClassList";
 import ClassListBar from "../components/ClassListBar";
-import { useShare } from "../pair";
+import Countdown, { Duration, useSeconds } from "../components/space/Countdown";
+import { serverNow, useShare } from "../pair";
 
 // Card colors, cycled: [background, heading text].
 const colors = [
@@ -44,12 +45,21 @@ export default function GroupMaker() {
   const [mode, setMode] = useState("count");
   const [amount, setAmount] = useState(4);
   const [groups, setGroups] = useState(null);
-  useShare("tool:groups", { editing, mode, amount, groups }, { editing: setEditing, mode: setMode, amount: setAmount, groups: setGroups });
+  // The groups are made at once and shared; every device shows them when the countdown ends.
+  const [seconds, setSeconds] = useState(3);
+  const [ends, setEnds] = useState(null);
+  useShare("tool:groups", { editing, mode, amount, groups, seconds, ends }, { editing: setEditing, mode: setMode, amount: setAmount, groups: setGroups, seconds: setSeconds, ends: setEnds });
+  const now = serverNow();
+  const counting = Boolean(groups && ends && now < ends);
+  useSeconds(counting, ends, serverNow);
 
   const max = mode === "count" ? Math.max(2, names.length) : Math.max(1, names.length - 1);
   const min = mode === "count" ? 2 : 1;
   const value = Math.min(Math.max(amount, min), max);
-  const build = () => setGroups(makeGroups(names, mode, value));
+  const build = () => {
+    setGroups(makeGroups(names, mode, value));
+    setEnds(serverNow() + seconds * 1000);
+  };
 
   if (editing || !names.length) {
     return (
@@ -100,13 +110,15 @@ export default function GroupMaker() {
           <PiPlusBold aria-hidden="true" />
         </button>
       </div>
+      <Duration seconds={seconds} min={0} onChange={setSeconds} />
     </div>
   );
 
   return (
-    <div className="tool-stack">
+    <div className="tool-stack" data-counting={counting}>
       {!groups && settings}
-      {groups && (
+      {counting && <div className="countdown-stage"><Countdown key={ends} at={ends - seconds * 1000} ends={ends} now={now} /></div>}
+      {groups && !counting && (
         <ol className="group-grid" aria-label={t("groups.result")}>
           {groups.map((members, index) => {
             const [background, heading] = colors[index % colors.length];
@@ -125,14 +137,14 @@ export default function GroupMaker() {
         </ol>
       )}
       <div className="tool-actions">
-        <button className="primary-button" onClick={build}>
+        <button className="primary-button" disabled={counting} onClick={build}>
           {groups ? <PiArrowsClockwiseBold aria-hidden="true" /> : <PiUsersThreeBold aria-hidden="true" />}
           {groups ? t("groups.reshuffle") : t("groups.make")}
         </button>
         {groups && (
-          <button className="secondary-button" onClick={() => setGroups(null)}>{t("groups.settings")}</button>
+          <button className="secondary-button" disabled={counting} onClick={() => setGroups(null)}>{t("groups.settings")}</button>
         )}
-        <button className="secondary-button px-3" title={t("names.edit")} aria-label={t("names.edit")}
+        <button className="secondary-button px-3" title={t("names.edit")} aria-label={t("names.edit")} disabled={counting}
           onClick={() => setEditing(true)}>
           <PiPencilSimpleBold aria-hidden="true" />
         </button>

@@ -26,6 +26,7 @@ import Profile from "./admin/Profile";
 import UserDetail from "./admin/UserDetail";
 import { api, initialOf, signOut, useAdmin, useLoading } from "./admin/api";
 import { PageLoader } from "./admin/Loader";
+import { useDragScroll } from "./admin/dragScroll";
 import { dayOf } from "../utils/day";
 
 // The site owner's page: every account, its plan, and the few things an admin may do to
@@ -319,6 +320,7 @@ export default function Admin() {
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "overview";
   const setTab = (id) => setParams({ tab: id }, { replace: true });
   const session = useAdmin();
+  useDragScroll();
   const loading = useLoading();
   const [profile, setProfile] = useState(false);
   const [person, setPerson] = useState(null);

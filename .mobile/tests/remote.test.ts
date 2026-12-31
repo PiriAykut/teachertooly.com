@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { press, type Calc } from "../src/board/calc.ts";
 import { move, resize, turn } from "../src/board/geometry.ts";
 import { table } from "../src/board/table.ts";
-import { cardsOf, groups, lesson, lessonSteps, play, playRef, timer, watch, type Lesson } from "../src/board/remote.ts";
+import { matches } from "../src/board/search.ts";
+import { cardsOf, city, draws, groups, nextMove, rollDice, lesson, lessonSteps, play, playRef, timer, watch, type Lesson } from "../src/board/remote.ts";
 
 test("a timer starts, pauses, goes on and resets", () => {
   let v = timer.set(2);
@@ -95,4 +96,64 @@ test("things move and resize within the web's limits", () => {
   assert.deepEqual(resize({ w: 200, h: 100 }, "shapes", -1), { w: 167, h: 83 });
   assert.deepEqual(resize({ url: "u" }, "links", 1), { url: "u" });
   assert.equal(turn({ angle: 350 }).angle, 5);
+});
+
+test("the name picker tells the name after the countdown and never picks it again", () => {
+  const names = ["Ada", "Efe", "Ada"];
+  let v = { ...draws.from(null), seconds: 3 };
+  assert.equal(draws.from(null).seconds, 5);
+  v = draws.next(v, names, 1000, () => 0);
+  assert.equal(v.ends, 4000);
+  assert.deepEqual(draws.read(v, names, 3999), { left: names, picked: [], running: true, winner: null });
+  // The other pupil called Ada is still in.
+  assert.deepEqual(draws.read(v, names, 4000), { left: ["Efe", "Ada"], picked: ["Ada"], running: false, winner: "Ada" });
+  v = draws.next(v, names, 5000, () => 0);
+  v = draws.next(v, names, 9000, () => 0);
+  assert.deepEqual(draws.read(v, names, 20000), { left: [], picked: ["Ada", "Efe", "Ada"], running: false, winner: "Ada" });
+  // A name taken off the list leaves the picked ones too.
+  assert.deepEqual(draws.read(v, ["Efe", "Can"], 20000).left, ["Can"]);
+  v = draws.reset(v);
+  assert.deepEqual(draws.read(v, names, 20000), { left: names, picked: [], running: false, winner: null });
+  assert.equal(v.seconds, 3);
+});
+
+test("the name picker reads a draw of an older board and steps its duration", () => {
+  const v = draws.from({ prize: 1, names: "Ada\nEfe", at: 1000 });
+  assert.equal(draws.read(v, ["Ada", "Efe"], 5999).running, true);
+  assert.equal(draws.read(v, ["Ada", "Efe"], 6000).winner, "Efe");
+  assert.deepEqual([draws.step(1, false), draws.step(9, true), draws.step(10, true), draws.step(15, false), draws.step(60, true)], [1, 10, 15, 10, 60]);
+});
+
+test("a tool is found in any case and without accents", () => {
+  assert.ok(matches("İsim Seçici kura çark", "isim sec"));
+  assert.ok(matches("Işık", "ISIK"));
+  assert.ok(!matches("Zamanlayıcı", "zaman kura"));
+});
+
+test("dice keep the last ten rolls, newest first", () => {
+  let v = { count: 2, values: [4, 2, 6], history: [] as number[][] };
+  v = rollDice(v, () => 0);
+  assert.deepEqual(v.history, [[1, 1]]);
+  for (let i = 0; i < 12; i++) v = rollDice({ ...v, count: 1 }, () => 0.99);
+  assert.equal(v.history.length, 10);
+  assert.deepEqual(v.history[0], [6]);
+});
+
+test("a move comes back only after all the others", () => {
+  let at = { index: 0, seen: [] as number[] };
+  const shown = [0];
+  for (let i = 0; i < 4; i++) shown.push((at = nextMove(at.index, at.seen, 5)).index);
+  assert.deepEqual([...shown].sort(), [0, 1, 2, 3, 4]);
+  assert.notEqual(nextMove(at.index, at.seen, 5).index, at.index);
+});
+
+test("name-city never draws a letter twice and stops when all are used", () => {
+  let v = city.reset({ text: "Name", seconds: 60, editing: true, used: ["Z"], letter: "Z", ends: 5, left: 0 });
+  v = city.draw(v, ["A", "B"], 1000);
+  assert.equal(v.ends, 61000);
+  assert.equal(v.editing, false);
+  v = city.draw(v, ["A", "B"], 2000);
+  assert.deepEqual([...v.used].sort(), ["A", "B"]);
+  assert.equal(city.draw(v, ["A", "B"], 3000), v);
+  assert.equal(city.stop(v).left, 0);
 });

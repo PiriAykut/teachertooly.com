@@ -68,6 +68,64 @@ export function groups(names: string[], mode: "count" | "size", amount: number, 
   return out;
 }
 
+/** The Name Picker's draw (`tool:spin`), by the web's own rules (resources/js/utils/names.js). */
+export type Draw = { prize: number | null; names: string; at: number; ends: number; seconds: number; picked: string[] };
+const noDraw: Draw = { prize: null, names: "", at: 0, ends: 0, seconds: 5, picked: [] };
+
+export const draws = {
+  /** The board's value; an older board sends neither the duration nor who was picked. */
+  from: (v: Partial<Draw> | null): Draw => ({ ...noDraw, ends: (v?.at ?? 0) + noDraw.seconds * 1000, ...v }),
+  /** Who is left, who was picked (still on the list) and, once the countdown ends, the winner. */
+  read(v: Draw, names: string[], now: number) {
+    const name = v.prize === null ? null : (lines(v.names)[v.prize] ?? null);
+    const running = name !== null && now < v.ends;
+    const left = [...names];
+    // Two pupils with the same name count as two.
+    const picked = (name === null || running ? v.picked : [...v.picked, name]).filter((one) => {
+      const index = left.indexOf(one);
+      if (index >= 0) left.splice(index, 1);
+      return index >= 0;
+    });
+    return { left, picked, running, winner: name !== null && !running && picked.includes(name) ? name : null };
+  },
+  next(v: Draw, names: string[], now: number, random = Math.random): Draw {
+    const { left, picked } = draws.read(v, names, now);
+    return { prize: below(left.length, random), names: left.join("\n"), at: now, ends: now + v.seconds * 1000, seconds: v.seconds, picked };
+  },
+  reset: (v: Draw): Draw => ({ ...noDraw, seconds: v.seconds }),
+  /** One second at a time up to ten, then five. */
+  step: (seconds: number, up: boolean, min = 1) => (up ? Math.min(60, seconds < 10 ? seconds + 1 : seconds + 5) : Math.max(min, seconds <= 10 ? seconds - 1 : seconds - 5)),
+};
+
+/** Dice (`tool:dice`): the last rolls are kept newest first, each with the dice that were in it. */
+export type Dice = { count: number; values: number[]; history: number[][] };
+export const rollDice = (v: Dice, random = Math.random): Dice => {
+  const values = [1, 2, 3].map(() => below(6, random) + 1);
+  return { ...v, values, history: [values.slice(0, v.count), ...v.history].slice(0, 10) };
+};
+
+/** Another move for the brain break; none comes back before all have been shown (web: utils/names.js). */
+export const nextMove = (index: number, seen: number[], total: number, random = Math.random) => {
+  const all = Array.from({ length: total }, (_, i) => i);
+  const shown = [...new Set([...seen, index])];
+  const fresh = all.filter((i) => !shown.includes(i));
+  const pool = fresh.length ? fresh : all.filter((i) => i !== index);
+  return { index: pool[below(pool.length, random)], seen: fresh.length ? shown : [index] };
+};
+
+/** Name-City (`tool:namecity`). Its clock is the board's own (`Date.now`). */
+export type City = { text: string; seconds: number; editing: boolean; used: string[]; letter: string | null; ends: number | null; left: number | null };
+export const city = {
+  draw(v: City, letters: string[], now: number, random = Math.random): City {
+    const fresh = letters.filter((letter) => !v.used.includes(letter));
+    if (!fresh.length) return v;
+    const letter = fresh[below(fresh.length, random)];
+    return { ...v, editing: false, letter, used: [...v.used, letter], ends: now + v.seconds * 1000, left: null };
+  },
+  stop: (v: City): City => ({ ...v, ends: null, left: 0 }),
+  reset: (v: City): City => ({ ...v, used: [], letter: null, ends: null, left: null }),
+};
+
 /** Flashcards: the lines written as "front: back". */
 export const cardsOf = (text: string) =>
   lines(text).map((line) => {

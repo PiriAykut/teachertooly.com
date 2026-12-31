@@ -37,7 +37,9 @@ function Dice() {
   const [count, setCount] = useState(2);
   const [values, setValues] = useState([4, 2, 6]);
   const [rolling, setRolling] = useState(false);
-  useShare("tool:dice", { count, values }, { count: setCount, values: setValues });
+  // The last rolls, newest first, each with the dice that were in it.
+  const [history, setHistory] = useState([]);
+  useShare("tool:dice", { count, values, history }, { count: setCount, values: setValues, history: setHistory });
   const timer = useRef(null);
 
   useEffect(() => () => clearInterval(timer.current), []);
@@ -45,7 +47,9 @@ function Dice() {
   const start = () => {
     const finish = () => {
       clearInterval(timer.current);
-      setValues([roll(), roll(), roll()]);
+      const rolled = [roll(), roll(), roll()];
+      setValues(rolled);
+      setHistory((list) => [rolled.slice(0, count), ...list].slice(0, 10));
       setRolling(false);
     };
     if (reducedMotion()) return finish();
@@ -81,6 +85,22 @@ function Dice() {
         <PiDiceFiveBold aria-hidden="true" />
         {t("dice.roll")}
       </button>
+      {history.length > 0 && (
+        <section className="picked-list">
+          <div className="flex items-center justify-between gap-2">
+            <h3>{t("dice.history")}</h3>
+            <button type="button" className="secondary-button" disabled={rolling} onClick={() => setHistory([])}>
+              <PiArrowCounterClockwiseBold aria-hidden="true" />
+              {t("common.reset")}
+            </button>
+          </div>
+          <ol>
+            {history.map((dice, index) => (
+              <li key={history.length - index}>{dice.length > 1 ? <>{dice.join(" + ")} = <b>{dice.reduce((sum, value) => sum + value, 0)}</b></> : <b>{dice[0]}</b>}</li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }
