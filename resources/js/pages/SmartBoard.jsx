@@ -1691,10 +1691,10 @@ const SpaceBoard = ({ active }) => {
     const haystack = fold(`${item.label} ${item.shortLabel ?? ""} ${t(`about.mod.${item.id}`)} ${searchKeywords[item.id] ?? ""} ${has(`search.${item.id}`) ? t(`search.${item.id}`) : ""}`);
     return words.every((word) => haystack.includes(word));
   };
-  const launcherFound = launcherQuery.trim()
-    ? launcherGroups.flatMap((section) => section.ids).map((id) => allTools.find((item) => item.id === id))
-      .filter((item) => item && matches(item, launcherQuery))
-    : null;
+  // Searching keeps the groups; one with nothing left in it is not shown.
+  const launcherShown = launcherGroups.map(({ id, ids }) => ({
+    id, items: ids.map((tool) => allTools.find((item) => item.id === tool)).filter((item) => item && matches(item, launcherQuery)),
+  })).filter((group) => group.items.length);
   // The "more below" cue is worked out again whenever the panel opens or its list changes.
   useEffect(() => {
     if (tray !== "all") return undefined;
@@ -2326,7 +2326,7 @@ const SpaceBoard = ({ active }) => {
             </div>
             <form className="search-field mb-2" role="search" onSubmit={(event) => {
               event.preventDefault();
-              if (launcherFound?.[0]) launch(launcherFound[0]);
+              if (launcherQuery.trim() && launcherShown[0]) launch(launcherShown[0].items[0]);
             }}>
               <PiMagnifyingGlassBold aria-hidden="true" className="shrink-0 text-xl text-slate-400" />
               <input type="search" value={launcherQuery} placeholder={t("search.placeholder")} aria-label={t("search.title")}
@@ -2339,21 +2339,22 @@ const SpaceBoard = ({ active }) => {
                 onKeyDown={(event) => { if (event.key === "Escape" && launcherQuery) { event.stopPropagation(); setLauncherQuery(""); } }} />
             </form>
             </div>
-            {launcherFound ? (
-              launcherFound.length ? (
+            {launcherShown.map((section) => (
+              <div key={section.id} id={`launcher-${section.id}`} className="launcher-section">
+                <h3 className="launcher-title">{t(`toolgroup.${section.id}`)}</h3>
                 <ul className="launcher-grid">
-                  {launcherFound.map((item) => {
+                  {section.items.map((item) => {
                     const pinned = favorites.includes(item.id);
                     return (
                       <li key={item.id} className="launcher-cell">
                         <button type="button" className="launcher-tile" aria-pressed={editingDock ? pinned : item.pressed} data-in={pinned} title={item.label}
                           {...holdHandlers()} onClick={() => launch(item)}>
                           <item.Icon aria-hidden="true" />
-                          <span>{item.shortLabel ?? item.label}</span>
+                          <span>{item.label}</span>
                         </button>
                         <button type="button" className="launcher-star" aria-pressed={pinned}
                           aria-label={`${item.label}: ${t(pinned ? "dockEdit.removeFrom" : "dockEdit.addTo")}`} title={t(pinned ? "dockEdit.removeFrom" : "dockEdit.addTo")}
-                          tabIndex={editingDock ? -1 : undefined}
+                        tabIndex={editingDock ? -1 : undefined}
                           onClick={() => toggleFavorite(item)}>
                           {pinned ? <PiStarFill aria-hidden="true" /> : <PiStarBold aria-hidden="true" />}
                         </button>
@@ -2361,36 +2362,9 @@ const SpaceBoard = ({ active }) => {
                     );
                   })}
                 </ul>
-              ) : <p className="px-2 py-6 text-center text-slate-500">{t("search.none")}</p>
-            ) : (
-              <>
-              {launcherGroups.map((section) => (
-                <div key={section.id} id={`launcher-${section.id}`} className="launcher-section">
-                  <h3 className="launcher-title">{t(`toolgroup.${section.id}`)}</h3>
-                  <ul className="launcher-grid">
-                    {section.ids.map((id) => allTools.find((item) => item.id === id)).filter(Boolean).map((item) => {
-                      const pinned = favorites.includes(item.id);
-                      return (
-                        <li key={item.id} className="launcher-cell">
-                          <button type="button" className="launcher-tile" aria-pressed={editingDock ? pinned : item.pressed} data-in={pinned} title={item.label}
-                            {...holdHandlers()} onClick={() => launch(item)}>
-                            <item.Icon aria-hidden="true" />
-                            <span>{item.shortLabel ?? item.label}</span>
-                          </button>
-                          <button type="button" className="launcher-star" aria-pressed={pinned}
-                            aria-label={`${item.label}: ${t(pinned ? "dockEdit.removeFrom" : "dockEdit.addTo")}`} title={t(pinned ? "dockEdit.removeFrom" : "dockEdit.addTo")}
-                          tabIndex={editingDock ? -1 : undefined}
-                            onClick={() => toggleFavorite(item)}>
-                            {pinned ? <PiStarFill aria-hidden="true" /> : <PiStarBold aria-hidden="true" />}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-              </>
-            )}
+              </div>
+            ))}
+            {!launcherShown.length && <p className="px-2 py-6 text-center text-slate-500">{t("search.none")}</p>}
             {launcherMore && (
               <div className="launcher-more">
                 <button type="button" onClick={() => launcherRef.current?.scrollBy({ top: launcherRef.current.clientHeight * 0.7, behavior: "smooth" })}>

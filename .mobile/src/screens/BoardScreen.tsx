@@ -93,11 +93,10 @@ export default function BoardScreen() {
     clearink: { label: t("clearInk"), Icon: EraserIcon, on: false, onPress: () => engine.publish("ink", null) },
   };
   const grid = (ids: string[]) => <View style={styles.grid}>{ids.map((id) => chip(chips[id].label, chips[id].Icon, chips[id].on, chips[id].onPress))}</View>;
-  // The web's groups, with what the phone has of each; clearing the ink belongs to the board's tools.
+  // The web's groups, with what the phone has of each and the search finds; clearing the ink belongs to the board's tools.
   const groups = toolGroups
-    .map(({ id, ids }) => ({ id, ids: [...ids, ...(id === "board" ? ["clearink"] : [])].filter((one) => one in chips) }))
+    .map(({ id, ids }) => ({ id, ids: [...ids, ...(id === "board" ? ["clearink"] : [])].filter((one) => one in chips && matches(`${chips[one].label} ${searchWords(one)}`, query)) }))
     .filter((group) => group.ids.length);
-  const found = query.trim() ? groups.flatMap((group) => group.ids).filter((id) => matches(`${chips[id].label} ${searchWords(id)}`, query)) : null;
   const items = kinds.flatMap((kind) => engine.items(kind.list).map((item) => ({ ...item, kind })));
   const down = !!room && !paused && !online;
   const elsewhere = !!room && !paused && online && away;
@@ -210,7 +209,8 @@ export default function BoardScreen() {
               <Input value={query} onChangeText={setQuery} placeholder={t("searchTools")} accessibilityLabel={t("searchTools")} autoCorrect={false} autoCapitalize="none" returnKeyType="search" style={styles.searchInput} />
               {query ? <IconButton label={t("remove")} onPress={() => setQuery("")}><XIcon size={18} weight="bold" color={slate[500]} /></IconButton> : null}
             </View>
-            {found ? (found.length ? grid(found) : <T style={styles.empty}>{t("noTool")}</T>) : groups.map((group) => (
+            {!groups.length ? <T style={styles.empty}>{t("noTool")}</T> : null}
+            {groups.map((group) => (
               <View key={group.id} style={styles.group}>
                 <T accessibilityRole="header" style={styles.groupTitle}>{t(`toolgroup.${group.id}` as Word)}</T>
                 {grid(group.ids)}
