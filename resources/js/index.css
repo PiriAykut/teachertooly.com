@@ -834,7 +834,8 @@
   .classroom-panel {
     @apply absolute flex flex-col overflow-hidden rounded-[1.75rem] bg-white;
     box-shadow: var(--shadow-float);
-    --panel-width: min(var(--panel-w), 100% - 1.5rem);
+    /* A list a tool opens at its side widens the panel by --panel-extra. */
+    --panel-width: min(var(--panel-w) + var(--panel-extra, 0px), 100% - 1.5rem);
     --panel-top: min(var(--panel-y), max(0.75rem, 100% - 6rem));
     width: var(--panel-width);
     left: min(var(--panel-x), max(0.75rem, 100% - var(--panel-width) - 0.75rem));
@@ -1025,16 +1026,207 @@
 
   .name-wheel {
     /* The turning square around the wheel would otherwise give the panel scrollbars. */
-    @apply relative mx-auto overflow-clip;
-    width: min(100%, 52dvh);
+    @apply relative m-auto aspect-square overflow-clip;
+    width: min(100cqw, 100cqh);
   }
 
-  .name-wheel > div {
-    width: 100%;
-    max-width: none;
-    height: auto;
-    max-height: none;
-    aspect-ratio: 1;
+  .wheel-turn {
+    @apply h-full w-full;
+    direction: ltr;
+    /* Slows down evenly from the first moment to the last (a parabola). */
+    animation: wheel-turn 0s cubic-bezier(.3333, .6667, .6667, 1) both;
+    will-change: transform;
+  }
+
+  .wheel-turn:not([style*="--to"]) {
+    animation: none;
+  }
+
+  .wheel-turn svg {
+    @apply block h-full w-full;
+  }
+
+  .wheel-turn path {
+    stroke: #fff;
+    stroke-width: .8;
+  }
+
+  .wheel-turn text {
+    font-family: inherit;
+    font-weight: 600;
+  }
+
+  .wheel-turn .wheel-rim {
+    fill: none;
+    stroke: rgb(var(--brand-900));
+    stroke-width: 3;
+  }
+
+  .wheel-pointer {
+    @apply absolute right-0 top-1/2 z-10 -translate-y-1/2;
+    width: 13%;
+    fill: #dc2626;
+    stroke: #fff;
+    stroke-width: 2;
+    filter: drop-shadow(0 2px 3px rgb(15 23 42 / .35));
+  }
+
+  /* ---------- Name Picker ---------- */
+
+  /* The picker gives way in height before anything has to scroll. */
+  .classroom-panel-content:has(> .name-picker) {
+    @apply flex min-h-0 flex-col;
+  }
+
+  .name-picker {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .np-main {
+    @apply flex min-h-0 min-w-0 flex-col gap-3;
+    container-type: inline-size;
+    flex: 1 1 auto;
+  }
+
+  .np-main > * {
+    flex: none;
+  }
+
+  .np-main > .np-stage {
+    @apply grid place-items-center;
+    container-type: size;
+    flex: 0 1 22rem;
+    min-height: 8rem;
+  }
+
+  .np-main > .np-stage[data-view="names"] {
+    flex-basis: 14rem;
+  }
+
+  .classroom-panel:is([data-sized="true"], :fullscreen) .np-main > .np-stage {
+    flex: 1 1 0;
+  }
+
+  /* The time, the button and the list in one row: the height goes to the names. */
+  .np-actions {
+    @apply flex-nowrap;
+  }
+
+  .np-actions .duration {
+    @apply gap-1;
+  }
+
+  .np-actions .duration .field-label {
+    @apply sr-only;
+  }
+
+  .np-actions .duration output {
+    @apply min-w-[3.25rem] whitespace-nowrap text-base;
+  }
+
+  .np-actions > .primary-button {
+    @apply min-w-0 flex-1;
+  }
+
+  .np-ring {
+    @apply grid place-items-center;
+  }
+
+  .np-ring .countdown {
+    width: 6rem;
+    box-shadow: none;
+  }
+
+  /* Three names in view, the middle one in a band; the outer two fade away. */
+  .name-reel {
+    --row: 33.333cqh;
+    @apply relative h-full w-full overflow-hidden rounded-3xl bg-brand-50;
+  }
+
+  .name-reel::before {
+    @apply absolute inset-x-0 rounded-2xl bg-white;
+    content: "";
+    top: var(--row);
+    height: var(--row);
+    box-shadow: 0 0 0 2px rgb(var(--brand-200)), 0 4px 14px rgb(var(--brand-950) / .1);
+    transition: background-color 200ms;
+  }
+
+  .name-reel[data-won="true"]::before {
+    @apply bg-sun;
+    box-shadow: none;
+  }
+
+  .reel-strip {
+    @apply relative font-semibold text-brand-900;
+  }
+
+  .reel-strip[style] {
+    animation: reel-run 0s cubic-bezier(.3333, .6667, .6667, 1) both;
+    will-change: transform;
+  }
+
+  .reel-strip li {
+    @apply grid place-items-center overflow-hidden whitespace-nowrap px-3 leading-tight;
+    height: var(--row);
+    font-size: max(1rem, min(var(--row) * .56, 86cqw / (var(--chars) * .62)));
+  }
+
+  .reel-strip li span {
+    @apply max-w-full truncate;
+  }
+
+  .reel-strip:not([style]) li:not(:nth-child(2)) {
+    opacity: .3;
+  }
+
+  .name-reel[data-won="true"] li:nth-child(2) {
+    @apply text-sun-ink;
+    animation: countdown-beat 300ms var(--ease-out);
+  }
+
+  /* The picked names stand beside the picker; it alone says how high the panel is. */
+  .classroom-panel:not([data-arranged="true"]):has(.np-side) { --panel-extra: 232px; }
+  .classroom-panel:not([data-arranged="true"]):has(.np-side[data-cols="2"]) { --panel-extra: 340px; }
+  .classroom-panel:not([data-arranged="true"]):has(.np-side[data-cols="3"]) { --panel-extra: 460px; }
+  .classroom-panel:not([data-arranged="true"]):has(.np-side[data-cols="4"]) { --panel-extra: 580px; }
+
+  .np-list {
+    @apply flex min-h-0 flex-col gap-2;
+  }
+
+  @container (max-width: 32.99rem) {
+    .name-picker:has(.np-side) { flex: none; }
+    /* The list stands below here: the button stays in view above it. */
+    .name-picker:has(.np-side) > .np-main { flex: none; }
+    .name-picker:has(.np-side) .np-stage { flex: none; height: 11.5rem; }
+    .name-picker:has(.np-side) .np-stage[data-view="names"] { height: 9.5rem; }
+  }
+
+  @container (min-width: 33rem) {
+    .name-picker:has(.np-side) {
+      @apply flex-row gap-4;
+    }
+
+    .name-picker:has(.np-side) > .np-main { flex: 1 1 0; }
+
+    .name-picker > .np-side {
+      @apply relative block border-s border-t-0 border-slate-200 pt-0;
+      flex: 0 1 calc(var(--panel-extra, 232px) - 16px);
+      min-width: 12rem;
+    }
+
+    .np-list {
+      @apply absolute inset-0 ps-4;
+    }
+
+    .np-list ol {
+      @apply min-h-0 flex-1 overflow-y-auto;
+      grid-auto-flow: column;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      grid-template-rows: repeat(var(--rows), minmax(1.2rem, 2.5rem));
+    }
   }
 
   .countdown {
@@ -1105,11 +1297,20 @@
   }
 
   .picked-list li {
-    @apply flex items-baseline gap-2 break-words rounded-xl bg-slate-50 px-3 py-2;
+    @apply flex min-w-0 items-center gap-2 rounded-xl bg-slate-50 px-3 leading-none;
+    min-height: 1.2rem;
+  }
+
+  .picked-list li:last-child {
+    @apply bg-sun text-sun-ink;
+  }
+
+  .picked-list li b {
+    @apply truncate font-medium leading-tight;
   }
 
   .picked-list li span {
-    @apply min-w-5 text-sm tabular-nums text-slate-500;
+    @apply min-w-5 text-sm tabular-nums opacity-60;
   }
 
   .winner-banner {
@@ -2586,8 +2787,17 @@
 @keyframes countdown-beat {
   from { scale: 1.35; opacity: .4; }
 }
+@keyframes wheel-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(var(--to)); }
+}
+@keyframes reel-run {
+  to { transform: translateY(calc(var(--row) * var(--steps) * -1)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .countdown b { animation: none; }
+  /* Nothing turns; the picked name appears once the time is up. */
+  .wheel-turn, .reel-strip[style] { animation-timing-function: step-end; }
 }
 
 /* ---------- All tools ---------- */
@@ -9322,7 +9532,6 @@ html:has(.lp) { scroll-behavior: smooth; }
 .classroom-panel-content[data-fit] .calc-result { font-size: clamp(2.25rem, calc(88cqw / (var(--chars) * .62)), 6rem); }
 .classroom-panel-content[data-fit] .class-clock-face { width: min(100%, 20rem); }
 .classroom-panel-content[data-fit] .tool-stack[data-alarms] .class-clock-face { width: min(56%, 13rem); }
-.classroom-panel-content[data-fit] .name-wheel { width: min(100%, 22rem); }
 .classroom-panel-content[data-fit] .qr-frame { max-width: min(100%, 20rem); }
 .classroom-panel-content[data-fit] .dice-row { grid-template-columns: repeat(var(--dice), minmax(0, min(30cqw, 9rem))); }
 .classroom-panel-content[data-fit] .coin { width: min(55cqw, 11rem); }

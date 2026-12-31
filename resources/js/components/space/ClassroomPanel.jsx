@@ -24,7 +24,9 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
   // Only a panel resized by hand has a height of its own; until then it fits its content.
   const [height, setHeight] = useState(null);
   const { position, setPosition, widgetProps, startResize } = useBoardWidget(start, (next, tallness) => {
-    setWidth(Math.max(280, next));
+    // A list a tool opens at its side comes on top of the panel's own width (--panel-extra).
+    const extra = parseFloat(getComputedStyle(widgetProps.ref.current).getPropertyValue("--panel-extra")) || 0;
+    setWidth(Math.max(280, next - extra));
     setHeight(Math.max(180, Math.round(tallness)));
     setMaxHeight(null);
   });
@@ -150,6 +152,7 @@ export default function ClassroomPanel({ label, Icon, shareKey, initialWidth = 3
       data-bare={idle && bare}
       data-compact={compact}
       data-sized={height !== null}
+      data-arranged={maxHeight !== null}
       style={{ "--panel-x": `${position.x}px`, "--panel-y": `${position.y}px`, "--panel-w": `${width}px`, "--panel-h": `${height}px`,
         // One made big by hand lies over the dock, so its own buttons and corner stay in reach.
         zIndex: front && height !== null ? 51 : layer, ...(maxHeight ? { maxHeight } : {}) }}

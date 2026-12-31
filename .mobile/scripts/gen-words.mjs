@@ -35,7 +35,7 @@ const shared = {
 // Words of the tools' own controls, used by the remote under the web's names.
 const remote = [
   "common.start", "common.pause", "common.resume", "common.reset", "common.stop", "common.closeNamed", "list.edit",
-  "timer.min", "timer.timesUp", "names.label", "names.pick", "names.duration", "names.seconds", "names.picked", "names.allPicked", "groups.by.count", "groups.by.size", "groups.make",
+  "timer.min", "timer.timesUp", "names.label", "names.pick", "names.duration", "names.seconds", "names.picked", "names.allPicked", "names.view.wheel", "names.view.names", "groups.by.count", "groups.by.size", "groups.make",
   "groups.reshuffle", "groups.groupN", "dice.roll", "dice.count", "dice.history", "br.done", "bg.recent", "bg.drawn", "bg.done", ...["defaults", "categories", "categoriesHint", "draw", "newLetter", "stop", "timeUp", "allUsed", "time", "seconds", "minutes", "used", "reset"].map((k) => `nc.${k}`), "coin.flip", "coin.heads", "coin.tails",
   "br.breathe", "br.move", "br.calm", "br.box", "br.sleepy", "br.another", ...["star", "frog", "sky", "butterfly", "muscles", "clap", "lion", "hug", "freeze", "wave", "tiptoe", "faces", "race"].map((m) => `br.move.${m}`),
   ...["applause", "bell", "drumroll", "fanfare", "correct", "wrong", "attention", "timeup"].map((s) => `sound.${s}`),

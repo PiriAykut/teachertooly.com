@@ -4,7 +4,7 @@ import { press, type Calc } from "../src/board/calc.ts";
 import { move, resize, turn } from "../src/board/geometry.ts";
 import { table } from "../src/board/table.ts";
 import { matches } from "../src/board/search.ts";
-import { cardsOf, city, draws, groups, nextMove, rollDice, lesson, lessonSteps, play, playRef, timer, watch, type Lesson } from "../src/board/remote.ts";
+import { cardsOf, city, draws, groups, nextMove, reelOf, wheelOf, rollDice, lesson, lessonSteps, play, playRef, timer, watch, type Lesson } from "../src/board/remote.ts";
 
 test("a timer starts, pauses, goes on and resets", () => {
   let v = timer.set(2);
@@ -104,17 +104,19 @@ test("the name picker tells the name after the countdown and never picks it agai
   assert.equal(draws.from(null).seconds, 5);
   v = draws.next(v, names, 1000, () => 0);
   assert.equal(v.ends, 4000);
-  assert.deepEqual(draws.read(v, names, 3999), { left: names, picked: [], running: true, winner: null });
+  assert.deepEqual(draws.read(v, names, 3999), { left: names, picked: [], running: true, winner: null, before: names });
   // The other pupil called Ada is still in.
-  assert.deepEqual(draws.read(v, names, 4000), { left: ["Efe", "Ada"], picked: ["Ada"], running: false, winner: "Ada" });
+  assert.deepEqual(draws.read(v, names, 4000), { left: ["Efe", "Ada"], picked: ["Ada"], running: false, winner: "Ada", before: names });
   v = draws.next(v, names, 5000, () => 0);
   v = draws.next(v, names, 9000, () => 0);
-  assert.deepEqual(draws.read(v, names, 20000), { left: [], picked: ["Ada", "Efe", "Ada"], running: false, winner: "Ada" });
+  assert.deepEqual(draws.read(v, names, 20000), { left: [], picked: ["Ada", "Efe", "Ada"], running: false, winner: "Ada", before: ["Ada"] });
   // A name taken off the list leaves the picked ones too.
   assert.deepEqual(draws.read(v, ["Efe", "Can"], 20000).left, ["Can"]);
   v = draws.reset(v);
-  assert.deepEqual(draws.read(v, names, 20000), { left: names, picked: [], running: false, winner: null });
+  assert.deepEqual(draws.read(v, names, 20000), { left: names, picked: [], running: false, winner: null, before: names });
   assert.equal(v.seconds, 3);
+  assert.equal(draws.reset({ ...v, view: "names" }).view, "names");
+  assert.equal(draws.next({ ...v, view: "names" }, names, 0).view, "names");
 });
 
 test("the name picker reads a draw of an older board and steps its duration", () => {
@@ -156,4 +158,18 @@ test("name-city never draws a letter twice and stops when all are used", () => {
   assert.deepEqual([...v.used].sort(), ["A", "B"]);
   assert.equal(city.draw(v, ["A", "B"], 3000), v);
   assert.equal(city.stop(v).left, 0);
+});
+
+test("the wheel rests with the picked name at the pointer, the reel with it in the middle", () => {
+  const names = Array.from({ length: 50 }, (_, i) => `P${i}`);
+  for (const count of [1, 2, 5, 20]) for (let prize = 0; prize < count; prize++) for (const seed of [0, 35, 70]) {
+    const { slices, rest } = wheelOf(names.slice(0, count), prize, 5, seed);
+    const off = (((slices[prize].turn + rest) % 360) + 540) % 360 - 180;
+    assert.ok(Math.abs(off) < 180 / count, `${count} ${prize} ${off}`);
+  }
+  const reel = reelOf(names, 7, 5);
+  assert.equal(reel.length, 43);
+  assert.equal(reel.at(-2), "P7");
+  assert.ok(reel.every((name, i) => name !== reel[i - 1]));
+  assert.deepEqual(new Set(reelOf(["Ada"], 0, 1)), new Set(["Ada"]));
 });

@@ -69,13 +69,49 @@ export function groups(names: string[], mode: "count" | "size", amount: number, 
 }
 
 /** The Name Picker's draw (`tool:spin`), by the web's own rules (resources/js/utils/names.js). */
-export type Draw = { prize: number | null; names: string; at: number; ends: number; seconds: number; picked: string[] };
-const noDraw: Draw = { prize: null, names: "", at: 0, ends: 0, seconds: 5, picked: [] };
+export type Draw = { prize: number | null; names: string; at: number; ends: number; seconds: number; picked: string[]; view: "wheel" | "names" };
+const noDraw: Draw = { prize: null, names: "", at: 0, ends: 0, seconds: 5, picked: [], view: "wheel" };
+
+/** More names than this cannot be read on a wheel: they run past instead. */
+export const wheelLimit = 20;
+
+/** What the wheel is drawn from: its slices around the pointer on the right, the angle at which the
+    picked name rests there, and how many times it turns first. `seed` moves the stop within the slice. */
+export const wheelOf = (names: string[], prize: number, seconds: number, seed: number) => {
+  const step = 360 / names.length;
+  // A palette length that never puts the same color on both sides of the seam.
+  const colors = [4, 3, 5].find((size) => names.length % size !== 1) ?? 4;
+  const half = (Math.min(step, 359.9) / 2) * (Math.PI / 180);
+  const [x, y] = [100 * Math.cos(half), 100 * Math.sin(half)];
+  return {
+    slices: names.map((name, index) => {
+      const text = name.length > 18 ? `${name.slice(0, 17)}…` : name;
+      return {
+        path: names.length > 1 ? `M0 0L${x} ${-y}A100 100 0 0 1 ${x} ${y}Z` : "",
+        turn: index * step, text, color: index % colors, size: Math.min(13, 300 / names.length, 47 / (text.length * 0.6)),
+      };
+    }),
+    rest: -prize * step + (((seed % 71) / 70) - 0.5) * 0.7 * Math.min(step, 60),
+    turns: Math.round(3 + seconds * 0.7),
+  };
+};
+
+/** The names that run past, the picked one last but one: it stops in the middle of the three in view. */
+export const reelOf = (names: string[], prize: number, seconds: number, random = Math.random) => {
+  const items: string[] = [];
+  const steps = Math.max(12, Math.min(200, Math.round(seconds * 8)));
+  const other = (not: (string | undefined)[]) => {
+    const pool = names.filter((name) => !not.includes(name));
+    return (pool.length ? pool : names)[Math.floor(random() * (pool.length || names.length))];
+  };
+  for (let i = 0; i <= steps; i += 1) items.push(other([items[i - 1], i === steps ? names[prize] : undefined]));
+  return [...items, names[prize], other([names[prize]])];
+};
 
 export const draws = {
   /** The board's value; an older board sends neither the duration nor who was picked. */
   from: (v: Partial<Draw> | null): Draw => ({ ...noDraw, ends: (v?.at ?? 0) + noDraw.seconds * 1000, ...v }),
-  /** Who is left, who was picked (still on the list) and, once the countdown ends, the winner. */
+  /** Who is left, who was picked (still on the list), once the countdown ends the winner, and the names this draw was from. */
   read(v: Draw, names: string[], now: number) {
     const name = v.prize === null ? null : (lines(v.names)[v.prize] ?? null);
     const running = name !== null && now < v.ends;
@@ -86,13 +122,17 @@ export const draws = {
       if (index >= 0) left.splice(index, 1);
       return index >= 0;
     });
-    return { left, picked, running, winner: name !== null && !running && picked.includes(name) ? name : null };
+    const winner = name !== null && !running && picked.includes(name) ? name : null;
+    // The winner's own place in the list, not that of an earlier pupil with the same name.
+    const before = [...names];
+    if (!running) (winner === null ? picked : picked.slice(0, -1)).forEach((one) => before.splice(before.indexOf(one), 1));
+    return { left, picked, running, winner, before: running ? lines(v.names) : before };
   },
   next(v: Draw, names: string[], now: number, random = Math.random): Draw {
     const { left, picked } = draws.read(v, names, now);
-    return { prize: below(left.length, random), names: left.join("\n"), at: now, ends: now + v.seconds * 1000, seconds: v.seconds, picked };
+    return { prize: below(left.length, random), names: left.join("\n"), at: now, ends: now + v.seconds * 1000, seconds: v.seconds, picked, view: v.view };
   },
-  reset: (v: Draw): Draw => ({ ...noDraw, seconds: v.seconds }),
+  reset: (v: Draw): Draw => ({ ...noDraw, seconds: v.seconds, view: v.view }),
   /** One second at a time up to ten, then five. */
   step: (seconds: number, up: boolean, min = 1) => (up ? Math.min(60, seconds < 10 ? seconds + 1 : seconds + 5) : Math.max(min, seconds <= 10 ? seconds - 1 : seconds - 5)),
 };

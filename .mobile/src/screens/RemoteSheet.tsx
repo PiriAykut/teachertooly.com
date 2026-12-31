@@ -2,10 +2,10 @@
 // and writes the same shared values as the web tool, so board and phone stay together.
 import { PauseIcon, PlayIcon, XIcon } from "phosphor-react-native";
 import { useEffect, useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { normalizeUrl } from "../board/items";
-import { below, cardsOf, city, draws, groups, lesson, lessonSteps, lines, nextMove, rollDice, shuffled, playRef, timer, watch, type City, type Dice, type Lesson, type Timer, type Watch } from "../board/remote";
+import { below, cardsOf, city, draws, groups, lesson, lessonSteps, lines, nextMove, rollDice, shuffled, playRef, timer, watch, wheelLimit, type City, type Dice, type Draw, type Lesson, type Timer, type Watch } from "../board/remote";
 import { drawLetters, t, useLanguage } from "../i18n";
 import { engine, useEngine, useTheme } from "../runtime";
 import { spotify, youTube } from "../share/classify";
@@ -14,6 +14,7 @@ import { slate } from "../ui/themes";
 import { AquariumRemote, AttendanceRemote } from "./ClassRemotes";
 import { Big, Chips, ListEditor, Row, Step, get, numbers, put, w } from "./bits";
 import Countdown from "./Countdown";
+import { NameReel, NameWheel } from "./NameStage";
 import { moreRemotes } from "./MoreRemotes";
 import { docRemotes } from "./DocRemotes";
 import PlayButtons from "./PlayButtons";
@@ -74,41 +75,56 @@ function StopwatchRemote() {
 
 function NamesRemote() {
   useTick();
+  const { width } = useWindowDimensions();
   const v = get("tool:names", { names: "", editing: false });
   const draw = draws.from(engine.get("tool:spin"));
   const names = lines(v.names);
-  const { left, picked, running, winner } = draws.read(draw, names, engine.serverNow());
-  const step = (up: boolean) => {
-    if (!running) put("tool:spin", { ...draw, seconds: draws.step(draw.seconds, up) });
+  const { left, picked, running, winner, before } = draws.read(draw, names, engine.serverNow());
+  const set = (next: Partial<Draw>) => {
+    if (!running) put("tool:spin", { ...draw, ...next });
   };
+  const view = names.length > wheelLimit ? "names" : draw.view;
+  const shown = before.length ? before : names;
+  // The list may have changed since the draw.
+  const prize = running || before.join("\n") === draw.names ? (draw.prize ?? 0) : Math.max(0, before.indexOf(winner ?? ""));
+  const stage = { names: shown, prize, running, winner, at: draw.at, ends: draw.ends };
+  // A tablet has room for the picked names beside the picker, as on the board.
+  const wide = width >= 700 && picked.length > 0;
   return (
     <>
-      {running ? <Countdown key={draw.at} at={draw.at} ends={draw.ends} /> : <Big>{winner ?? "?"}</Big>}
-      <Step label={`${w("names.duration")}: ${w("names.seconds", { n: draw.seconds })}`} onLess={() => step(false)} onMore={() => step(true)} />
-      <Button
-        primary
-        disabled={running || !left.length}
-        label={w("names.pick")}
-        onPress={() => {
-          put("tool:names", { ...v, editing: false });
-          put("tool:spin", draws.next(draw, names, engine.serverNow()));
-        }}
-      />
-      {names.length && !running && !left.length ? <T style={styles.center}>{w("names.allPicked")}</T> : null}
-      {picked.length ? (
-        <View style={styles.block}>
-          <View style={styles.pickedHead}>
-            <T style={styles.pickedTitle}>{w("names.picked")}<T style={styles.pickedCount}>{`  ${picked.length} / ${names.length}`}</T></T>
-            <Button label={w("common.reset")} disabled={running} onPress={() => put("tool:spin", draws.reset(draw))} />
-          </View>
-          {picked.map((name, i) => (
-            <View key={i} style={styles.step}>
-              <T style={styles.stepMark}>{String(i + 1)}</T>
-              <T style={styles.stepTitle}>{name}</T>
-            </View>
-          ))}
+      <View style={wide ? styles.beside : styles.stack}>
+        <View style={[styles.stack, wide && styles.half]}>
+          {names.length && names.length <= wheelLimit ? <Chips value={view} onPick={(id) => set({ view: id })} options={[["wheel", w("names.view.wheel")], ["names", w("names.view.names")]] as const} /> : null}
+          {!names.length ? <Big>?</Big> : view === "wheel" ? <><NameWheel {...stage} /><Big>{winner ?? (running ? "…" : "?")}</Big></> : <NameReel {...stage} />}
+          <Step label={`${w("names.duration")}: ${w("names.seconds", { n: draw.seconds })}`} onLess={() => set({ seconds: draws.step(draw.seconds, false) })} onMore={() => set({ seconds: draws.step(draw.seconds, true) })} />
+          <Button
+            primary
+            disabled={running || !left.length}
+            label={w("names.pick")}
+            onPress={() => {
+              put("tool:names", { ...v, editing: false });
+              put("tool:spin", draws.next(draw, names, engine.serverNow()));
+            }}
+          />
+          {names.length && !running && !left.length ? <T style={styles.center}>{w("names.allPicked")}</T> : null}
         </View>
-      ) : null}
+        {picked.length ? (
+          <View style={[styles.block, wide && styles.half]}>
+            <View style={styles.pickedHead}>
+              <T style={styles.pickedTitle}>{w("names.picked")}<T style={styles.pickedCount}>{`  ${picked.length} / ${names.length}`}</T></T>
+              <Button label={w("common.reset")} disabled={running} onPress={() => put("tool:spin", draws.reset(draw))} />
+            </View>
+            <View style={styles.tokens}>
+              {picked.map((name, i) => (
+                <View key={i} style={styles.picked}>
+                  <T style={styles.stepMark}>{String(i + 1)}</T>
+                  <T style={styles.stepTitle} numberOfLines={1}>{name}</T>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
+      </View>
       <ListEditor label={w("names.label")} text={v.names} onSave={(text) => put("tool:names", { ...v, names: text, editing: false })} />
     </>
   );
@@ -509,6 +525,10 @@ const styles = StyleSheet.create({
   body: { padding: 12, gap: 14, paddingBottom: 40 },
   clock: { fontFamily: font.bold, fontSize: 28, lineHeight: 38, textAlign: "center" },
   center: { textAlign: "center", color: slate[600] },
+  stack: { gap: 14 },
+  beside: { flexDirection: "row", gap: 20 },
+  half: { flex: 1 },
+  picked: { flexGrow: 1, flexBasis: "47%", maxWidth: "49.5%", flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingVertical: 7, borderRadius: 10, backgroundColor: "#fff" },
   tokens: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   token: { minWidth: 38, alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: "#fff" },
   pickedHead: { flexDirection: "row", alignItems: "center", gap: 8 },

@@ -3,7 +3,12 @@
 //   names: the names that were in this draw, one per line; prize: which of them was drawn
 //   at, ends: when the countdown began and ends (the server's clock); seconds: its length
 //   picked: who was picked before this draw, oldest first
-export const emptyDraw = { prize: null, names: "", at: 0, ends: 0, seconds: 5, picked: [] };
+//   view: "wheel", or "names" for names running past; a long list always runs (`viewOf`)
+export const emptyDraw = { prize: null, names: "", at: 0, ends: 0, seconds: 5, picked: [], view: "wheel" };
+
+// More names than this cannot be read on a wheel.
+export const wheelLimit = 20;
+export const viewOf = (draw, count) => (count > wheelLimit ? "names" : draw.view);
 
 const linesOf = (text) => text.split("\n").map((name) => name.trim()).filter(Boolean);
 
@@ -31,6 +36,7 @@ export function readDraw(draw, names, now) {
 export const takeDraw = (mine, shared) => ({
   ...emptyDraw,
   seconds: mine.seconds,
+  view: mine.view,
   ends: (shared.at ?? 0) + emptyDraw.seconds * 1000,
   picked: readDraw(mine, linesOf(mine.names).concat(mine.picked), Infinity).picked,
   ...shared,
@@ -38,7 +44,40 @@ export const takeDraw = (mine, shared) => ({
 
 export const nextDraw = (draw, names, now, random = Math.random) => {
   const { left, picked } = readDraw(draw, names, now);
-  return { prize: Math.floor(random() * left.length), names: left.join("\n"), at: now, ends: now + draw.seconds * 1000, seconds: draw.seconds, picked };
+  return { prize: Math.floor(random() * left.length), names: left.join("\n"), at: now, ends: now + draw.seconds * 1000, seconds: draw.seconds, picked, view: draw.view };
+};
+
+/** What the wheel is drawn from: its slices around the pointer on the right, the angle at which the
+    picked name rests there, and how many times it turns first. `seed` moves the stop within the slice. */
+export const wheelOf = (names, prize, seconds, seed) => {
+  const step = 360 / names.length;
+  // A palette length that never puts the same color on both sides of the seam.
+  const colors = [4, 3, 5].find((size) => names.length % size !== 1) ?? 4;
+  const half = (Math.min(step, 359.9) / 2) * (Math.PI / 180);
+  const [x, y] = [100 * Math.cos(half), 100 * Math.sin(half)];
+  return {
+    slices: names.map((name, index) => {
+      const text = name.length > 18 ? `${name.slice(0, 17)}…` : name;
+      return {
+        path: names.length > 1 ? `M0 0L${x} ${-y}A100 100 0 0 1 ${x} ${y}Z` : "",
+        turn: index * step, text, color: index % colors, size: Math.min(13, 300 / names.length, 47 / (text.length * 0.6)),
+      };
+    }),
+    rest: -prize * step + (((seed % 71) / 70) - 0.5) * 0.7 * Math.min(step, 60),
+    turns: Math.round(3 + seconds * 0.7),
+  };
+};
+
+/** The names that run past, the picked one last but one: it stops in the middle of the three in view. */
+export const reelOf = (names, prize, seconds, random = Math.random) => {
+  const items = [];
+  const steps = Math.max(12, Math.min(200, Math.round(seconds * 8)));
+  const other = (not) => {
+    const pool = names.filter((name) => !not.includes(name));
+    return (pool.length ? pool : names)[Math.floor(random() * (pool.length || names.length))];
+  };
+  for (let i = 0; i <= steps; i += 1) items.push(other([items[i - 1], i === steps ? names[prize] : undefined]));
+  return [...items, names[prize], other([names[prize]])];
 };
 
 // One second at a time up to ten, then five.

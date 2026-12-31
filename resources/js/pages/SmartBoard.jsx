@@ -219,7 +219,7 @@ const startEmpty = (id) => {
   lastUse[id]?.forEach((key) => publish(key, null));
 };
 // These fill whatever room they are given; every other tool is scaled to it.
-const fillTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer", "localmedia", "slides", "word", "excel"]);
+const fillTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer", "localmedia", "slides", "word", "excel", "randomnames"]);
 
 const dockSides = ["bottom", "left", "right"];
 
@@ -263,7 +263,7 @@ export const classTools = [
   { id: "classclock", Tool: ClassClock, Icon: PiClockDuotone, width: 440 },
   { id: "timer", Tool: Timer, Icon: PiHourglassMediumDuotone },
   { id: "stopwatch", Tool: StopWatch, Icon: PiTimerDuotone },
-  { id: "randomnames", Tool: RandomNames, short: true, Icon: PiSpinnerBallDuotone },
+  { id: "randomnames", Tool: RandomNames, short: true, Icon: PiSpinnerBallDuotone, width: 400 },
   { id: "groupmaker", Tool: GroupMaker, short: true, Icon: PiUsersThreeDuotone, width: 520 },
   { id: "classroom", Tool: ClassroomDesigner, short: true, Icon: PiDeskDuotone, width: 780, tall: true },
   { id: "table", Tool: TableTool, short: true, Icon: PiTableDuotone, width: 560 },
