@@ -42,9 +42,10 @@ export const takeDraw = (mine, shared) => ({
   ...shared,
 });
 
+// The last name left needs no countdown: it is picked at once.
 export const nextDraw = (draw, names, now, random = Math.random) => {
   const { left, picked } = readDraw(draw, names, now);
-  return { prize: Math.floor(random() * left.length), names: left.join("\n"), at: now, ends: now + draw.seconds * 1000, seconds: draw.seconds, picked, view: draw.view };
+  return { prize: Math.floor(random() * left.length), names: left.join("\n"), at: now, ends: now + (left.length > 1 ? draw.seconds * 1000 : 0), seconds: draw.seconds, picked, view: draw.view };
 };
 
 /** What the wheel is drawn from: its slices around the pointer on the right, the angle at which the

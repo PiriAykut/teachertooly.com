@@ -128,9 +128,10 @@ export const draws = {
     if (!running) (winner === null ? picked : picked.slice(0, -1)).forEach((one) => before.splice(before.indexOf(one), 1));
     return { left, picked, running, winner, before: running ? lines(v.names) : before };
   },
+  /** The last name left needs no countdown: it is picked at once. */
   next(v: Draw, names: string[], now: number, random = Math.random): Draw {
     const { left, picked } = draws.read(v, names, now);
-    return { prize: below(left.length, random), names: left.join("\n"), at: now, ends: now + v.seconds * 1000, seconds: v.seconds, picked, view: v.view };
+    return { prize: below(left.length, random), names: left.join("\n"), at: now, ends: now + (left.length > 1 ? v.seconds * 1000 : 0), seconds: v.seconds, picked, view: v.view };
   },
   reset: (v: Draw): Draw => ({ ...noDraw, seconds: v.seconds, view: v.view }),
   /** One second at a time up to ten, then five. */

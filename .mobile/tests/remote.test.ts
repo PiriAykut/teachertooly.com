@@ -173,3 +173,12 @@ test("the wheel rests with the picked name at the pointer, the reel with it in t
   assert.ok(reel.every((name, i) => name !== reel[i - 1]));
   assert.deepEqual(new Set(reelOf(["Ada"], 0, 1)), new Set(["Ada"]));
 });
+
+test("the last name left is picked at once, without a countdown", () => {
+  let v = draws.next({ ...draws.from(null), seconds: 5 }, ["Ada", "Efe"], 1000, () => 0);
+  assert.equal(draws.read(v, ["Ada", "Efe"], 5999).running, true);
+  v = draws.next(v, ["Ada", "Efe"], 7000);
+  const { running, winner, picked, left } = draws.read(v, ["Ada", "Efe"], 7000);
+  assert.deepEqual({ running, winner, picked, left }, { running: false, winner: "Efe", picked: ["Ada", "Efe"], left: [] });
+  assert.equal(v.seconds, 5);
+});
