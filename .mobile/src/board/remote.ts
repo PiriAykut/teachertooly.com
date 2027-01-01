@@ -189,6 +189,125 @@ export const play = {
   restart: (ref: PlayRef, now: number) => ({ ...ref, playing: true, time: 0, at: now }),
 };
 
+/** Which paired screen is heard, worked out as the web does (resources/js/soundTarget.js). */
+type Screen = { id: number; title: string | null; name?: string | null; is_owner: boolean; online: boolean; role?: string; via?: string; kind?: string };
+const BOARD = /tahta|pano|projek|board|panel|beamer|pizarra|lousa|tableau|lavagna|доска|سبورة|黒板|\btv\b/iu;
+export const sound = {
+  name: (one: Screen) => (one.via === "managed" ? one.title || one.name : one.name || one.title) || "",
+  // A server from before this choice says no kind: then there is nothing to choose from.
+  devices: <D extends Screen>(all: D[], away: (id: number) => boolean) => all.filter((one) => one.kind && one.kind !== "app" && one.online && !away(one.id)),
+  pick(all: Screen[], chosen: unknown, away: (id: number) => boolean): number | null {
+    const there = sound.devices(all, away);
+    const likeness = (one: Screen) => (one.kind === "phone" ? -16 : 0) + (BOARD.test(sound.name(one)) ? 8 : 0) + (one.role === "view" ? 4 : 0) + (one.via === "managed" ? 2 : 0) + (one.is_owner ? 1 : 0);
+    return there.find((one) => one.id === chosen)?.id ?? [...there].sort((a, b) => likeness(b) - likeness(a) || a.id - b.id)[0]?.id ?? null;
+  },
+};
+
 /** The owner's boards, as the web publishes them under `meta:boards`. */
-export type Boards = { ids: string[]; active: string; shared: string | null; canAdd: boolean };
-export type BoardAction = "show" | "add" | "delete" | "clear";
+export type Boards = {
+  ids: string[]; active: string; shared: string | null; canAdd: boolean;
+  /** Board, Lab or Studio; a board from before the modules sends none of these. */
+  module?: string; modules?: string[];
+  /** Tools the site has switched off. */
+  off?: string[];
+};
+export type BoardAction = "show" | "add" | "delete" | "clear" | "module";
+
+/** What a tool of Board, Lab or Studio offers to be pressed (the web's modules/kit/commands.js). */
+export type Control = {
+  id: string; label: string; disabled?: boolean; main?: boolean; confirm?: string;
+} & (
+  | { type: "button" }
+  | { type: "step"; value: number; min: number; max: number; step: number; slide?: boolean }
+  | { type: "choice"; value: string | number | null; values?: (string | number)[]; options: { id: string | number; label: string }[] }
+  | { type: "toggle"; value: boolean }
+  | { type: "text"; value: string; math?: boolean }
+  | { type: "look"; value: number; turns?: boolean | "only"; words?: Record<string, string> }
+  /** Dragging the picture changes a value: x sideways, y up and down; "" where nothing does. */
+  | { type: "pull"; parts: { id: string; x: string; y: string }[]; words?: Record<string, string> }
+  | { type: "info"; value: string | number }
+);
+const kinds = ["button", "step", "choice", "toggle", "text", "info", "look", "pull"];
+/** The controls as they came, without what this app does not know. */
+export const controlsOf = (value: any): Control[] | null =>
+  Array.isArray(value?.controls) ? value.controls.filter((one: any) => one && typeof one.id === "string" && kinds.includes(one.type) && (one.type !== "choice" || Array.isArray(one.options)) && (one.type !== "pull" || (Array.isArray(one.parts) && one.parts.length > 0))) : null;
+
+/** The next value of a step control, or null at its end. */
+export const stepped = (control: { value: number; min: number; max: number; step: number }, up: boolean) => {
+  const next = Math.min(control.max, Math.max(control.min, Number((control.value + (up ? 1 : -1) * control.step).toFixed(6))));
+  return next === control.value ? null : next;
+};
+/** The value at a place (0 to 1) of a control that is dragged, on its own steps. */
+export const slidTo = ({ min, max, step }: { min: number; max: number; step: number }, part: number) =>
+  Math.min(max, Math.max(min, Number((min + Math.round((Math.min(1, Math.max(0, part)) * (max - min)) / step) * step).toFixed(6))));
+export const toolCommand = (tool: string, action: string, value: unknown, at: number, random = Math.random) => ({
+  id: `${at.toString(36)}${random().toString(36).slice(2, 10)}`, at, tool, action, ...(value === undefined ? {} : { value }),
+});
+
+/** One movement of a closer look: everything since the gesture `g` began, in heights of the picture. */
+export type LookStep = { g: string; dx: number; dy: number; by: number; turn: boolean };
+const few = (v: number) => Number(v.toFixed(4));
+/** Adds up a hand's movements. What follows within a second belongs to the same gesture, since the
+    board may not have seen the end of the one before. */
+export function follow(random = Math.random) {
+  let step: LookStep = { g: "", dx: 0, dy: 0, by: 1, turn: false };
+  let last = -Infinity;
+  return {
+    step: (): LookStep => ({ ...step, dx: few(step.dx), dy: few(step.dy), by: few(step.by) }),
+    add(dx: number, dy: number, by: number, turn: boolean, now: number) {
+      if (!step.g || now - last > 1000 || step.turn !== turn) step = { g: `${now.toString(36)}${random().toString(36).slice(2, 7)}`, dx: 0, dy: 0, by: 1, turn };
+      last = now;
+      const within = (v: number, most: number) => Math.max(-most, Math.min(most, v));
+      step = { ...step, dx: within(step.dx + dx, 20), dy: within(step.dy + dy, 20), by: Math.max(0.01, Math.min(100, step.by * by)) };
+    },
+  };
+}
+
+/** One drag over the picture: how far since the gesture `g` began, as a part of its width (x) or height (y, upwards). */
+export type PullStep = { g: string; part: string; way: "x" | "y"; by: number };
+/** The way a finger goes decides once what it changes; before that there is no step. */
+export function pull(part: { id: string; x: string; y: string }, now: number, random = Math.random) {
+  const g = `${now.toString(36)}${random().toString(36).slice(2, 7)}`;
+  let way: "x" | "y" | null = null;
+  return (dx: number, dy: number, wide: number, high: number): PullStep | null => {
+    if (!way) {
+      if (Math.hypot(dx, dy) < 6) return null;
+      way = part.x && (!part.y || Math.abs(dx) >= Math.abs(dy)) ? "x" : "y";
+    }
+    return { g, part: part.id, way, by: few(Math.max(-20, Math.min(20, way === "x" ? dx / wide : -dy / high))) };
+  };
+}
+
+/** The sizes of a PDF page on the board (utils/pdf.js ZOOMS) and the one nearest to what a hand asks for. */
+export const PDF_SIZES = [1, 1.25, 1.5, 2, 3];
+export const nearestSize = (wanted: number) => PDF_SIZES.reduce((best, one, n) => (Math.abs(Math.log(one / wanted)) < Math.abs(Math.log(PDF_SIZES[best] / wanted)) ? n : best), 0);
+
+/** A closer look at a plain picture ({ k, x, y } of the web's modules/kit/look.jsx) after a step. */
+export type Look = { k: number; x: number; y: number };
+export function lookAfter(from: Look, { dx, dy, by }: LookStep, wide = 1): Look {
+  const k = Math.max(1, Math.min(6, from.k * by));
+  const half = 0.5 / k;
+  const inside = (v: number) => few(Math.max(half, Math.min(1 - half, v)));
+  return { k: few(k), x: inside(from.x - dx / wide / k), y: inside(from.y - dy / k) };
+}
+
+/** What stands on a key and what it writes: "|" is where the cursor goes, "#" takes what was selected. */
+export const MATH_KEYS: readonly (readonly (readonly [string, string])[])[] = [
+  [["x", "x"], ["x²", "^2"], ["xⁿ", "^(#|)"], ["a/b", "(#|)/()"], ["√", "sqrt(#|)"], ["(", "("], [")", ")"], ["+", " + "], ["−", " - "], ["×", "*"], ["÷", "/"]],
+  [["sin", "sin(#|)"], ["cos", "cos(#|)"], ["tan", "tan(#|)"], ["ln", "ln(#|)"], ["log", "log(#|)"], ["|x|", "abs(#|)"], ["π", "pi"], ["e", "e"]],
+];
+export function writeMath(text: string, from: number, to: number, piece: string) {
+  const held = text.slice(from, to);
+  let made = piece.replace("#", held);
+  let at = made.indexOf("|");
+  made = made.replace("|", "");
+  // With something selected the cursor goes on to the next empty bracket, or behind it all.
+  if (held && at >= 0) at = made.includes("()") ? made.indexOf("()") + 1 : made.length;
+  return { text: text.slice(0, from) + made + text.slice(to), at: from + (at < 0 ? made.length : at) };
+}
+export function eraseMath(text: string, from: number, to: number) {
+  if (from !== to) return { text: text.slice(0, from) + text.slice(to), at: from };
+  const size = text.slice(0, from).match(/(?:[a-z]{2,}\(|\^\(| [+-] )$/)?.[0].length ?? 1;
+  const at = Math.max(0, from - size);
+  return { text: text.slice(0, at) + text.slice(from), at };
+}

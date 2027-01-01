@@ -1,6 +1,9 @@
 // Words only the app has. English and Turkish match the web's pairing page, which has no
 // other languages; the rest are the app's own translations.
 const en = {
+  soundOut: "Sound Output",
+  lookHint: "Drag to move, pinch with two fingers to zoom", scrollHint: "Drag to move the page", wholeView: "Show All",
+  toolOpening: "The tool is opening on the board…", toolRefused: "The board didn't take that. Try again.",
   usedCode: "Connection code", sessions: "Signed-in devices", sessionsLead: "They all share the same screen. Ending a session signs that device out.", thisDevice: "This device", endSession: "Sign out", mobileApp: "Mobile app",
   pairTitle: "Pair devices", pairLead: "Scan or type the code shown on the board.", join: "Connect",
   code: "8 Digit Pairing Code", name: "Device Name", namePlaceholder: "e.g. My phone", scan: "Scan QR code",
@@ -30,6 +33,9 @@ const en = {
 export type AppWords = Record<keyof typeof en, string>;
 
 const tr: AppWords = {
+  soundOut: "Ses Çıkışı",
+  lookHint: "Gezdirmek için sürükleyin, yakınlaştırmak için iki parmağınızı kullanın", scrollHint: "Sayfayı gezdirmek için sürükleyin", wholeView: "Tümünü Göster",
+  toolOpening: "Araç tahtada açılıyor…", toolRefused: "Tahta bunu uygulamadı. Yeniden deneyin.",
   usedCode: "Bağlantı kodu", sessions: "Açık oturumlar", sessionsLead: "Hepsi aynı ekranı eşitler. Oturumu kapatırsanız o cihazdan da çıkış yapılır.", thisDevice: "Bu Cihaz", endSession: "Oturumu kapat", mobileApp: "Mobil uygulama",
   pairTitle: "Cihaz eşleştirme", pairLead: "Tahtadaki kodu okutun ya da yazın.", join: "Bağlan",
   code: "8 Haneli Eşleşme Kodu", name: "Cihaz Adı", namePlaceholder: "Örn. Telefonum", scan: "QR kodu okut",
@@ -57,6 +63,9 @@ const tr: AppWords = {
 };
 
 const es: AppWords = {
+  soundOut: "Salida De Sonido",
+  lookHint: "Arrastra para mover, pellizca con dos dedos para ampliar", scrollHint: "Arrastra para mover la página", wholeView: "Mostrar todo",
+  toolOpening: "La herramienta se está abriendo en la pizarra…", toolRefused: "La pizarra no lo ha aplicado. Inténtalo de nuevo.",
   usedCode: "Código de conexión", sessions: "Sesiones abiertas", sessionsLead: "Todos comparten la misma pantalla. Al cerrar una sesión, ese dispositivo se desconecta.", thisDevice: "Este dispositivo", endSession: "Cerrar sesión", mobileApp: "Aplicación móvil",
   pairTitle: "Vincular dispositivos", pairLead: "Escanea o escribe el código que muestra la pizarra.", join: "Conectar",
   code: "Código de vinculación de 8 dígitos", name: "Nombre del dispositivo", namePlaceholder: "p. ej. Mi teléfono", scan: "Escanear código QR",
@@ -84,6 +93,9 @@ const es: AppWords = {
 };
 
 const de: AppWords = {
+  soundOut: "Tonausgabe",
+  lookHint: "Ziehen zum Bewegen, mit zwei Fingern zoomen", scrollHint: "Ziehen, um die Seite zu bewegen", wholeView: "Alles zeigen",
+  toolOpening: "Das Werkzeug wird auf der Tafel geöffnet…", toolRefused: "Die Tafel hat das nicht übernommen. Versuche es erneut.",
   usedCode: "Verbindungscode", sessions: "Angemeldete Geräte", sessionsLead: "Alle teilen denselben Bildschirm. Wird eine Sitzung beendet, wird das Gerät abgemeldet.", thisDevice: "Dieses Gerät", endSession: "Abmelden", mobileApp: "Mobile App",
   pairTitle: "Geräte koppeln", pairLead: "Scannen Sie den Code auf der Tafel oder geben Sie ihn ein.", join: "Verbinden",
   code: "8-stelliger Kopplungscode", name: "Gerätename", namePlaceholder: "z. B. Mein Handy", scan: "QR-Code scannen",
@@ -111,6 +123,9 @@ const de: AppWords = {
 };
 
 const fr: AppWords = {
+  soundOut: "Sortie Audio",
+  lookHint: "Glissez pour déplacer, pincez à deux doigts pour zoomer", scrollHint: "Glissez pour déplacer la page", wholeView: "Tout afficher",
+  toolOpening: "L'outil s'ouvre sur le tableau…", toolRefused: "Le tableau ne l'a pas appliqué. Réessayez.",
   usedCode: "Code de connexion", sessions: "Appareils connectés", sessionsLead: "Ils partagent tous le même écran. Fermer une session déconnecte l'appareil.", thisDevice: "Cet appareil", endSession: "Déconnecter", mobileApp: "Application mobile",
   pairTitle: "Associer des appareils", pairLead: "Scannez ou saisissez le code affiché au tableau.", join: "Connecter",
   code: "Code d'association à 8 chiffres", name: "Nom de l'appareil", namePlaceholder: "ex. Mon téléphone", scan: "Scanner le code QR",
@@ -138,6 +153,9 @@ const fr: AppWords = {
 };
 
 const pt: AppWords = {
+  soundOut: "Saída De Som",
+  lookHint: "Arraste para mover, use dois dedos para ampliar", scrollHint: "Arraste para mover a página", wholeView: "Mostrar tudo",
+  toolOpening: "A ferramenta está abrindo no quadro…", toolRefused: "O quadro não aplicou isso. Tente novamente.",
   usedCode: "Código de conexão", sessions: "Sessões abertas", sessionsLead: "Todos compartilham a mesma tela. Encerrar uma sessão desconecta o dispositivo.", thisDevice: "Este dispositivo", endSession: "Encerrar sessão", mobileApp: "Aplicativo móvel",
   pairTitle: "Emparelhar dispositivos", pairLead: "Leia ou digite o código mostrado no quadro.", join: "Conectar",
   code: "Código de pareamento de 8 dígitos", name: "Nome do dispositivo", namePlaceholder: "ex.: Meu telefone", scan: "Ler código QR",
@@ -165,6 +183,9 @@ const pt: AppWords = {
 };
 
 const ru: AppWords = {
+  soundOut: "Вывод Звука",
+  lookHint: "Перетаскивайте, чтобы двигать, двумя пальцами меняйте масштаб", scrollHint: "Перетаскивайте, чтобы двигать страницу", wholeView: "Показать всё",
+  toolOpening: "Инструмент открывается на доске…", toolRefused: "Доска не выполнила это. Попробуйте ещё раз.",
   usedCode: "Код подключения", sessions: "Активные сеансы", sessionsLead: "Все устройства показывают один экран. Завершение сеанса выполняет выход на устройстве.", thisDevice: "Это устройство", endSession: "Завершить сеанс", mobileApp: "Мобильное приложение",
   pairTitle: "Сопряжение устройств", pairLead: "Отсканируйте или введите код с доски.", join: "Подключить",
   code: "8-значный код сопряжения", name: "Название устройства", namePlaceholder: "напр. Мой телефон", scan: "Сканировать QR-код",
@@ -192,6 +213,9 @@ const ru: AppWords = {
 };
 
 const ar: AppWords = {
+  soundOut: "إخراج الصوت",
+  lookHint: "اسحب للتحريك، واستخدم إصبعين للتكبير", scrollHint: "اسحب لتحريك الصفحة", wholeView: "عرض الكل",
+  toolOpening: "يتم فتح الأداة على السبورة…", toolRefused: "لم تنفّذ السبورة ذلك. حاول مرة أخرى.",
   usedCode: "رمز الاتصال", sessions: "الأجهزة المسجّل دخولها", sessionsLead: "تتشارك كلها الشاشة نفسها. إنهاء الجلسة يسجّل خروج ذلك الجهاز.", thisDevice: "هذا الجهاز", endSession: "إنهاء الجلسة", mobileApp: "تطبيق الجوال",
   pairTitle: "إقران الأجهزة", pairLead: "امسح الرمز الظاهر على السبورة أو اكتبه.", join: "اتصال",
   code: "رمز الإقران المكوّن من 8 أرقام", name: "اسم الجهاز", namePlaceholder: "مثال: هاتفي", scan: "مسح رمز QR",
@@ -219,6 +243,9 @@ const ar: AppWords = {
 };
 
 const hi: AppWords = {
+  soundOut: "आवाज़ का आउटपुट",
+  lookHint: "हिलाने के लिए खींचें, ज़ूम के लिए दो उँगलियाँ इस्तेमाल करें", scrollHint: "पृष्ठ हिलाने के लिए खींचें", wholeView: "पूरा दिखाएँ",
+  toolOpening: "टूल बोर्ड पर खुल रहा है…", toolRefused: "बोर्ड ने यह लागू नहीं किया। फिर से कोशिश करें।",
   usedCode: "कनेक्शन कोड", sessions: "साइन-इन किए गए डिवाइस", sessionsLead: "सभी एक ही स्क्रीन साझा करते हैं। सत्र बंद करने पर वह डिवाइस साइन आउट हो जाता है।", thisDevice: "यह डिवाइस", endSession: "सत्र बंद करें", mobileApp: "मोबाइल ऐप",
   pairTitle: "डिवाइस जोड़ें", pairLead: "बोर्ड पर दिखा कोड स्कैन करें या लिखें।", join: "कनेक्ट करें",
   code: "8 अंकों का पेयरिंग कोड", name: "डिवाइस का नाम", namePlaceholder: "जैसे मेरा फ़ोन", scan: "QR कोड स्कैन करें",
@@ -246,6 +273,9 @@ const hi: AppWords = {
 };
 
 const bn: AppWords = {
+  soundOut: "শব্দের আউটপুট",
+  lookHint: "সরাতে টানুন, বড় করতে দুই আঙুল ব্যবহার করুন", scrollHint: "পৃষ্ঠা সরাতে টানুন", wholeView: "সব দেখান",
+  toolOpening: "টুলটি বোর্ডে খুলছে…", toolRefused: "বোর্ড এটি প্রয়োগ করেনি। আবার চেষ্টা করুন।",
   usedCode: "সংযোগ কোড", sessions: "সাইন-ইন করা ডিভাইস", sessionsLead: "সবগুলো একই স্ক্রিন শেয়ার করে। সেশন বন্ধ করলে সেই ডিভাইস সাইন আউট হয়।", thisDevice: "এই ডিভাইস", endSession: "সেশন বন্ধ করুন", mobileApp: "মোবাইল অ্যাপ",
   pairTitle: "ডিভাইস যুক্ত করুন", pairLead: "বোর্ডে দেখানো কোডটি স্ক্যান করুন বা লিখুন।", join: "সংযোগ করুন",
   code: "৮ সংখ্যার পেয়ারিং কোড", name: "ডিভাইসের নাম", namePlaceholder: "যেমন আমার ফোন", scan: "QR কোড স্ক্যান করুন",
@@ -273,6 +303,9 @@ const bn: AppWords = {
 };
 
 const id: AppWords = {
+  soundOut: "Keluaran Suara",
+  lookHint: "Seret untuk menggeser, cubit dengan dua jari untuk memperbesar", scrollHint: "Seret untuk menggeser halaman", wholeView: "Tampilkan semua",
+  toolOpening: "Alat sedang dibuka di papan…", toolRefused: "Papan tidak menerapkannya. Coba lagi.",
   usedCode: "Kode koneksi", sessions: "Perangkat yang masuk", sessionsLead: "Semuanya berbagi layar yang sama. Mengakhiri sesi akan mengeluarkan perangkat itu.", thisDevice: "Perangkat ini", endSession: "Akhiri sesi", mobileApp: "Aplikasi seluler",
   pairTitle: "Pasangkan perangkat", pairLead: "Pindai atau ketik kode yang tampil di papan.", join: "Hubungkan",
   code: "Kode pemasangan 8 digit", name: "Nama perangkat", namePlaceholder: "mis. Ponsel saya", scan: "Pindai kode QR",
@@ -300,6 +333,9 @@ const id: AppWords = {
 };
 
 const ur: AppWords = {
+  soundOut: "آواز کا آؤٹ پٹ",
+  lookHint: "ہلانے کے لیے گھسیٹیں، بڑا کرنے کے لیے دو انگلیاں استعمال کریں", scrollHint: "صفحہ ہلانے کے لیے گھسیٹیں", wholeView: "سب دکھائیں",
+  toolOpening: "ٹول بورڈ پر کھل رہا ہے…", toolRefused: "بورڈ نے یہ لاگو نہیں کیا۔ دوبارہ کوشش کریں۔",
   usedCode: "کنکشن کوڈ", sessions: "سائن اِن ڈیوائسز", sessionsLead: "سب ایک ہی اسکرین شیئر کرتی ہیں۔ سیشن ختم کرنے سے وہ ڈیوائس سائن آؤٹ ہو جاتی ہے۔", thisDevice: "یہ ڈیوائس", endSession: "سیشن ختم کریں", mobileApp: "موبائل ایپ",
   pairTitle: "آلات جوڑیں", pairLead: "بورڈ پر دکھایا گیا کوڈ اسکین کریں یا لکھیں۔", join: "جوڑیں",
   code: "8 ہندسوں کا پیئرنگ کوڈ", name: "آلے کا نام", namePlaceholder: "مثلاً میرا فون", scan: "QR کوڈ اسکین کریں",
@@ -327,6 +363,9 @@ const ur: AppWords = {
 };
 
 const ja: AppWords = {
+  soundOut: "音声の出力先",
+  lookHint: "ドラッグで移動、2本指で拡大", scrollHint: "ドラッグでページを移動", wholeView: "全体を表示",
+  toolOpening: "ボードでツールを開いています…", toolRefused: "ボードに反映されませんでした。もう一度お試しください。",
   usedCode: "接続コード", sessions: "ログイン中の端末", sessionsLead: "すべて同じ画面を共有します。セッションを終了すると、その端末はログアウトします。", thisDevice: "この端末", endSession: "セッションを終了", mobileApp: "モバイルアプリ",
   pairTitle: "端末のペアリング", pairLead: "ボードに表示されたコードを読み取るか入力してください。", join: "接続",
   code: "8桁のペアリングコード", name: "端末名", namePlaceholder: "例：自分のスマホ", scan: "QRコードを読み取る",

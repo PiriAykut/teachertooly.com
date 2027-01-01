@@ -50,6 +50,12 @@ return [
     'socket_port' => (int) env('FTT_SOCKET_PORT', 8090),
     'socket_url' => env('FTT_SOCKET_URL', 'ws://127.0.0.1:8090'),
 
+    // The AI assistant in Studio: the key (platform.claude.com) stays on the server. Empty hides the
+    // assistant everywhere. ai_daily: requests one teacher may make in a day.
+    'ai_key' => env('ANTHROPIC_API_KEY'),
+    'ai_model' => env('FTT_AI_MODEL', 'claude-opus-5-6'),
+    'ai_daily' => (int) env('FTT_AI_DAILY', 30),
+
     // Where visitors are: trust the CDN's country headers (only behind such a CDN), and/or
     // a local GeoLite2-City database file.
     'geo_headers' => (bool) env('FTT_GEO_HEADERS', false),

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PiBellRingingBold, PiBellSlashBold, PiMicrophoneBold, PiMicrophoneSlashBold } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { useShare } from "../pair";
+import { onCue, outlet, relay } from "../sound";
 
 // How long the room has to stay over the limit before the alarm goes off,
 // so a single cough or dropped book doesn't trigger it.
@@ -9,10 +10,13 @@ const HOLD_MS = 1200;
 const COOLDOWN_MS = 5000;
 
 // A soft two-tone "ding-dong": noticeable without being harsh.
-const ding = () => {
+const ding = (given = false) => {
+  // The microphone is on this device alone: the one that is heard is told.
+  if (given !== true) relay("ding", true);
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     const context = new AudioContext();
+    const out = outlet(context);
     [[660, 0], [523, 0.35]].forEach(([frequency, delay]) => {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
@@ -20,7 +24,7 @@ const ding = () => {
       oscillator.frequency.value = frequency;
       gain.gain.setValueAtTime(0.3, context.currentTime + delay);
       gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + delay + 0.6);
-      oscillator.connect(gain).connect(context.destination);
+      oscillator.connect(gain).connect(out);
       oscillator.start(context.currentTime + delay);
       oscillator.stop(context.currentTime + delay + 0.65);
     });
@@ -29,6 +33,8 @@ const ding = () => {
     // The on-screen alarm still shows without sound.
   }
 };
+
+onCue("ding", () => ding(true));
 
 export default function VolumeMeter() {
   const { t } = useI18n();

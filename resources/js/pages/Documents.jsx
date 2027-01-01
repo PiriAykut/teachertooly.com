@@ -1,6 +1,9 @@
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
 import { PiArrowLeftBold, PiArrowRightBold, PiFileDocDuotone, PiFilePptDuotone, PiFileXlsDuotone, PiFolderOpenBold, PiInfoBold, PiMinusBold, PiPlusBold } from "react-icons/pi";
+import useScrollShare from "../hooks/useScrollShare";
+import useHandSize from "../hooks/useHandSize";
+import useDragScroll from "../hooks/useDragScroll";
 import FileAlert from "../components/FileAlert";
 import Loading from "../components/Loading";
 import { useI18n } from "../i18n";
@@ -155,10 +158,14 @@ function Documents({ kind }) {
   useEffect(() => save(storageKey, { file, name, page, zoom }), [storageKey, file, name, page, zoom]);
 
   const [content, setContent] = useState(null);
+  const view = useRef(null);
+  // At its own size the words can be selected; enlarged, the page is moved by hand.
+  useDragScroll(view, zoom > 1 && Boolean(content));
+  useScrollShare(`scroll:${own.id}`, view, Boolean(content) && content.kind !== "slides");
+  useHandSize(view, content && content.kind !== "slides" ? setZoom : null, zoom, (wanted) => Math.round(Math.max(0.6, Math.min(2.4, wanted)) * 10) / 10);
   const [problem, setProblem] = useState(null);
   // What is going on while a file is on its way: { step, part } (part null: cannot be measured).
   const [busy, setBusy] = useState(null);
-  const view = useRef(null);
   const picker = useRef(null);
   const shared = useRoomFile(file, setFile);
   // Taken to the whole screen, the slides answer to the keyboard at once.

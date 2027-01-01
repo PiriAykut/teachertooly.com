@@ -1,13 +1,44 @@
 // Remotes of the document, chart and formula tools. Files are opened on the board; the phone
 // turns slides and sheets, and writes charts and formulas.
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { lookAfter, nearestSize, PDF_SIZES, type Look, type LookStep } from "../board/remote";
 import { t } from "../i18n";
 import { engine } from "../runtime";
 import { Button, T } from "../ui/kit";
+import LookPad from "./LookPad";
+import MathInput from "./MathInput";
 import { Big, Chips, ListEditor, Row, Step, get, put, styles, w } from "./bits";
 
 /** What the board read from the file a document tool shows (`meta:slides`, `meta:word`, `meta:excel`). */
 type Opened = { file: string; kind: "slides" | "doc" | "sheets"; count: number; names?: string[] };
+
+/** Moves a page with one finger and enlarges it with two; the board and the phone share its size and
+    how far along it is. `size` is how many times as large it is, `onSize` is told what the hand asks for. */
+function ScrollPad({ id, size, whole, onSize }: { id: string; size: number; whole: number; onSize: (wanted: number) => void }) {
+  const start = useRef<{ g: string; x: number; y: number; size: number } | null>(null);
+  const move = ({ g, dx, dy, by }: LookStep) => {
+    if (start.current?.g !== g) start.current = { g, size, ...get(`scroll:${id}`, { x: 0, y: 0 }) };
+    if (by !== 1) onSize(start.current.size * by);
+    if (!dx && !dy) return;
+    const part = (v: number) => Number(Math.max(0, Math.min(1, v)).toFixed(4));
+    put(`scroll:${id}`, { x: part(start.current.x - dx), y: part(start.current.y - dy) });
+  };
+  return <LookPad onStep={move} onHome={() => onSize(whole)} />;
+}
+
+/** A closer look at a picture that is shared as it is (`look:<tool>`). */
+export function PicturePad({ id, wide = 1 }: { id: string; wide?: number }) {
+  const start = useRef<{ g: string; from: Look } | null>(null);
+  const whole = { k: 1, x: 0.5, y: 0.5 };
+  const level = get(`look:${id}`, whole).k;
+  return (
+    <LookPad level={Math.round(level * 10) / 10} onHome={() => put(`look:${id}`, whole)}
+      onStep={(step) => {
+        if (start.current?.g !== step.g) start.current = { g: step.g, from: get(`look:${id}`, whole) };
+        put(`look:${id}`, lookAfter(start.current.from, step, wide));
+      }} />
+  );
+}
 
 function DocumentRemote({ id }: { id: "slides" | "word" | "excel" }) {
   const v = get(`tool:${id}`, { file: null as string | null, name: "", page: 0, zoom: 1 });
@@ -15,7 +46,10 @@ function DocumentRemote({ id }: { id: "slides" | "word" | "excel" }) {
   const doc = found && found.file === v.file ? found : null;
   const set = (more: Partial<typeof v>) => put(`tool:${id}`, { ...v, ...more });
   const at = doc ? Math.max(0, Math.min(v.page, doc.count - 1)) : 0;
-  const size = (by: number) => set({ zoom: Math.round(Math.max(0.6, Math.min(2.4, v.zoom + by)) * 10) / 10 });
+  const size = (wanted: number) => {
+    const zoom = Math.round(Math.max(0.6, Math.min(2.4, wanted)) * 10) / 10;
+    if (zoom !== v.zoom) set({ zoom });
+  };
   if (!v.file || !doc) return <T style={styles.center}>{t("onBoard")}</T>;
   return (
     <>
@@ -31,7 +65,8 @@ function DocumentRemote({ id }: { id: "slides" | "word" | "excel" }) {
       ) : (
         <>
           {doc.names && doc.names.length > 1 ? <Chips value={at} onPick={(page) => set({ page })} options={doc.names.map((name, i) => [i, name] as const)} /> : null}
-          <Step label={`${Math.round(v.zoom * 100)}%`} onLess={() => size(-0.2)} onMore={() => size(0.2)} />
+          <Step label={`${Math.round(v.zoom * 100)}%`} onLess={() => size(v.zoom - 0.2)} onMore={() => size(v.zoom + 0.2)} />
+          <ScrollPad id={id} size={v.zoom} whole={1} onSize={size} />
         </>
       )}
     </>
@@ -54,10 +89,7 @@ function PdfRemote() {
         <Button label={w("bw.prev")} disabled={at <= 1} onPress={() => set({ page: at - 1 })} />
         <Button primary label={w("bw.next")} disabled={at >= count} onPress={() => set({ page: at + 1 })} />
       </Row>
-      <Row>
-        <Button label={t("pdf.zoomOut")} disabled={v.zoom <= 0} onPress={() => set({ zoom: v.zoom - 1 })} />
-        <Button label={t("pdf.zoomIn")} disabled={v.zoom >= 4} onPress={() => set({ zoom: v.zoom + 1 })} />
-      </Row>
+      <ScrollPad id="pdfviewer" size={PDF_SIZES[v.zoom] ?? 1} whole={1} onSize={(wanted) => { const zoom = nearestSize(wanted); if (zoom !== v.zoom) set({ zoom }); }} />
     </>
   );
 }
@@ -74,13 +106,10 @@ function ChartRemote() {
     <>
       <Chips value={v.kind} onPick={(kind) => set({ kind })} options={kinds.map((kind) => [kind, w(`bw.${kind}`)] as const)} />
       {func ? <Step label={`x: ±${v.range}`} onLess={() => zoom(-1)} onMore={() => zoom(1)} /> : null}
-      <ListEditor
-        key={func ? "funcs" : "data"}
-        label={w(func ? "bw.funcs" : "bw.data")}
-        action={w("bw.show")}
-        text={func ? v.funcs : v.data}
-        onSave={(text) => set(func ? { funcs: text, editing: false } : { data: text, editing: false })}
-      />
+      {func
+        ? <MathInput key="funcs" lines label={w("bw.funcs")} action={w("bw.show")} text={v.funcs} max={400} onSave={(text) => set({ funcs: text, editing: false })} />
+        : <ListEditor key="data" label={w("bw.data")} action={w("bw.show")} text={v.data} onSave={(text) => set({ data: text, editing: false })} />}
+      {v.editing ? null : <PicturePad id="chart" />}
     </>
   );
 }

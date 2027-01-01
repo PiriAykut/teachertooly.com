@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Code\Services\Plan;
 use App\Code\Services\Pricing;
+use App\Code\Services\Visibility;
 use Illuminate\Http\Response;
 
 // The site's pages: the React app's one page, the tool pages written for search engines and
@@ -16,15 +17,17 @@ class SiteController extends Controller
         $path = strtolower(trim($path, '/'));
         $page = config("seo.pages.$path");
         $found = $page !== null;
+        // A module that is switched off still opens the app, which says so, but is nobody's search result.
+        $off = in_array($path, Visibility::registry()['modules'], true) && !Visibility::module($path);
         $name = config('seo.name');
 
         $meta = [
             'title' => $found ? ($page['title'] ?? $name) . " | $name" : "Page not found | $name",
             'description' => $page['description'] ?? config('seo.description'),
             'canonical' => $found ? $this->url($page['canonical'] ?? $path) : null,
-            'index' => $found && ($page['index'] ?? false),
+            'index' => $found && !$off && ($page['index'] ?? false),
             // The board's tags are taken over by the app (react-helmet-async).
-            'managed' => $path === 'board',
+            'managed' => in_array($path, Visibility::registry()['modules'], true),
         ];
 
         $schema = [];
@@ -117,7 +120,7 @@ class SiteController extends Controller
                 $this->breadcrumbs([...$crumbs, [$tool['name'], "tools/$slug"]]),
             ],
             'tool' => $tool,
-            'open' => $tool['window'] ? "/board?tool={$tool['id']}" : '/board',
+            'open' => ($home = '/' . (Visibility::registry()['tools'][$tool['id']] ?? 'board')) . ($tool['window'] ? "?tool={$tool['id']}" : ''),
             'related' => collect($group['tools'])->where('slug', '!=', $slug)->values(),
             'group' => $group,
         ]);
@@ -152,7 +155,7 @@ class SiteController extends Controller
     public function sitemap(): Response
     {
         $paths = collect(config('seo.pages'))
-            ->filter(fn (array $page, string $path) => $page['index'] && ($page['canonical'] ?? $path) === $path)
+            ->filter(fn (array $page, string $path) => $page['index'] && (Visibility::shown()['modules'][$path] ?? true) && ($page['canonical'] ?? $path) === $path)
             ->keys()
             // delete-account and api-docs are pages of their own (routes/web.php), not the app's addresses.
             ->push('', 'tools', 'delete-account', 'api-docs')
@@ -188,7 +191,10 @@ $urls
 
     private function groups(): \Illuminate\Support\Collection
     {
-        return collect(json_decode((string) file_get_contents(resource_path('seo/tools.json')), true, flags: JSON_THROW_ON_ERROR));
+        // Tools the admin has switched off have no page while they are off.
+        return collect(json_decode((string) file_get_contents(resource_path('seo/tools.json')), true, flags: JSON_THROW_ON_ERROR))
+            ->map(fn (array $group) => ['tools' => array_values(array_filter($group['tools'], fn (array $tool) => Visibility::tool($tool['id'])))] + $group)
+            ->filter(fn (array $group) => $group['tools'] !== [])->values();
     }
 
     private function url(string $path): string

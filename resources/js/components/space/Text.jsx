@@ -98,6 +98,7 @@ const Text = ({ initialText, initialPosition, initialWidth, initialFontSize, ini
   return (
     <div
       {...widgetProps}
+      data-layer="texts"
       className={`board-widget z-[4] ${background ? "text-card" : selected ? "bg-white/90" : ""}`}
       data-selected={selected}
       style={{ left: position.x, top: position.y, width, padding, backgroundColor: background ?? undefined }}

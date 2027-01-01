@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { accountsEnabled, api, apiRaw, apiResponse, apiUpload, getAccount } from "./account";
 import { cachedFile, keepFile } from "./utils/files";
+import { moduleTools } from "./modules/registry";
+import { getVisibility, refreshVisibility } from "./modules/visibility";
 
 // Paired devices see the same screen. What is shared is a set of key/value entries (a
 // note, a panel's place, the timer…): each device sends what it changes at once and receives
@@ -55,10 +57,11 @@ const set = (patch) => {
   listeners.forEach((listener) => listener());
 };
 export const getPair = () => state;
-export const usePair = () => useSyncExternalStore((listener) => {
+export const watchPair = (listener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
-}, getPair);
+};
+export const usePair = () => useSyncExternalStore(watchPair, getPair);
 
 // What the room holds, as JSON text per key; `outbox` is not sent yet.
 const values = new Map();
@@ -153,7 +156,7 @@ export const keys = () => [...values.keys()];
 const encode = (value) => (value === null ? null : JSON.stringify(value));
 
 export function publish(key, value) {
-  if (!isReady()) return;
+  if (!isReady() || state.room.role === "view") return;
   const text = encode(value);
   if (values.get(key) === text || (text === null && !values.has(key))) return;
   // Too large to share (a very big picture): it stays on this device.
@@ -167,6 +170,11 @@ export function publish(key, value) {
 // Notes how this device holds a value it received, without sending it back.
 export function adopt(key, value) {
   if (!outbox.has(key)) values.set(key, encode(value));
+}
+// Runs each time the room has been read from the start.
+export function onReady(listener) {
+  readiness.add(listener);
+  return () => readiness.delete(listener);
 }
 export function onRemote(subscriber) {
   subscribers.add(subscriber);
@@ -186,7 +194,7 @@ const reset = () => {
 
 // A device that joins takes the other device's lists and settings while paired. What it had
 // is put aside first and comes back when it leaves.
-const toolKeys = ["aquarium", "attendance", "badges", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "pdfviewer", "picturereveal", "puzzle", "puzzle-pic", "randomnames", "slides", "word", "excel", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`);
+const toolKeys = ["aquarium", "attendance", "badges", "bingo", "calendar", "categoryquiz", "chart", "classroom", "crossword", "day", "flashcards", "hangman", "lessonflow", "matching", "mathpad", "metronome", "namecity", "names", "pdfviewer", "picturereveal", "puzzle", "puzzle-pic", "randomnames", "slides", "word", "excel", "table", "timetable", "weather-place", "wordsearch", "wordwheel"].map((name) => `ftt-${name}`).concat(moduleTools.map(({ id }) => `ftt-t-${id}`));
 function keepOwn(room) {
   const kept = read("ftt-pair-backup");
   if (room && !room.is_owner && !kept) {
@@ -280,10 +288,24 @@ async function tick() {
       const force = takeover;
       takeover = false;
       boardTakeover = force;
+      // Syncing again: sounds may come from here once more.
+      publish(awayKey(), null);
       readiness.forEach((listener) => listener(force));
     }
     if (batch.length) tabs?.postMessage({ room: roomId, entries: batch });
     if (!state.online) set({ online: true });
+    // The owner changed what this device may do.
+    if (data.role && data.role !== state.room.role) {
+      const room = { ...state.room, role: data.role };
+      write("ftt-pair", room);
+      set({ room });
+      // It may see other things from now on: everything is read again.
+      reset();
+      wait = GAP;
+      return;
+    }
+    // The admin switched something on or off: ask which.
+    if (Number.isInteger(data.tools) && data.tools > getVisibility().rev) refreshVisibility();
     followSocket(data.socket);
     // The socket brings news, so asking is only a safety net (and says "still here").
     if (state.live) wait = 10000;
@@ -311,6 +333,9 @@ async function tick() {
   }
 }
 
+// While paused nothing reaches this device, so the others stop leaving the sound to it.
+const awayKey = () => `sound:away-${state.room.me}`;
+
 // Pausing keeps the pairing. Resuming reads the room quietly, then sends this screen.
 export function setPaused(paused) {
   if (!state.room || paused === state.paused) return;
@@ -320,6 +345,8 @@ export function setPaused(paused) {
   if (!paused) {
     reset();
     takeover = true;
+  } else if (ready && state.room.role !== "view") {
+    api("/pair/sync", { ...device(), device_name: getDeviceName(), room: state.room.id, since, changes: [{ key: awayKey(), value: "true" }] }).catch(() => {});
   }
   set({ paused });
   if (!paused) timer = setTimeout(tick, 0);
@@ -378,6 +405,8 @@ const call = async (action, body = {}) => {
   takeRoom(data.room);
   return data.room;
 };
+// A call to another part of the API as this device (live sessions).
+export const deviceRequest = (path, body = {}) => api(path, { ...body, ...device() });
 export const refreshPair = () => call("info", { title: deviceTitle() });
 // A call made as this device that changes nothing about the pairing itself.
 export const pairRequest = (action, body = {}) => api(`/pair/${action}`, { ...device(), ...body });
@@ -434,6 +463,8 @@ export function useRoomFile(file, setFile) {
 export const createPair = (title) => call("create", { title });
 export const joinPair = (code, title) => call("join", { code, title, manage: true });
 export const setActive = (id, active) => call("active", { id, active });
+// What a connected device may do: "full", or "view" for a screen that only shows the lesson.
+export const setDeviceRole = (id, role) => call("role", { id, role });
 export const releasePair = () => call("release");
 export const renameDevice = (id, title) => call("rename", { id, title });
 export const removeDevice = (id) => call("remove", { id });
@@ -530,11 +561,12 @@ export function useMirror(key, value, apply) {
   const text = JSON.stringify(value);
   const latest = useRef(text);
   latest.current = text;
-  const first = useRef(true);
+  const opened = useRef(null);
   useEffect(() => {
-    // A tool opening now takes the room's value rather than replacing it with its default.
-    const skip = first.current && !renewed.delete(key) && (has(key) || !state.room?.is_owner);
-    first.current = false;
+    // A tool opening now (or sharing under another name from now on) takes the room's value
+    // rather than replacing it with its default.
+    const skip = opened.current !== key && !renewed.delete(key) && (has(key) || !state.room?.is_owner);
+    opened.current = key;
     if (!skip) send(JSON.parse(text));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, text]);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import { playEffect } from "../utils/sounds";
 import { serverNow, useShared } from "../pair";
+import SoundOutput from "../components/space/SoundOutput";
 
 // One-tap sounds for the moments a class shares: well done, time's up, eyes on me.
 const sounds = [
@@ -40,13 +41,16 @@ export default function SoundBoard() {
   };
 
   return (
-    <div className="sound-grid">
-      {sounds.map(({ id, emoji }) => (
-        <button key={id} type="button" className="sound-button" data-playing={playing === id} onClick={() => play(id)}>
-          <span className="sound-emoji" aria-hidden="true">{emoji}</span>
-          <span>{t(`sound.${id}`)}</span>
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="sound-grid">
+        {sounds.map(({ id, emoji }) => (
+          <button key={id} type="button" className="sound-button" data-playing={playing === id} onClick={() => play(id)}>
+            <span className="sound-emoji" aria-hidden="true">{emoji}</span>
+            <span>{t(`sound.${id}`)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="video-remote"><SoundOutput /></div>
+    </>
   );
 }

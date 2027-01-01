@@ -1,6 +1,6 @@
 Novidades:
-• Novo: quebra-cabeça na sua lousa, controlado pelo celular
-• Escolha entre 50 imagens por tema ou sorteie uma
-• Envie sua foto da galeria ou da câmera, recortada se quiser
-• 6 níveis, de 9 a 120 peças
-• Use coringas de ajuda, reinicie ou termine e veja a nota de 0 a 100
+• Sorteio de Nomes: contagem regressiva animada (1–60 s), lista dos sorteados e ninguém se repete até você zerar
+• Ferramentas: com busca e agrupadas por finalidade
+• Formar Grupos: os grupos aparecem após uma contagem ajustável
+• Stop: sorteie letras, inicie e pare o tempo pelo celular
+• Dados: últimos lançamentos; Bingo: o que já saiu; Pausa ativa: os exercícios só se repetem depois que todos aparecem

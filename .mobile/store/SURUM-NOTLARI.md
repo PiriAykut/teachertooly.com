@@ -9,111 +9,111 @@ Sürüm notu istendiğinde aşağıdaki yapıda, **tek bir `text` kod bloğu** o
 - Her dilin metni `<klasör>/release-notes.txt` dosyasında da tutulur (klasör: `en`, `ar`, `bn`, `de`, `es`, `fr`, `hi`, `id`, `ja`, `pt`, `ru`, `tr`, `ur`).
 - Yeni sürümde notlar yalnızca o sürümde değişenleri anlatır ve koddan doğrulanır.
 
-## Son kullanılan (1.0.0, versionCode 4)
+## Son kullanılan (1.0.0, versionCode 5)
 
 ```text
 <en-US>
 What's new:
-• New: jigsaw puzzle for your board, run from your phone
-• Pick one of 50 pictures by theme, or let the app choose at random
-• Send your own photo from the gallery or camera, cropped if you like
-• 6 levels, from 9 to 120 pieces
-• Give hint jokers, reset, or finish and see the score out of 100
+• Name Picker: an animated countdown (1–60 sec), a list of picked names, and nobody is picked twice until you reset
+• Tools: search box added, and tools are now grouped by purpose
+• Group Maker: groups appear after a countdown you set
+• Name-City: draw letters, start and stop the time from your phone
+• Dice: last rolls; Bingo: what was drawn; Brain Break: moves don't repeat until all are shown
 </en-US>
 <ar>
 الجديد:
-• جديد: لعبة تركيب الصور على سبورتك، تديرها من هاتفك
-• اختر من ٥٠ صورة حسب الموضوع أو دع التطبيق يختار عشوائيًا
-• أرسل صورتك من المعرض أو الكاميرا، مع قصّها إن شئت
-• ٦ مستويات من ٩ إلى ١٢٠ قطعة
-• استخدم جوكر المساعدة، أو أعد البدء، أو أنهِ اللعبة لترى النتيجة من ١٠٠
+• اختيار اسم: عدّ تنازلي متحرك (١–٦٠ ثانية) وقائمة بالأسماء المختارة، ولا يتكرر اسم حتى تعيد الضبط
+• الأدوات: خانة بحث، والأدوات مرتبة حسب الغرض
+• تكوين المجموعات: تظهر المجموعات بعد عدّ تنازلي تحدده
+• اسم، مدينة: اسحب الحروف وابدأ الوقت وأوقفه من هاتفك
+• النرد: آخر الرميات؛ بنغو: ما سُحب سابقًا؛ الاستراحة: لا تتكرر الحركات حتى تظهر كلها
 </ar>
 <bn-BD>
 নতুন কী:
-• নতুন: আপনার বোর্ডে জিগস পাজল, চালান ফোন থেকে
-• বিষয় অনুযায়ী ৫০টি ছবি থেকে বাছুন বা এলোমেলো নিন
-• গ্যালারি বা ক্যামেরা থেকে নিজের ছবি পাঠান, চাইলে কেটে নিন
-• ৯ থেকে ১২০ টুকরো পর্যন্ত ৬টি স্তর
-• সাহায্যের জোকার দিন, আবার শুরু করুন বা শেষ করে ১০০-তে স্কোর দেখুন
+• নাম বাছাই: অ্যানিমেটেড কাউন্টডাউন (১–৬০ সেকেন্ড), বাছাই করা নামের তালিকা; রিসেট না করা পর্যন্ত কেউ দুবার নয়
+• টুল: সার্চ বক্স, আর টুলগুলো কাজ অনুযায়ী সাজানো
+• দল তৈরি: আপনার ঠিক করা কাউন্টডাউনের পর দল দেখা যায়
+• নাম-শহর: ফোন থেকে অক্ষর তুলুন, সময় চালু ও বন্ধ করুন
+• ছক্কা: শেষ চালগুলো; বিঙ্গো: আগে যা উঠেছে; বিরতি: সব দেখানোর আগে ব্যায়াম ফিরে আসে না
 </bn-BD>
 <de-DE>
 Neu:
-• Neu: Puzzle für deine Tafel, gesteuert vom Handy
-• 50 Bilder nach Themen oder zufällig wählen
-• Eigenes Foto aus Galerie oder Kamera senden, auf Wunsch zugeschnitten
-• 6 Stufen von 9 bis 120 Teilen
-• Hilfe-Joker einsetzen, neu starten oder beenden und die Punktzahl von 100 sehen
+• Zufallsname: animierter Countdown (1–60 Sek.), Liste der Ausgewählten, niemand kommt doppelt dran, bis du zurücksetzt
+• Werkzeuge: mit Suchfeld und nach Zweck gruppiert
+• Gruppenbildung: Gruppen erscheinen nach einem einstellbaren Countdown
+• Stadt, Land, Fluss: Buchstaben ziehen, Zeit starten und stoppen per Handy
+• Würfel: letzte Würfe; Bingo: bisher Gezogenes; Bewegungspause: Übungen erst wiederholt, wenn alle dran waren
 </de-DE>
 <es-ES>
 Novedades:
-• Nuevo: puzle en tu pizarra, controlado desde el móvil
-• Elige entre 50 imágenes por temas o deja que salga una al azar
-• Envía tu foto desde la galería o la cámara, recortada si quieres
-• 6 niveles, de 9 a 120 piezas
-• Usa comodines de ayuda, reinicia o termina y mira la nota sobre 100
+• Sorteo de nombres: cuenta atrás animada (1–60 s), lista de elegidos y nadie se repite hasta que reinicies
+• Herramientas: con buscador y agrupadas por finalidad
+• Creador de grupos: los grupos aparecen tras una cuenta atrás ajustable
+• Basta: saca letras, inicia y detén el tiempo desde el móvil
+• Dados: últimas tiradas; Bingo: lo ya sacado; Pausa activa: los ejercicios no se repiten hasta que salgan todos
 </es-ES>
 <fr-FR>
 Nouveautés :
-• Nouveau : un puzzle sur votre tableau, piloté depuis le téléphone
-• 50 images classées par thème, ou tirage au hasard
-• Envoyez votre photo depuis la galerie ou l'appareil photo, recadrée au besoin
-• 6 niveaux, de 9 à 120 pièces
-• Jokers d'aide, remise à zéro, ou terminez pour voir la note sur 100
+• Tirage au sort : compte à rebours animé (1–60 s), liste des élèves choisis, aucun doublon avant la remise à zéro
+• Outils : champ de recherche et classement par usage
+• Créateur de groupes : les groupes s'affichent après un compte à rebours réglable
+• Petit bac : tirez les lettres, lancez et arrêtez le temps depuis le téléphone
+• Dés : derniers lancers ; Loto : tirages précédents ; Pause : pas de répétition avant d'avoir tout vu
 </fr-FR>
 <hi-IN>
 नया क्या है:
-• नया: आपके बोर्ड पर जिगसॉ पहेली, फ़ोन से चलाएँ
-• विषय के अनुसार 50 तस्वीरों में से चुनें या कोई भी एक अपने आप लें
-• गैलरी या कैमरे से अपनी फ़ोटो भेजें, चाहें तो काटकर
-• 9 से 120 टुकड़ों तक 6 स्तर
-• मदद के जोकर दें, दोबारा शुरू करें या खत्म करके 100 में से अंक देखें
+• नाम चुनें: एनिमेटेड काउंटडाउन (1–60 सेकंड), चुने गए नामों की सूची; रीसेट करने तक कोई नाम दोबारा नहीं
+• टूल: खोज बॉक्स, और टूल अब काम के अनुसार समूहों में
+• समूह बनाएँ: आपके तय काउंटडाउन के बाद समूह दिखते हैं
+• नाम-शहर: फ़ोन से अक्षर निकालें, समय शुरू करें और रोकें
+• पासा: पिछले पासे; बिंगो: पहले निकले; ब्रेक: सब दिखने तक गतिविधि दोबारा नहीं आती
 </hi-IN>
 <id>
 Yang baru:
-• Baru: puzzle gambar di papan Anda, dikendalikan dari ponsel
-• Pilih dari 50 gambar menurut tema, atau secara acak
-• Kirim foto sendiri dari galeri atau kamera, bisa dipotong
-• 6 tingkat, dari 9 hingga 120 keping
-• Pakai joker bantuan, ulangi, atau selesaikan dan lihat skor dari 100
+• Pemilih Nama: hitung mundur animasi (1–60 detik), daftar nama terpilih, tak ada yang terpilih dua kali sampai diatur ulang
+• Alat: ada kotak pencarian dan dikelompokkan menurut tujuan
+• Pembuat Kelompok: kelompok muncul setelah hitung mundur yang Anda atur
+• Kota Negara: undi huruf, mulai dan hentikan waktu dari ponsel
+• Dadu: lemparan terakhir; Bingo: yang sudah keluar; Jeda Gerak: gerakan tak berulang sebelum semua tampil
 </id>
 <ja-JP>
 新機能：
-• ジグソーパズルを追加。黒板をスマホから操作できます
-• テーマ別の50枚から選ぶか、ランダムで決定
-• ギャラリーやカメラの写真を送信（切り抜きも可能）
-• 9ピースから120ピースまで6段階
-• ヒントのジョーカー、リセット、終了して100点満点で採点
+• 名前ルーレット：アニメーション付きカウントダウン（1〜60秒）と選ばれた人の一覧。リセットするまで同じ人は選ばれません
+• ツール：検索ボックスを追加し、目的別に整理
+• グループ分け：設定した秒数のカウントダウン後に発表
+• ことば集め：スマホから文字を引き、時間の開始と停止ができます
+• サイコロは最近の目、ビンゴは出たものを表示。体ほぐしは全種類が出るまで重複なし
 </ja-JP>
 <pt-BR>
 Novidades:
-• Novo: quebra-cabeça na sua lousa, controlado pelo celular
-• Escolha entre 50 imagens por tema ou sorteie uma
-• Envie sua foto da galeria ou da câmera, recortada se quiser
-• 6 níveis, de 9 a 120 peças
-• Use coringas de ajuda, reinicie ou termine e veja a nota de 0 a 100
+• Sorteio de Nomes: contagem regressiva animada (1–60 s), lista dos sorteados e ninguém se repete até você zerar
+• Ferramentas: com busca e agrupadas por finalidade
+• Formar Grupos: os grupos aparecem após uma contagem ajustável
+• Stop: sorteie letras, inicie e pare o tempo pelo celular
+• Dados: últimos lançamentos; Bingo: o que já saiu; Pausa ativa: os exercícios só se repetem depois que todos aparecem
 </pt-BR>
 <ru-RU>
 Что нового:
-• Новинка: пазл на вашей доске с управлением с телефона
-• 50 картинок по темам или случайный выбор
-• Отправьте своё фото из галереи или с камеры, при желании обрезав
-• 6 уровней: от 9 до 120 деталей
-• Подсказки-джокеры, сброс или завершение с оценкой из 100
+• Выбор имени: анимированный отсчёт (1–60 с), список выбранных, без повторов до сброса
+• Инструменты: поиск и группы по назначению
+• Деление на группы: группы появляются после отсчёта, который вы задаёте
+• Города и имена: тяните буквы, запускайте и останавливайте время с телефона
+• Кубики: последние броски; Лото: что уже выпало; Разминка: упражнения не повторяются, пока не показаны все
 </ru-RU>
 <tr-TR>
 Yenilikler:
-• Yeni: tahtada puzzle oyunu, telefondan yönetin
-• Temalara ayrılmış 50 resimden seçin ya da rastgele seçtirin
-• Galeriden veya kamerayla kendi fotoğrafınızı gönderin, isterseniz kırpın
-• 9 parçadan 120 parçaya 6 zorluk seviyesi
-• Yardım jokeri kullanın, sıfırlayın ya da bitirip 100 üzerinden puanı görün
+• İsim Seçici: animasyonlu geri sayım (1–60 sn), seçilenler listesi; sıfırlayana kadar aynı isim tekrar seçilmez
+• Araçlar: arama kutusu eklendi, araçlar amacına göre gruplandı
+• Grup Oluşturucu: gruplar ayarladığınız geri sayımdan sonra görünür
+• İsim Şehir: telefondan harf çekin, süreyi başlatın ve durdurun
+• Zar: son atışlar; Tombala: önceki çekilenler; Beyin Molası: hepsi gösterilmeden hareket tekrarlanmaz
 </tr-TR>
 <ur>
 نیا کیا ہے:
-• نیا: آپ کے بورڈ پر جگسا پزل، فون سے چلائیں
-• موضوع کے لحاظ سے 50 تصاویر میں سے چنیں یا کوئی ایک خود بخود لیں
-• گیلری یا کیمرے سے اپنی تصویر بھیجیں، چاہیں تو کاٹ کر
-• 9 سے 120 ٹکڑوں تک 6 درجے
-• مدد کے جوکر دیں، دوبارہ شروع کریں یا ختم کر کے 100 میں سے نمبر دیکھیں
+• نام چنیں: متحرک الٹی گنتی (1–60 سیکنڈ)، چنے گئے ناموں کی فہرست؛ ری سیٹ تک کوئی نام دوبارہ نہیں
+• ٹولز: تلاش کا خانہ، اور ٹولز اب مقصد کے لحاظ سے گروپوں میں
+• گروپ بنائیں: گروپ آپ کی مقررہ الٹی گنتی کے بعد ظاہر ہوتے ہیں
+• نام شہر: فون سے حرف نکالیں، وقت شروع کریں اور روکیں
+• پانسا: پچھلی باریاں؛ بنگو: پہلے نکلے ہوئے؛ وقفہ: سب دکھائے جانے تک حرکت دوبارہ نہیں آتی
 </ur>
 ```

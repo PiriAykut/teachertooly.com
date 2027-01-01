@@ -836,12 +836,19 @@
     box-shadow: var(--shadow-float);
     /* A list a tool opens at its side widens the panel by --panel-extra. */
     --panel-width: min(var(--panel-w) + var(--panel-extra, 0px), 100% - 1.5rem);
-    --panel-top: min(var(--panel-y), max(0.75rem, 100% - 6rem));
+    /* How high a panel may be does not depend on where it stands: moving it never changes its size.
+       What gets higher than the room below it moves up instead (--panel-tall: its height now). */
+    --panel-under: var(--dock-space);
+    --panel-over: 5.5rem;
+    --panel-top: min(var(--panel-y), max(0.75rem, 100% - var(--panel-tall, 0px) - var(--panel-under)), max(0.75rem, 100% - 6rem));
     width: var(--panel-width);
     left: min(var(--panel-x), max(0.75rem, 100% - var(--panel-width) - 0.75rem));
     top: var(--panel-top);
-    max-height: calc(100% - var(--panel-top) - var(--dock-space));
+    max-height: calc(100% - var(--panel-over) - var(--dock-space));
   }
+  /* Put lower by hand, it may stand over the dock's strip. */
+  .classroom-panel:is([data-moved="true"], [data-sized="true"]) { --panel-under: 8px; }
+  @media (max-height: 560px) { .classroom-panel { --panel-over: 0.75rem; } }
 
   .classroom-panel[data-front="true"] {
     box-shadow: var(--shadow-raised);
@@ -1636,6 +1643,10 @@
     max-height: max(15rem, calc(100dvh - 27rem));
   }
 
+  .room-frame .kit-look-tools {
+    @apply m-0 px-2 py-1;
+  }
+
   .room-floor {
     fill: rgb(var(--brand-50));
   }
@@ -1845,7 +1856,7 @@
   padding: 1rem;
 }
 
-.classroom-panel[data-idle="true"] .classroom-panel-content :not(.tool-full:fullscreen *, .classroom-panel:fullscreen *, .classroom-panel[data-sized="true"] *, .tool-stack[data-counting="true"] *):is(.tool-control, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"], [role="group"]:has(> .chip), label:has(> .tool-input)) {
+.classroom-panel[data-idle="true"] .classroom-panel-content :not(.tool-full:fullscreen *, .classroom-panel:fullscreen *, .classroom-panel[data-sized="true"] *, .tool-stack[data-counting="true"] *, .tool-stack[data-keep] *):is(.tool-control, .kit-math-line, .kit-math-keys, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .sound-output, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"], [role="group"]:has(> .chip), label:has(> .tool-input)) {
   display: none;
 }
 
@@ -7401,7 +7412,7 @@ td .an-hint { margin: 0; }
    Not on a very low screen (a phone on its side), where the tool would be left too small. */
 @media (max-width: 899px) and (min-height: 560px) {
   .board-shell:not([data-dock="left"], [data-dock="right"]) .classroom-panel {
-    max-height: max(8rem, calc(100% - var(--panel-top) - var(--dock-space) - 3.75rem));
+    max-height: max(8rem, calc(100% - var(--panel-over) - var(--dock-space) - 3.75rem));
   }
 }
 
@@ -7491,6 +7502,25 @@ td .an-hint { margin: 0; }
   z-index: 60;
 }
 
+/* All tools over the whole board: as many to a row as there is room for. */
+.board-shell .board-popover.tools-launcher[data-wide="true"] {
+  position: fixed;
+  inset: .5rem;
+  translate: none;
+  transform: none;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  z-index: 60;
+}
+.board-shell .board-popover.tools-launcher[data-wide="true"]:not([data-searching="true"]) { height: auto; }
+/* While searching, the end of the window follows the keyboard (above). */
+.board-shell .board-popover.tools-launcher[data-wide="true"][data-searching="true"] {
+  top: calc(var(--view-top, 0px) + .5rem);
+  bottom: auto;
+}
+.tools-launcher[data-wide="true"] .launcher-grid { grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 29%), 1fr)); }
+
 /* Start and stop for a video shared with paired devices. */
 .video-remote {
   display: flex;
@@ -7499,12 +7529,73 @@ td .an-hint { margin: 0; }
   gap: .5rem;
   margin-top: .5rem;
 }
+.video-remote:empty { display: none; }
+
+/* Which paired device is heard: beside a player's buttons, and among the board's own buttons. */
+.sound-output {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: .75rem .5rem;
+  border: 1px solid rgb(203 213 225);
+  border-radius: .75rem;
+  background: #fff;
+  color: #1e293b;
+}
+.sound-output > svg { flex: none; font-size: 1.25rem; color: rgb(var(--brand-600)); }
+.sound-output select {
+  min-width: 0;
+  max-width: 11rem;
+  border: 0;
+  background: transparent;
+  font-size: .875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  outline: none;
+}
+.sound-output:focus-within { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+/* The menu hangs from the whole row, so it stays on a narrow screen. */
+.header-tools:has(.sound-corner) { position: relative; }
+.sound-corner { display: inline-flex; }
+.sound-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + .5rem);
+  z-index: 1;
+  display: grid;
+  gap: .125rem;
+  width: max-content;
+  min-width: 13rem;
+  max-width: min(20rem, 80vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: .5rem;
+  border-radius: 1rem;
+}
+.sound-menu > b { padding: .375rem .625rem; font-size: .9375rem; color: #1e293b; }
+.sound-menu > button {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.75rem;
+  padding-inline: .625rem;
+  border-radius: .625rem;
+  font-size: .875rem;
+  text-align: start;
+  color: #334155;
+}
+.sound-menu > button > svg { flex: none; font-size: 1.25rem; }
+.sound-menu > button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sound-menu > button:hover { background: #f1f5f9; }
+.sound-menu > button[aria-pressed="true"] { background: rgb(var(--brand-50)); color: rgb(var(--brand-700)); font-weight: 600; }
 
 /* A panel sized by hand, or on the whole screen: it may reach the bottom of the board, and a
    video, page, PDF or camera picture inside takes all the room there is. */
 .board-shell .classroom-panel[data-sized="true"] {
-  height: min(var(--panel-h), 100% - var(--panel-top) - 0.5rem);
-  max-height: calc(100% - var(--panel-top) - 0.5rem);
+  height: min(var(--panel-h), 100% - 0.75rem - 8px);
+  max-height: calc(100% - 0.75rem - 8px);
 }
 /* What the dock and the header open stays over such a panel. */
 .board-shell .board-popover {
@@ -9425,6 +9516,8 @@ html:has(.lp) { scroll-behavior: smooth; }
 
 /* Chart, formula and document tools */
 .chart-kinds { align-self: center; }
+.chart-kinds button { min-height: 2.5rem; padding: .35rem 1rem; border-radius: .75rem; font-size: .9rem; font-weight: 500; color: #475569; }
+.chart-kinds button[aria-checked="true"] { background: #fff; font-weight: 600; color: rgb(var(--brand-800)); box-shadow: 0 1px 3px rgb(15 23 42 / .16); }
 .chart-title { text-align: center; font-size: 1.2rem; font-weight: 700; color: #1e293b; overflow-wrap: anywhere; }
 .chart-svg { display: block; width: 100%; height: auto; max-height: 55vh; margin-inline: auto; }
 .chart-svg text { font-size: 13px; fill: #64748b; }
@@ -9540,7 +9633,7 @@ html:has(.lp) { scroll-behavior: smooth; }
 /* Idle: the controls keep their place, only unseen. */
 .classroom-panel[data-sized="true"][data-idle="true"]:not(:fullscreen, [data-bare="true"]) .classroom-panel-header { position: static; }
 .classroom-panel[data-sized="true"][data-idle="true"]:not(:fullscreen) .classroom-panel-content { padding: .25rem 1rem 1.5rem; }
-.classroom-panel[data-sized="true"][data-idle="true"]:not(:fullscreen) .classroom-panel-content :not(.tool-full:fullscreen *):is(.tool-control, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"]) { visibility: hidden; }
+.classroom-panel[data-sized="true"][data-idle="true"]:not(:fullscreen) .classroom-panel-content :not(.tool-full:fullscreen *, .tool-stack[data-keep] *):is(.tool-control, .kit-math-line, .kit-math-keys, .tool-actions, .segmented, .chip, .tool-input, .field-label, select, legend, .sound-output, .primary-button, .secondary-button, .icon-button, .tool-hint, input[type="range"]) { visibility: hidden; }
 .classroom-panel-content[data-fit] :is(.tool-actions, .hm-top, .hm-keys) { justify-content: center; }
 .classroom-panel-content[data-fit] .hm-info { flex: 0 1 auto; }
 
@@ -9628,3 +9721,25 @@ a.store-badge:hover { background: #222; }
 /* Tables that can be held and moved with the mouse (pages/admin/dragScroll.js). */
 [data-grab] { cursor: grab; }
 html[data-dragging], html[data-dragging] * { cursor: grabbing !important; user-select: none !important; scroll-behavior: auto !important; }
+
+/* Admin: modules and tools */
+.adm-modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
+.adm-modules-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.2rem; }
+.adm-modules-bar > label { min-width: 13rem; }
+.adm-shell .adm-switch { border: 0; background: none; box-shadow: none; padding: 0; }
+.adm-switch { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; font-weight: 600; color: rgb(71 85 105); }
+.adm-switch i { position: relative; width: 2.9rem; height: 1.6rem; border-radius: 999px; background: rgb(148 163 184); transition: background .15s; }
+.adm-switch i::after { content: ""; position: absolute; inset-block-start: .2rem; inset-inline-start: .2rem; width: 1.2rem; height: 1.2rem; border-radius: 999px; background: #fff; transition: inset-inline-start .15s; }
+.adm-switch[aria-checked="true"] { color: rgb(21 128 61); }
+.adm-switch[aria-checked="true"] i { background: rgb(22 163 74); }
+.adm-switch[aria-checked="true"] i::after { inset-inline-start: 1.5rem; }
+.adm-switch:disabled { opacity: .5; }
+
+/* Pictures that are dragged to change a value (modules/kit/pull.js). */
+.kit-look[data-dragall] .kit-canvas, .kit-look [data-pull] { cursor: grab; }
+.kit-look[data-drag="x"] :is(.kit-canvas, [data-pull]) { touch-action: pan-y; }
+.kit-look[data-drag="xy"] :is(.kit-canvas, [data-pull]) { touch-action: none; }
+.kit-look[data-pulling], .kit-look[data-pulling] * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+/* What is held follows the hand at once. */
+.kit-look[data-pulling] * { transition-duration: 0s !important; }
+.tool-readout[data-pull] { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }

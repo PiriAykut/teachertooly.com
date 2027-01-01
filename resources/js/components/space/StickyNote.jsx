@@ -58,7 +58,7 @@ export default function StickyNote({ initial, fresh = false, onChange, onDelete,
   }, []);
 
   return (
-    <div {...widgetProps} className="board-widget sticky-note z-[6]" data-selected={selected}
+    <div {...widgetProps} data-layer="texts" className="board-widget sticky-note z-[6]" data-selected={selected}
       style={{ left: position.x, top: position.y, width: size, height: size, "--note": color, "--tilt": `${tilt}deg` }}>
       <div className="sticky-paper">
         <textarea ref={textareaRef} className="sticky-text" autoFocus={fresh} value={text} spellCheck={false} placeholder={t("sticky.placeholder")}

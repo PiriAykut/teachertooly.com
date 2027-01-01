@@ -24,6 +24,7 @@ class AdminClass extends Base
 {
     use AdminAnalyticsTrait;
     use AdminContactTrait;
+    use AdminModulesTrait;
     use AdminOrdersTrait;
     use AdminPricingTrait;
 

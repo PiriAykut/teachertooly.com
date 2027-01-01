@@ -12,3 +12,5 @@ Schedule::call(function () {
     \App\Models\PairRooms::sweepFiles();
     \App\Models\LessonPlans::sweepFiles();
 })->daily();
+// Names and answers from live sessions are not kept.
+Schedule::call(fn () => \App\Code\Repositories\LiveClass::sweep())->hourly();

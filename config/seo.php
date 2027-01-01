@@ -24,6 +24,10 @@ return [
     'pages' => [
         // "/" is the landing page (SiteController::landing), not one of these.
         'board' => ['title' => 'Classroom smartboard', 'index' => true],
+        'lab' => ['title' => 'TeacherTooly Lab: interactive maths, science and language tools', 'description' => 'Hands-on classroom tools to explore together: fractions, number lines, geometry, graphs, maps, circuits, phonics and more. Free, in the browser.', 'index' => true],
+        'studio' => ['title' => 'TeacherTooly Studio: quizzes, worksheets and games', 'description' => 'Prepare quizzes, worksheets, exam papers, certificates, puzzles and team games, then play them on the board or print them.', 'index' => true],
+        // Students join a live session here with its code.
+        'join' => ['title' => 'Join a live session', 'index' => false],
         'privacy' => ['title' => 'Privacy', 'description' => 'What TeacherTooly stores, where it is stored and why.', 'index' => true],
         'licenses' => ['title' => 'Licences', 'description' => 'The open source software and artwork TeacherTooly uses.', 'index' => true],
         'pair' => ['title' => 'Pair devices', 'index' => false],

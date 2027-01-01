@@ -490,6 +490,7 @@ export default function Draw({ enabled, showOptions, onClose, initialInk = null,
     <>
       <canvas
         ref={canvasRef}
+        data-layer="ink"
         className={`absolute inset-0 z-[18] h-full w-full touch-none ${!enabled || picking || writing ? "pointer-events-none" : erasing ? "cursor-none" : "cursor-crosshair"}`}
         onPointerEnter={erasing ? moveRing : undefined}
         onPointerLeave={hideRing}

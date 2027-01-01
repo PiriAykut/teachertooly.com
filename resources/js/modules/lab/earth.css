@@ -1,0 +1,24 @@
+/* Earth, sky and geography tools of Lab: what science.css does not have. */
+.lab-ea-slow * { transition: transform .8s ease, height .8s ease, y .8s ease; }
+@media (prefers-reduced-motion: reduce) { .lab-ea-slow * { transition: none; } }
+
+/* earthquake */
+.lab-ea-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .4rem; }
+.lab-ea-steps li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .1rem .55rem; padding: .5rem .8rem; border-radius: .9rem; background: rgb(240 253 244); }
+.lab-ea-steps svg { width: 1.4rem; height: 1.4rem; color: rgb(21 128 61); }
+.lab-ea-steps b { font-size: 1rem; font-weight: 700; color: rgb(15 23 42); }
+.lab-ea-steps span { grid-column: 1 / -1; font-size: .86rem; font-weight: 400; line-height: 1.4; color: rgb(71 85 105); }
+
+/* timezones */
+.lab-ea-zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.9rem, 1fr)); gap: .4rem; }
+.lab-ea-zones li { display: grid; justify-items: center; gap: .05rem; min-width: 0; padding: .45rem .3rem; border-radius: .9rem; background: rgb(30 41 82); color: #fff; text-align: center; }
+.lab-ea-zones li[data-day] { background: rgb(254 249 219); color: rgb(15 23 42); }
+.lab-ea-zones li[data-home] { box-shadow: inset 0 0 0 2.5px rgb(220 38 38); }
+.lab-ea-zones li > svg { width: 2.9rem; height: 2.9rem; fill: #fff; stroke: rgb(51 65 85); stroke-width: 1.6; stroke-linecap: round; }
+.lab-ea-zones .h { stroke: rgb(15 23 42); stroke-width: 3; }
+.lab-ea-zones .m { stroke: rgb(220 38 38); stroke-width: 2; }
+.lab-ea-zones b { font-size: .88rem; font-weight: 600; }
+.lab-ea-zones strong { display: inline-flex; align-items: center; gap: .3rem; font-size: 1.25rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lab-ea-zones strong svg { width: 1rem; height: 1rem; color: rgb(165 180 252); }
+.lab-ea-zones [data-day] strong svg { color: rgb(217 119 6); }
+.lab-ea-zones small { font-size: .74rem; font-weight: 400; line-height: 1.25; opacity: .85; }

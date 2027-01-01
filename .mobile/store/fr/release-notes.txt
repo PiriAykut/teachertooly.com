@@ -1,6 +1,6 @@
 Nouveautés :
-• Nouveau : un puzzle sur votre tableau, piloté depuis le téléphone
-• 50 images classées par thème, ou tirage au hasard
-• Envoyez votre photo depuis la galerie ou l'appareil photo, recadrée au besoin
-• 6 niveaux, de 9 à 120 pièces
-• Jokers d'aide, remise à zéro, ou terminez pour voir la note sur 100
+• Tirage au sort : compte à rebours animé (1–60 s), liste des élèves choisis, aucun doublon avant la remise à zéro
+• Outils : champ de recherche et classement par usage
+• Créateur de groupes : les groupes s'affichent après un compte à rebours réglable
+• Petit bac : tirez les lettres, lancez et arrêtez le temps depuis le téléphone
+• Dés : derniers lancers ; Loto : tirages précédents ; Pause : pas de répétition avant d'avoir tout vu

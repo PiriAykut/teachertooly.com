@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { BrowserRouter as Router, Navigate, Routes, Route, Outlet as RouterOutlet, useLocation } from "react-router-dom";
 
 import { ProDialog } from "./components/Account";
@@ -6,7 +6,11 @@ import Outlet from "./pages/Outlet";
 import SmartBoard from "./pages/SmartBoard";
 
 import NotFound from "./pages/NotFound";
+import { useI18n } from "./i18n";
+import { MODULES, moduleOfPath } from "./modules/registry";
+import { modulesOn, useVisibility } from "./modules/visibility";
 
+const Join = lazy(() => import("./modules/live/Student"));
 // The licence texts are only downloaded when someone opens that page.
 const Licenses = lazy(() => import("./pages/Licenses"));
 // The same for the teacher's analytics and its words.
@@ -42,16 +46,30 @@ function Home() {
   return null;
 }
 
+// The admin has switched every module off.
+function ModulesOff() {
+  const { t } = useI18n();
+  return <p className="p-10 text-center text-lg text-slate-600" role="status">{t("module.off")}</p>;
+}
+
 function ClassroomLayout() {
   const { pathname } = useLocation();
-  const isBoard = /^\/board\/?$/i.test(pathname);
+  // Board, Lab and Studio are one page in three places. Elsewhere it waits, hidden, where it was.
+  const here = moduleOfPath(pathname);
+  const visibility = useVisibility();
+  const last = useRef("board");
+  const open = modulesOn(visibility);
+  if (here && open.includes(here)) last.current = here;
+  const isBoard = Boolean(here) && open.length > 0;
+  if (here && open.length && !open.includes(here)) return <Navigate to={`/${open[0]}`} replace />;
 
   return (
     <>
       <div hidden={!isBoard}>
-        <SmartBoard active={isBoard} />
+        <SmartBoard active={isBoard} module={open.includes(last.current) ? last.current : open[0] ?? "board"} />
       </div>
       <RouterOutlet />
+      {here && !open.length && <ModulesOff />}
       {!isBoard && <ProDialog />}
     </>
   );
@@ -62,6 +80,8 @@ const App = () => {
     <>
       <Router>
         <Routes>
+          {/* A student's screen: nothing of the board is loaded for it. */}
+          <Route path="/join" element={<Suspense fallback={null}><Join /></Suspense>} />
           <Route element={<ClassroomLayout />}>
             <Route element={<Outlet />}>
               <Route path="/licenses" element={<Suspense fallback={null}><Licenses /></Suspense>} />
@@ -83,7 +103,7 @@ const App = () => {
             {["classclock", "stopwatch", "timer", "randomnames", "soundrecording", "volumemeter"].map((tool) => (
               <Route key={tool} path={tool} element={<Navigate to={`/board?tool=${tool}`} replace />} />
             ))}
-            <Route path="/board" element={<></>} />
+            {MODULES.map((module) => <Route key={module} path={`/${module}`} element={<></>} />)}
             {/* "/" is the landing page, made by Laravel: reaching it inside the app loads it. */}
             <Route index element={<Home />} />
           </Route>

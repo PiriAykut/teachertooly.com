@@ -10,6 +10,7 @@ import {
 } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import { serverNow, useShared } from "../pair";
+import { outlet } from "../sound";
 
 const presets = [1, 2, 5, 10, 15, 20, 30];
 
@@ -25,13 +26,14 @@ const chime = () => {
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     const context = new AudioContext();
+    const out = outlet(context);
     [0, 0.3, 0.6].forEach((delay) => {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
       oscillator.frequency.value = 880;
       gain.gain.setValueAtTime(0.25, context.currentTime + delay);
       gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + delay + 0.22);
-      oscillator.connect(gain).connect(context.destination);
+      oscillator.connect(gain).connect(out);
       oscillator.start(context.currentTime + delay);
       oscillator.stop(context.currentTime + delay + 0.24);
     });
@@ -91,6 +93,21 @@ export default function Timer() {
     share({ minutes: String(value), left: null });
   };
 
+  // The time itself is dragged sideways: a minute for every few pixels.
+  const pulled = useRef(null);
+  const pull = running || finished ? {} : {
+    "data-pull": "",
+    onPointerDown: (event) => { if (event.isPrimary && !event.button) { pulled.current = { x: event.clientX, from: Math.round(Number(minutes)) || 1, last: null }; event.currentTarget.setPointerCapture(event.pointerId); } },
+    onPointerMove: (event) => {
+      if (!pulled.current) return;
+      const { x, from, last } = pulled.current;
+      const next = Math.min(1440, Math.max(1, from + Math.trunc((event.clientX - x) / 9)));
+      if (last === null && next === from) return;
+      if (next !== last) { pulled.current.last = next; chooseMinutes(next); }
+    },
+    onPointerUp: () => { pulled.current = null; }, onPointerCancel: () => { pulled.current = null; },
+  };
+
   const toggle = () => {
     if (running) {
       const left = Math.max(0, deadline - performance.now());
@@ -109,7 +126,7 @@ export default function Timer() {
 
   return (
     <div className="tool-stack">
-      <div className="tool-readout" data-state={finished ? "done" : undefined} style={{ "--chars": time.length }} role="timer">
+      <div className="tool-readout" data-state={finished ? "done" : undefined} style={{ "--chars": time.length }} role="timer" {...pull}>
         {time}
       </div>
       {finished

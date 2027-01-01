@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function useBoardWidget(initialPosition, resize) {
+// `onMove`: told when it is moved by hand.
+export default function useBoardWidget(initialPosition, resize, onMove) {
   const ref = useRef(null);
   const gesture = useRef(null);
   const [position, setPosition] = useState(initialPosition);
@@ -17,7 +18,7 @@ export default function useBoardWidget(initialPosition, resize) {
   const start = (event, resizing = false) => {
     if (event.button !== 0 || !event.isPrimary) return;
     setSelected(true);
-    if (!resizing && event.target.closest("button, textarea")) return;
+    if (!resizing && event.target.closest("button, textarea, .kit-scene, .kit-strip[data-edge]")) return;
 
     const rect = ref.current.getBoundingClientRect();
     gesture.current = {
@@ -44,6 +45,7 @@ export default function useBoardWidget(initialPosition, resize) {
       return;
     }
 
+    onMove?.();
     setPosition({
       x: Math.max(0, Math.min(event.clientX - bounds.left - offsetX, board.clientWidth - ref.current.offsetWidth - 10)),
       y: Math.max(0, Math.min(event.clientY - bounds.top - offsetY, board.clientHeight - ref.current.offsetHeight - 10)),

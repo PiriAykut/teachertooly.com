@@ -1,7 +1,11 @@
 import PropTypes from "prop-types";
 import { useEffect, useMemo, useState } from "react";
-import { PiMinusBold, PiPencilSimpleBold, PiPlayFill, PiPlusBold } from "react-icons/pi";
+import { PiMinusBold, PiPencilSimpleBold, PiPlayFill, PiPlusBold, PiTrashBold } from "react-icons/pi";
 import { useI18n } from "../i18n";
+import { Look } from "../modules/kit/look";
+import MathField from "../modules/kit/MathField";
+import { IconButton, useKitWords } from "../modules/kit/ui";
+import { useViewer } from "../modules/kit/useTool";
 import { useShare } from "../pair";
 import { loadSaved, save } from "../utils/words";
 import { compile } from "../utils/mathExpr";
@@ -26,6 +30,18 @@ export const rows = (text) => text.split("\n").map((line, i) => {
   return { label: found[1].trim() || String(i + 1), value: Number(found[2].replace(",", ".")) };
 }).filter((row) => row && Math.abs(row.value) <= 1e12).slice(0, 40);
 
+// The same list with another value in row `n` (as counted by rows()).
+export const withValue = (text, n, value) => {
+  let seen = -1;
+  const mark = /\d\.\d/.test(text) ? "." : ",";
+  return text.split("\n").map((line) => {
+    if (!rows(line).length) return line;
+    seen += 1;
+    if (seen !== n) return line;
+    return line.replace(/-?\d+(?:[.,]\d+)?(\s*)$/, (_, end) => `${String(value).replace(".", mark)}${end}`);
+  }).join("\n");
+};
+
 // Round numbers that cover from..to in about `count` steps.
 function ticks(from, to, count = 5) {
   const span = to - from || 1;
@@ -37,13 +53,32 @@ function ticks(from, to, count = 5) {
   return out;
 }
 
-function Columns({ data, line }) {
+function Columns({ data, line, onValue }) {
   const [over, setOver] = useState(null);
-  const marks = ticks(Math.min(0, ...data.map((d) => d.value)), Math.max(0, ...data.map((d) => d.value)));
+  // While a bar is dragged the scale stays as it was, or the bar would run away from the hand.
+  const [held, setHeld] = useState(null);
+  const marks = held?.marks ?? ticks(Math.min(0, ...data.map((d) => d.value)), Math.max(0, ...data.map((d) => d.value)));
   const [low, high] = [marks[0], marks.at(-1)];
   const left = 56;
   const bottom = H - 40;
   const y = (value) => bottom - ((value - low) / (high - low || 1)) * (bottom - 20);
+  // Whole numbers stay whole.
+  const step = Math.max(high - low >= 5 && data.every((d) => Number.isInteger(d.value)) ? 1 : 0, 10 ** Math.floor(Math.log10((high - low || 1) / 50)));
+  const pull = (event) => {
+    const svg = event.currentTarget.ownerSVGElement;
+    const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()).y;
+    return Number((Math.round(Math.min(high, Math.max(low, low + ((bottom - at) / (bottom - 20)) * (high - low))) / step) * step).toFixed(6));
+  };
+  const drag = onValue ? (i) => ({
+    style: { cursor: "ns-resize", touchAction: "none" },
+    onPointerDown: (event) => { if (!event.isPrimary || event.button) return; setOver(i); setHeld({ i, marks, y: event.clientY, far: false }); event.currentTarget.setPointerCapture(event.pointerId); },
+    onPointerMove: (event) => {
+      if (held?.i !== i || (!held.far && Math.abs(event.clientY - held.y) < 5)) return;
+      if (!held.far) setHeld({ ...held, far: true });
+      onValue(i, pull(event));
+    },
+    onPointerUp: () => setHeld(null), onPointerCancel: () => setHeld(null),
+  }) : (i) => ({ onPointerDown: () => setOver(i) });
   const slot = (W - left - 8) / data.length;
   const x = (i) => left + slot * (i + 0.5);
   const thick = Math.min(64, slot * 0.68);
@@ -76,7 +111,7 @@ function Columns({ data, line }) {
         <g key={i}>
           {(data.length <= 12 || over === i) && <text x={x(i)} y={y(d.value) + (d.value >= 0 ? -9 : 18)} textAnchor="middle" className="chart-value">{number(d.value)}</text>}
           {(i % every === 0 || over === i) && <text x={x(i)} y={H - 18} textAnchor="middle">{d.label.length > 12 ? `${d.label.slice(0, 11)}…` : d.label}</text>}
-          <rect x={x(i) - slot / 2} y="0" width={slot} height={bottom} fill="transparent" onPointerEnter={() => setOver(i)} onPointerDown={() => setOver(i)} onPointerLeave={() => setOver(null)}>
+          <rect x={x(i) - slot / 2} y="0" width={slot} height={bottom} fill="transparent" onPointerEnter={() => setOver(i)} onPointerLeave={() => setOver(null)} {...drag(i)}>
             <title>{`${d.label}: ${number(d.value)}`}</title>
           </rect>
         </g>
@@ -84,7 +119,7 @@ function Columns({ data, line }) {
     </svg>
   );
 }
-Columns.propTypes = { data: PropTypes.array.isRequired, line: PropTypes.bool };
+Columns.propTypes = { data: PropTypes.array.isRequired, line: PropTypes.bool, onValue: PropTypes.func };
 
 function Pie({ data, other }) {
   const positive = data.filter((d) => d.value > 0);
@@ -182,16 +217,18 @@ export default function ChartTool() {
   const [title, setTitle] = useState(saved.title ?? "");
   const [data, setData] = useState(saved.data ?? "");
   const [funcs, setFuncs] = useState(saved.funcs ?? "");
+  const look = useKitWords();
   const [range, setRange] = useState(saved.range ?? 10);
   const [editing, setEditing] = useState(saved.editing ?? true);
   const values = { kind, title, data, funcs, range, editing };
   useShare("tool:chart", values, { kind: setKind, title: setTitle, data: setData, funcs: setFuncs, range: setRange, editing: setEditing });
   useEffect(() => save(storageKey, { kind, title, data, funcs, range, editing }), [kind, title, data, funcs, range, editing]);
 
+  const viewer = useViewer();
   const table = useMemo(() => rows(data), [data]);
   const lines = funcs.split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 4);
   const functions = lines.map((text) => ({ text, f: compile(text) })).filter((item) => item.f);
-  const bad = lines.find((line) => !compile(line));
+  const fields = funcs.split("\n").slice(0, 4);
   const func = kind === "func";
   const ready = func ? functions.length > 0 : kind === "pie" ? table.some((row) => row.value > 0) : table.length > 0;
   const zoom = (by) => setRange(ranges[Math.max(0, Math.min(ranges.length - 1, ranges.indexOf(range) + by))] ?? 10);
@@ -212,12 +249,19 @@ export default function ChartTool() {
           <span className="field-label">{words("title")}</span>
           <input className="tool-input w-full" value={title} maxLength={80} onChange={(event) => setTitle(event.target.value)} />
         </label>
-        <label className="tool-stack">
-          <span className="field-label">{words(func ? "funcs" : "data")}</span>
-          <textarea className="tool-input word-list-input" dir={func ? "ltr" : "auto"} spellCheck={false} value={func ? funcs : data}
-            placeholder={words(func ? "funcsPlaceholder" : "dataPlaceholder")} onChange={(event) => (func ? setFuncs : setData)(event.target.value)} />
-        </label>
-        {func && bad && <p className="tool-hint" role="status">{words("badFunc", { line: bad })}</p>}
+        {func ? fields.map((text, i) => (
+          <MathField key={i} value={text} mark={colors[i]} lead={`${"fghk"[i]}(x) =`} label={`${"fghk"[i]}(x)`} ready={fields.length === 1 || !text.trim()}
+            onChange={(next) => setFuncs(fields.map((old, n) => (n === i ? next : old)).join("\n"))}>
+            {fields.length > 1 && <IconButton Icon={PiTrashBold} label={look("removeFunc")} onClick={() => setFuncs(fields.filter((_, n) => n !== i).join("\n"))} />}
+          </MathField>
+        )) : (
+          <label className="tool-stack">
+            <span className="field-label">{words("data")}</span>
+            <textarea className="tool-input word-list-input" dir="auto" spellCheck={false} value={data}
+              placeholder={words("dataPlaceholder")} onChange={(event) => setData(event.target.value)} />
+          </label>
+        )}
+        {func && fields.length < 4 && <button type="button" className="secondary-button" onClick={() => setFuncs([...fields, ""].join("\n"))}><PiPlusBold aria-hidden="true" />{look("addFunc")}</button>}
         {!func && data.trim() && !ready && <p className="tool-hint" role="status">{words("needData")}</p>}
         <button className="primary-button" disabled={!ready}>
           <PiPlayFill aria-hidden="true" />
@@ -231,7 +275,7 @@ export default function ChartTool() {
     <div className="tool-stack">
       {choices}
       {title && <h3 className="chart-title">{title}</h3>}
-      {func ? <Graph functions={functions} range={range} /> : kind === "pie" ? <Pie data={table} other={words("other")} /> : <Columns data={table} line={kind === "line"} />}
+      <Look words={look} share="look:chart">{func ? <Graph functions={functions} range={range} /> : kind === "pie" ? <Pie data={table} other={words("other")} /> : <Columns data={table} onValue={viewer ? undefined : (n, value) => setData((text) => withValue(text, n, value))} line={kind === "line"} />}</Look>
       <div className="tool-actions">
         {func && (
           <>

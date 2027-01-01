@@ -186,7 +186,8 @@ export default function useBoardMirror(board) {
       const ids = latest.current.boardIds();
       if (!room.is_owner || !isReady() || commanding || latest.current.switching.current) return;
       if (id === lastCommand || !(Math.abs(serverNow() - at) < COMMAND_AGE)) return;
-      if (!["show", "add", "delete", "clear", "plan"].includes(action)) return;
+      if (!["show", "add", "delete", "clear", "plan", "module"].includes(action)) return;
+      if (action === "module" && !latest.current.modules().includes(board)) return;
       if ((action === "show" || action === "delete") && !ids.includes(board)) return;
       if ((action === "add" && !latest.current.canAddBoard) || (action === "delete" && ids.length < 2)) return;
       lastCommand = id;
@@ -207,6 +208,7 @@ export default function useBoardMirror(board) {
         else if (action === "add") await latest.current.addBoard();
         else if (action === "delete") await latest.current.removeBoard(board);
         else if (action === "clear") await latest.current.clearBoard();
+        else if (action === "module") await latest.current.showModule(board);
         else if (action === "plan") await latest.current.planCommand(command.op, command.value);
         await rest();
         settling.clear();
@@ -226,7 +228,7 @@ export default function useBoardMirror(board) {
       const now = latest.current;
       if (!isReady() || binding || commanding || now.switching.current) return;
       // The remote lists the owner's boards.
-      if (room.is_owner) publish("meta:boards", { ids: now.boardIds(), active: now.activeBoard.current, shared: bound(), canAdd: now.canAddBoard });
+      if (room.is_owner) publish("meta:boards", { ids: now.boardIds(), active: now.activeBoard.current, shared: bound(), canAdd: now.canAddBoard, module: now.module(), modules: now.modules(), off: now.off() });
       if (room.is_owner) publish("meta:plans", now.planState());
       // A projected plan's pages are what everyone looks at: the pairing goes with them.
       if (room.is_owner && now.following() && bound() && bound() !== now.activeBoard.current) {
@@ -268,6 +270,9 @@ export default function useBoardMirror(board) {
         applied = false;
         return;
       }
+      // The owner went to another module: this screen goes there too.
+      const module = !room.is_owner && cached("meta:boards")?.module;
+      if (module && module !== now.module()) now.becomeModule(module);
       // Each device numbers new things in its own range, so two never collide. Another tab
       // of this browser shares the range: numbering goes on after what it made.
       const base = room.me * 1000000;

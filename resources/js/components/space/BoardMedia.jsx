@@ -65,7 +65,7 @@ function Pdf({ item, page, zoom, onPage, onZoom }) {
 
   const pages = doc?.numPages ?? 0;
   const current = Math.min(Math.max(1, page), pages || 1);
-  usePdfPage(doc, current, zoom, frameRef, canvasRef);
+  usePdfPage(doc, current, zoom, frameRef, canvasRef, /^[\w-]{1,60}$/.test(item.id) ? `scroll:${item.id}` : null, onZoom);
 
   // A phone does not know how long the file is.
   useEffect(() => {
@@ -144,6 +144,7 @@ export default function BoardMedia({ item, active, onChange, onDelete }) {
         if (event.target.closest(".board-media-bar")) widgetProps.onPointerDown(event);
         else setSelected(true);
       }}
+      data-layer="media"
       className="board-widget board-media surface z-[4]"
       data-selected={selected}
       style={{ left: position.x, top: position.y, width }}

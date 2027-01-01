@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import WordListEditor from "../components/space/WordListEditor";
 import { loadSaved, parseLines, save, shuffled } from "../utils/words";
 import { useShare } from "../pair";
+import { speak as sayAloud } from "../modules/lab/voice";
 
 // Tombala (bingo): the teacher draws numbers, or words from their own list, one at a time;
 // the class marks them on their cards. Cards can be printed from here, or students write
@@ -65,11 +66,7 @@ export default function Bingo() {
   useEffect(() => save(storageKey, { mode, max, text, drawn, playing, speak, cards }), [mode, max, text, drawn, playing, speak, cards]);
 
   const say = (item) => {
-    if (!speak || typeof speechSynthesis === "undefined") return;
-    speechSynthesis.cancel();
-    const line = new SpeechSynthesisUtterance(String(item));
-    line.lang = locale;
-    speechSynthesis.speak(line);
+    if (speak) sayAloud(String(item), locale, { rate: 1 });
   };
   const draw = () => {
     if (!left.length || rolling) return;

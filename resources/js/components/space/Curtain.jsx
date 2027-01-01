@@ -19,6 +19,7 @@ export default function Curtain({ initial, onChange, onDelete }) {
   return (
     <div
       {...widgetProps}
+      data-layer="tools"
       className="board-widget curtain"
       data-selected={selected}
       role="img"

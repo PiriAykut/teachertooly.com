@@ -7,11 +7,13 @@ import { useLayoutEffect } from "react";
 const MIN = 0.55;
 const MAX = 3.5;
 
-export default function usePanelFit(panel, active, base) {
+// `least`: a width the layout never goes below (settings at the side need two columns).
+export default function usePanelFit(panel, active, base, least = 0) {
   useLayoutEffect(() => {
     const content = active && panel.current?.querySelector(".classroom-panel-content");
     if (!content) return undefined;
     let frame = 0;
+    const narrow = Math.max(base * 0.8, least);
     // The tool's own height at the width in use: only a change of it needs a new scale.
     let last = null;
 
@@ -38,9 +40,9 @@ export default function usePanelFit(panel, active, base) {
       // The widest the layout may become, so that a wide screen scales it up instead of stretching it.
       const widthFor = (scale) => Math.min(room.w / scale, base * 1.45);
       // Narrower layouts are tried too: what is drawn from its width (a month, a clock) is then lower.
-      const widthThatFits = (scale) => [1, base / widthFor(scale), (base * 0.8) / widthFor(scale)]
+      const widthThatFits = (scale) => [1, base / widthFor(scale), narrow / widthFor(scale)]
         .map((part) => widthFor(scale) * Math.min(1, part))
-        .find((width) => width >= base * 0.8 && heightAt(tool, width) * scale <= room.h);
+        .find((width) => width >= narrow - 0.5 && heightAt(tool, width) * scale <= room.h);
       let scale;
       let width = widthThatFits(MIN);
       if (width) {
@@ -55,7 +57,7 @@ export default function usePanelFit(panel, active, base) {
         scale = low;
       } else {
         // More than fits even small (a long list): keep it readable and let it scroll.
-        scale = Math.max(MIN, Math.min(1, room.w / (base * 0.8)));
+        scale = Math.max(MIN, Math.min(1, room.w / narrow));
         width = widthFor(scale);
       }
       const natural = heightAt(tool, width);
@@ -89,5 +91,5 @@ export default function usePanelFit(panel, active, base) {
       const tool = content.firstElementChild;
       if (tool) ["width", "height", "transform", "left", "top"].forEach((name) => { tool.style[name] = ""; });
     };
-  }, [panel, active, base]);
+  }, [panel, active, base, least]);
 }

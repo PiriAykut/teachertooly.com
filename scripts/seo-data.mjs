@@ -7,7 +7,7 @@ import { build } from "esbuild";
 
 const out = path.resolve("node_modules/.cache/seo-messages.mjs");
 await build({
-  entryPoints: ["resources/js/i18n.jsx"],
+  stdin: { contents: 'export { messages } from "./i18n.jsx"; export { moduleTools } from "./modules/registry.js";', resolveDir: path.resolve("resources/js"), loader: "js" },
   bundle: true,
   platform: "node",
   format: "esm",
@@ -16,7 +16,7 @@ await build({
   outfile: out,
   logLevel: "error",
 });
-const { messages } = await import(`${pathToFileURL(out).href}?${Date.now()}`);
+const { messages, moduleTools } = await import(`${pathToFileURL(out).href}?${Date.now()}`);
 const text = messages.en;
 
 // The groups of the About page. Board items have no window of their own.
@@ -26,6 +26,11 @@ const groups = {
   board: "background draw text notes image stickers shapes link curtain spotlight table chart mathpad timer stopwatch classclock dayboard calendar calculator ruler protractor dicecoin",
   games: "crossword wordsearch hangman flashcards matching bingo wordwheel namecity picturereveal categoryquiz puzzle",
 };
+// The tools made for Board, Lab and Studio.
+const ofModule = (module) => moduleTools.filter((tool) => tool.module === module && tool.ready).map((tool) => tool.id).join(" ");
+groups.classroom += ` ${ofModule("board")}`;
+groups.lab = ofModule("lab");
+groups.studio = ofModule("studio");
 const onBoard = { traffic: "dock.trafficLight" };
 for (const id of ["background", "draw", "text", "notes", "image", "stickers", "shapes", "link", "curtain", "spotlight", "ruler", "protractor"]) onBoard[id] = `dock.${id}`;
 
@@ -41,6 +46,11 @@ const result = Object.entries(groups).map(([id, ids]) => ({
     return { id: tool, slug: slug(name), name, description, window: !(tool in onBoard) };
   }),
 }));
+
+// Two tools with one address: the second page could never be reached.
+const slugs = result.flatMap((group) => group.tools.map((tool) => tool.slug));
+const twice = slugs.filter((one, n) => slugs.indexOf(one) !== n);
+if (twice.length) throw new Error(`The same address twice: ${twice}`);
 
 fs.mkdirSync("resources/seo", { recursive: true });
 fs.writeFileSync("resources/seo/tools.json", `${JSON.stringify(result, null, 2)}\n`);
@@ -80,7 +90,10 @@ const single = ["app.slogan", "acct.signIn", "acct.free", "acct.pro", "acct.goPr
 const names = app.sections.flatMap((section) => section.items.map((item) => item.label ?? `tool.${item.id}`));
 
 const languages = Object.fromEntries(app.languages.map(({ id, label, dir = "ltr", locale = id, font }) => {
-  const all = { ...app.messages.en, ...app.messages[id] };
+  // What a language has in words/ (by the English text) instead of its own file.
+  const file = `resources/js/words/${id}.json`;
+  const words = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  const all = { ...Object.fromEntries(Object.entries(app.messages.en).map(([key, text]) => [key, words[text] ?? text])), ...app.messages[id] };
   const texts = Object.fromEntries(Object.entries(all).filter(([key]) => single.includes(key) || names.includes(key) || prefixes.some((prefix) => key.startsWith(prefix))));
   const dateOf = ({ id: day, monthOnly }) => new Intl.DateTimeFormat(locale, monthOnly
     ? { month: "long", year: "numeric" }

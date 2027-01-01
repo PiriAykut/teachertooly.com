@@ -4,6 +4,8 @@ import { PiHandTapBold, PiMinusBold, PiPlayFill, PiPlusBold, PiStopFill } from "
 import { useI18n } from "../i18n";
 import { loadSaved, save } from "../utils/words";
 import { useShare } from "../pair";
+import { outlet } from "../sound";
+import SoundOutput from "../components/space/SoundOutput";
 
 // A metronome for music lessons and reading in rhythm. Clicks are scheduled ahead on the
 // Web Audio clock, so the beat stays steady even when the page is busy; the lit beat on
@@ -247,7 +249,7 @@ export default function Metronome() {
         a.ctx = new AudioContext();
         a.out = a.ctx.createGain();
         a.out.gain.value = 0.9;
-        a.out.connect(a.ctx.createDynamicsCompressor()).connect(a.ctx.destination);
+        a.out.connect(a.ctx.createDynamicsCompressor()).connect(outlet(a.ctx));
       }
       a.ctx.resume();
     } catch {
@@ -402,6 +404,7 @@ export default function Metronome() {
           <PiHandTapBold aria-hidden="true" />
           {t("mt.tap")}
         </button>
+        <SoundOutput />
       </div>
     </div>
   );

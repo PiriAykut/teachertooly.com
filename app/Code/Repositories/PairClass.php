@@ -4,6 +4,7 @@ namespace App\Code\Repositories;
 
 use App\Code\Services\Plan;
 use App\Code\Services\Sessions;
+use App\Code\Services\Visibility;
 use App\Code\Tools\Read;
 use App\Code\Tools\ResultClass;
 use App\Code\Tools\Settings;
@@ -161,6 +162,18 @@ class PairClass extends Base
         return $device->last_seen_date->gt(now()->subSeconds(20));
     }
 
+    // "app": the phone app, which shows no board; "phone": a phone's browser; else "screen".
+    private function kind(PairDevices $device): string
+    {
+        $agent = (string) $device->user_agent;
+
+        return match (true) {
+            (bool) preg_match('/^TeacherTooly|okhttp|CFNetwork/i', $agent) => 'app',
+            (bool) preg_match('/iPhone|Mobile/', $agent) && !str_contains($agent, 'iPad') => 'phone',
+            default => 'screen',
+        };
+    }
+
     // The person and the device behind a row, as last heard from.
     private function identity(PairDevices $seen, ?int $user): array
     {
@@ -205,12 +218,18 @@ class PairClass extends Base
             'is_owner' => $device->is_owner,
             'via' => $device->via,
             'me' => $device->id,
+            'role' => $device->views() ? 'view' : 'full',
             'seq' => $room->seq,
             'devices' => $room->devices()->where('status', 1)->orderBy('id')->get()->map(fn (PairDevices $d) => [
                 'id' => $d->id,
                 'title' => $d->title,
                 'is_owner' => $d->is_owner,
+                'role' => $d->views() ? 'view' : 'full',
                 'online' => $this->online($d),
+                // For choosing which device is heard: what it is called, how it came, what it is.
+                'name' => $d->device_name,
+                'via' => $d->via,
+                'kind' => $this->kind($d),
                 'last_seen' => $d->last_seen_date->toIso8601String(),
                 // Only the code's owner learns what the others are.
                 'user_agent' => $device->is_owner ? $d->user_agent : null,
@@ -226,6 +245,7 @@ class PairClass extends Base
                     'title' => $d->title,
                     'managed' => $d->via === 'managed',
                     'active' => $d->active,
+                    'role' => $d->views() ? 'view' : 'full',
                 ] + $this->identity($seen, $seen->user_id);
             }),
             // A manager typed this device's code; otherwise it is the other side's code.
@@ -529,6 +549,21 @@ class PairClass extends Base
         }, 'PairClass->api_rename');
     }
 
+    // {id, role: full|view}: the owner makes a device a screen that only shows the lesson.
+    public function api_role(): ResultClass
+    {
+        return $this->run_device(function (array $credentials) {
+            $home = $this->home($credentials);
+            $id = (int) Read::get('id', 0);
+            $role = Read::get('role');
+            if (!$home || $id === $home->id || !in_array($role, ['full', 'view'], true) || !$home->room->devices()->where('id', $id)->update(['role' => $role])) {
+                return $this->fail('forbidden');
+            }
+
+            return $this->ok($this->view($credentials));
+        }, 'PairClass->api_role');
+    }
+
     // {id}: the owner removes another device.
     public function api_remove(): ResultClass
     {
@@ -593,6 +628,9 @@ class PairClass extends Base
         return $this->run_device(function (array $credentials) {
             if (!$device = $this->member($credentials)) {
                 return $this->fail('not_paired');
+            }
+            if ($device->views()) {
+                return $this->fail('forbidden');
             }
             $file = request()->file('file');
             // PHP drops a file larger than its own limit before it gets here.
@@ -784,7 +822,10 @@ class PairClass extends Base
                 return $this->fail('room_changed');
             }
             // Strings must stay exactly as sent: middleware would turn '' into null.
-            $changes = request()->input('changes', []);
+            $changes = $device->views() ? [] : array_filter(
+                request()->input('changes', []),
+                fn (array $change) => $change['value'] === null || Visibility::entry($change['key'], $change['value']),
+            );
             if ($changes) {
                 $room = DB::transaction(function () use ($room, $device, $changes) {
                     $locked = PairRooms::lockForUpdate()->find($room->id);
@@ -810,6 +851,12 @@ class PairClass extends Base
             if ($since > 0 && !Read::get('all')) {
                 $query->where('device_id', '!=', $device->id);
             }
+            // What the teacher alone sees, and the remote's own traffic, stay off a viewing screen.
+            if ($device->views()) {
+                foreach (['priv:%', 'cmd:%', 'remote:%', 'ack:%'] as $own) {
+                    $query->where('state_key', 'not like', $own);
+                }
+            }
             $rows = $query->get();
             $more = $rows->count() === 100;
 
@@ -817,6 +864,9 @@ class PairClass extends Base
                 'seq' => $more ? $rows->last()->seq : $room->seq,
                 'more' => $more,
                 'socket' => Settings::socketUrl(),
+                // The admin's switches have changed when this is higher than what the device knows.
+                'tools' => Visibility::shown()['rev'],
+                'role' => $device->views() ? 'view' : 'full',
                 'now' => (int) round(microtime(true) * 1000),
                 // Joined to a board that is being managed meanwhile: it shows this later.
                 'away' => !$device->is_owner && $device->via !== 'managed' && $this->taken($room),

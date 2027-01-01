@@ -34,6 +34,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 // The school package's REST API, for the school's own software: an API key, not a sign-in.
                 Route::prefix('v1')->middleware(['throttle:v1', 'project.apikey'])->group(base_path('routes/api/v1.php'));
 
+                // Live participation: students join with a code, without an account.
+                Route::prefix('live')->middleware('throttle:live')->group(base_path('routes/api/live.php'));
+
+                // The material library: anyone may look; keeping and sharing need an account.
+                Route::prefix('library')->middleware('throttle:library')->group(base_path('routes/api/library.php'));
+
                 // The contact form: no account, and only a few messages from one address.
                 Route::prefix('contact')->middleware('throttle:contact')->group(base_path('routes/api/contact.php'));
 
@@ -55,6 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     Route::prefix('aquarium')->group(base_path('routes/api/aquarium.php'));
                     Route::prefix('badges')->group(base_path('routes/api/badges.php'));
                     Route::prefix('orders')->group(base_path('routes/api/orders.php'));
+                    Route::prefix('assistant')->group(base_path('routes/api/assistant.php'));
                     Route::prefix('billing')->group(base_path('routes/api/billing.php'));
                 });
             });

@@ -4,7 +4,7 @@ import { press, type Calc } from "../src/board/calc.ts";
 import { move, resize, turn } from "../src/board/geometry.ts";
 import { table } from "../src/board/table.ts";
 import { matches } from "../src/board/search.ts";
-import { cardsOf, city, draws, groups, nextMove, reelOf, wheelOf, rollDice, lesson, lessonSteps, play, playRef, timer, watch, type Lesson } from "../src/board/remote.ts";
+import { cardsOf, city, controlsOf, slidTo, eraseMath, follow, lookAfter, nearestSize, writeMath, stepped, toolCommand, draws, groups, nextMove, pull, reelOf, wheelOf, rollDice, lesson, lessonSteps, play, playRef, sound, timer, watch, type Lesson } from "../src/board/remote.ts";
 
 test("a timer starts, pauses, goes on and resets", () => {
   let v = timer.set(2);
@@ -181,4 +181,71 @@ test("the last name left is picked at once, without a countdown", () => {
   const { running, winner, picked, left } = draws.read(v, ["Ada", "Efe"], 7000);
   assert.deepEqual({ running, winner, picked, left }, { running: false, winner: "Efe", picked: ["Ada", "Efe"], left: [] });
   assert.equal(v.seconds, 5);
+});
+
+test("a board's tool is pressed by what it offers", () => {
+  assert.equal(controlsOf(null), null);
+  assert.deepEqual(controlsOf({ controls: [{ id: "a", type: "button", label: "A" }, { id: "b", type: "hologram", label: "B" }, { id: "c", type: "choice", label: "C" }, null] })!.map((one) => one.id), ["a"]);
+  const step = { value: 0.9, min: 0, max: 1, step: 0.1 };
+  assert.equal(stepped(step, true), 1);
+  assert.equal(stepped({ ...step, value: 1 }, true), null);
+  assert.equal(stepped({ ...step, value: 0.3 }, false), 0.2);
+  const command = toolCommand("quiz", "next", undefined, 1000, () => 0.5);
+  assert.ok(!("value" in command) && command.tool === "quiz" && command.at === 1000);
+  assert.notEqual(toolCommand("quiz", "next", 1, 1000).id, toolCommand("quiz", "next", 1, 1001).id);
+});
+test("a hand's movements add up, and a pause begins a new gesture", () => {
+  const path = follow(() => 0.5);
+  path.add(0.1, 0, 1, false, 1000);
+  const first = path.step();
+  path.add(0.2, -0.1, 2, false, 1500);
+  assert.deepEqual(path.step(), { g: first.g, dx: 0.3, dy: -0.1, by: 2, turn: false });
+  path.add(0.1, 0, 1, true, 1600);
+  assert.notEqual(path.step().g, first.g);
+  assert.equal(path.step().dx, 0.1);
+  path.add(0.1, 0, 1, true, 5000);
+  assert.equal(path.step().dx, 0.1);
+});
+test("a picture stays inside its frame", () => {
+  const whole = { k: 1, x: 0.5, y: 0.5 }, step = { g: "a", dx: 0, dy: 0, by: 1, turn: false };
+  assert.deepEqual(lookAfter(whole, { ...step, dx: 3 }), whole);
+  assert.deepEqual(lookAfter(whole, { ...step, by: 2, dx: 9, dy: -9 }), { k: 2, x: 0.25, y: 0.75 });
+  assert.equal(lookAfter(whole, { ...step, by: 50 }).k, 6);
+});
+test("two fingers choose the nearest size of a PDF page", () => {
+  assert.deepEqual([0.3, 1, 1.35, 1.6, 2.1, 9].map(nearestSize), [0, 0, 1, 2, 3, 4]);
+});
+test("maths keys write where the cursor is", () => {
+  assert.deepEqual(writeMath("x + ", 4, 4, "sqrt(#|)"), { text: "x + sqrt()", at: 9 });
+  assert.deepEqual(writeMath("x+1", 0, 3, "(#|)/()"), { text: "(x+1)/()", at: 7 });
+  assert.deepEqual(writeMath("x", 1, 1, "^2"), { text: "x^2", at: 3 });
+  assert.deepEqual(eraseMath("2sin(", 5, 5), { text: "2", at: 1 });
+  assert.deepEqual(eraseMath("x", 0, 0), { text: "x", at: 0 });
+});
+
+test("a dragged amount stays on its steps and within its ends", () => {
+  const control = { min: 0, max: 100, step: 5 };
+  assert.deepEqual([-1, 0, 0.52, 0.53, 1, 2].map((part) => slidTo(control, part)), [0, 0, 50, 55, 100, 100]);
+  assert.equal(slidTo({ min: 1, max: 2, step: 0.1 }, 0.33), 1.3);
+});
+
+test("the phone names the screen that is heard as the web does, never itself", () => {
+  const one = (id: number, more = {}) => ({ id, title: null, is_owner: false, online: true, kind: "screen", via: "account", ...more });
+  const all = [one(1, { is_owner: true }), one(2, { via: "managed", title: "5-A" }), one(3, { kind: "app" }), one(4, { online: false })];
+  const none = () => false;
+  assert.deepEqual(sound.devices(all, none).map((d) => d.id), [1, 2]);
+  assert.equal(sound.pick(all, null, none), 2);
+  assert.equal(sound.pick(all, 1, none), 1);
+  assert.equal(sound.pick(all, 2, (id) => id === 2), 1);
+});
+
+test("dragging the picture: the first movement decides what changes, and it stays so", () => {
+  const both = pull({ id: "", x: "Saat", y: "Sıcaklık" }, 1000, () => 0.5);
+  assert.equal(both(3, 2, 300, 100), null);
+  const first = both(30, 4, 300, 100)!;
+  assert.deepEqual([first.part, first.way, first.by], ["", "x", 0.1]);
+  const next = both(60, 90, 300, 100)!;
+  assert.deepEqual([next.g, next.way, next.by], [first.g, "x", 0.2]);
+  assert.deepEqual(((step) => [step.way, step.by])(pull({ id: "cart", x: "", y: "Hız" }, 1)(50, -25, 300, 100)!), ["y", 0.25]);
+  assert.deepEqual(controlsOf({ controls: [{ id: "pull", type: "pull", label: "a", parts: [] }] }), []);
 });

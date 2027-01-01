@@ -10,6 +10,8 @@ import {
 } from "react-icons/pi";
 import { useI18n } from "../i18n";
 import useClassList, { parseNames } from "../hooks/useClassList";
+import { Look } from "../modules/kit/look";
+import { useKitWords } from "../modules/kit/ui";
 import { useShare } from "../pair";
 
 // A drag-and-drop plan of the classroom: desks, tables, the board, the door. The room is
@@ -127,6 +129,7 @@ Piece.propTypes = {
 
 export default function ClassroomDesigner() {
   const { t } = useI18n();
+  const look = useKitWords();
   const [list, setList] = useClassList();
   useShare("tool:list", { list }, { list: setList });
   const names = useMemo(() => parseNames(list), [list]);
@@ -223,7 +226,7 @@ export default function ClassroomDesigner() {
       </div>
 
       <div className="room-frame">
-        <svg ref={svgRef} viewBox={`0 0 ${ROOM.w} ${ROOM.h}`} className="room" role="img" aria-label={t("tool.classroom")}
+        <Look words={look} share="look:classroom"><svg ref={svgRef} viewBox={`0 0 ${ROOM.w} ${ROOM.h}`} className="room" role="img" aria-label={t("tool.classroom")}
           onPointerDown={() => setSelected(null)} onPointerMove={moveDrag} onLostPointerCapture={() => { drag.current = null; }}>
           <defs>
             <pattern id="room-grid" width={GRID * 2} height={GRID * 2} patternUnits="userSpaceOnUse">
@@ -235,7 +238,7 @@ export default function ClassroomDesigner() {
           {room.items.map((item) => (
             <Piece key={item.id} item={item} selected={item.id === selected} name={name} labels={labels} onPointerDown={startDrag(item)} />
           ))}
-        </svg>
+        </svg></Look>
         {current && (
           <div className="room-actions tool-control" onPointerDown={(event) => event.stopPropagation()}>
             <button type="button" className="icon-button" aria-label={t("room.rotate")} title={t("room.rotate")} onClick={rotate}><PiArrowClockwiseBold aria-hidden="true" /></button>

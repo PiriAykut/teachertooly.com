@@ -61,7 +61,14 @@ import { PiFileDocDuotone, PiFileXlsDuotone,
   PiChalkboardTeacherDuotone,
   PiPlayCircleDuotone,
   PiSquaresFourDuotone,
+  PiFlaskDuotone,
+  PiArrowsOutCardinalDuotone,
+  PiMagicWandDuotone,
 } from "react-icons/pi";
+import { moduleTools } from "./modules/registry";
+
+// The tools made for the modules are described in the registry; they are listed from there.
+const ofModule = (module) => moduleTools.filter((tool) => tool.module === module && tool.ready).map(({ id, Icon }) => ({ id, Icon, tool: true, module }));
 
 // Each group of tools has its own icon and colour (a hue), so the long list reads as four
 // short ones.
@@ -70,6 +77,8 @@ export const groupLook = {
   media: { Icon: PiPlayCircleDuotone, hue: 345 },
   board: { Icon: PiPencilSimpleLineDuotone, hue: 28 },
   games: { Icon: PiPuzzlePieceDuotone, hue: 265 },
+  lab: { Icon: PiFlaskDuotone, hue: 165 },
+  studio: { Icon: PiMagicWandDuotone, hue: 285 },
 };
 // "Hello" in each language, for the language cards.
 export const greetings = {
@@ -98,6 +107,7 @@ export const sections = [
       { id: "lessonflow", Icon: PiListChecksDuotone, tool: true },
       { id: "aquarium", Icon: PiFishDuotone, tool: true },
       { id: "badges", Icon: PiMedalDuotone, tool: true },
+      ...ofModule("board"),
     ],
   },
   {
@@ -164,6 +174,8 @@ export const sections = [
       { id: "puzzle", Icon: PiGridFourDuotone, tool: true },
     ],
   },
+  { id: "lab", items: ofModule("lab") },
+  { id: "studio", items: ofModule("studio") },
 ];
 
 export const highlights = [
@@ -173,4 +185,7 @@ export const highlights = [
   { id: "touch", Icon: PiHandPointingDuotone },
   { id: "languages", Icon: PiTranslateDuotone },
   { id: "themes", Icon: PiPaletteDuotone },
+  { id: "lab", Icon: PiFlaskDuotone },
+  { id: "drag", Icon: PiArrowsOutCardinalDuotone },
+  { id: "studio", Icon: PiMagicWandDuotone },
 ];

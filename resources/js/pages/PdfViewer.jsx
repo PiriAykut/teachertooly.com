@@ -98,7 +98,7 @@ export default function PdfViewer() {
 
   useEffect(() => () => { doc?.destroy(); }, [doc]);
 
-  usePdfPage(doc, page, zoom, frameRef, canvasRef);
+  usePdfPage(doc, page, zoom, frameRef, canvasRef, "scroll:pdfviewer", setZoom);
 
   const picker = (
     <input ref={inputRef} type="file" accept="application/pdf,.pdf" hidden

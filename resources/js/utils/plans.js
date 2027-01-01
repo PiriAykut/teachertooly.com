@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { apiRaw, openDialog, useAccount } from "../account";
 import { pairRaw, usePair } from "../pair";
 import { cachedFile, keepFile } from "./files";
+import { moduleTools } from "../modules/registry";
 
 // Lesson plans kept with a teacher's account (/api/lessonplans/*), reached like attendance:
 // signed in on this device, or through the pairing when a teacher connected this board.
@@ -48,6 +49,8 @@ const toolStores = {
   hangman: "ftt-hangman", matching: "ftt-matching", bingo: "ftt-bingo", wordwheel: "ftt-wordwheel", namecity: "ftt-namecity",
   categoryquiz: "ftt-categoryquiz", picturereveal: "ftt-picturereveal", table: "ftt-table", timetable: "ftt-timetable",
   chart: "ftt-chart", mathpad: "ftt-mathpad", slides: "ftt-slides", word: "ftt-word", excel: "ftt-excel",
+  // A live session, a lookup in the library and an AI draft are not part of a lesson's plan.
+  ...Object.fromEntries(moduleTools.filter((tool) => !tool.net).map(({ id }) => [id, `ftt-t-${id}`])),
 };
 export const toolKeysOf = (panels) => [...new Set(panels.map((id) => toolStores[id]).filter(Boolean))];
 

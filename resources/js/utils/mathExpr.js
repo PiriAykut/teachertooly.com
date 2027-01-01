@@ -2,7 +2,12 @@
 // Two uses: a function of x to plot (compile) and a formula to typeset (toMathML).
 // Nothing typed is ever run as code.
 
-const FUNCTIONS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, sqrt: Math.sqrt, abs: Math.abs, log: Math.log10, ln: Math.log, exp: Math.exp };
+const FUNCTIONS = {
+  sin: Math.sin, cos: Math.cos, tan: Math.tan, cot: (x) => 1 / Math.tan(x), sec: (x) => 1 / Math.cos(x), csc: (x) => 1 / Math.sin(x),
+  arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan, sqrt: Math.sqrt, abs: Math.abs, log: Math.log10, ln: Math.log, exp: Math.exp,
+};
+// Other names people write, here and in other countries.
+const SAME = { "kök": "sqrt", karekök: "sqrt", "mutlak": "abs", tg: "tan", ctg: "cot", cotan: "cot", cosec: "csc", asin: "arcsin", acos: "arccos", atan: "arctan", sen: "sin", "π": "pi" };
 const CONSTANTS = { pi: Math.PI, e: Math.E };
 const SYMBOLS = {
   pi: "π", alpha: "α", beta: "β", gamma: "γ", delta: "δ", theta: "θ", lambda: "λ", mu: "μ", sigma: "σ", phi: "φ", omega: "ω",
@@ -11,16 +16,30 @@ const SYMBOLS = {
 const NAMES = new Set([...Object.keys(FUNCTIONS), ...Object.keys(SYMBOLS), "root", "lim"]);
 const RELATIONS = { "=": "=", "<": "<", ">": ">", "<=": "≤", ">=": "≥", "!=": "≠", "->": "→", "=>": "⇒", "≈": "≈", "≤": "≤", "≥": "≥", "≠": "≠", "→": "→", "⇒": "⇒", "∈": "∈", ",": ",", ";": ";", ":": ":" };
 
-function tokens(text) {
+// "xsinx" is x sin x: names of functions with only `letters` around them. Any other word stays whole.
+const inWords = ["arcsin", "arccos", "arctan", "sqrt", "sin", "cos", "tan", "cot", "abs", "log", "exp", "ln", "pi", "π"];
+function splitWord(piece, letters) {
   const out = [];
-  const rest = text.replace(/[−–]/g, "-").replace(/\*\*/g, "^");
+  let named = false;
+  for (let at = 0; at < piece.length;) {
+    const name = inWords.find((one) => piece.startsWith(one, at));
+    if (name) { out.push(SAME[name] ?? name); at += name.length; named = true; } else if (letters.includes(piece[at])) out.push(piece[at++]);
+    else return null;
+  }
+  return named || letters.length > 1 ? out : null;
+}
+function tokens(text, letters = ["x"]) {
+  const out = [];
+  const rest = text.replace(/[−–]/g, "-").replace(/\*\*/g, "^").replace(/[⁰¹²³⁴-⁹]+/g, (up) => `^${[...up].map((one) => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(one)).join("")}`);
   const pattern = /\s+|\d+(?:[.,]\d+)?|\p{L}+|<=|>=|!=|->|=>|\+-|./gu;
   for (const [piece] of rest.matchAll(pattern)) {
     if (/^\s+$/.test(piece)) continue;
     if (/^\d/.test(piece)) out.push({ type: "number", text: piece });
     else if (/^\p{L}/u.test(piece)) {
       // "4ac" is a times c, "sin" and "alpha" are one name; a longer word stays a word.
-      if (NAMES.has(piece)) out.push({ type: "name", text: piece });
+      const own = SAME[piece] ?? piece;
+      const split = NAMES.has(own) ? [own] : splitWord(piece, letters);
+      if (split) out.push(...split.map((one) => ({ type: "name", text: one })));
       else if (piece.length <= 2) out.push(...[...piece].map((letter) => ({ type: "name", text: letter })));
       else out.push({ type: "word", text: piece });
     } else out.push({ type: "mark", text: piece === "+-" ? "±" : piece });
@@ -29,8 +48,8 @@ function tokens(text) {
 }
 
 // One grammar for both uses; `make` says what each part becomes.
-function parse(text, make) {
-  const list = tokens(text);
+function parse(text, make, letters) {
+  const list = tokens(text, letters);
   let at = 0;
   const peek = () => list[at];
   const is = (...marks) => peek()?.type === "mark" && marks.includes(peek().text);
@@ -53,7 +72,9 @@ function parse(text, make) {
     return left;
   };
   // What can follow without a sign between: "2x", "3(x+1)", "x sin(x)".
-  const startsValue = () => peek() && (peek().type !== "mark" || ["(", "[", "{", "√"].includes(peek().text));
+  // "2|x|" too; between two bars the next one closes them.
+  let bars = false;
+  const startsValue = () => peek() && (peek().type !== "mark" || ["(", "[", "{", "√"].includes(peek().text) || (!bars && peek().text === "|"));
   const product = () => {
     let left = fraction();
     for (;;) {
@@ -90,7 +111,10 @@ function parse(text, make) {
     return peek() ? value() : make.empty();
   };
   const group = (open, close) => {
+    const before = bars;
+    bars = open === "|";
     const inner = is(close) || !peek() ? make.empty() : relation();
+    bars = before;
     if (is(close)) take();
     return make.group(open, inner, close);
   };
@@ -120,7 +144,11 @@ function parse(text, make) {
           const to = exponent();
           return make.script(make.call(name, power()), null, to);
         }
-        return make.call(name, peek() ? power() : make.empty());
+        if (!peek()) return make.call(name, make.empty());
+        // "sin 2x" is the sine of 2x; a bracket or another function begins something new.
+        let inner = power();
+        while (peek() && (peek().type === "number" || (peek().type === "name" && !(peek().text in FUNCTIONS) && peek().text !== "root"))) inner = make.multiply(inner, "", power());
+        return make.call(name, inner);
       }
       return make.name(name);
     }
@@ -142,8 +170,8 @@ function parse(text, make) {
   return make.row(parts);
 }
 
-const fail = () => {
-  throw new Error("bad");
+const fail = (code = "other", piece = "") => {
+  throw Object.assign(new Error("bad"), { code, piece });
 };
 
 const calculate = {
@@ -153,12 +181,12 @@ const calculate = {
   },
   name: (name) => {
     if (name === "x") return (x) => x;
-    return name in CONSTANTS ? () => CONSTANTS[name] : fail();
+    return name in CONSTANTS ? () => CONSTANTS[name] : fail("word", name);
   },
-  word: fail,
-  mark: fail,
-  operator: fail,
-  empty: fail,
+  word: (text) => fail("word", text),
+  mark: (text) => fail(text === ")" ? "close" : "mark", text),
+  operator: (text) => fail("relation", text),
+  empty: () => fail("end"),
   after: (base, mark) => (mark === "°" ? (x) => (base(x) * Math.PI) / 180 : fail()),
   sign: (sign, a) => (sign === "-" ? (x) => -a(x) : sign === "+" ? a : fail()),
   add: (a, sign, b) => (sign === "+" ? (x) => a(x) + b(x) : sign === "-" ? (x) => a(x) - b(x) : fail()),
@@ -176,15 +204,33 @@ const calculate = {
 };
 
 // "y = x^2" or "f(x) = x^2" or just "x^2" → a function of x, or null.
-export function compile(text) {
-  const body = text.replace(/^\s*(y|[a-z]\s*\(\s*x\s*\))\s*=/i, "");
-  if (!body.trim() || body.length > 200) return null;
+// `values`: what other letters stand for, { a: 2 }.
+const bodyOf = (text) => text.replace(/^\s*(y|[a-z]\s*\(\s*x\s*\))\s*=/i, "");
+function build(text, values) {
+  const body = bodyOf(text);
+  if (!body.trim()) fail("empty");
+  if (body.length > 200) fail();
+  return parse(body, { ...calculate, name: (name) => (Object.hasOwn(values, name) ? () => values[name] : calculate.name(name)) }, ["x", ...Object.keys(values)]);
+}
+export function compile(text, values = {}) {
   try {
-    return parse(body, calculate);
+    return build(text, values);
   } catch {
     return null;
   }
 }
+// What is wrong with it, { code, piece }, or null when it can be read. `letters`: allowed beside x.
+export function whyNot(text, letters = []) {
+  const open = (text.match(/\(/g) ?? []).length - (text.match(/\)/g) ?? []).length;
+  try {
+    build(text, Object.fromEntries(letters.map((one) => [one, 1])));
+    return open > 0 ? { code: "open", piece: "(" } : null;
+  } catch (error) {
+    return { code: error.code === "end" && open > 0 && /\($/.test(text.trim()) ? "end" : error.code ?? "other", piece: error.piece ?? "" };
+  }
+}
+// The letters of `known` that it uses.
+export const lettersOf = (text, known) => known.filter((one) => tokens(bodyOf(text), ["x", ...known]).some((token) => token.type === "name" && token.text === one));
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tag = (name, inner, attrs = "") => `<${name}${attrs}>${inner}</${name}>`;
@@ -218,4 +264,4 @@ const typeset = {
 };
 
 // MathML for one line. Every piece of the line is escaped on the way in.
-export const toMathML = (text) => `<math display="block">${parse(text.slice(0, 300), typeset)}</math>`;
+export const toMathML = (text, letters = []) => `<math display="block">${parse(text.slice(0, 300), typeset, ["x", ...letters])}</math>`;

@@ -7,7 +7,7 @@ import {
   PiArrowDownBold, PiArrowUpBold, PiCaretLeftBold, PiCaretRightBold, PiCheckCircleFill, PiCopyBold, PiCrownSimpleFill,
   PiDiceFiveBold, PiKeyBold, PiMagnifyingGlassBold, PiShieldCheckDuotone, PiSignOutBold, PiTrashDuotone, PiUserPlusBold, PiXBold,
   PiArrowsClockwiseDuotone, PiCertificateDuotone, PiEnvelopeSimpleDuotone, PiGaugeDuotone, PiGlobeHemisphereEastDuotone, PiListMagnifyingGlassDuotone,
-  PiReceiptDuotone, PiTagDuotone, PiUserListDuotone, PiUsersDuotone, PiWrenchDuotone,
+  PiReceiptDuotone, PiTagDuotone, PiUserListDuotone, PiUsersDuotone, PiWrenchDuotone, PiBooksDuotone, PiToggleRightDuotone,
 } from "react-icons/pi";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Modal from "../components/Modal";
@@ -18,6 +18,8 @@ import analyticsWords from "./admin/words";
 import Licenses from "./admin/Licenses";
 import Members from "./admin/Members";
 import Sync from "./admin/Sync";
+import Modules from "./admin/Modules";
+import Materials from "./admin/Materials";
 import Pricing from "./admin/Pricing";
 import Orders from "./admin/Orders";
 import Messages from "./admin/Messages";
@@ -35,7 +37,7 @@ import { dayOf } from "../utils/day";
 // in the thirteen language files.
 const words = {
   tr: {
-    groupAnalytics: "Analiz", groupManage: "Yönetim", newmembers: "Yeni üyeler", details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", lead_overview: "Sitede şu an ve seçilen aralıkta olanlar", lead_tools: "Hangi araç ne kadar kullanılıyor", lead_geography: "Ziyaretçilerin ülkeleri ve şehirleri", lead_audience: "Cihazlar, tarayıcılar, diller ve gelinen siteler", lead_newmembers: "Açılan hesaplar: gün, ay ve yıl olarak", lead_logs: "Her araç açılışı ve ziyaret, tek tek", lead_users: "Hesaplar, planları ve oturumları", lead_messages: "İletişim formundan gelenler", lead_orders: "Ödemeler ve onay bekleyen havaleler", lead_licenses: "Pro lisansları ve kurumsal paketler", lead_pricing: "Plan fiyatları ve kampanyalar", lead_sync: "Hesaplarla neyin eşitlendiği", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
+    groupAnalytics: "Analiz", groupManage: "Yönetim", newmembers: "Yeni üyeler", details: "Kullanıcı ayrıntıları", orders: "Siparişler", pricing: "Fiyatlar", profile: "Profil", logout: "Çıkış", sync: "Eşitleme", modules: "Modüller Ve Araçlar", materials: "Materyaller", messages: "Mesajlar", admins: "Yöneticiler", title: "Yönetim", lead: "Kullanım analizleri, araçlar ve hesaplar", lead_overview: "Sitede şu an ve seçilen aralıkta olanlar", lead_tools: "Hangi araç ne kadar kullanılıyor", lead_geography: "Ziyaretçilerin ülkeleri ve şehirleri", lead_audience: "Cihazlar, tarayıcılar, diller ve gelinen siteler", lead_newmembers: "Açılan hesaplar: gün, ay ve yıl olarak", lead_logs: "Her araç açılışı ve ziyaret, tek tek", lead_users: "Hesaplar, planları ve oturumları", lead_messages: "İletişim formundan gelenler", lead_orders: "Ödemeler ve onay bekleyen havaleler", lead_licenses: "Pro lisansları ve kurumsal paketler", lead_pricing: "Plan fiyatları ve kampanyalar", lead_sync: "Hesaplarla neyin eşitlendiği", lead_modules: "Hangi modülün ve aracın sitede görüneceği", lead_materials: "Öğretmenlerin paylaştığı ve onay bekleyen materyaller", total: "Toplam hesap", pro: "Pro hesap", week: "Son 7 günde kayıt",
     search: "Ad ya da e-posta ara", name: "Ad (isteğe bağlı)", user: "Kullanıcı", clear: "Aramayı temizle", all: "Tümü", free: "Ücretsiz", proPlan: "Pro", email: "E-posta", plan: "Plan",
     joined: "Kayıt", seen: "Son görülme", never: "Hiç", devices: "Oturum", noEnd: "Süresiz", until: "{date} tarihine kadar",
     none: "Bu aramaya uyan hesap yok.", found: "{n} hesap", sort: "{name} sütununa göre sırala",
@@ -54,8 +56,8 @@ const words = {
     requests: "Pro isteği", wants: "Pro istiyor", done: "Tamam", planSaved: "Plan güncellendi", signedOut: "Oturumlar kapatıldı", removed: "Hesap silindi",
   },
   en: {
-    groupAnalytics: "Analytics", groupManage: "Management", newmembers: "New members", details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", messages: "Messages", admins: "Admins",
-    title: "Admin", lead: "Usage analytics, tools and accounts", lead_overview: "What is happening now and in the chosen range", lead_tools: "Which tools are used, and how much", lead_geography: "Visitors by country and city", lead_audience: "Devices, browsers, languages and referring sites", lead_newmembers: "Accounts opened, by day, month and year", lead_logs: "Every tool opening and visit, one by one", lead_users: "Accounts, their plans and sessions", lead_messages: "Sent from the contact form", lead_orders: "Payments and transfers waiting for approval", lead_licenses: "Pro licences and school packages", lead_pricing: "Plan prices and campaigns", lead_sync: "What is synced with accounts", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
+    groupAnalytics: "Analytics", groupManage: "Management", newmembers: "New members", details: "User details", orders: "Orders", pricing: "Prices", profile: "Profile", logout: "Sign out", sync: "Syncing", modules: "Modules And Tools", materials: "Materials", messages: "Messages", admins: "Admins",
+    title: "Admin", lead: "Usage analytics, tools and accounts", lead_overview: "What is happening now and in the chosen range", lead_tools: "Which tools are used, and how much", lead_geography: "Visitors by country and city", lead_audience: "Devices, browsers, languages and referring sites", lead_newmembers: "Accounts opened, by day, month and year", lead_logs: "Every tool opening and visit, one by one", lead_users: "Accounts, their plans and sessions", lead_messages: "Sent from the contact form", lead_orders: "Payments and transfers waiting for approval", lead_licenses: "Pro licences and school packages", lead_pricing: "Plan prices and campaigns", lead_sync: "What is synced with accounts", lead_modules: "Which modules and tools the site shows", lead_materials: "Materials teachers shared, and those waiting for approval", total: "Accounts", pro: "Pro accounts", week: "Joined in the last 7 days",
     search: "Search name or e-mail", name: "Name (optional)", user: "User", clear: "Clear search", all: "All", free: "Free", proPlan: "Pro", email: "E-mail", plan: "Plan",
     joined: "Joined", seen: "Last seen", never: "Never", devices: "Sessions", noEnd: "No end date", until: "until {date}",
     none: "No account matches.", found: "{n} accounts", sort: "Sort by {name}",
@@ -78,7 +80,7 @@ const words = {
 // The side menu: what is measured, then what is managed.
 const MENU = [
   { id: "groupAnalytics", items: [["overview", PiGaugeDuotone], ["tools", PiWrenchDuotone], ["geography", PiGlobeHemisphereEastDuotone], ["audience", PiUsersDuotone], ["newmembers", PiUserPlusBold], ["logs", PiListMagnifyingGlassDuotone]] },
-  { id: "groupManage", items: [["users", PiUserListDuotone], ["messages", PiEnvelopeSimpleDuotone], ["orders", PiReceiptDuotone], ["licenses", PiCertificateDuotone], ["pricing", PiTagDuotone], ["sync", PiArrowsClockwiseDuotone]] },
+  { id: "groupManage", items: [["users", PiUserListDuotone], ["messages", PiEnvelopeSimpleDuotone], ["orders", PiReceiptDuotone], ["licenses", PiCertificateDuotone], ["pricing", PiTagDuotone], ["modules", PiToggleRightDuotone], ["materials", PiBooksDuotone], ["sync", PiArrowsClockwiseDuotone]] },
 ];
 const TABS = MENU.flatMap((group) => group.items.map(([id]) => id));
 
@@ -454,9 +456,11 @@ export default function Admin() {
         )}
       </header>
 
-      {!["users", "newmembers", "messages", "orders", "licenses", "pricing", "sync"].includes(tab) && <Analytics tab={tab} />}
+      {!["users", "newmembers", "messages", "orders", "licenses", "pricing", "sync", "modules", "materials"].includes(tab) && <Analytics tab={tab} />}
       {tab === "newmembers" && <Members />}
       {tab === "sync" && <Sync />}
+      {tab === "modules" && <Modules />}
+      {tab === "materials" && <Materials />}
       {tab === "messages" && <Messages />}
       {tab === "licenses" && <Licenses />}
       {tab === "orders" && <Orders />}

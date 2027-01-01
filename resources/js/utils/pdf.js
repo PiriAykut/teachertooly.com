@@ -1,3 +1,6 @@
+import useScrollShare from "../hooks/useScrollShare";
+import useDragScroll from "../hooks/useDragScroll";
+import useHandSize from "../hooks/useHandSize";
 import { useEffect, useState } from "react";
 
 // pdf.js is loaded only when a PDF is opened, so it never slows down the board.
@@ -16,10 +19,16 @@ export const loadPdfjs = async () => {
 };
 
 export const ZOOMS = [1, 1.25, 1.5, 2, 3];
+const nearest = (list, wanted) => list.reduce((best, one, n) => (Math.abs(Math.log(one / wanted)) < Math.abs(Math.log(list[best] / wanted)) ? n : best), 0);
 
 // Draws a page into the canvas to fit the frame's width, so resizing enlarges it.
-export function usePdfPage(doc, page, zoom, frameRef, canvasRef) {
+// `share`: the name under which the place looked at goes to the other screens.
+// `onZoom(step)`: two fingers, or the wheel with Ctrl, choose another of ZOOMS.
+export function usePdfPage(doc, page, zoom, frameRef, canvasRef, share = null, onZoom = null) {
   const [width, setWidth] = useState(0);
+  useDragScroll(frameRef, Boolean(doc));
+  useScrollShare(share, frameRef, Boolean(doc));
+  useHandSize(frameRef, doc ? onZoom : null, ZOOMS[zoom] ?? 1, (wanted) => nearest(ZOOMS, wanted));
 
   useEffect(() => {
     const frame = frameRef.current;

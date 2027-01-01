@@ -15,6 +15,8 @@ import { dayKey } from "../utils/attendance";
 import { emojiSrc } from "../utils/emoji";
 import { removeDay, saveDay, useDayHistory, useDaySource } from "../utils/classDays";
 import { loadSaved, save } from "../utils/words";
+import { useRemoteTool } from "../modules/kit/bus";
+import { useWords } from "../modules/kit/useTool";
 import { usePair, useShare } from "../pair";
 
 // Rozetler: the teacher gives a pupil a badge for something they did (helping, homework,
@@ -30,6 +32,10 @@ import { usePair, useShare } from "../pair";
 // teacher made (`custom`) and the ones they put away (`hidden`) are settings, synced as such.
 
 const storageKey = "ftt-badges";
+// What only the phone's remote says.
+const words = {
+  pupil: ["Öğrenci", "Pupil"], none: ["Önce sınıf listesini yazın", "First write the class list"], list: ["Sınıf Listesi", "Class List"], show: ["Kartı Tahtada Göster", "Show The Card On The Board"],
+};
 // The classes whose days from before the account kept them have been sent up.
 const sentKey = "ftt-badges-sent";
 
@@ -306,6 +312,41 @@ export default function Badges() {
     }
   };
 
+  const w = useWords(words);
+  const step = (by) => setPicked(names[(names.indexOf(selected) + by + names.length) % names.length]);
+  const takeUp = (id) => { setPicked(null); setGiven(null); roster.use(id); };
+  const shownDay = Object.values(todays).reduce((sum, badges) => sum + Object.values(badges).reduce((a, n) => a + n, 0), 0);
+  const counted = (n) => (n === 1 ? t("bd.countOne") : t("bd.count", { n }));
+  // A paired phone asks and the board gives, so that each badge is also kept with the account.
+  useRemoteTool("badges", (action, value) => {
+    if (action === "class") takeUp(value);
+    if (action === "start") setEditing(false);
+    if (action === "pupil") setPicked(value);
+    if (action === "give" && selected) { give(selected, value); if (view === "manage") setView("wall"); }
+    if (action === "card") setView(value ? "card" : "wall");
+    if (action === "prev") step(-1);
+    if (action === "next") step(1);
+    if (action === "undo") undo();
+    if (action === "reset") reset();
+  }, () => (!names.length ? [{ id: "none", type: "info", label: w("list"), value: w("none") }] : [
+    mine && roster.classes.length > 1 && { id: "class", type: "choice", label: t("classes.choose"), value: mine.id, options: roster.classes.map((one, n) => ({ id: one.id, label: one.name || t("classes.default", { n: n + 1 }) })) },
+    editing && { id: "start", type: "button", main: true, label: t("bd.start") },
+    ...(editing ? [] : [
+      { id: "today", type: "info", label: t("bd.today"), value: counted(shownDay) },
+      { id: "pupil", type: "choice", label: w("pupil"), value: selected, options: names.map((id) => ({ id, label: shortName(id) })) },
+      ...(selected ? [
+        { id: "who", type: "info", label: shortName(selected), value: `${t(`bd.rank.${rankOf(totalOf(selected))}`)} · ${counted(totalOf(selected))}` },
+        // Nothing stays chosen here: each press gives one more.
+        { id: "give", type: "choice", label: t("bd.give"), value: null, options: giving.map((badge) => ({ id: badge.id, label: nameOf(badge) })) },
+        { id: "card", type: "toggle", label: w("show"), value: view === "card" },
+        names.length > 1 && { id: "prev", type: "button", label: t("bd.prev") },
+        names.length > 1 && { id: "next", type: "button", label: t("bd.next") },
+      ] : []),
+      given?.classId === classId && { id: "undo", type: "button", label: t("bd.undo") },
+      Object.keys(days).length > 0 && { id: "reset", type: "button", label: t("bd.reset"), confirm: t("bd.resetText") },
+    ]),
+  ].filter(Boolean)));
+
   if (editing || !names.length) {
     return (
       <form className="tool-stack" onSubmit={(event) => { event.preventDefault(); if (names.length) setEditing(false); }}>
@@ -342,8 +383,6 @@ export default function Badges() {
     const counts = totals[selected] ?? {};
     // The badges still given, and any other this pupil already has.
     const shown = all.filter((badge) => !hidden.includes(badge.id) || counts[badge.id] > 0);
-    const at = names.indexOf(selected);
-    const step = (by) => setPicked(names[(at + by + names.length) % names.length]);
     return (
       <div className="tool-stack">
         <BadgeCard ref={card} name={selected} className={className} counts={counts} today={todays[selected] ?? {}} badges={shown} nameOf={nameOf} />
@@ -364,7 +403,7 @@ export default function Badges() {
     );
   }
 
-  const givenToday = Object.values(todays).reduce((sum, badges) => sum + Object.values(badges).reduce((a, n) => a + n, 0), 0);
+  const givenToday = shownDay;
   const fresh = given && given.classId === classId ? given : null;
 
   return (
@@ -375,7 +414,7 @@ export default function Badges() {
           {/* A teacher with several classes changes class here; it becomes the board's class. */}
           {mine && roster.classes.length > 1 ? (
             <select className="language-select roster-select" aria-label={t("classes.choose")} value={mine.id}
-              onChange={(event) => { setPicked(null); setGiven(null); roster.use(event.target.value); }}>
+              onChange={(event) => takeUp(event.target.value)}>
               {roster.classes.map((item, index) => <option key={item.id} value={item.id}>{item.name || t("classes.default", { n: index + 1 })}</option>)}
             </select>
           ) : className && <b>{className}</b>}

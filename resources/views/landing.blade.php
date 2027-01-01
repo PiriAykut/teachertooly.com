@@ -188,7 +188,7 @@
                     <ul class="lp-kit-tools">
                         @foreach ($section['items'] as $item)
                         <li style="--i: {{ $loop->index }}">
-                            <a href="{{ ($item['tool'] ?? false) ? '/board?tool=' . $item['id'] : '/board' }}">
+                            <a href="{{ ($item['tool'] ?? false) ? '/' . ($item['module'] ?? 'board') . '?tool=' . $item['id'] : '/board' }}">
                                 <span aria-hidden="true">{!! $item['icon'] !!}</span>
                                 <b>{{ $t($item['label'] ?? "tool.{$item['id']}") }}</b>
                                 <small>{{ $t("about.mod.{$item['id']}") }}</small>
@@ -248,7 +248,7 @@
         </div>
     </section>
 
-    <section id="second-screen"class="lp-band lp-band-ink" aria-labelledby="lp-pair">
+    <section id="second-screen" class="lp-band lp-band-ink" aria-labelledby="lp-pair">
         <div class="lp-wrap lp-second" data-reveal>
             <div class="lp-second-text">
                 <div class="lp-second-head">
@@ -256,7 +256,7 @@
                     <p>{{ $t('land.pair.lead') }}</p>
                 </div>
                 <ul class="lp-second-list">
-                    @foreach (['join' => 'PiQrCodeDuotone', 'same' => 'PiDevicesDuotone', 'video' => 'PiPlayPauseDuotone', 'pause' => 'PiPauseCircleDuotone'] as $key => $icon)
+                    @foreach (['join' => 'PiQrCodeDuotone', 'same' => 'PiDevicesDuotone', 'tools' => 'PiHandPointingDuotone', 'video' => 'PiPlayPauseDuotone', 'pause' => 'PiPauseCircleDuotone'] as $key => $icon)
                     <li><span aria-hidden="true">{!! $i[$icon] !!}</span><p>{{ $t("land.pair.$key") }}</p></li>
                     @endforeach
                 </ul>

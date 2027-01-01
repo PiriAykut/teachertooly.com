@@ -24,6 +24,7 @@ const TrafficLight = ({ initialSize, initialPosition, initialLight = "red", onCh
   return (
     <div
       {...widgetProps}
+      data-layer="tools"
       className="board-widget z-[2] flex flex-col bg-slate-900 text-slate-500"
       data-selected={selected}
       style={{

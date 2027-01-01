@@ -1,0 +1,33 @@
+/* The dark skies of the 3D space tools (space3d.js). */
+.lab-sky { position: relative; }
+.lab-sky .kit-scene { background: radial-gradient(circle at 50% 40%, #16234d, #060a18 75%); }
+.lab-sky .kit-scene-wait { color: rgb(203 213 245); }
+.lab-sky-note { position: absolute; top: .55rem; padding: .2rem .7rem; border-radius: 999px; background: rgb(6 10 24 / .62); font-size: .84rem; font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums; color: #e6edff; pointer-events: none; }
+.lab-sky-note[data-side="start"] { left: .6rem; }
+.lab-sky-note[data-side="end"] { right: .6rem; }
+.lab-sky-note[data-soft] { top: auto; bottom: .6rem; left: .6rem; max-width: 34%; border-radius: .7rem; font-size: .74rem; font-weight: 400; color: rgb(190 203 236); }
+.lab-sky-inset { position: absolute; top: .55rem; right: .6rem; width: clamp(5.2rem, 23%, 11rem); display: grid; justify-items: center; gap: .2rem; padding: .45rem .5rem .55rem; border-radius: 1rem; background: rgb(3 6 16 / .72); box-shadow: 0 0 0 1px rgb(148 163 210 / .25); pointer-events: none; color: #dbe6ff; font-size: .78rem; font-weight: 500; line-height: 1.25; text-align: center; }
+.lab-sky-inset :is(canvas, svg) { display: block; width: 100%; aspect-ratio: 1; }
+.lab-sky-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .3rem; }
+.lab-sky-strip button { display: grid; justify-items: center; align-content: start; gap: .25rem; padding: .4rem .15rem; border-radius: .9rem; background: #0c1533; color: #cdd9ff; font-size: .72rem; font-weight: 400; line-height: 1.2; text-align: center; }
+.lab-sky-strip button:hover:not(:disabled) { background: #18265a; }
+.lab-sky-strip button[aria-pressed="true"] { box-shadow: 0 0 0 2.5px rgb(var(--brand-500)); background: #1b2c66; color: #fff; font-weight: 600; }
+.lab-sky-strip svg { width: 2.5rem; height: 2.5rem; }
+.lab-sky-two { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: .7rem; align-items: stretch; }
+@container sci (max-width: 560px) {
+  .lab-sky .kit-scene { aspect-ratio: 1 / .82; }
+  .lab-sky-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lab-sky-two { grid-template-columns: minmax(0, 1fr); }
+  .lab-sky-note[data-soft] { display: none; }
+}
+.lab-globe-3d { border-radius: 1rem; }
+.lab-globe-3d:focus-visible { outline: 3px solid rgb(var(--brand-500)); outline-offset: 2px; }
+/* atom, bonding */
+.lab-3d-key { position: absolute; top: .6rem; left: .7rem; display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; font-size: .84rem; font-weight: 500; color: rgb(51 65 85); pointer-events: none; }
+.lab-3d-key li { display: flex; align-items: center; gap: .4rem; }
+.lab-3d-key li::before { content: ""; width: .85rem; height: .85rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .75), var(--ink) 55%); }
+.lab-3d-key li[data-off] { opacity: .35; }
+.lab-3d-steps { display: grid; gap: .5rem; min-width: 0; }
+.lab-3d-steps ol { display: flex; justify-content: center; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.lab-3d-steps li { width: .55rem; height: .55rem; border-radius: 50%; background: rgb(195 207 222); }
+.lab-3d-steps li[data-on] { background: rgb(var(--brand-600)); }

@@ -1,0 +1,306 @@
+/* The common parts of the tools made with ./kit. What only some tools need is in a file
+   beside them (lab/math.css…), which those tools import. */
+.kit { gap: .75rem; }
+/* Looking closer (kit/look.jsx): the picture grows inside this frame and is moved by hand. */
+.kit-look { position: relative; min-width: 0; }
+.kit-look[data-near] { overflow: hidden; overflow: clip; border-radius: 1rem; cursor: grab; touch-action: none; }
+.kit-look[data-near] * { touch-action: none; }
+.kit-look-tools { display: inline-flex; gap: .15rem; }
+.kit-look-box { position: relative; }
+.kit-look-box > .kit-look-tools { display: flex; justify-content: flex-end; margin-top: .3rem; }
+.kit-look[data-moving], .kit-look[data-moving] * { cursor: grabbing !important; user-select: none; }
+.kit-look[data-near] > .kit-stage { transform-origin: 0 0; }
+.kit-stage { position: relative; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.kit-canvas { display: block; width: 100%; height: auto; border-radius: 1rem; background: #fff; box-shadow: inset 0 0 0 1px rgb(226 232 240); font-family: inherit; user-select: none; }
+.kit-canvas[data-live] { touch-action: none; }
+.kit-canvas text { font-weight: 600; fill: rgb(30 41 59); }
+.kit-canvas text[data-soft] { font-weight: 400; fill: rgb(100 116 139); }
+.kit-handle { cursor: grab; outline: none; }
+.kit-handle:active { cursor: grabbing; }
+.kit-handle:focus-visible > * { stroke: rgb(15 23 42); stroke-width: 4; }
+.kit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.kit-controls .primary-button, .kit-controls .chip, .kit-bar .chip, .kit-row .primary-button { display: inline-flex; align-items: center; gap: .4rem; }
+.kit-label { font-size: .8rem; font-weight: 400; color: rgb(100 116 139); }
+.kit-step { display: inline-flex; align-items: center; gap: .35rem; }
+.kit-step button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); }
+.kit-step button:hover:not(:disabled) { background: rgb(var(--brand-100)); }
+.kit-step button:disabled { opacity: .35; }
+.kit-step output { min-width: 2.2rem; text-align: center; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kit-field { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; min-width: 0; }
+label.kit-field:has(> .tool-input) { flex: 1 1 12rem; }
+/* One under another: no taller than it is. */
+.tool-stack > .kit-field:has(> .tool-input), .kit-stage > .kit-field:has(> .tool-input) { flex: none; }
+.kit-row .chip { display: inline-flex; align-items: center; gap: .4rem; flex: none; white-space: nowrap; }
+.kit-field > .tool-input { flex: 1 1 9rem; min-width: 0; }
+.kit-field > textarea.tool-input { flex-basis: 100%; height: auto; line-height: 1.5; padding-block: .6rem; }
+/* One row that is dragged when it does not fit (kit/Strip.jsx). */
+.kit-strip { display: flex; flex-wrap: nowrap; gap: .35rem; min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 3px; margin: -3px; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.kit-strip::-webkit-scrollbar { display: none; }
+.kit-strip > * { flex: none; white-space: nowrap; }
+.kit-strip[data-edge] { cursor: grab; }
+.kit-strip[data-dragging], .kit-strip[data-dragging] * { cursor: grabbing; user-select: none; }
+.kit-strip[data-edge="end"]:dir(ltr), .kit-strip[data-edge="start"]:dir(rtl) { mask-image: linear-gradient(to left, transparent, #000 2.5rem); }
+.kit-strip[data-edge="start"]:dir(ltr), .kit-strip[data-edge="end"]:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 2.5rem); }
+.kit-strip[data-edge="both"] { mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent); }
+.kit-pick { flex-wrap: nowrap; max-width: 100%; }
+.kit-pick > .kit-label { flex: none; }
+.kit-strip.kit-strip { flex-wrap: nowrap; }
+@container (max-width: 27rem) { .kit-pick { flex-direction: column; align-items: stretch; width: 100%; } }
+.kit-chips { display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+.kit-info { display: inline-flex; align-items: baseline; gap: .4rem; font-size: .85rem; color: rgb(100 116 139); }
+.kit-info b { font-size: 1.1rem; color: rgb(15 23 42); }
+.kit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.kit-bar-end { display: inline-flex; gap: .15rem; margin-inline-start: auto; }
+.kit-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .5rem; }
+.kit-row > .tool-input { flex: 1 1 10rem; min-width: 0; }
+.kit-ask { margin-bottom: 1rem; line-height: 1.5; color: rgb(71 85 105); }
+.kit-empty { padding: 1.25rem .5rem; text-align: center; font-size: .9rem; color: rgb(100 116 139); }
+.kit-works { display: grid; gap: .35rem; max-height: 45vh; overflow: auto; }
+.kit-works li { display: flex; align-items: center; gap: .1rem; border-radius: .9rem; background: rgb(248 250 252); padding: .2rem .35rem .2rem .2rem; }
+.kit-works form { display: flex; flex: 1; gap: .3rem; }
+.kit-work-name { display: grid; flex: 1; min-width: 0; padding: .45rem .7rem; text-align: start; border-radius: .7rem; }
+.kit-work-name:hover:not(:disabled) { background: rgb(var(--brand-50)); }
+.kit-work-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-work-name small { font-weight: 400; color: rgb(100 116 139); }
+.kit-menu { display: grid; gap: .35rem; }
+.kit-menu button { display: flex; align-items: center; gap: .7rem; min-height: 3rem; padding-inline: 1rem; border-radius: .9rem; background: rgb(248 250 252); font-weight: 600; text-align: start; }
+.kit-menu button:hover { background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); }
+.kit-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.kit-item { display: flex; align-items: flex-start; gap: .4rem; border-radius: 1rem; background: rgb(248 250 252); padding: .6rem; }
+.kit-item-body { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; gap: .45rem; min-width: 0; }
+.kit-item-tools { display: flex; flex-direction: column; }
+.kit-item-tools .icon-button { width: 2rem; height: 2rem; min-height: 0; }
+.kit-add { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; }
+.kit-big { font-size: clamp(1.6rem, 9cqw, 3.2rem); font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.kit-note { text-align: center; color: rgb(100 116 139); line-height: 1.5; }
+.kit-card { border-radius: 1rem; background: #fff; box-shadow: inset 0 0 0 1px rgb(226 232 240); padding: .8rem 1rem; }
+.kit-tap { border-radius: 1rem; background: #fff; box-shadow: inset 0 0 0 1.5px rgb(203 213 225); padding: .7rem 1rem; min-height: 3rem; font-weight: 600; text-align: start; }
+.kit-tap:hover:not(:disabled) { box-shadow: inset 0 0 0 2px rgb(var(--brand-500)); }
+.kit-tap[data-good] { background: rgb(220 252 231); box-shadow: inset 0 0 0 2px rgb(22 163 74); }
+.kit-tap[data-bad] { background: rgb(254 226 226); box-shadow: inset 0 0 0 2px rgb(220 38 38); }
+.kit-good { color: rgb(21 128 61); font-weight: 700; }
+.kit-bad { color: rgb(185 28 28); font-weight: 700; }
+.tool-stack[data-keep] { min-width: 0; }
+
+/* Paper, as it prints: A4 at 96 dots an inch. */
+.kit-paper { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; max-height: 62vh; overflow: auto; border-radius: 1rem; background: rgb(226 232 240); padding: 0; }
+.sheet-hold { flex: none; overflow: hidden; background: #fff; box-shadow: 0 2px 10px rgb(15 23 42 / .12); }
+.sheet { position: relative; box-sizing: border-box; display: flex; flex-direction: column; padding: 56px; background: #fff; color: #111827; font-size: 16px; line-height: 1.45; transform-origin: 0 0; overflow: hidden; }
+.sheet[data-measure] { position: absolute; visibility: hidden; pointer-events: none; inset-inline-start: 0; top: 0; z-index: -1; contain: layout; }
+.sheet-head:not(:empty) { padding-bottom: 14px; }
+.sheet-columns { display: grid; flex: 1; align-items: start; gap: 28px; }
+.sheet-body { display: flex; flex-direction: column; }
+.sheet-foot { display: flex; justify-content: space-between; margin-top: auto; padding-top: 10px; font-size: 11px; color: #6b7280; }
+.sheet h1 { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.sheet h2 { font-size: 18px; font-weight: 700; }
+.sheet-lines { display: flex; gap: 18px; margin-bottom: 12px; font-size: 13px; color: #374151; }
+.sheet-lines span { display: flex; flex: 1; align-items: flex-end; gap: 6px; white-space: nowrap; }
+.sheet-lines span[data-wide] { flex: 2; }
+.sheet-lines i { flex: 1; border-bottom: 1px solid #6b7280; height: 1.1em; }
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet :is(th, td) { border: 1px solid #94a3b8; padding: 6px 8px; text-align: start; vertical-align: top; }
+.print-root { display: none; }
+@media print {
+  html.printing, html.printing body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  html.printing body > :not(.print-root) { display: none !important; }
+  html.printing .print-root { display: block; }
+  html.printing .sheet { break-after: page; transform: none !important; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html.printing .sheet:last-child { break-after: auto; }
+}
+
+/* ---------- The logos of the modules ---------- */
+.module-rail { display: flex; flex-direction: column; gap: .75rem; pointer-events: auto; }
+.board-header[data-idle="true"] .module-rail { pointer-events: none; }
+.module-logo { position: relative; display: block; width: 3.25rem; height: 3.25rem; border-radius: .8rem; outline: 2px solid transparent; outline-offset: 3px; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; transition: outline-color 160ms; }
+.module-logo[hidden] { display: none; }
+.module-logo svg { display: block; filter: drop-shadow(0 4px 9px rgb(15 23 42 / .2)); transition: scale 160ms; }
+.module-logo rect { fill: var(--module); }
+.module-logo:active svg { scale: .95; }
+.module-logo[aria-current] { outline-color: var(--module); }
+.module-logo:focus-visible { outline: 3px solid rgb(15 23 42); }
+.module-name { position: absolute; inset-inline-start: calc(100% + .7rem); top: 50%; translate: 0 -50%; white-space: nowrap; border-radius: 999px; background: #fff; color: rgb(15 23 42); padding: .5rem .9rem; font-size: 1rem; font-weight: 600; line-height: 1.2; box-shadow: var(--shadow-float); opacity: 0; visibility: hidden; transition: opacity 160ms; }
+.module-logo:focus-visible .module-name, .module-logo[data-named] .module-name { opacity: 1; visibility: visible; }
+@media (hover: hover) { .module-logo:hover .module-name { opacity: 1; visibility: visible; } }
+@media (max-width: 767px), (max-height: 520px) {
+  .module-rail { gap: .65rem; }
+  .module-logo { width: 2.875rem; height: 2.875rem; border-radius: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .module-logo, .module-logo svg, .module-name { transition: none; } }
+/* A toolbar on the logos' side starts below them. */
+.board-shell[data-dock="left"]:dir(ltr) .board-dock-wrap, .board-shell[data-dock="right"]:dir(rtl) .board-dock-wrap { top: calc(1.75rem + var(--modules, 3) * 4rem); }
+
+/* ---------- "All tools" ---------- */
+.launcher-groups { gap: .4rem; padding: .15rem .1rem .5rem; }
+.launcher-stages { gap: .15rem; margin-bottom: .45rem; padding: .2rem; border-radius: 999px; background: rgb(241 245 249); }
+.launcher-stages button { flex: 1 0 auto; border-radius: 999px; padding: .4rem .9rem; font-size: .9rem; font-weight: 500; color: rgb(71 85 105); white-space: nowrap; }
+.launcher-stages button[aria-pressed="true"] { background: #fff; color: rgb(var(--brand-700)); font-weight: 600; box-shadow: 0 1px 3px rgb(15 23 42 / .14); }
+.launcher-groups .chip { flex: none; }
+.launcher-place { align-self: center; border-radius: 999px; padding: .1rem .5rem; font-size: .7rem; font-style: normal; font-weight: 600; line-height: 1.3; color: #fff; }
+
+/* A screen that only watches shows the lesson and nothing to press. */
+.board-shell[data-watching] :is(.board-header > :not(.module-rail), .board-dock-wrap, .board-hint, .classroom-panel-header) { display: none; }
+
+/* ---------- Presentation lock ---------- */
+.board-shell[data-locked] :is(.board-header, .board-dock-wrap, .board-hint, .plan-bar, .classroom-panel-header, .widget-handle, .corner-resize, .shape-bar, .sticky-bar, .text-toolbar) { display: none; }
+.board-shell[data-locked] .board-corner > :not(.board-lock, .board-full) { display: none; }
+.board-shell[data-locked] .board-surface > :not(.classroom-panel, .board-media), .board-shell[data-locked] .board-surface > :not(.classroom-panel, .board-media) * { pointer-events: none !important; }
+.board-lock { touch-action: none; -webkit-touch-callout: none; user-select: none; }
+.board-lock[aria-pressed="true"] { color: var(--module, currentColor); }
+
+/* ---------- Undo and redo in the corner ---------- */
+@media (max-width: 1399px) { .board-shell:not([data-dock="left"], [data-dock="right"]) .board-corner:has(.board-step) { bottom: 7.25rem; } }
+@media (max-width: 400px) { .board-corner:has(.board-step) { gap: 0; } .board-corner:has(.board-step) .icon-button { padding-inline: 0; } }
+
+/* ---------- Show and hide by kind (Layers.jsx) ---------- */
+.board-shell[data-hide~="ink"] [data-layer="ink"],
+.board-shell[data-hide~="texts"] [data-layer="texts"],
+.board-shell[data-hide~="pictures"] [data-layer="pictures"],
+.board-shell[data-hide~="shapes"] [data-layer="shapes"],
+.board-shell[data-hide~="media"] [data-layer="media"],
+.board-shell[data-hide~="tools"] [data-layer="tools"],
+.board-shell[data-hide~="lab"] [data-layer="lab"],
+.board-shell[data-hide~="studio"] [data-layer="studio"] { visibility: hidden !important; pointer-events: none !important; }
+.layers { position: relative; display: inline-flex; }
+.board-corner .layers > .icon-button[data-away] { width: auto; min-width: 2.75rem; gap: .3rem; padding: 0 .7rem; background: rgb(var(--brand-600)); color: #fff; }
+.layers > .icon-button b { font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.layers-panel { position: absolute; bottom: calc(100% + .75rem); inset-inline-end: -4rem; width: min(21rem, calc(100vw - 2rem)); max-height: min(34rem, calc(100dvh - 15rem)); overflow-y: auto; display: grid; gap: .6rem; padding: 1rem; border-radius: 1.5rem; box-shadow: var(--shadow-raised); }
+.layers-panel .popover-heading { margin: 0; }
+.layers-hint { font-size: .85rem; font-weight: 300; color: rgb(100 116 139); }
+.layers-row { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.25rem; padding: .4rem .8rem; border-radius: 1rem; text-align: start; font-weight: 600; color: rgb(30 41 59); background: color-mix(in srgb, var(--module) 9%, #fff); transition: background .2s, color .2s; }
+.layers-row:hover:not(:disabled) { background: color-mix(in srgb, var(--module) 16%, #fff); }
+.layers-row > span:nth-child(2) { flex: 1; }
+.layers-row > small { font-size: .85rem; font-weight: 500; color: rgb(100 116 139); font-variant-numeric: tabular-nums; }
+.layers-row > svg { font-size: 1.35rem; color: var(--module); }
+.layers-row[aria-pressed="false"] { background: rgb(241 245 249); color: rgb(100 116 139); }
+.layers-row[aria-pressed="false"] > svg { color: rgb(148 163 184); }
+.layers-row:disabled { opacity: .5; }
+.layers-logo { width: 2rem; height: 2rem; }
+.layers-logo rect { fill: var(--module); }
+.layers-row[aria-pressed="false"] .layers-logo rect { fill: rgb(148 163 184); }
+.layers-parts { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem .2rem .2rem; }
+.layers-parts .chip { display: inline-flex; align-items: center; gap: .35rem; }
+.layers-parts .chip[aria-pressed="false"] { opacity: .65; }
+
+/* Settings at the side of a tool (side.js). On a narrow screen they stay below. */
+@media (min-width: 768px) { .classroom-panel:not([data-arranged="true"]):is([data-side], :has(.kit[data-side])) { --panel-extra: 304px; } }
+.kit-manage { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; min-width: 0; }
+@container (min-width: 36rem) {
+  .kit[data-side] { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 1.1rem; align-items: start; }
+  .kit[data-side] > .kit-manage { position: sticky; top: 0; align-content: start; border-inline-start: 1px solid rgb(226 232 240); padding-inline-start: 1.1rem; }
+  .kit[data-side] > .kit-look { min-width: 0; }
+  .kit-manage .kit-pick { flex-direction: column; align-items: stretch; width: 100%; }
+  .kit-manage .kit-strip.kit-strip { flex-wrap: wrap; }
+  /* A little narrower, so that three short choices stay in one row beside the scrollbar. */
+  .kit-manage .kit-strip > .chip { padding-inline: .55rem; }
+  .kit-manage .lab-sc-slides { grid-template-columns: minmax(0, 1fr); }
+  .kit-manage .kit-step { width: 100%; }
+  .kit-manage .kit-step .kit-label { flex: 1; }
+  .kit-manage .tool-hint { text-align: start; }
+}
+.panel-side[aria-pressed="true"] { color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); }
+@media (max-width: 767px) { .icon-button.panel-side { display: none; } }
+@container (min-width: 36rem) {
+  /* The display fills the first column; the last row takes what is left, so the settings stay together. */
+  .classroom-panel[data-side] .classroom-panel-content > .tool-stack { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; grid-template-rows: repeat(9, auto) 1fr; column-gap: 1.1rem; row-gap: 0; align-items: start; }
+  .classroom-panel[data-side] .classroom-panel-content > .tool-stack > * { grid-column: 2; margin-block: 0 .7rem; }
+  .classroom-panel[data-side] .classroom-panel-content > .tool-stack > :first-child { grid-column: 1; grid-row: 1 / span 10; margin-block: 0; align-self: center; }
+}
+@container (min-width: 36rem) { .classroom-panel[data-side] .tool-readout { font-size: clamp(2.25rem, calc((84cqw - 17rem) / (var(--chars, 5) * .7)), 22rem); } }
+
+/* More settings than fit: only their column scrolls, the picture stays where it is. */
+@media (min-width: 768px) { .classroom-panel-content:not([data-fit]):has(> .kit[data-side]) { display: flex; flex-direction: column; min-height: 0; } .classroom-panel-content:not([data-fit]) > .kit[data-side] { flex: none; } }
+@container (min-width: 36rem) {
+  .classroom-panel-content:not([data-fit]) > .kit[data-side][data-side] { flex: 0 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .classroom-panel-content:not([data-fit]) > .kit[data-side] > .kit-manage { position: static; max-height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; padding-inline-end: .35rem; }
+  .classroom-panel-content:not([data-fit]) > .kit[data-side] > .kit-look:not([data-near]) { max-height: 100%; overflow: hidden auto; scrollbar-width: thin; }
+  .classroom-panel[data-side] .classroom-panel-content:not([data-fit]) > .tool-stack > :first-child { position: sticky; top: 0; align-self: start; }
+}
+
+/* Nobody at the tool: its settings are hidden, and so is their column. */
+@media (min-width: 768px) {
+  .classroom-panel[data-idle="true"]:not([data-sized="true"], [data-arranged="true"], :fullscreen, :has(.tool-stack:is([data-keep], [data-counting="true"])))[data-side] { --panel-extra: 0px; }
+  .classroom-panel[data-side][data-idle="true"]:not([data-sized="true"], [data-arranged="true"], :fullscreen, :has(.tool-stack:is([data-keep], [data-counting="true"]))) .classroom-panel-content > .tool-stack { display: flex; }
+}
+
+/* On the whole screen, or resized by hand, the tool is scaled as one piece (hooks/usePanelFit):
+   picture and settings keep their two columns, and very long settings scroll by themselves. */
+@media (min-width: 768px) {
+  .classroom-panel .classroom-panel-content[data-fit] > .tool-stack.kit[data-side][data-side] { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 1.1rem; align-items: center; }
+  .classroom-panel .classroom-panel-content[data-fit] > .tool-stack.kit[data-side][data-side]::before, .classroom-panel .classroom-panel-content[data-fit] > .tool-stack.kit[data-side][data-side]::after { content: none; }
+  .classroom-panel-content[data-fit] > .kit[data-side] > .kit-manage { position: static; max-height: 42rem; overflow-y: auto; scrollbar-width: thin; }
+  .classroom-panel-content[data-fit] > .kit[data-side] .kit-scene { max-height: 38rem; }
+  .classroom-panel[data-side] .classroom-panel-content[data-fit][data-fit] > .tool-stack.tool-stack { display: grid; grid-template-columns: minmax(0, 1fr) 17.5rem; grid-template-rows: repeat(9, auto) 1fr; column-gap: 1.1rem; row-gap: 0; align-items: start; align-content: stretch; }
+  .classroom-panel[data-side] .classroom-panel-content[data-fit][data-fit] > .tool-stack.tool-stack::before, .classroom-panel[data-side] .classroom-panel-content[data-fit][data-fit] > .tool-stack.tool-stack::after { content: none; }
+  .classroom-panel[data-side] .classroom-panel-content[data-fit][data-fit] > .tool-stack.tool-stack > :not(:first-child) { margin-block: 0 .7rem; }
+  .classroom-panel[data-side] .classroom-panel-content[data-fit] .tool-readout { font-size: clamp(2.25rem, calc((84cqw - 17rem) / (var(--chars, 5) * .7)), 9rem); }
+}
+
+/* 3D models (kit/Scene.jsx). */
+.kit-scene { position: relative; width: 100%; aspect-ratio: 1 / var(--tall, 1); max-height: clamp(20rem, 100dvh - 30rem, 46rem); border-radius: 1rem; overflow: hidden; background: radial-gradient(circle at 50% 38%, #fff 0%, #eef4f8 62%, #dbe6ee 100%); }
+/* The picture leaves room for the settings under it; at the side they need none. */
+@container (min-width: 36rem) { .kit[data-side] .kit-scene { max-height: min(clamp(20rem, 100dvh - 20rem, 46rem), var(--scene-room, 99rem)); } .kit[data-side] .su-pages { max-height: min(60vh, 37rem, 100dvh - 21.5rem); } }
+.classroom-panel[data-arranged="true"] .kit-scene { max-height: none; }
+.kit-scene-host { position: absolute; inset: 0; }
+.kit-scene-host > canvas { display: block; cursor: grab; }
+.kit-scene-host > canvas:active { cursor: grabbing; }
+.kit-scene-wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; font-size: .9rem; color: rgb(71 85 105); pointer-events: none; }
+.kit-scene-wait > i { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 4px solid rgb(var(--brand-600) / .18); border-top-color: rgb(var(--brand-600)); animation: kit-turn .8s linear infinite; }
+.kit-scene[data-busy] .kit-scene-wait > span { padding: .1rem .6rem; border-radius: 999px; background: rgb(255 255 255 / .85); }
+@keyframes kit-turn { to { transform: rotate(1turn); } }
+.kit-scene-tools { position: absolute; bottom: .5rem; left: 50%; transform: translateX(-50%); display: flex; gap: .15rem; padding: .15rem; border-radius: 999px; background: rgb(255 255 255 / .82); box-shadow: 0 1px 6px rgb(15 23 42 / .12); }
+.kit-scene-tools .icon-button { width: 2.25rem; height: 2.25rem; }
+.kit-scene-tools .icon-button[aria-pressed="true"] { color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); }
+.kit-names { position: absolute; inset: 0; pointer-events: none; overflow: hidden; direction: ltr; }
+.kit-names svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kit-names path { fill: none; stroke: rgb(100 116 139 / .75); stroke-width: 1.1; }
+.kit-names path[data-strong] { stroke: rgb(var(--brand-700)); stroke-width: 2; }
+.kit-names circle { fill: #0f172a; stroke: #fff; stroke-width: 1.2; }
+.kit-names button { position: absolute; top: 0; max-width: 42%; padding: .12rem .5rem; border-radius: 999px; background: rgb(255 255 255 / .88); font-size: .8rem; font-weight: 500; line-height: 1.25; color: #1e293b; pointer-events: auto; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-names button[data-strong] { background: rgb(var(--brand-700)); color: #fff; font-weight: 600; }
+@container (max-width: 27rem) { .kit-scene { aspect-ratio: 1 / max(var(--tall, 1), 1.2); } .kit-scene-tools .icon-button { width: 2rem; height: 2rem; } }
+
+/* A function written by hand (kit/MathField.jsx). */
+.kit-math { display: grid; gap: .3rem; min-width: 0; width: 100%; }
+.kit-math-line { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.kit-math-line > span, .kit-math-book > span:first-of-type { font-weight: 600; white-space: nowrap; }
+.kit-math-line > span { font-size: 1.15rem; }
+.kit-math-line .tool-input { flex: 1; min-width: 0; width: 100%; font-size: 1.15rem; }
+.kit-math-line .tool-input[aria-invalid="true"] { border-color: rgb(217 119 6); }
+.kit-math i { flex: none; width: .9rem; height: .9rem; border-radius: 999px; }
+.kit-math-book { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2rem; overflow-x: auto; font-size: 1.2rem; color: rgb(30 41 59); }
+.kit-math-book > i { display: none; }
+.classroom-panel[data-idle="true"] .kit-math-book > i { display: block; }
+.kit-math-wrong[data-empty] { color: rgb(100 116 139); }
+.kit-math-wrong { font-size: .9rem; font-weight: 400; color: rgb(180 83 9); text-align: start; }
+.kit-math-keys { display: grid; gap: .5rem; padding: .6rem; border-radius: 1rem; background: rgb(248 250 252); box-shadow: inset 0 0 0 1px rgb(226 232 240); min-width: 0; }
+.kit-math-ready { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.kit-math-ready > .kit-strip { flex: 1; min-width: 0; }
+.kit-math-pad { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .6rem; }
+.kit-math-pad > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; align-content: start; }
+.kit-math-pad button, .kit-math-ready button { text-transform: none; }
+.kit-math-pad button[data-wide] { grid-column: span 2; }
+.kit-math-pad button { display: grid; place-items: center; min-height: 2.75rem; border-radius: .7rem; background: #fff; box-shadow: inset 0 0 0 1px rgb(226 232 240); font-size: 1.05rem; font-weight: 600; color: rgb(30 41 59); }
+.kit-math-pad button:hover { background: rgb(var(--brand-50)); }
+.kit-math-pad button:active { background: rgb(var(--brand-100)); }
+.kit-math-pad button[data-soft] { background: rgb(241 245 249); }
+
+/* A button looks like what it does, in every tool: one of several (round), on or off (a switch),
+   or something that happens when pressed or opens an editor (square). */
+.classroom-panel .chip[role="switch"] { display: inline-flex; align-items: center; gap: .55rem; border-color: transparent; background: transparent; box-shadow: none; padding-inline: .3rem; color: rgb(51 65 85); font-weight: 500; }
+.classroom-panel .chip[role="switch"]::before { content: ""; flex: none; width: 2.3rem; height: 1.35rem; border-radius: 999px; background: radial-gradient(circle at .675rem 50%, #fff .5rem, transparent .54rem) rgb(148 163 184); transition: background-color 140ms; }
+.classroom-panel .chip[role="switch"][aria-checked="true"]::before { background: radial-gradient(circle at calc(100% - .675rem) 50%, #fff .5rem, transparent .54rem) rgb(var(--brand-600)); }
+.classroom-panel .chip[role="switch"]:hover { background: rgb(var(--brand-50)); }
+.classroom-panel .chip[role="switch"]:dir(rtl)::before { transform: scaleX(-1); }
+.classroom-panel .chip:not([role="switch"], [role="radio"]):is(:not([aria-pressed]), [aria-expanded], :has(> svg)) { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: .7rem; border-color: transparent; background: rgb(var(--brand-600) / .1); color: rgb(var(--brand-800)); font-weight: 600; }
+.classroom-panel .chip:not([role="switch"], [role="radio"]):is(:not([aria-pressed]), [aria-expanded], :has(> svg)):hover:not(:disabled) { background: rgb(var(--brand-600) / .18); }
+.classroom-panel .chip:not([role="switch"], [role="radio"]):is([aria-expanded="true"], [aria-pressed="true"]:has(> svg)) { background: rgb(var(--brand-600) / .2); box-shadow: inset 0 0 0 2px rgb(var(--brand-600)); }
+.classroom-panel .kit .primary-button { border-radius: .7rem; }
+/* What a tool tells about itself. */
+.kit-about { display: grid; gap: .3rem; }
+.classroom-panel .kit .tool-hint { font-size: .7rem; line-height: 1.45; font-weight: 400; color: rgb(100 116 139); }
+@container (min-width: 36rem) {
+  .kit-manage .kit-bar-end { gap: 0; }
+  .kit-manage .kit-bar-end .icon-button { width: 2.6rem; min-width: 0; padding-inline: 0; }
+  .kit-manage .kit-controls > .chip[role="switch"] { width: 100%; justify-content: space-between; flex-direction: row-reverse; }
+  .kit-manage .kit-controls > .chip:not([role="switch"]), .kit-manage .kit-controls > .primary-button { flex: 1 1 auto; justify-content: center; }
+}

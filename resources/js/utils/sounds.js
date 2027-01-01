@@ -1,3 +1,6 @@
+import { onCue, outlet, relay } from "../sound";
+import { echoes } from "../soundTarget";
+
 // Classroom sound effects, made on the spot with the Web Audio API: no sound files to
 // download, so they work offline and start the instant a button is touched.
 // Each effect schedules its notes on `out` starting at time `at` and returns how long it lasts.
@@ -220,6 +223,9 @@ export const effects = {
 
 let context;
 let output;
+// For an effect that is already being heard: it takes its time, without a sound.
+let silence;
+const heard = echoes();
 
 const ready = () => {
   if (!context) {
@@ -229,27 +235,44 @@ const ready = () => {
     const limiter = context.createDynamicsCompressor();
     output = context.createGain();
     output.gain.value = 0.9;
-    output.connect(limiter).connect(context.destination);
+    output.connect(limiter).connect(outlet(context));
+    silence = context.createGain();
+    silence.gain.value = 0;
+    silence.connect(context.destination);
   }
   if (context.state === "suspended") context.resume();
 };
 
 // Plays an effect now and returns its length in seconds, or 0 when the browser has no sound.
+// With the sound on another paired device, it is played there.
 export function playEffect(id) {
   try {
     ready();
-    return effects[id](context, output, context.currentTime + 0.03);
+    const again = heard.own(id);
+    relay("effect", id);
+    return effects[id](context, again ? silence : output, context.currentTime + 0.03);
   } catch {
     return 0;
   }
 }
+
+onCue("effect", (id, from) => {
+  if (!Object.hasOwn(effects, id) || heard.given(id, from)) return;
+  try {
+    ready();
+    effects[id](context, output, context.currentTime + 0.03);
+  } catch {
+    // No sound in this browser.
+  }
+});
 
 // Like playEffect, but the sound can be cut off mid-way: returns { length, stop }.
 export function startEffect(id) {
   try {
     ready();
     const gate = context.createGain();
-    gate.connect(output);
+    gate.connect(heard.own(id) ? silence : output);
+    relay("effect", id);
     const length = effects[id](context, gate, context.currentTime + 0.03);
     return {
       length,

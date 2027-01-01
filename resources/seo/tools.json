@@ -86,6 +86,90 @@
         "name": "Badges",
         "description": "Give pupils badges for what they do well; each one has a badge card that fills up as the collection grows.",
         "window": true
+      },
+      {
+        "id": "workmode",
+        "slug": "work-mode",
+        "name": "Work Mode",
+        "description": "Silent, whisper, partner or group work: show in large how the class should work now.",
+        "window": true
+      },
+      {
+        "id": "scoreboard",
+        "slug": "team-scoreboard",
+        "name": "Team Scoreboard",
+        "description": "Give teams points and see the ranking and the winner.",
+        "window": true
+      },
+      {
+        "id": "classjobs",
+        "slug": "classroom-jobs",
+        "name": "Classroom Jobs",
+        "description": "Share out jobs such as board cleaner or line leader, turn by turn.",
+        "window": true
+      },
+      {
+        "id": "rewardjar",
+        "slug": "reward-jar",
+        "name": "Reward Jar",
+        "description": "The jar fills as the class reaches its goal together.",
+        "window": true
+      },
+      {
+        "id": "participation",
+        "slug": "participation-tracker",
+        "name": "Participation Tracker",
+        "description": "See who has spoken how often and give the quiet ones a turn.",
+        "window": true
+      },
+      {
+        "id": "moodcheck",
+        "slug": "mood-check-in",
+        "name": "Mood Check-In",
+        "description": "Learn how the class feels today with one tap and no names.",
+        "window": true
+      },
+      {
+        "id": "studentqueue",
+        "slug": "student-queue",
+        "name": "Student Queue",
+        "description": "Queue those waiting for help or a turn, and call the next one.",
+        "window": true
+      },
+      {
+        "id": "homework",
+        "slug": "homework-board",
+        "name": "Homework Board",
+        "description": "Show homework with its subject, due day and notes.",
+        "window": true
+      },
+      {
+        "id": "eventcountdown",
+        "slug": "event-countdown",
+        "name": "Event Countdown",
+        "description": "Show how many days are left to an exam, a trip or the holidays.",
+        "window": true
+      },
+      {
+        "id": "stations",
+        "slug": "station-rotation",
+        "name": "Station Rotation",
+        "description": "Move groups between stations on a timer.",
+        "window": true
+      },
+      {
+        "id": "dailyquestion",
+        "slug": "daily-question",
+        "name": "Daily Question",
+        "description": "Start each day with one question to think about.",
+        "window": true
+      },
+      {
+        "id": "tournament",
+        "slug": "tournament-and-fixtures",
+        "name": "Tournament And Fixtures",
+        "description": "Make a league or knockout for teams and keep results and the table.",
+        "window": true
       }
     ]
   },
@@ -425,6 +509,1187 @@
         "slug": "jigsaw-puzzle",
         "name": "Jigsaw Puzzle",
         "description": "Put a picture together from 9 to 120 pieces: 50 ready pictures or your own, with jokers and a score.",
+        "window": true
+      }
+    ]
+  },
+  {
+    "id": "lab",
+    "name": "Lab: explore and experiment",
+    "tools": [
+      {
+        "id": "fractions",
+        "slug": "fraction-lab",
+        "name": "Fraction Lab",
+        "description": "Build and compare fractions as circles, bars and on a number line, and see the four operations step by step.",
+        "window": true
+      },
+      {
+        "id": "numberline",
+        "slug": "number-line",
+        "name": "Number Line",
+        "description": "Place numbers and show adding and subtracting as jumps.",
+        "window": true
+      },
+      {
+        "id": "basten",
+        "slug": "base-ten-blocks",
+        "name": "Base Ten Blocks",
+        "description": "Build and regroup numbers with thousands, hundreds, tens and ones.",
+        "window": true
+      },
+      {
+        "id": "balance",
+        "slug": "equation-balance",
+        "name": "Equation Balance",
+        "description": "Solve an equation step by step while keeping the scales level.",
+        "window": true
+      },
+      {
+        "id": "multiplication",
+        "slug": "multiplication-table",
+        "name": "Multiplication Table",
+        "description": "Explore the times table with an area model and practise it.",
+        "window": true
+      },
+      {
+        "id": "abacus",
+        "slug": "abacus",
+        "name": "Abacus",
+        "description": "Slide beads to build a number and see its place value.",
+        "window": true
+      },
+      {
+        "id": "hundred",
+        "slug": "hundred-chart",
+        "name": "Hundred Chart",
+        "description": "Find patterns, multiples and primes by colouring numbers.",
+        "window": true
+      },
+      {
+        "id": "money",
+        "slug": "money",
+        "name": "Money",
+        "description": "Make amounts with coins and notes and work out the change.",
+        "window": true
+      },
+      {
+        "id": "mathclock",
+        "slug": "learn-the-clock",
+        "name": "Learn The Clock",
+        "description": "Learn to read the time by turning the hands.",
+        "window": true
+      },
+      {
+        "id": "arithmetic",
+        "slug": "written-arithmetic",
+        "name": "Written Arithmetic",
+        "description": "Show column adding, subtracting, multiplying and dividing step by step.",
+        "window": true
+      },
+      {
+        "id": "units",
+        "slug": "unit-converter",
+        "name": "Unit Converter",
+        "description": "Convert length, mass, volume, area, time and temperature.",
+        "window": true
+      },
+      {
+        "id": "probability",
+        "slug": "probability-lab",
+        "name": "Probability Lab",
+        "description": "Experiment with coins, dice, spinners and bags and compare with theory.",
+        "window": true
+      },
+      {
+        "id": "functions",
+        "slug": "function-grapher",
+        "name": "Function Grapher",
+        "description": "Plot several functions and change their coefficients with sliders.",
+        "window": true
+      },
+      {
+        "id": "algebratiles",
+        "slug": "algebra-tiles",
+        "name": "Algebra Tiles",
+        "description": "Model and simplify expressions with x², x and 1 tiles.",
+        "window": true
+      },
+      {
+        "id": "statistics",
+        "slug": "statistics-lab",
+        "name": "Statistics Lab",
+        "description": "See the mean, median and spread of data as it changes.",
+        "window": true
+      },
+      {
+        "id": "factors",
+        "slug": "factors-and-primes",
+        "name": "Factors And Primes",
+        "description": "Grow factor trees and see common factors, multiples and primes.",
+        "window": true
+      },
+      {
+        "id": "trigonometry",
+        "slug": "unit-circle",
+        "name": "Unit Circle",
+        "description": "Turn the angle and watch the graphs of sine, cosine and tangent.",
+        "window": true
+      },
+      {
+        "id": "counting",
+        "slug": "counting-and-ten-frames",
+        "name": "Counting And Ten Frames",
+        "description": "Count things, lay them on ten frames, add and take away by hand.",
+        "window": true
+      },
+      {
+        "id": "pattern",
+        "slug": "patterns",
+        "name": "Patterns",
+        "description": "Build and continue shape and number patterns and find the rule.",
+        "window": true
+      },
+      {
+        "id": "calculus",
+        "slug": "limits-derivatives-and-integrals",
+        "name": "Limits, Derivatives And Integrals",
+        "description": "See a secant become a tangent, the slope, and the area under a curve.",
+        "window": true
+      },
+      {
+        "id": "vectors",
+        "slug": "vectors",
+        "name": "Vectors",
+        "description": "Drag vectors; see their sum, components and dot product.",
+        "window": true
+      },
+      {
+        "id": "logic",
+        "slug": "logic-and-propositions",
+        "name": "Logic And Propositions",
+        "description": "Join statements with connectives; see truth tables and equivalences.",
+        "window": true
+      },
+      {
+        "id": "geoboard",
+        "slug": "geoboard",
+        "name": "Geoboard",
+        "description": "Stretch bands into polygons and see perimeter and area.",
+        "window": true
+      },
+      {
+        "id": "compass",
+        "slug": "compass-and-protractor",
+        "name": "Compass And Protractor",
+        "description": "Draw circles and arcs and measure angles.",
+        "window": true
+      },
+      {
+        "id": "construction",
+        "slug": "dynamic-geometry",
+        "name": "Dynamic Geometry",
+        "description": "Build points, lines and circles whose relations hold as you drag.",
+        "window": true
+      },
+      {
+        "id": "solids",
+        "slug": "3d-solids",
+        "name": "3D Solids",
+        "description": "Turn solids, unfold their nets and count faces, edges and corners.",
+        "window": true
+      },
+      {
+        "id": "tangram",
+        "slug": "tangram-and-patterns",
+        "name": "Tangram And Patterns",
+        "description": "Make shapes with seven pieces and designs with pattern blocks.",
+        "window": true
+      },
+      {
+        "id": "pythagoras",
+        "slug": "pythagorean-theorem",
+        "name": "Pythagorean Theorem",
+        "description": "Prove the theorem by eye, moving the areas of the squares.",
+        "window": true
+      },
+      {
+        "id": "transformations",
+        "slug": "transformations",
+        "name": "Transformations",
+        "description": "Slide, reflect, turn and enlarge shapes.",
+        "window": true
+      },
+      {
+        "id": "areaperimeter",
+        "slug": "area-and-perimeter",
+        "name": "Area And Perimeter",
+        "description": "Build shapes from unit squares and see how area differs from perimeter.",
+        "window": true
+      },
+      {
+        "id": "isometric",
+        "slug": "unit-cubes-and-views",
+        "name": "Unit Cubes And Views",
+        "description": "Build with unit cubes; see the front, top and side views.",
+        "window": true
+      },
+      {
+        "id": "circuit",
+        "slug": "electric-circuit",
+        "name": "Electric Circuit",
+        "description": "Build a circuit with cells, bulbs and switches and see the current.",
+        "window": true
+      },
+      {
+        "id": "motion",
+        "slug": "motion-and-projectiles",
+        "name": "Motion And Projectiles",
+        "description": "Change speed, angle and gravity and study the path.",
+        "window": true
+      },
+      {
+        "id": "lever",
+        "slug": "levers-and-simple-machines",
+        "name": "Levers And Simple Machines",
+        "description": "Balance forces on a lever, a pulley and a ramp.",
+        "window": true
+      },
+      {
+        "id": "light",
+        "slug": "light-lab",
+        "name": "Light Lab",
+        "description": "See the path of light in mirrors, water and lenses.",
+        "window": true
+      },
+      {
+        "id": "magnet",
+        "slug": "magnet-lab",
+        "name": "Magnet Lab",
+        "description": "Turn the poles and watch the field lines and the pull.",
+        "window": true
+      },
+      {
+        "id": "soundwave",
+        "slug": "sound-waves",
+        "name": "Sound Waves",
+        "description": "Change frequency and amplitude, and see and hear the sound.",
+        "window": true
+      },
+      {
+        "id": "density",
+        "slug": "density-and-floating",
+        "name": "Density And Floating",
+        "description": "Drop objects into a liquid: will they float or sink?",
+        "window": true
+      },
+      {
+        "id": "measurement",
+        "slug": "measuring-station",
+        "name": "Measuring Station",
+        "description": "Read rulers, scales, measuring cylinders and thermometers.",
+        "window": true
+      },
+      {
+        "id": "liquidpressure",
+        "slug": "liquid-pressure",
+        "name": "Liquid Pressure",
+        "description": "See how pressure changes with depth, liquid and container, and water jets from a pierced tank.",
+        "window": true
+      },
+      {
+        "id": "hydraulic",
+        "slug": "hydraulic-press",
+        "name": "Hydraulic Press",
+        "description": "Push the small piston and see the large one lift a heavy load.",
+        "window": true
+      },
+      {
+        "id": "forces",
+        "slug": "forces-and-friction",
+        "name": "Forces And Friction",
+        "description": "Push a box, change the surface and slope, and watch the force arrows and acceleration.",
+        "window": true
+      },
+      {
+        "id": "pendulum",
+        "slug": "pendulum",
+        "name": "Pendulum",
+        "description": "Measure how length, mass and gravity change the time of a swing.",
+        "window": true
+      },
+      {
+        "id": "spring",
+        "slug": "springs-and-elasticity",
+        "name": "Springs And Elasticity",
+        "description": "Hang weights on a spring, measure how far it stretches and plot it.",
+        "window": true
+      },
+      {
+        "id": "energyramp",
+        "slug": "energy-ramp",
+        "name": "Energy Ramp",
+        "description": "Watch potential and kinetic energy turn into each other as a skater rolls on a ramp.",
+        "window": true
+      },
+      {
+        "id": "collision",
+        "slug": "collisions-and-momentum",
+        "name": "Collisions And Momentum",
+        "description": "Crash two carts and compare momentum and energy before and after.",
+        "window": true
+      },
+      {
+        "id": "freefall",
+        "slug": "free-fall",
+        "name": "Free Fall",
+        "description": "Drop a feather and an iron ball in air, in a vacuum and on other planets.",
+        "window": true
+      },
+      {
+        "id": "pulleys",
+        "slug": "pulleys-and-gears",
+        "name": "Pulleys And Gears",
+        "description": "Set up pulleys and gears and see what is gained in force and in distance.",
+        "window": true
+      },
+      {
+        "id": "heattransfer",
+        "slug": "heat-transfer",
+        "name": "Heat Transfer",
+        "description": "Compare conduction, convection and radiation in moving set-ups.",
+        "window": true
+      },
+      {
+        "id": "waves",
+        "slug": "ripple-tank",
+        "name": "Ripple Tank",
+        "description": "Watch water waves interfere, diffract and reflect from above.",
+        "window": true
+      },
+      {
+        "id": "ohmslaw",
+        "slug": "ohm-s-law",
+        "name": "Ohm's Law",
+        "description": "Change voltage and resistance, measure the current and compare series with parallel.",
+        "window": true
+      },
+      {
+        "id": "staticelectricity",
+        "slug": "static-electricity",
+        "name": "Static Electricity",
+        "description": "Rub a balloon on a sweater and see the charges move, attract and repel.",
+        "window": true
+      },
+      {
+        "id": "generator",
+        "slug": "electromagnet-and-generator",
+        "name": "Electromagnet And Generator",
+        "description": "Make a magnet with a coil and make electricity by moving a magnet.",
+        "window": true
+      },
+      {
+        "id": "colorlight",
+        "slug": "colours-of-light",
+        "name": "Colours Of Light",
+        "description": "Mix red, green and blue light and change the colour of things with filters.",
+        "window": true
+      },
+      {
+        "id": "circularmotion",
+        "slug": "circular-motion",
+        "name": "Circular Motion",
+        "description": "Change the speed, radius and centripetal force of a turning body; let go of the string.",
+        "window": true
+      },
+      {
+        "id": "electricfield",
+        "slug": "electric-field",
+        "name": "Electric Field",
+        "description": "Drag charges; see field lines, force and potential.",
+        "window": true
+      },
+      {
+        "id": "photoelectric",
+        "slug": "photoelectric-effect",
+        "name": "Photoelectric Effect",
+        "description": "Change the colour and brightness of light and free electrons from a metal.",
+        "window": true
+      },
+      {
+        "id": "matter",
+        "slug": "states-of-matter",
+        "name": "States Of Matter",
+        "description": "Heat and cool a substance and watch its particles move.",
+        "window": true
+      },
+      {
+        "id": "periodic",
+        "slug": "periodic-table",
+        "name": "Periodic Table",
+        "description": "Explore all 118 elements by group, properties and electrons.",
+        "window": true
+      },
+      {
+        "id": "molecule",
+        "slug": "molecule-builder",
+        "name": "Molecule Builder",
+        "description": "Bond atoms into molecules with valence checking.",
+        "window": true
+      },
+      {
+        "id": "gaslaw",
+        "slug": "gas-pressure",
+        "name": "Gas Pressure",
+        "description": "Push the piston, heat the gas or add particles and watch pressure, volume and temperature.",
+        "window": true
+      },
+      {
+        "id": "atom",
+        "slug": "atom-builder",
+        "name": "Atom Builder",
+        "description": "Build atoms, ions and isotopes from protons, neutrons and electrons.",
+        "window": true
+      },
+      {
+        "id": "bonding",
+        "slug": "chemical-bonds",
+        "name": "Chemical Bonds",
+        "description": "See electrons given, taken or shared, step by step.",
+        "window": true
+      },
+      {
+        "id": "equations",
+        "slug": "balancing-equations",
+        "name": "Balancing Equations",
+        "description": "Change the coefficients until both sides have the same atoms.",
+        "window": true
+      },
+      {
+        "id": "reactions",
+        "slug": "experiment-bench",
+        "name": "Experiment Bench",
+        "description": "Mix substances and safely watch fizzing, precipitates, burning and colour changes.",
+        "window": true
+      },
+      {
+        "id": "acidbase",
+        "slug": "acids-and-bases",
+        "name": "Acids And Bases",
+        "description": "Find the pH of everyday substances with indicators.",
+        "window": true
+      },
+      {
+        "id": "titration",
+        "slug": "titration",
+        "name": "Titration",
+        "description": "Add drop by drop from the burette and catch the end point and the pH curve.",
+        "window": true
+      },
+      {
+        "id": "solution",
+        "slug": "solutions-and-solubility",
+        "name": "Solutions And Solubility",
+        "description": "Dissolve salt and sugar and see concentration, the effect of heat and saturation.",
+        "window": true
+      },
+      {
+        "id": "reactionrate",
+        "slug": "reaction-rate",
+        "name": "Reaction Rate",
+        "description": "See through collisions how heat, concentration, surface and catalysts speed a reaction up.",
+        "window": true
+      },
+      {
+        "id": "separation",
+        "slug": "separating-mixtures",
+        "name": "Separating Mixtures",
+        "description": "Try filtering, evaporating, distilling, a magnet and a separating funnel.",
+        "window": true
+      },
+      {
+        "id": "electrolysis",
+        "slug": "electrolysis-and-cells",
+        "name": "Electrolysis And Cells",
+        "description": "Split water with electricity and make a cell from zinc and copper.",
+        "window": true
+      },
+      {
+        "id": "flametest",
+        "slug": "flame-test",
+        "name": "Flame Test",
+        "description": "Recognise a metal by the colour its salt gives to a flame.",
+        "window": true
+      },
+      {
+        "id": "galvanic",
+        "slug": "galvanic-cell",
+        "name": "Galvanic Cell",
+        "description": "Build a cell from two metals; watch the electrons flow and measure the voltage.",
+        "window": true
+      },
+      {
+        "id": "organic",
+        "slug": "organic-molecules",
+        "name": "Organic Molecules",
+        "description": "Build a carbon chain, add groups, see its name and 3D shape.",
+        "window": true
+      },
+      {
+        "id": "anatomy",
+        "slug": "human-body",
+        "name": "Human Body",
+        "description": "Get to know the body's systems and organs layer by layer.",
+        "window": true
+      },
+      {
+        "id": "cell",
+        "slug": "cell-explorer",
+        "name": "Cell Explorer",
+        "description": "Compare the parts of plant and animal cells.",
+        "window": true
+      },
+      {
+        "id": "microscope",
+        "slug": "virtual-microscope",
+        "name": "Virtual Microscope",
+        "description": "Look at samples up close and bring them into focus.",
+        "window": true
+      },
+      {
+        "id": "photosynthesis",
+        "slug": "photosynthesis",
+        "name": "Photosynthesis",
+        "description": "See how light, water and carbon dioxide change the rate.",
+        "window": true
+      },
+      {
+        "id": "heart",
+        "slug": "heart-and-circulation",
+        "name": "Heart And Circulation",
+        "description": "Watch the heart beat, its valves, and the blood's two circuits.",
+        "window": true
+      },
+      {
+        "id": "breathing",
+        "slug": "breathing",
+        "name": "Breathing",
+        "description": "See the lungs fill and empty as the diaphragm moves.",
+        "window": true
+      },
+      {
+        "id": "digestion",
+        "slug": "digestion-journey",
+        "name": "Digestion Journey",
+        "description": "Follow a bite of food from organ to organ.",
+        "window": true
+      },
+      {
+        "id": "dna",
+        "slug": "dna-and-protein",
+        "name": "DNA And Protein",
+        "description": "Copy DNA, write it into mRNA and translate it into a protein.",
+        "window": true
+      },
+      {
+        "id": "genetics",
+        "slug": "genetics-and-crosses",
+        "name": "Genetics And Crosses",
+        "description": "Choose the parents, fill in the Punnett square and breed offspring.",
+        "window": true
+      },
+      {
+        "id": "celldivision",
+        "slug": "mitosis-and-meiosis",
+        "name": "Mitosis And Meiosis",
+        "description": "Play cell division phase by phase and compare the two kinds.",
+        "window": true
+      },
+      {
+        "id": "osmosis",
+        "slug": "diffusion-and-osmosis",
+        "name": "Diffusion And Osmosis",
+        "description": "Watch particles cross a membrane and a cell swell and shrink.",
+        "window": true
+      },
+      {
+        "id": "plantgrowth",
+        "slug": "plant-growth-experiment",
+        "name": "Plant Growth Experiment",
+        "description": "Change light, water and warmth, grow plants for days and compare them.",
+        "window": true
+      },
+      {
+        "id": "foodweb",
+        "slug": "food-web",
+        "name": "Food Web",
+        "description": "Link living things and see what happens when one disappears.",
+        "window": true
+      },
+      {
+        "id": "population",
+        "slug": "predator-and-prey",
+        "name": "Predator And Prey",
+        "description": "Watch the numbers of rabbits and foxes rise and fall over the years.",
+        "window": true
+      },
+      {
+        "id": "lifecycle",
+        "slug": "life-cycle",
+        "name": "Life Cycle",
+        "description": "Follow a butterfly, a frog, a chicken and a bean through their stages.",
+        "window": true
+      },
+      {
+        "id": "enzyme",
+        "slug": "enzymes",
+        "name": "Enzymes",
+        "description": "Try how temperature, pH and amounts change how fast an enzyme works.",
+        "window": true
+      },
+      {
+        "id": "naturalselection",
+        "slug": "natural-selection",
+        "name": "Natural Selection",
+        "description": "Change the surroundings and watch the colours shift over generations.",
+        "window": true
+      },
+      {
+        "id": "solarsystem",
+        "slug": "solar-system",
+        "name": "Solar System",
+        "description": "Watch the planets on their orbits and compare them.",
+        "window": true
+      },
+      {
+        "id": "watercycle",
+        "slug": "water-cycle",
+        "name": "Water Cycle",
+        "description": "Follow evaporation, condensation and rain step by step.",
+        "window": true
+      },
+      {
+        "id": "moonphases",
+        "slug": "moon-phases-and-eclipses",
+        "name": "Moon Phases And Eclipses",
+        "description": "Move the Moon around the Earth and see its phases and eclipses.",
+        "window": true
+      },
+      {
+        "id": "seasons",
+        "slug": "the-seasons",
+        "name": "The Seasons",
+        "description": "Change the tilt of the axis and watch day length and seasons.",
+        "window": true
+      },
+      {
+        "id": "volcano",
+        "slug": "volcano",
+        "name": "Volcano",
+        "description": "Change the magma's gas and thickness and watch the eruption.",
+        "window": true
+      },
+      {
+        "id": "earthquake",
+        "slug": "earthquake",
+        "name": "Earthquake",
+        "description": "Study the waves, the seismograph and how buildings shake.",
+        "window": true
+      },
+      {
+        "id": "plates",
+        "slug": "plate-tectonics",
+        "name": "Plate Tectonics",
+        "description": "Push plates together, apart and past each other to make mountains, trenches and faults.",
+        "window": true
+      },
+      {
+        "id": "rockcycle",
+        "slug": "rock-cycle",
+        "name": "Rock Cycle",
+        "description": "See igneous, sedimentary and metamorphic rocks turn into each other.",
+        "window": true
+      },
+      {
+        "id": "weatherlab",
+        "slug": "weather-lab",
+        "name": "Weather Lab",
+        "description": "Change warmth, humidity and pressure to make clouds, rain, snow and wind.",
+        "window": true
+      },
+      {
+        "id": "greenhouse",
+        "slug": "greenhouse-effect",
+        "name": "Greenhouse Effect",
+        "description": "Follow the rays and see the temperature change as greenhouse gases grow.",
+        "window": true
+      },
+      {
+        "id": "worldmap",
+        "slug": "world-map",
+        "name": "World Map",
+        "description": "Find and mark countries and play a quiz on the map.",
+        "window": true
+      },
+      {
+        "id": "globe",
+        "slug": "3d-globe",
+        "name": "3D Globe",
+        "description": "Turn the globe and see continents, day and night.",
+        "window": true
+      },
+      {
+        "id": "timeline",
+        "slug": "timeline",
+        "name": "Timeline",
+        "description": "Show events in order of time, with pictures and notes.",
+        "window": true
+      },
+      {
+        "id": "familytree",
+        "slug": "family-tree",
+        "name": "Family Tree",
+        "description": "Draw families and dynasties generation by generation.",
+        "window": true
+      },
+      {
+        "id": "contour",
+        "slug": "contour-lines",
+        "name": "Contour Lines",
+        "description": "Shape a mountain and see its map and its profile together.",
+        "window": true
+      },
+      {
+        "id": "climate",
+        "slug": "climate-graph",
+        "name": "Climate Graph",
+        "description": "Read and compare temperature and rainfall graphs of different climates.",
+        "window": true
+      },
+      {
+        "id": "timezones",
+        "slug": "time-zones",
+        "name": "Time Zones",
+        "description": "See what time it is in cities as the Earth turns.",
+        "window": true
+      },
+      {
+        "id": "populationpyramid",
+        "slug": "population-pyramid",
+        "name": "Population Pyramid",
+        "description": "Change birth and death rates and move a population through the years.",
+        "window": true
+      },
+      {
+        "id": "mapskills",
+        "slug": "map-skills",
+        "name": "Map Skills",
+        "description": "Practise directions, distances with a scale, and grid references.",
+        "window": true
+      },
+      {
+        "id": "market",
+        "slug": "economy-budget-supply-and-demand",
+        "name": "Economy: Budget, Supply And Demand",
+        "description": "Make a budget; see how supply and demand set a price.",
+        "window": true
+      },
+      {
+        "id": "syllables",
+        "slug": "syllables-and-sounds",
+        "name": "Syllables And Sounds",
+        "description": "Split words into syllables and blend their sounds.",
+        "window": true
+      },
+      {
+        "id": "sentences",
+        "slug": "sentence-builder",
+        "name": "Sentence Builder",
+        "description": "Put mixed words in order and colour the parts of a sentence.",
+        "window": true
+      },
+      {
+        "id": "readingspeed",
+        "slug": "reading-speed",
+        "name": "Reading Speed",
+        "description": "Measure words a minute and read along with a moving guide.",
+        "window": true
+      },
+      {
+        "id": "speech",
+        "slug": "listen-and-say",
+        "name": "Listen And Say",
+        "description": "Hear a text read aloud and check pronunciation without recording.",
+        "window": true
+      },
+      {
+        "id": "handwriting",
+        "slug": "handwriting",
+        "name": "Handwriting",
+        "description": "Watch how letters are written and trace over them.",
+        "window": true
+      },
+      {
+        "id": "dictionary",
+        "slug": "class-dictionary",
+        "name": "Class Dictionary",
+        "description": "Build and practise a dictionary of your own words and meanings.",
+        "window": true
+      },
+      {
+        "id": "storymaker",
+        "slug": "story-starter",
+        "name": "Story Starter",
+        "description": "Draw a hero, a place and a problem to start writing.",
+        "window": true
+      },
+      {
+        "id": "wordbuilder",
+        "slug": "roots-and-affixes",
+        "name": "Roots And Affixes",
+        "description": "Add affixes to a root and see how the meaning changes.",
+        "window": true
+      },
+      {
+        "id": "punctuation",
+        "slug": "punctuation-workshop",
+        "name": "Punctuation Workshop",
+        "description": "Put the missing punctuation marks where they belong.",
+        "window": true
+      },
+      {
+        "id": "picturewords",
+        "slug": "picture-words",
+        "name": "Picture Words",
+        "description": "Hear, match and spell Turkish and English words with pictures.",
+        "window": true
+      },
+      {
+        "id": "tenses",
+        "slug": "english-tenses",
+        "name": "English Tenses",
+        "description": "Pick a tense on a timeline; build the sentence, its negative and its question.",
+        "window": true
+      },
+      {
+        "id": "poetry",
+        "slug": "poem-workshop",
+        "name": "Poem Workshop",
+        "description": "Find syllable metre, pauses and rhyme scheme right on the lines.",
+        "window": true
+      },
+      {
+        "id": "robot",
+        "slug": "robot-coding",
+        "name": "Robot Coding",
+        "description": "Take the robot to its goal with command blocks and learn loops.",
+        "window": true
+      },
+      {
+        "id": "logicgates",
+        "slug": "logic-gates",
+        "name": "Logic Gates",
+        "description": "Wire AND, OR and NOT gates and see the truth table.",
+        "window": true
+      },
+      {
+        "id": "binary",
+        "slug": "binary-numbers",
+        "name": "Binary Numbers",
+        "description": "Switch bits on and off to make numbers, letters and colours.",
+        "window": true
+      },
+      {
+        "id": "sortalgo",
+        "slug": "sorting-algorithms",
+        "name": "Sorting Algorithms",
+        "description": "Watch bars being sorted step by step and race the methods.",
+        "window": true
+      },
+      {
+        "id": "cipher",
+        "slug": "secret-codes",
+        "name": "Secret Codes",
+        "description": "Write and read secret messages with a Caesar wheel and Morse code.",
+        "window": true
+      },
+      {
+        "id": "piano",
+        "slug": "piano",
+        "name": "Piano",
+        "description": "Play the keys, see the notes on the staff and record what you play.",
+        "window": true
+      },
+      {
+        "id": "notereading",
+        "slug": "reading-notes",
+        "name": "Reading Notes",
+        "description": "Learn the notes on the staff, hear them and test yourself.",
+        "window": true
+      },
+      {
+        "id": "rhythm",
+        "slug": "rhythm-machine",
+        "name": "Rhythm Machine",
+        "description": "Build a beat from percussion, change its speed and listen.",
+        "window": true
+      },
+      {
+        "id": "colorwheel",
+        "slug": "colour-wheel",
+        "name": "Colour Wheel",
+        "description": "Mix paints and find primary, secondary, opposite and matching colours.",
+        "window": true
+      },
+      {
+        "id": "symmetry",
+        "slug": "symmetry-drawing",
+        "name": "Symmetry Drawing",
+        "description": "Every line you draw is mirrored: make mandalas and patterns.",
+        "window": true
+      },
+      {
+        "id": "perspective",
+        "slug": "perspective-drawing",
+        "name": "Perspective Drawing",
+        "description": "Drag the horizon and the vanishing points; the buildings follow.",
+        "window": true
+      },
+      {
+        "id": "mindmap",
+        "slug": "mind-map",
+        "name": "Mind Map",
+        "description": "Branch out ideas, colour them and move them.",
+        "window": true
+      },
+      {
+        "id": "flowchart",
+        "slug": "flowchart",
+        "name": "Flowchart",
+        "description": "Draw processes and algorithms with steps and decisions.",
+        "window": true
+      },
+      {
+        "id": "venn",
+        "slug": "venn-diagram",
+        "name": "Venn Diagram",
+        "description": "Compare two or three sets and drag items into place.",
+        "window": true
+      },
+      {
+        "id": "imagelabel",
+        "slug": "label-a-picture",
+        "name": "Label A Picture",
+        "description": "Put numbered labels on a picture, then hide them and ask.",
+        "window": true
+      },
+      {
+        "id": "sequence",
+        "slug": "sequencing",
+        "name": "Sequencing",
+        "description": "Have events or steps put in the right order.",
+        "window": true
+      },
+      {
+        "id": "sorting",
+        "slug": "sorting",
+        "name": "Sorting",
+        "description": "Have cards sorted into groups you choose.",
+        "window": true
+      },
+      {
+        "id": "story",
+        "slug": "storyboard",
+        "name": "Storyboard",
+        "description": "Tell a story in frames with pictures and text.",
+        "window": true
+      }
+    ]
+  },
+  {
+    "id": "studio",
+    "name": "Studio: materials and live lessons",
+    "tools": [
+      {
+        "id": "quiz",
+        "slug": "quiz-studio",
+        "name": "Quiz Studio",
+        "description": "Make quizzes with eleven question types, play them and print them.",
+        "window": true
+      },
+      {
+        "id": "answercards",
+        "slug": "answer-cards",
+        "name": "Answer Cards",
+        "description": "Collect answers with cards held up, no student devices needed.",
+        "window": true
+      },
+      {
+        "id": "worksheet",
+        "slug": "worksheet-maker",
+        "name": "Worksheet Maker",
+        "description": "Make worksheets and answer keys from questions, text, pictures and tables.",
+        "window": true
+      },
+      {
+        "id": "mathsheet",
+        "slug": "maths-practice-sheet",
+        "name": "Maths Practice Sheet",
+        "description": "Generate practice at the level you choose, with an answer key.",
+        "window": true
+      },
+      {
+        "id": "readingtext",
+        "slug": "reading-text",
+        "name": "Reading Text",
+        "description": "Make a reading page with a text, its words and questions.",
+        "window": true
+      },
+      {
+        "id": "sudoku",
+        "slug": "sudoku-maker",
+        "name": "Sudoku Maker",
+        "description": "Make 4×4, 6×6 and 9×9 sudokus with a single solution.",
+        "window": true
+      },
+      {
+        "id": "maze",
+        "slug": "maze-maker",
+        "name": "Maze Maker",
+        "description": "Make and print mazes at the level you choose.",
+        "window": true
+      },
+      {
+        "id": "writingsheet",
+        "slug": "handwriting-sheet",
+        "name": "Handwriting Sheet",
+        "description": "Make lined pages with letters and words to trace.",
+        "window": true
+      },
+      {
+        "id": "printcards",
+        "slug": "printable-cards",
+        "name": "Printable Cards",
+        "description": "Print word, picture and matching cards ready to cut.",
+        "window": true
+      },
+      {
+        "id": "teamquiz",
+        "slug": "team-quiz",
+        "name": "Team Quiz",
+        "description": "Turn your questions into a team game with categories and points.",
+        "window": true
+      },
+      {
+        "id": "memory",
+        "slug": "memory-game",
+        "name": "Memory Game",
+        "description": "Play a pairs game with your own words and pictures.",
+        "window": true
+      },
+      {
+        "id": "wordtaboo",
+        "slug": "forbidden-words",
+        "name": "Forbidden Words",
+        "description": "Describe a word without using the forbidden ones.",
+        "window": true
+      },
+      {
+        "id": "whoami",
+        "slug": "who-am-i",
+        "name": "Who Am I?",
+        "description": "Open clues one by one until the class finds who or what it is.",
+        "window": true
+      },
+      {
+        "id": "treasure",
+        "slug": "treasure-hunt",
+        "name": "Treasure Hunt",
+        "description": "Reach the treasure by answering at each stop on the map.",
+        "window": true
+      },
+      {
+        "id": "escaperoom",
+        "slug": "escape-room",
+        "name": "Escape Room",
+        "description": "Open the locks one after another by solving questions.",
+        "window": true
+      },
+      {
+        "id": "mathrace",
+        "slug": "maths-race",
+        "name": "Maths Race",
+        "description": "Two or more teams race by solving sums.",
+        "window": true
+      },
+      {
+        "id": "certificate",
+        "slug": "certificate-maker",
+        "name": "Certificate Maker",
+        "description": "Make certificates for one student or for the whole class.",
+        "window": true
+      },
+      {
+        "id": "lessonplanner",
+        "slug": "lesson-planner",
+        "name": "Lesson Planner",
+        "description": "Write lesson plans with goals, activities and assessment.",
+        "window": true
+      },
+      {
+        "id": "livequiz",
+        "slug": "live-quiz",
+        "name": "Live Quiz",
+        "description": "Students answer on their own devices and results arrive at once.",
+        "window": true
+      },
+      {
+        "id": "studentboard",
+        "slug": "student-whiteboard",
+        "name": "Student Whiteboard",
+        "description": "Every student draws on their device and you show the one you pick.",
+        "window": true
+      },
+      {
+        "id": "exitticket",
+        "slug": "exit-ticket",
+        "name": "Exit Ticket",
+        "description": "Collect short answers on what was learned at the end of a lesson.",
+        "window": true
+      },
+      {
+        "id": "questionbox",
+        "slug": "question-box",
+        "name": "Question Box",
+        "description": "Students send questions; only the ones you approve are shown.",
+        "window": true
+      },
+      {
+        "id": "quickfeedback",
+        "slug": "quick-feedback",
+        "name": "Quick Feedback",
+        "description": "Got it, not sure, lost: take the pulse of the class.",
+        "window": true
+      },
+      {
+        "id": "wordcloud",
+        "slug": "word-cloud",
+        "name": "Word Cloud",
+        "description": "Grow a live cloud from the words that come in.",
+        "window": true
+      },
+      {
+        "id": "library",
+        "slug": "material-library",
+        "name": "Material Library",
+        "description": "Keep what you make and share it by link or with everyone.",
+        "window": true
+      },
+      {
+        "id": "aiassistant",
+        "slug": "ai-assistant",
+        "name": "AI Assistant",
+        "description": "Ask for drafts of questions, texts and activities, then edit and keep them.",
         "window": true
       }
     ]

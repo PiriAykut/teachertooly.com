@@ -3,6 +3,9 @@
 // text in every language under "updates.<id>.title" and "updates.<id>.<item>".
 // The About button on the board shows a dot until the newest release has been seen.
 import {
+  PiArrowsOutCardinalDuotone,
+  PiFlaskDuotone,
+  PiMagicWandDuotone,
   PiAngleDuotone,
   PiStarDuotone,
   PiMetronomeDuotone,
@@ -30,6 +33,14 @@ import {
 } from "react-icons/pi";
 
 export const updates = [
+  {
+    id: "2027-01-02",
+    items: [
+      { id: "lab", Icon: PiFlaskDuotone },
+      { id: "studio", Icon: PiMagicWandDuotone },
+      { id: "drag", Icon: PiArrowsOutCardinalDuotone },
+    ],
+  },
   {
     id: "2026-12-05",
     items: [

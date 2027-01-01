@@ -113,7 +113,7 @@ export default function Shape({ kind, initial, onChange, onDelete, onCopy }) {
   const reach = Math.hypot(box.w, box.h) / 2;
 
   return (
-    <div ref={ref} className="board-widget shape-widget z-[5]" data-selected={selected}
+    <div ref={ref} data-layer="shapes" className="board-widget shape-widget z-[5]" data-selected={selected}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
       onPointerDown={start("move")} onPointerMove={move} onLostPointerCapture={() => { gesture.current = null; }}>
       <div className="shape-body" style={{ transform: `rotate(${box.angle}deg)` }}>

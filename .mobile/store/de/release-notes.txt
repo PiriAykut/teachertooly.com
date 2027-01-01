@@ -1,6 +1,6 @@
 Neu:
-• Neu: Puzzle für deine Tafel, gesteuert vom Handy
-• 50 Bilder nach Themen oder zufällig wählen
-• Eigenes Foto aus Galerie oder Kamera senden, auf Wunsch zugeschnitten
-• 6 Stufen von 9 bis 120 Teilen
-• Hilfe-Joker einsetzen, neu starten oder beenden und die Punktzahl von 100 sehen
+• Zufallsname: animierter Countdown (1–60 Sek.), Liste der Ausgewählten, niemand kommt doppelt dran, bis du zurücksetzt
+• Werkzeuge: mit Suchfeld und nach Zweck gruppiert
+• Gruppenbildung: Gruppen erscheinen nach einem einstellbaren Countdown
+• Stadt, Land, Fluss: Buchstaben ziehen, Zeit starten und stoppen per Handy
+• Würfel: letzte Würfe; Bingo: bisher Gezogenes; Bewegungspause: Übungen erst wiederholt, wenn alle dran waren

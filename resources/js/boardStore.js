@@ -2,10 +2,12 @@ import Dexie from "dexie";
 
 // The board is saved on this device only (IndexedDB), so pictures and drawings
 // can be stored as files rather than squeezed into localStorage.
-const db = new Dexie("ftt-board");
+export const db = new Dexie("ftt-board");
 db.version(1).stores({ boards: "id" });
 // v2: "My pictures" — every picture the teacher has added, kept for reuse.
 db.version(2).stores({ boards: "id", library: "++id, key, addedAt" });
+// v3: "My works" (modules/kit/works.js) and the question bank (modules/studio/bank.js).
+db.version(3).stores({ boards: "id", library: "++id, key, addedAt", works: "id, tool, at", questions: "id, at" });
 
 // The first board keeps the id it had when there was only one board.
 export const FIRST_BOARD = "current";
@@ -44,7 +46,7 @@ export async function clearBoard(id = FIRST_BOARD) {
 // Every board and the list of them: what the free plan forgets between visits.
 export async function clearAllBoards() {
   try {
-    await db.boards.clear();
+    await Promise.all([db.boards.clear(), db.works.clear(), db.questions.clear()]);
   } catch {
     // Nothing saved to clear.
   }
@@ -64,6 +66,7 @@ export async function loadBoardIndex() {
 }
 
 // `session`: the lesson plan on the board (hooks/useLessonPlans.js), if there is one.
+// Board, Lab and Studio all show the same boards.
 export async function saveBoardIndex({ ids, active, thumbs, session = null }) {
   try {
     await db.boards.put({ id: INDEX, ids, active, thumbs, session });

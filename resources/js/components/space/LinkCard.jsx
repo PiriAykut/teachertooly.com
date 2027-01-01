@@ -16,6 +16,7 @@ export default function LinkCard({ url, title, initialPosition, onChange, onDele
   return (
     <div
       {...widgetProps}
+      data-layer="media"
       className="board-widget link-card z-[4]"
       data-selected={selected}
       style={{ left: position.x, top: position.y }}

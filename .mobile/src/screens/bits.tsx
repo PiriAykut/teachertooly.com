@@ -14,12 +14,14 @@ export const put = (key: string, value: object) => void engine.publish(key, valu
 export const Row = ({ children }: { children: ReactNode }) => <View style={styles.row}>{children}</View>;
 export const Big = ({ children }: { children: ReactNode }) => <T style={styles.big} adjustsFontSizeToFit numberOfLines={2}>{children}</T>;
 
-export function Chips<V extends string | number>({ options, value, onPick }: { options: (readonly [V, string])[]; value: V | null; onPick: (v: V) => void }) {
+/** `values`: several may be chosen at once; each is then a box ticked or not. */
+export function Chips<V extends string | number>({ options, value, values, onPick }: { options: (readonly [V, string])[]; value: V | null; values?: V[]; onPick: (v: V) => void }) {
   const theme = useTheme();
+  const on = (id: V) => (values ? values.includes(id) : id === value);
   return (
     <Row>
       {options.map(([id, label]) => (
-        <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: id === value }} onPress={() => onPick(id)} style={[styles.chip, id === value && { backgroundColor: theme.brand[100], borderColor: theme.brand[500] }]}>
+        <Pressable key={id} accessibilityRole={values ? "checkbox" : "button"} accessibilityState={values ? { checked: on(id) } : { selected: on(id) }} onPress={() => onPick(id)} style={[styles.chip, on(id) && { backgroundColor: theme.brand[100], borderColor: theme.brand[500] }]}>
           <T style={styles.chipText}>{label}</T>
         </Pressable>
       ))}

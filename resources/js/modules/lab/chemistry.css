@@ -1,0 +1,88 @@
+/* Chemistry tools of Lab (chemParts.jsx). Two drawings stand side by side, or under each other when narrow. */
+.lab-ch-pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--side, 1fr)); gap: .75rem; align-items: start; }
+.lab-ch-side { display: grid; gap: .6rem; align-content: start; min-width: 0; }
+@container sci (max-width: 560px) { .lab-ch-pics { grid-template-columns: minmax(0, 1fr); } }
+/* These drawings keep about their own size on every screen, so their texts do too. */
+.kit-canvas.lab-ch-pic .lab-sc-t { font-size: 15px; }
+.kit-canvas.lab-ch-pic .lab-sc-t[data-size="s"] { font-size: 12.5px; }
+.kit-canvas.lab-ch-pic .lab-sc-t[data-size="l"] { font-size: 21px; }
+@container sci (max-width: 420px) {
+  .kit-canvas.lab-ch-pic .lab-sc-t { font-size: 17px; }
+  .kit-canvas.lab-ch-pic .lab-sc-t[data-size="s"] { font-size: 14.5px; }
+  .kit-canvas.lab-ch-pic .lab-sc-t[data-size="l"] { font-size: 23px; }
+}
+.lab-ch-eq { padding: .5rem .8rem; border-radius: .9rem; background: rgb(var(--brand-50)); font-size: clamp(.95rem, 2.5cqi, 1.18rem); font-weight: 700; line-height: 1.45; text-align: center; color: rgb(var(--brand-900)); overflow-wrap: anywhere; }
+.lab-ch-table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; text-align: center; }
+.lab-ch-table th { padding: .2rem .3rem; font-weight: 500; font-size: .78rem; color: rgb(100 116 139); }
+.lab-ch-table td { padding: .24rem .3rem; border-top: 1px solid rgb(226 232 240); font-weight: 500; color: rgb(30 41 59); }
+.lab-ch-table tr[data-live] td { background: rgb(var(--brand-50)); font-weight: 700; }
+.lab-ch-table :is(td, th):last-child { font-weight: 700; color: rgb(var(--brand-700)); }
+/* reactions */
+.lab-ch-list { gap: .28rem; }
+.lab-sc .lab-ch-list button { min-height: 2.3rem; gap: .32rem; padding-inline: .5rem; font-size: .8rem; }
+.lab-sc .lab-ch-list button i { box-shadow: 0 0 0 1.5px rgb(100 116 139 / .55); }
+.lab-ch-steps { display: grid; gap: .3rem; counter-reset: step; }
+.lab-ch-steps li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .45rem; align-items: start; counter-increment: step; font-size: .86rem; font-weight: 400; line-height: 1.38; color: rgb(148 163 184); }
+.lab-ch-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: rgb(226 232 240); font-size: .74rem; font-weight: 700; color: rgb(100 116 139); }
+.lab-ch-steps li[data-on] { color: rgb(51 65 85); }
+.lab-ch-steps li[data-on]::before { background: rgb(var(--brand-600)); color: #fff; }
+.lab-ch-signs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.lab-ch-signs li { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .6rem; border-radius: 999px; background: rgb(220 252 231); font-size: .78rem; font-weight: 600; color: rgb(22 101 52); }
+.lab-ch-signs li[data-main] { background: rgb(var(--brand-600)); color: #fff; }
+.lab-ch-warn { display: flex; align-items: center; gap: .35rem; font-size: .76rem; font-weight: 400; color: rgb(146 84 14); }
+.lab-sc .lab-ch-eq { font-size: clamp(.95rem, 2.3cqi, 1.08rem); }
+@container sci (min-width: 561px) { .lab-ch-run { min-height: 23.6rem; } }
+/* atom */
+.lab-ch-tile { display: flex; align-items: center; gap: .9rem; padding: .8rem; border-radius: 1rem; background: rgb(248 250 252); }
+.lab-ch-tile > span { position: relative; flex: none; display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 1.1rem; background: var(--paint); color: rgb(15 23 42); }
+.lab-ch-tile b { font-size: 2.9rem; font-weight: 800; line-height: 1; }
+.lab-ch-tile i { position: absolute; font-style: normal; font-size: 1rem; font-weight: 700; }
+.lab-ch-tile i:nth-of-type(1) { top: .5rem; left: .6rem; }
+.lab-ch-tile i:nth-of-type(2) { bottom: .5rem; left: .6rem; }
+.lab-ch-tile i:nth-of-type(3) { top: .5rem; right: .6rem; color: rgb(185 28 28); }
+.lab-ch-tile h3 { font-size: 1.4rem; font-weight: 800; line-height: 1.2; color: rgb(15 23 42); }
+.lab-ch-tile p { font-size: .88rem; font-weight: 400; line-height: 1.4; color: rgb(71 85 105); }
+.lab-ch-task { padding: .55rem .8rem; border-radius: .9rem; background: rgb(254 249 195); font-size: .95rem; font-weight: 500; line-height: 1.4; color: rgb(113 63 18); }
+.lab-ch-task[data-good] { background: rgb(220 252 231); color: rgb(22 101 52); }
+/* equations */
+.lab-ch-sides { display: flex; align-items: flex-start; justify-content: center; gap: .4rem; }
+.lab-ch-sides > b { align-self: center; margin-top: 1rem; font-size: 1.6rem; color: rgb(100 116 139); }
+.lab-ch-kind { flex: 1 1 0; min-width: 0; max-width: 13rem; display: grid; justify-items: center; gap: .3rem; }
+.lab-ch-kind strong { font-size: 1.45rem; font-weight: 800; line-height: 1.2; color: rgb(15 23 42); }
+.lab-ch-kind strong em { font-style: normal; color: rgb(var(--brand-600)); }
+.lab-ch-kind span { display: flex; align-items: center; gap: .35rem; }
+.lab-ch-kind button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: rgb(var(--brand-50)); color: rgb(var(--brand-700)); font-size: 1.1rem; }
+.lab-ch-kind button:hover:not(:disabled) { background: rgb(var(--brand-100)); }
+.lab-ch-kind button:disabled { opacity: .4; }
+.lab-ch-scales { display: flex; justify-content: center; gap: .5rem; }
+.lab-ch-scales > svg { flex: 1 1 0; min-width: 0; max-width: 15rem; }
+@container sci (max-width: 560px) {
+  .lab-ch-kind strong { font-size: 1.05rem; }
+  .lab-ch-kind span { flex-direction: column-reverse; gap: .15rem; }
+  .lab-ch-sides { gap: .1rem; }
+  .lab-ch-sides > b { font-size: 1.1rem; }
+  .lab-ch-scales { flex-wrap: wrap; }
+  .lab-ch-scales > svg { flex-basis: 8rem; }
+}
+.lab-ch-steppers .kit-controls { justify-content: center; gap: .4rem 1.4rem; }
+.lab-ch-name { display: grid; justify-items: center; padding: .6rem .8rem; border-radius: 1rem; background: rgb(var(--brand-50)); text-align: center; color: rgb(51 65 85); }
+.lab-ch-name b { font-size: 2rem; font-weight: 800; line-height: 1.2; color: rgb(var(--brand-900)); }
+.lab-ch-name span { font-size: .9rem; font-weight: 400; }
+.lab-sc-facts.lab-ch-last > div:last-child { flex-basis: 100%; }
+@container sci (min-width: 561px) { .lab-sc-facts.lab-ch-four > div { flex-basis: 4.6rem; padding-inline: .6rem; } }
+/* separation, electrolysis: one wide drawing */
+.kit-canvas.lab-ch-one { max-width: 36rem; margin-inline: auto; }
+@container sci (max-width: 420px) {
+  .kit-canvas.lab-ch-one .lab-sc-t { font-size: 22px; }
+  .kit-canvas.lab-ch-one .lab-sc-t[data-size="s"] { font-size: 19px; }
+  .kit-canvas.lab-ch-one .lab-sc-t[data-size="l"] { font-size: 27px; }
+}
+.lab-ch-mark { display: inline-flex; align-items: center; gap: .3rem; }
+.lab-ch-mark[data-good="yes"] { color: rgb(21 128 61); }
+.lab-ch-mark[data-good="partly"] { color: rgb(180 83 9); }
+.lab-ch-mark[data-good="no"] { color: rgb(185 28 28); }
+/* flametest */
+.lab-ch-why { font-size: 15px; font-weight: 400; line-height: 1.35; color: rgb(71 85 105); }
+.lab-ch-list button:disabled { opacity: .35; text-decoration: line-through; }
+.lab-gas { position: relative; }
+.lab-gas-gauge { position: absolute; top: .4rem; right: .4rem; width: clamp(5rem, 27%, 8rem); pointer-events: none; }

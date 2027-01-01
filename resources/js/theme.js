@@ -69,11 +69,20 @@ let current = find((() => {
 })());
 apply(current);
 
+// Lab and Studio have colours of their own while they are open; the teacher's choice stays
+// and is back on Board.
+let over = null;
+export const setModuleTheme = (theme) => {
+  if ((over?.id ?? null) === (theme?.id ?? null)) return;
+  over = theme && withScale(theme);
+  apply(over ?? current);
+};
+
 const listeners = new Set();
 
 export const setTheme = (id) => {
   current = find(id);
-  apply(current);
+  apply(over ?? current);
   try {
     localStorage.setItem(storageKey, current.id);
   } catch {

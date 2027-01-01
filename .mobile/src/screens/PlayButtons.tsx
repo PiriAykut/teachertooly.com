@@ -4,6 +4,7 @@ import { play, type PlayRef } from "../board/remote";
 import { t, type Word } from "../i18n";
 import { engine, useTheme } from "../runtime";
 import { IconButton } from "../ui/kit";
+import SoundOutput from "./SoundOutput";
 
 /** Play, pause and start over for a video or music player open on the board. */
 export default function PlayButtons({ shareKey, media }: { shareKey: string; media: PlayRef }) {
@@ -19,6 +20,7 @@ export default function PlayButtons({ shareKey, media }: { shareKey: string; med
       <IconButton label={t((playing ? "common.pause" : "common.start") as Word)} onPress={() => engine.publish(shareKey, play.toggle(value, media, engine.serverNow()))}>
         <Icon size={22} weight="fill" color={theme.brand[700]} />
       </IconButton>
+      <SoundOutput />
     </View>
   );
 }

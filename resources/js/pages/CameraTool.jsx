@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PiCameraBold, PiCameraRotateBold, PiFlipHorizontalBold, PiPauseBold, PiPlayBold, PiWebcamBold } from "react-icons/pi";
 import { useI18n } from "../i18n";
+import { useRemoteTool } from "../modules/kit/bus";
+import { useWords } from "../modules/kit/useTool";
+
+// What only the phone's remote says.
+const words = {
+  ask: ["Tahtanın kamerası açılsın mı?", "Turn on the board's camera?"], note: ["Kamera", "Camera"],
+};
 
 // The board listens for this to drop a camera snapshot onto the board as a picture.
 export const ADD_IMAGE_EVENT = "ftt:add-image";
@@ -82,6 +89,27 @@ export default function CameraTool() {
   };
 
   const live = status === "live";
+  const w = useWords(words);
+  const close = () => { stop(); setStatus("idle"); setFrozen(false); };
+  // A paired phone presses the same buttons; the camera is the board's own, chosen by its place in the list.
+  useRemoteTool("camera", (action, value) => {
+    if (action === "start") start();
+    if (action === "snapshot") snapshot();
+    if (action === "freeze" && value !== frozen) toggleFreeze();
+    if (action === "mirror") setMirror(value);
+    if (action === "choose") start(cameras[value].deviceId);
+    if (action === "stop") close();
+  }, () => [
+    error && { id: "error", type: "info", label: w("note"), value: error },
+    !live && { id: "start", type: "button", main: true, label: status === "pending" ? t("camera.waiting") : t("camera.start"), confirm: w("ask"), disabled: status === "pending" },
+    ...(live ? [
+      { id: "snapshot", type: "button", main: true, label: t("camera.snapshot") },
+      { id: "freeze", type: "toggle", label: t("camera.freeze"), value: frozen },
+      { id: "mirror", type: "toggle", label: t("camera.mirror"), value: mirror },
+      cameras.length > 1 && { id: "choose", type: "choice", label: t("camera.choose"), value: cameras.findIndex((one) => one.deviceId === cameraId), options: cameras.map((one, id) => ({ id, label: one.label || t("camera.nth", { n: id + 1 }) })) },
+      { id: "stop", type: "button", label: t("camera.stop") },
+    ] : []),
+  ].filter(Boolean));
 
   return (
     <div className="tool-stack">
@@ -131,7 +159,7 @@ export default function CameraTool() {
               </select>
             </label>
           )}
-          <button type="button" className="secondary-button" onClick={() => { stop(); setStatus("idle"); setFrozen(false); }}>
+          <button type="button" className="secondary-button" onClick={close}>
             {t("camera.stop")}
           </button>
         </>

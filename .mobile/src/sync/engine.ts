@@ -3,7 +3,7 @@
 // shown at once, a copy of the room is kept for offline use, and the board can be filled
 // before pairing (those drafts go to the room that is joined). No React Native here: it runs under node tests.
 
-export type Device = { id: number; title: string | null; is_owner: boolean; online: boolean };
+export type Device = { id: number; title: string | null; is_owner: boolean; online: boolean; role?: string; name?: string | null; via?: string; kind?: string };
 /** The device at the other end of the pairing, as far as the server knows it. */
 export type Peer = { code?: string | null; person: string | null; email: string | null; name: string | null; user_agent: string | null; ip: string | null; online: boolean };
 export type Room = { id: number; code: string | null; is_owner: boolean; via: string; me: number; devices: Device[]; host?: Peer | null; manager?: Peer | null };

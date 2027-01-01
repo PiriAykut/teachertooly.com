@@ -1,6 +1,6 @@
 Novedades:
-• Nuevo: puzle en tu pizarra, controlado desde el móvil
-• Elige entre 50 imágenes por temas o deja que salga una al azar
-• Envía tu foto desde la galería o la cámara, recortada si quieres
-• 6 niveles, de 9 a 120 piezas
-• Usa comodines de ayuda, reinicia o termina y mira la nota sobre 100
+• Sorteo de nombres: cuenta atrás animada (1–60 s), lista de elegidos y nadie se repite hasta que reinicies
+• Herramientas: con buscador y agrupadas por finalidad
+• Creador de grupos: los grupos aparecen tras una cuenta atrás ajustable
+• Basta: saca letras, inicia y detén el tiempo desde el móvil
+• Dados: últimas tiradas; Bingo: lo ya sacado; Pausa activa: los ejercicios no se repiten hasta que salgan todos

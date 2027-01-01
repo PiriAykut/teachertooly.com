@@ -230,7 +230,7 @@ export default function TableTool() {
       </div>
 
       <div className="tool-actions flex flex-wrap items-center gap-1.5">
-        <button type="button" className="chip" aria-pressed={header}
+        <button type="button" className="chip" role="switch" aria-checked={header} aria-pressed={header}
           onClick={() => setTable((current) => ({ ...current, header: !current.header }))}>
           {t("table.header")}
         </button>

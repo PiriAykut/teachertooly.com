@@ -1,0 +1,20 @@
+/* Mechanics tools of Lab: a scene with a measurement beside it, below it on a narrow screen. */
+.lab-me-two { display: grid; grid-template-columns: minmax(0, var(--a)) minmax(0, var(--b)); gap: .6rem; align-items: start; }
+.lab-me-bubble { animation: lab-me-rise var(--time, 6s) linear infinite; animation-delay: var(--wait, 0s); }
+@keyframes lab-me-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .75; } 85% { opacity: .6; } 100% { transform: translateY(var(--up, -200px)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lab-me-bubble { animation-play-state: paused; opacity: .4; } }
+@container sci (max-width: 560px) {
+  .lab-me-two { grid-template-columns: minmax(0, 1fr); }
+  .lab-me-two > :nth-child(2) { max-width: 23rem; justify-self: center; }
+  .kit-canvas.lab-me-main .lab-sc-t { font-size: 24px; }
+  .kit-canvas.lab-me-main .lab-sc-t[data-size="s"] { font-size: 20px; }
+  .kit-canvas.lab-me-main .lab-sc-t[data-size="l"] { font-size: 28px; }
+  .kit-canvas.lab-me-side .lab-sc-t { font-size: 15px; }
+  .kit-canvas.lab-me-side .lab-sc-t[data-size="s"] { font-size: 13px; }
+  .kit-canvas.lab-me-side .lab-sc-t[data-size="l"] { font-size: 21px; }
+}
+@container sci (max-width: 420px) {
+  .kit-canvas.lab-me-wide .lab-sc-t { font-size: 28px; }
+  .kit-canvas.lab-me-wide .lab-sc-t[data-size="s"] { font-size: 24px; }
+  .kit-canvas.lab-me-wide .lab-sc-t[data-size="l"] { font-size: 32px; }
+}

@@ -17,6 +17,7 @@ export default function Sticker({ src, emoji, label, initialPosition, initialSiz
   return (
     <div
       {...widgetProps}
+      data-layer="pictures"
       className="board-widget z-[5]"
       data-selected={selected}
       style={{ left: position.x, top: position.y, width: size }}

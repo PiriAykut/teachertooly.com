@@ -11,6 +11,9 @@ const w = (key: string, values?: Record<string, string | number>) => t(key as Wo
 const send = (action: BoardAction, board?: string) =>
   void engine.publish("cmd:board", { id: Math.random().toString(36).slice(2), at: engine.serverNow(), action, board });
 
+// The modules' own colours, as on the web.
+const moduleColors: { [id: string]: string } = { board: "#2465ca", lab: "#078a6b", studio: "#8549c5" };
+
 const ask = (title: string, text: string, yes: string, onYes: () => void) =>
   Alert.alert(title, text, [{ text: t("cancel"), style: "cancel" }, { text: yes, style: "destructive", onPress: onYes }], { cancelable: true });
 
@@ -22,7 +25,24 @@ export default function BoardsBar() {
   // A command only counts while the board can receive it at once.
   if (!room || room.is_owner || paused || !online || !boards) return null;
   const { ids, active, shared } = boards;
+  const modules = boards.modules ?? [];
   return (
+    <View>
+    {modules.length > 1 ? (
+      <View style={styles.modules} accessibilityRole="tablist" accessibilityLabel={w("module.modules")}>
+        {modules.map((id) => (
+          <Pressable
+            key={id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: id === boards.module }}
+            onPress={() => { if (id !== boards.module) send("module", id); }}
+            style={[styles.module, id === boards.module && { backgroundColor: moduleColors[id] ?? theme.brand[600] }]}
+          >
+            <T numberOfLines={1} style={[styles.moduleName, { color: id === boards.module ? "#fff" : moduleColors[id] ?? slate[700] }]}>{w(`module.short.${id}`)}</T>
+          </Pressable>
+        ))}
+      </View>
+    ) : null}
     <View style={styles.bar}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.boards}>
         {ids.map((id, i) => (
@@ -56,10 +76,14 @@ export default function BoardsBar() {
         </IconButton>
       ) : null}
     </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  modules: { flexDirection: "row", gap: 6, padding: 6 },
+  module: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: slate[100] },
+  moduleName: { fontFamily: font.semibold, fontSize: 15 },
   bar: { flexDirection: "row", alignItems: "center", paddingStart: 8, paddingVertical: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: slate[200] },
   boards: { alignItems: "center", gap: 6, paddingVertical: 2 },
   board: { minWidth: 40, height: 36, borderRadius: 10, borderWidth: 1.5, borderColor: slate[200], alignItems: "center", justifyContent: "center" },

@@ -244,6 +244,9 @@ class ApiTest extends TestCase
 
     public function test_usage_is_logged_for_guests_and_members_and_analysed(): void
     {
+        // What the browser tests (tests/js) left on the test_ tables; undone with the test.
+        DB::table('usage_logs')->delete();
+        DB::table('tools')->delete();
         $event = ['uid' => 'e1', 'tool' => 'new-tool', 'event' => 'open', 'at' => now()->toIso8601String()];
         $body = ['visitor_id' => 'v1', 'session_id' => 's1', 'timezone' => 'Europe/Istanbul', 'events' => [$event]];
         $this->postJson('/api/track/events', $body)->assertJsonPath('status', true);
@@ -355,6 +358,14 @@ class ApiTest extends TestCase
         $seen = $this->postJson('/api/pair/info', $body('board'))->assertJsonPath('data.room.code', $codes['board'])
             ->assertJsonPath('data.room.manager.email', $teacher->email)->assertJsonPath('data.room.manager.ip', '127.0.0.1');
         $room = $seen->json('data.room.id');
+        // Enough about each device to choose the one that is heard.
+        $seen->assertJsonPath('data.room.devices.1.via', 'managed')->assertJsonPath('data.room.devices.1.kind', 'screen');
+        foreach (['TeacherTooly (Android 14)' => 'app', 'Mozilla/5.0 (Linux; Android 14; K) Chrome/140.0.0.0 Mobile Safari/537.36' => 'phone', 'Mozilla/5.0 (Linux; Android 11; IFP) Chrome/140.0.0.0 Safari/537.36' => 'screen'] as $agent => $kind) {
+            // What a device is gets noted again after a while.
+            $this->travel(10)->seconds();
+            $this->postJson('/api/pair/info', $body('board'), ['User-Agent' => $agent])->assertJsonPath('data.room.devices.1.kind', $kind);
+        }
+        $this->travelBack();
         $this->postJson('/api/pair/sync', $body('laptop') + ['since' => 0, 'changes' => [['key' => 'notes:1', 'value' => '"a"']]]);
         $this->postJson('/api/pair/sync', $body('board') + ['since' => 0, 'room' => $room])->assertJsonPath('data.changes.0.value', '"a"');
         $this->postJson('/api/pair/sync', $body('board') + ['since' => 0, 'room' => $room, 'changes' => [['key' => 'notes:2', 'value' => '"b"']]]);

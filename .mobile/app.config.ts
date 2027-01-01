@@ -14,7 +14,7 @@ const config: ExpoConfig = {
   android: {
     package: "com.noktaparantez.teachertooly",
     // Goes up by one with every upload to Play.
-    versionCode: 5,
+    versionCode: 6,
     // Drawing over other apps is only for the developer menu.
     blockedPermissions: ["android.permission.SYSTEM_ALERT_WINDOW"],
     // The pairing secret must not travel to another phone with a backup.

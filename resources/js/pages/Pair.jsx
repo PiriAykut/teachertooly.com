@@ -9,7 +9,7 @@ import { useI18n } from "../i18n";
 import { systemOf } from "../utils/agent";
 import GoPro from "../components/GoPro";
 import { accountsEnabled, useAccount, isFull, openDialog } from "../account";
-import { createPair, deviceTitle, getDeviceName, isPaired, joinPair, leavePair, newPairCode, refreshPair, releasePair, removeDevice, renameDevice, setActive, setDeviceName, setPaused, usePair } from "../pair";
+import { createPair, deviceTitle, getDeviceName, isPaired, joinPair, leavePair, newPairCode, refreshPair, releasePair, removeDevice, renameDevice, setActive, setDeviceName, setDeviceRole, setPaused, usePair } from "../pair";
 
 // Pairing devices: this device's 8 digit code and its QR, joining with another device's
 // code, and the list of paired devices. Turkish and English, like the admin page.
@@ -26,6 +26,7 @@ const words = {
     busy: "Bu cihaz şu anda başka bir cihazı yönetiyor ya da yönetiliyor.", managed: "Bu cihaz yönetilirken başka cihaz yönetemez.",
     active: "Aktif", passive: "Pasif", system: "Sistem", deviceName: "Cihazın adı", managedBy: "Bu cihazı yöneten", connectedTo: "Bağlı olduğunuz cihaz", usedCode: "Bağlantı kodu", person: "Kullanıcı adı", email: "E-posta", ownName: "Bu cihazın adı", ownNameHint: "Örn. UBPC. Bağlandığınız cihazlarda görünür.", saved: "Kaydedildi",
     connecting: "Bağlanılıyor…", linked: "{name} bağlandı.", joinedMe: "Bir cihaz bağlandı.", autoName: "(boş bırakılırsa otomatik verilir)",
+    viewOnly: "Yalnızca İzleme", viewHint: "İzleyen ekran Board, Lab ve Studio'da sınıfın görmesi gerekeni gösterir: düzenleme yapamaz, cevaplar ve öğretmen notları ona gönderilmez. Projeksiyon için uygundur.",
     pausedNote: "Bu cihazda eşitleme duraklatıldı.", resume: "Eşitlemeyi sürdür", locked: "Cihaz yönettiğiniz için bu cihaza bağlanılamaz. Bağlanılabilmesi için aşağıdaki cihazları pasife alın.",
   },
   en: {
@@ -40,6 +41,7 @@ const words = {
     busy: "That device is managing another, or is being managed.", managed: "A managed device cannot manage others.",
     active: "On", passive: "Off", system: "System", deviceName: "Device name", managedBy: "This device is managed by", connectedTo: "You are connected to", usedCode: "Connection code", person: "User name", email: "E-mail", ownName: "Name of this device", ownNameHint: "e.g. UBPC. Shown on the devices you pair with.", saved: "Saved",
     connecting: "Connecting…", linked: "{name} is connected.", joinedMe: "A device is connected.", autoName: "(left empty, it is named for you)",
+    viewOnly: "View Only", viewHint: "A viewing screen shows what the class should see in Board, Lab and Studio: it can't edit, and answers and teacher notes are never sent to it. Good for a projector.",
     pausedNote: "Syncing is paused on this device.", resume: "Resume syncing", locked: "No one can connect to this device while it manages others. Switch the devices below off to allow it.",
   },
 };
@@ -112,6 +114,12 @@ function DeviceRow({ w, row, run, onRemove }) {
             <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <input type="checkbox" className="h-5 w-5" checked={row.active} onChange={(event) => run(() => setActive(row.id, event.target.checked))} />
               {w(row.active ? "active" : "passive")}
+            </label>
+          )}
+          {row.role && (
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold" title={w("viewHint")}>
+              <input type="checkbox" className="h-5 w-5" checked={row.role === "view"} onChange={(event) => run(() => setDeviceRole(row.id, event.target.checked ? "view" : "full"))} />
+              {w("viewOnly")}
             </label>
           )}
           <button type="button" className="secondary-button px-3" title={w("info")} aria-label={`${w("info")}: ${row.title ?? ""}`} aria-expanded={details} onClick={() => setDetails(!details)}>
@@ -342,6 +350,7 @@ export default function Pair() {
           {!targets.length && <p className="pf-muted">{w("none")}</p>}
           {targets.length > 0 && (
             <ul className="pair-devices w-full">
+              <li className="pf-muted">{w("viewHint")}</li>
               {targets.map((row) => <DeviceRow key={row.id} w={w} row={row} run={run} onRemove={askRemove} />)}
             </ul>
           )}

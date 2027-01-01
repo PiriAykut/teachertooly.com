@@ -87,7 +87,7 @@ export function Ruler({ initial, onChange, onDelete }) {
   for (let i = 0; i <= marks; i += 1) ticks += `M${pad + i * (CM / 10)} 0v${i % 10 === 0 ? 22 : i % 5 === 0 ? 15 : 9}`;
 
   return (
-    <div ref={ref} {...body} dir="ltr" className="measure" data-selected={selected}
+    <div ref={ref} {...body} dir="ltr" data-layer="tools" className="measure" data-selected={selected}
       style={{ width, height: 64, transform: `translate(${x}px, ${y}px) rotate(${angle}deg) translate(${-pad}px, 0)` }}>
       <svg width={width} height="64" role="img" aria-label={t("dock.ruler")}>
         <rect className="measure-body" x=".75" y=".75" width={width - 1.5} height="62.5" rx="10" />
@@ -137,7 +137,7 @@ export function Protractor({ initial, onChange, onDelete }) {
   const tens = Array.from({ length: 19 }, (_, index) => index * 10);
 
   return (
-    <div ref={ref} {...body} dir="ltr" className="measure" data-selected={selected}
+    <div ref={ref} {...body} dir="ltr" data-layer="tools" className="measure" data-selected={selected}
       style={{ width, height, transform: `translate(${x}px, ${y}px) rotate(${angle}deg) translate(${-c}px, ${-c}px)`, transformOrigin: "0 0" }}>
       <svg width={width} height={height} role="img" aria-label={t("dock.protractor")}>
         <path className="measure-body" d={`M${pad} ${c}A${r} ${r} 0 0 1 ${c + r} ${c}V${c + 14}a10 10 0 0 1 -10 10H${pad + 10}a10 10 0 0 1 -10 -10Z`} />

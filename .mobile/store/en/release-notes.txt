@@ -1,6 +1,6 @@
 What's new:
-• New: jigsaw puzzle for your board, run from your phone
-• Pick one of 50 pictures by theme, or let the app choose at random
-• Send your own photo from the gallery or camera, cropped if you like
-• 6 levels, from 9 to 120 pieces
-• Give hint jokers, reset, or finish and see the score out of 100
+• Name Picker: an animated countdown (1–60 sec), a list of picked names, and nobody is picked twice until you reset
+• Tools: search box added, and tools are now grouped by purpose
+• Group Maker: groups appear after a countdown you set
+• Name-City: draw letters, start and stop the time from your phone
+• Dice: last rolls; Bingo: what was drawn; Brain Break: moves don't repeat until all are shown

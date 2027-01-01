@@ -44,6 +44,7 @@ const DraggableResizableImage = ({ src, initialPosition, initialSize, onChange, 
   return (
     <div
       {...widgetProps}
+      data-layer="pictures"
       className="board-widget z-[3]"
       data-selected={selected}
       style={{ left: position.x, top: position.y, width: size }}

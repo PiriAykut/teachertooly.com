@@ -16,8 +16,11 @@ import { Big, Chips, ListEditor, Row, Step, get, numbers, put, w } from "./bits"
 import Countdown from "./Countdown";
 import { NameReel, NameWheel } from "./NameStage";
 import { moreRemotes } from "./MoreRemotes";
-import { docRemotes } from "./DocRemotes";
+import { docRemotes, PicturePad } from "./DocRemotes";
+import { moduleTools } from "../board/modules.generated";
+import ToolRemote from "./ToolRemote";
 import PlayButtons from "./PlayButtons";
+import SoundOutput from "./SoundOutput";
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -215,6 +218,7 @@ function SoundRemote() {
           <T style={styles.chipText}>{w(`sound.${id}`)}</T>
         </Pressable>
       ))}
+      <SoundOutput />
     </Row>
   );
 }
@@ -229,6 +233,7 @@ function MetronomeRemote() {
       <Step label={w("mt.tempo")} onLess={() => tempo(v.bpm - 5)} onMore={() => tempo(v.bpm + 5)} />
       <Chips value={v.bpm} onPick={tempo} options={numbers([60, 80, 100, 120, 140])} />
       <Button primary label={w(v.running ? "common.stop" : "common.start")} onPress={() => set({ running: !v.running })} />
+      <Row><SoundOutput /></Row>
     </>
   );
 }
@@ -473,7 +478,7 @@ const remotes: { [tool: string]: () => ReactNode } = {
   groupmaker: () => <ClassListRemote grouping />,
   attendance: () => <AttendanceRemote />,
   aquarium: () => <AquariumRemote />,
-  classroom: () => <ClassListRemote grouping={false} />,
+  classroom: () => <><PicturePad id="classroom" wide={1.5} /><ClassListRemote grouping={false} /></>,
   dicecoin: () => <DiceRemote />,
   soundboard: () => <SoundRemote />,
   metronome: () => <MetronomeRemote />,
@@ -492,6 +497,8 @@ const remotes: { [tool: string]: () => ReactNode } = {
   webembed: () => <LinkRemote tool="webembed" />,
   musicplayer: () => <LinkRemote tool="musicplayer" />,
   qrcode: () => <LinkRemote tool="qrcode" />,
+  // The board itself says what can be pressed on these, as the new tools do.
+  ...Object.fromEntries(["camera", "soundrecording", "localmedia", "badges"].map((id) => [id, () => <ToolRemote tool={id} />])),
 };
 
 export default function RemoteSheet({ tool, onClose }: { tool: string; onClose: () => void }) {
@@ -508,7 +515,7 @@ export default function RemoteSheet({ tool, onClose }: { tool: string; onClose: 
           <IconButton label={t("close")} onPress={onClose}><XIcon size={22} weight="bold" color={slate[700]} /></IconButton>
         </View>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-          {remotes[tool]?.() ?? <T style={styles.center}>{t("onBoard")}</T>}
+          {remotes[tool]?.() ?? (moduleTools.some(({ id }) => id === tool) ? <ToolRemote tool={tool} /> : null) ?? <T style={styles.center}>{t("onBoard")}</T>}
           <View style={styles.foot}>
             <Button danger label={w("common.closeNamed", { name })} onPress={() => { engine.setPanel(tool, false); onClose(); }} />
           </View>

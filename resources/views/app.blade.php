@@ -22,6 +22,8 @@
     {{-- Nothing is for sale: the app shows no prices. The day is there only when it may be told. --}}
     <meta name="ftt-plans-closed" content="{{ $closed['until'] ?? '' }}">
     @endif
+    {{-- Which modules and tools the admin has switched on (resources/js/modules/visibility.js). --}}
+    <meta name="tt-visibility" content="{{ json_encode(\App\Code\Services\Visibility::shown()) }}">
     @viteReactRefresh
     @vite('resources/js/main.jsx')
 </head>

@@ -1,10 +1,11 @@
 import { CaretLeftIcon, CaretRightIcon, FilePdfIcon, GlobeIcon, ImageIcon, ArrowsOutCardinalIcon, LinkIcon, MagnifyingGlassIcon, NoteIcon, PlayCircleIcon, SpotifyLogoIcon, AngleIcon, EraserIcon, EyeClosedIcon, FlashlightIcon, PauseCircleIcon, RulerIcon, TrafficSignalIcon, YoutubeLogoIcon, ScreencastIcon, ShapesIcon, StickerIcon, TextTIcon, TrashIcon, WarningIcon, XIcon } from "phosphor-react-native";
 import { useRef, useState } from "react";
 import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
-import { playRef } from "../board/remote";
+import { moduleGroups, moduleTools } from "../board/modules.generated";
+import { playRef, type Boards } from "../board/remote";
 import { matches } from "../board/search";
 import { tools } from "../board/tools";
-import { currentLanguage, searchWords, t, toolGroups, useLanguage, type Word } from "../i18n";
+import { currentLanguage, searchWords, t, useLanguage, type Word } from "../i18n";
 import { engine, useEngine, useTheme } from "../runtime";
 import { pickPdf } from "../share/inbox";
 import { IconButton, Input, T, font } from "../ui/kit";
@@ -80,7 +81,7 @@ export default function BoardScreen() {
   const open = engine.panels();
   // Everything on the tools page, by id: what opens a tool and the board's own helpers.
   const chips: { [id: string]: { label: string; Icon: typeof EraserIcon; on: boolean; onPress: () => void } } = {
-    ...Object.fromEntries(tools.map(({ id, Icon }) => [id, {
+    ...Object.fromEntries([...tools, ...moduleTools].map(({ id, Icon }) => [id, {
       label: t(`tool.${id}` as Word), Icon, on: open.includes(id),
       // A tap opens the tool on the board and its remote here.
       onPress: () => {
@@ -94,8 +95,10 @@ export default function BoardScreen() {
   };
   const grid = (ids: string[]) => <View style={styles.grid}>{ids.map((id) => chip(chips[id].label, chips[id].Icon, chips[id].on, chips[id].onPress))}</View>;
   // The web's groups, with what the phone has of each and the search finds; clearing the ink belongs to the board's tools.
-  const groups = toolGroups
-    .map(({ id, ids }) => ({ id, ids: [...ids, ...(id === "board" ? ["clearink"] : [])].filter((one) => one in chips && matches(`${chips[one].label} ${searchWords(one)}`, query)) }))
+  // With Lab or Studio on screen their tools are listed instead. What the site has switched off is left out.
+  const boards = room && !room.is_owner ? engine.get<Boards>("meta:boards") : null;
+  const groups = (moduleGroups[boards?.module ?? "board"] ?? moduleGroups.board)
+    .map(({ id, ids }) => ({ id, ids: [...ids, ...(id === "board" ? ["clearink"] : [])].filter((one) => one in chips && !boards?.off?.includes(one) && matches(`${chips[one].label} ${searchWords(one)}`, query)) }))
     .filter((group) => group.ids.length);
   const items = kinds.flatMap((kind) => engine.items(kind.list).map((item) => ({ ...item, kind })));
   const down = !!room && !paused && !online;

@@ -82,6 +82,20 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(600)->by('v1ip|' . $request->ip()),
         ]);
 
+        // Live sessions: a class shares one address, so joining is counted widely, and each
+        // student and teacher's device by its own token.
+        RateLimiter::for('live', fn (Request $request) => match (true) {
+            (bool) preg_match('#/(join|find)$#', $request->path()) => Limit::perMinute(120)->by('livejoin|' . $request->ip()),
+            str_ends_with($request->path(), '/open') => Limit::perMinutes(10, 20)->by('liveopen|' . $request->ip()),
+            default => [
+                Limit::perMinute(180)->by('live|' . hash('sha256', (string) $request->input('token') . '|' . (string) $request->input('device_id'))),
+                Limit::perMinute(6000)->by('liveip|' . $request->ip()),
+            ],
+        });
+        RateLimiter::for('library', fn (Request $request) => str_ends_with($request->path(), '/report')
+            ? Limit::perHour(20)->by('report|' . $request->ip())
+            : Limit::perMinute(90)->by('library|' . $request->ip()));
+
         // Everything else, per signed-in teacher.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
     }

@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { PiPauseFill, PiPlayFill } from "react-icons/pi";
 import { useI18n } from "../../i18n";
 import { serverNow, usePair, useShared } from "../../pair";
+import { soundHere, useSoundHere } from "../../sound";
 import words from "./remoteWords";
+import SoundOutput from "./SoundOutput";
 
 // A Spotify player that paired devices can start and stop for each other. It is driven by
 // messages to the embedded player, so no script from Spotify is loaded on the page.
@@ -21,6 +23,9 @@ export default function SpotifyFrame({ kind, id, shareKey, title, className, sty
   const check = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const here = useSoundHere();
+  // When this player was last told something: what it reports right after is not a hand's doing.
+  const told = useRef(0);
 
   const post = (message) => frame.current?.contentWindow?.postMessage(message, ORIGIN);
 
@@ -32,6 +37,12 @@ export default function SpotifyFrame({ kind, id, shareKey, title, className, sty
     clearTimeout(check.current);
     // The player is not up yet: this is done when it says it is.
     if (!state.current.ready) return;
+    told.current = Date.now();
+    // Spotify's player cannot be made silent: it plays only on the device that is heard.
+    if (!soundHere()) {
+      post({ command: "pause" });
+      return;
+    }
     // The phone remote does not know where the music is: without a time it stays there.
     const timed = typeof next.time === "number";
     const at = timed && next.playing ? next.time + Math.max(0, serverNow() - next.at) / 1000 : next.time;
@@ -47,6 +58,35 @@ export default function SpotifyFrame({ kind, id, shareKey, title, className, sty
   };
   const share = useShared(shareKey, apply);
 
+  // The sound went to another device or came here while the music plays: it goes on there.
+  const turn = () => {
+    if (!room || paused || !wanted.current?.playing) return;
+    if (!soundHere() && state.current.playing) {
+      const next = { uri, playing: true, time: position.current, at: serverNow() };
+      share(next);
+      apply(next);
+    } else apply(wanted.current);
+  };
+  const turned = useRef(turn);
+  turned.current = turn;
+  const before = useRef(here);
+  useEffect(() => {
+    if (before.current === here) return;
+    before.current = here;
+    turned.current();
+  }, [here]);
+
+  // Started or stopped with the player's own buttons: the other devices follow.
+  const follow = (on) => {
+    if (!room || paused || Date.now() - told.current < 1500 || on === Boolean(wanted.current?.playing)) return;
+    const next = { uri, playing: on, time: position.current, at: serverNow() };
+    share(next);
+    if (soundHere()) wanted.current = next;
+    else apply(next);
+  };
+  const followed = useRef(follow);
+  followed.current = follow;
+
   const latest = useRef(apply);
   latest.current = apply;
   useEffect(() => {
@@ -58,13 +98,16 @@ export default function SpotifyFrame({ kind, id, shareKey, title, className, sty
         if (wanted.current) latest.current(wanted.current);
       }
       if (type !== "playback_update" || !payload) return;
+      const before = state.current.playing;
       position.current = payload.position / 1000;
       state.current.playing = !payload.isPaused && !payload.isBuffering;
       if (state.current.playing) {
         state.current.started = true;
         setBlocked(false);
       }
-      setPlaying(!payload.isPaused);
+      // Where it is not heard the button tells what the other device does.
+      if (soundHere()) setPlaying(!payload.isPaused);
+      if (before !== state.current.playing && (state.current.playing || (payload.isPaused && soundHere()))) followed.current(state.current.playing);
     };
     window.addEventListener("message", onMessage);
     return () => {
@@ -74,7 +117,7 @@ export default function SpotifyFrame({ kind, id, shareKey, title, className, sty
   }, []);
 
   const toggle = () => {
-    const next = { uri, playing: !playing, time: position.current, at: serverNow() };
+    const next = { uri, playing: !playing, time: soundHere() ? position.current : null, at: serverNow() };
     apply(next);
     share(next);
   };
@@ -95,6 +138,7 @@ export default function SpotifyFrame({ kind, id, shareKey, title, className, sty
             {playing ? <PiPauseFill aria-hidden="true" /> : <PiPlayFill aria-hidden="true" />}
             {playing ? w.pause : w.play}
           </button>
+          <SoundOutput />
         </div>
       )}
       {blocked && <p className="text-sm text-slate-500" role="status">{w.blocked}</p>}

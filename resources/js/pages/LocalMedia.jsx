@@ -4,11 +4,21 @@ import {
   PiSkipForwardBold, PiSpeakerHighBold, PiSpeakerXBold, PiUploadSimpleBold, PiXBold,
 } from "react-icons/pi";
 import { useI18n } from "../i18n";
+import { useRemoteTool } from "../modules/kit/bus";
+import { useWords } from "../modules/kit/useTool";
 import { remember } from "../history";
+import { OwnSoundNote } from "../components/space/SoundOutput";
 
 // Plays video and audio files from this computer: no internet needed, nothing uploaded.
 // Several files make a playlist. Big controls for a touch board: play, a seek bar, speed,
 // repeat and volume; audio gets a moving picture of its sound so the class sees it playing.
+
+// What only the phone's remote says.
+const words = {
+  files: ["Dosyalar", "Files"], none: ["Önce tahtada bir video ya da ses dosyası seçin", "First choose a video or audio file on the board"], back: ["10 Saniye Geri", "Back 10 Seconds"], on: ["10 Saniye İleri", "On 10 Seconds"], mute: ["Sesi Kapat", "Mute"],
+  failed: ["Uyarı", "Note"],
+  touch: ["Tarayıcı sesi açmadı. Tahtaya bir kez dokunup yeniden deneyin", "The browser did not allow the sound. Touch the board once and try again"],
+};
 
 const speeds = [0.5, 0.75, 1, 1.25, 1.5];
 const time = (seconds) => {
@@ -136,7 +146,7 @@ export default function LocalMedia() {
   const toggle = () => {
     const element = media.current;
     if (!element) return;
-    if (element.paused) element.play().catch(() => setFailed(true));
+    if (element.paused) element.play().then(() => setFailed(false), (cause) => { if (cause.name !== "AbortError") setFailed(cause.name === "NotAllowedError" ? "touch" : true); });
     else element.pause();
   };
   const go = (step) => {
@@ -151,6 +161,37 @@ export default function LocalMedia() {
       setTimeout(() => media.current?.play().catch(() => {}), 50);
     }
   };
+
+  const w = useWords(words);
+  const jump = (by) => {
+    const element = media.current;
+    if (element) element.currentTime = Math.max(0, Math.min(element.duration || 0, element.currentTime + by));
+  };
+  // A paired phone plays what was opened on the board; the files themselves stay there.
+  useRemoteTool("localmedia", (action, value) => {
+    if (action === "play") toggle();
+    if (action === "prev") go(-1);
+    if (action === "next") go(1);
+    if (action === "back") jump(-10);
+    if (action === "on") jump(10);
+    if (action === "file" && value !== index) { setIndex(value); setPlaying(false); }
+    if (action === "volume") { setVolume(value / 100); setMuted(false); }
+    if (action === "mute") setMuted(value);
+    if (action === "loop") setLoop(value);
+    if (action === "speed") setRate(value);
+  }, () => (item ? [
+    failed && { id: "failed", type: "info", label: w("failed"), value: failed === "touch" ? w("touch") : t("lm.unsupported") },
+    { id: "play", type: "button", main: true, label: playing ? t("lm.pause") : t("lm.play") },
+    { id: "back", type: "button", label: w("back") },
+    { id: "on", type: "button", label: w("on") },
+    list.length > 1 && { id: "file", type: "choice", label: w("files"), value: index, options: list.map((entry, id) => ({ id, label: entry.file.name })) },
+    list.length > 1 && { id: "prev", type: "button", label: t("lm.prev") },
+    list.length > 1 && { id: "next", type: "button", label: t("lm.next") },
+    { id: "volume", type: "step", label: `${t("lm.volume")} (%)`, value: Math.round(volume * 100), min: 0, max: 100, step: 10 },
+    { id: "mute", type: "toggle", label: w("mute"), value: muted },
+    { id: "loop", type: "toggle", label: t("lm.loop"), value: loop },
+    { id: "speed", type: "choice", label: t("lm.speed"), value: rate, options: speeds.map((id) => ({ id, label: `${id}×` })) },
+  ].filter(Boolean) : [{ id: "none", type: "info", label: w("files"), value: w("none") }]));
 
   const picker = (
     <input ref={input} type="file" accept="audio/*,video/*" multiple hidden onChange={(event) => { add(event.target.files); event.target.value = ""; }} />
@@ -196,10 +237,11 @@ export default function LocalMedia() {
             </div>
           </>
         )}
-        {failed && <p className="lm-failed" role="alert">{t("lm.unsupported")}</p>}
+        {failed && <p className="lm-failed" role="alert">{failed === "touch" ? w("touch") : t("lm.unsupported")}</p>}
       </div>
 
       <p className="lm-title" title={item.file.name}>{item.file.name}</p>
+      <OwnSoundNote />
 
       <div className="lm-seek">
         <span>{time(now)}</span>

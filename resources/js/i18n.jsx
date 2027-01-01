@@ -13,6 +13,8 @@ import ru from "./locales/ru";
 import ur from "./locales/ur";
 import nl from "./locales/nl";
 import it from "./locales/it";
+import { moduleMessages } from "./modules/names";
+import { inWords, speakWords, useWordsOf } from "./words";
 
 // Every piece of interface text, in each language. Keys are grouped by where they appear.
 // English and Turkish live here; the other languages are in ./locales, one file each.
@@ -38,6 +40,7 @@ export const messages = {
     "land.pair.join": "Join with an 8-digit code or a QR code, over the internet: the devices need not share a Wi-Fi network.",
     "land.pair.same": "What you write, open and move shows on every paired device.",
     "land.pair.video": "Start and pause a video from either device.",
+    "land.pair.tools": "Use the tools from the phone too: start them, change their values and drag the picture on the board.",
     "land.pair.pause": "Pause pairing whenever you want to work on one screen alone.",
     "land.pair.cta": "Pair devices",
     "land.plan.title": "Lesson plans",
@@ -51,6 +54,10 @@ export const messages = {
     "land.plan.step3.text": "Save what you changed during the lesson into the plan, or leave the plan as it was.",
     "land.plan.cta": "Plan a lesson",
     "land.language": "Language",
+    "updates.2027-01-02.title": "Lab and Studio: experiments and ready materials",
+    "updates.2027-01-02.lab": "TeacherTooly Lab: experiments, graphs, maps and 3D models for maths, science and more, from primary to high school.",
+    "updates.2027-01-02.studio": "TeacherTooly Studio: quizzes, worksheets and games, and live lessons students join with a code.",
+    "updates.2027-01-02.drag": "Drag the picture in a tool to change it, zoom in and move around, also from your phone.",
     "updates.2026-12-05.title": "Second screen and a better fit on phones",
     "updates.2026-12-05.pair": "Pair a second device with a code or a QR code and the board stays the same on both.",
     "updates.2026-12-05.video": "Start and pause a shared video from either device.",
@@ -75,8 +82,8 @@ export const messages = {
     "board.toolsLabel": "Tools",
     "board.scrollLeft": "More tools on the left",
     "board.scrollRight": "More tools on the right",
-    "board.fullscreen": "Full screen",
-    "board.exitFullscreen": "Exit full screen",
+    "board.fullscreen": "Full Screen",
+    "board.exitFullscreen": "Exit Full Screen",
     "board.fullscreenUnavailable": "Full screen is unavailable.",
     "board.about": "About",
     "board.arrange": "Arrange open tools",
@@ -529,6 +536,12 @@ export const messages = {
     "about.openBoard": "Open the board",
     "about.seeModules": "See all {n} tools",
     "about.highlightsTitle": "Why teachers use it",
+    "about.hl.lab": "Show It, Don't Just Tell It",
+    "about.hl.lab.text": "In Lab, run an experiment, turn the human body in 3D or drag the world map to see day turn into night.",
+    "about.hl.studio": "Materials In Minutes",
+    "about.hl.studio.text": "In Studio, prepare quizzes, worksheets and games. Play them on the board, print them or let students join with a code.",
+    "about.hl.drag": "Change It With A Finger",
+    "about.hl.drag.text": "Drag the picture to change a value and see the result at once. Zoom in and move around for the details.",
     "about.hl.free": "Free, no account",
     "about.hl.free.text": "Open it and start teaching. The board and every tool work without an account.",
     "about.hl.private": "Stays on your device",
@@ -815,7 +828,7 @@ export const messages = {
     "br.move.race": "Run on the spot like you're winning a race.",
     "mt.classic": "Mechanical",
     "mt.weight": "Drag the weight: higher is slower",
-    "dock.allTools": "All tools",
+    "dock.allTools": "All Tools",
     "updates.2026-11-28.alltools": "Tidier toolbar: your favourites and the board tools up front; everything else under All tools, by category.",
     "launcher.more": "More tools",
     "dockEdit.title": "Edit toolbar",
@@ -1391,6 +1404,7 @@ export const messages = {
     "land.pair.join": "8 haneli kodla ya da QR kodla, internet üzerinden bağlanın: cihazların aynı Wi-Fi ağında olması gerekmez.",
     "land.pair.same": "Yazdıklarınız, açtıklarınız ve taşıdıklarınız eşleşen her cihazda görünür.",
     "land.pair.video": "Videoyu iki cihazdan da başlatıp durdurun.",
+    "land.pair.tools": "Araçları da telefondan kullanın: başlatın, değerlerini değiştirin, tahtadaki resmi sürükleyin.",
     "land.pair.pause": "Tek ekranda çalışmak istediğinizde eşleştirmeyi duraklatın.",
     "land.pair.cta": "Cihaz eşleştir",
     "land.plan.title": "Ders planları",
@@ -1404,6 +1418,10 @@ export const messages = {
     "land.plan.step3.text": "Ders sırasında yaptıklarınızı plana kaydedin ya da planı eski haliyle bırakın.",
     "land.plan.cta": "Ders planlayın",
     "land.language": "Dil",
+    "updates.2027-01-02.title": "Lab ve Studio: deneyler ve hazır materyaller",
+    "updates.2027-01-02.lab": "TeacherTooly Lab: ilkokuldan liseye matematik, fen ve diğer dersler için deneyler, grafikler, haritalar ve 3B modeller.",
+    "updates.2027-01-02.studio": "TeacherTooly Studio: testler, çalışma kâğıtları ve oyunlar; öğrencilerin kodla katıldığı canlı dersler.",
+    "updates.2027-01-02.drag": "Araçtaki resmi sürükleyerek değiştirin, yakınlaştırıp gezdirin; telefonunuzdan da yapabilirsiniz.",
     "updates.2026-12-05.title": "İkinci ekran ve telefonlara daha iyi uyum",
     "updates.2026-12-05.pair": "İkinci bir cihazı kodla ya da QR kodla eşleştirin; tahta ikisinde de aynı kalır.",
     "updates.2026-12-05.video": "Paylaşılan videoyu iki cihazdan da başlatıp durdurun.",
@@ -1428,8 +1446,8 @@ export const messages = {
     "board.toolsLabel": "Araçlar",
     "board.scrollLeft": "Soldaki diğer araçlar",
     "board.scrollRight": "Sağdaki diğer araçlar",
-    "board.fullscreen": "Tam ekran",
-    "board.exitFullscreen": "Tam ekrandan çık",
+    "board.fullscreen": "Tam Ekran",
+    "board.exitFullscreen": "Tam Ekrandan Çık",
     "board.fullscreenUnavailable": "Tam ekran kullanılamıyor.",
     "board.about": "Hakkında",
     "board.arrange": "Açık araçları düzenle",
@@ -1882,6 +1900,12 @@ export const messages = {
     "about.openBoard": "Tahtayı aç",
     "about.seeModules": "{n} aracın hepsini gör",
     "about.highlightsTitle": "Öğretmenler neden kullanıyor",
+    "about.hl.lab": "Anlatmakla Kalmayın, Gösterin",
+    "about.hl.lab.text": "Lab'da deney yapın, insan vücudunu 3B çevirin ya da dünya haritasını sürükleyip gündüzün geceye dönüşünü izleyin.",
+    "about.hl.studio": "Dakikalar İçinde Materyal",
+    "about.hl.studio.text": "Studio'da test, çalışma kâğıdı ve oyun hazırlayın. Tahtada oynatın, yazdırın ya da öğrenciler kodla katılsın.",
+    "about.hl.drag": "Parmağınızla Değiştirin",
+    "about.hl.drag.text": "Resmi sürükleyerek değeri değiştirin, sonucu anında görün. Ayrıntılar için yakınlaştırıp gezdirin.",
     "about.hl.free": "Ücretsiz, hesap gerekmez",
     "about.hl.free.text": "Açın ve derse başlayın. Tahta ve tüm araçlar hesap açmadan kullanılır.",
     "about.hl.private": "Cihazınızda kalır",
@@ -2168,7 +2192,7 @@ export const messages = {
     "br.move.race": "Yarış kazanıyormuş gibi yerinde koş.",
     "mt.classic": "Mekanik",
     "mt.weight": "Ağırlığı sürükleyin: yukarısı daha yavaş",
-    "dock.allTools": "Tüm araçlar",
+    "dock.allTools": "Tüm Araçlar",
     "updates.2026-11-28.alltools": "Daha sade araç çubuğu: sık kullanılanlar ve tahta araçları önde; diğerleri kategorilere ayrılmış olarak Tüm araçlar'da.",
     "launcher.more": "Daha fazla araç",
     "dockEdit.title": "Araç çubuğunu düzenle",
@@ -2740,6 +2764,8 @@ export const messages = {
   it,
   nl,
 };
+// The words of the modules and their tools (modules/names.js); other languages have them in words/.
+for (const [language, words] of Object.entries(moduleMessages)) Object.assign(messages[language], words);
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const languages = [
@@ -2793,6 +2819,9 @@ const I18nContext = createContext(null);
 export function I18nProvider({ children }) {
   const [lang, setLang] = useState(initialLanguage);
 
+  // The texts of the modules in this language come as a file of their own.
+  useMemo(() => { void speakWords(lang); }, [lang]);
+  const come = useWordsOf();
   const { dir = "ltr", locale = lang, font } = languages.find((language) => language.id === lang);
 
   useEffect(() => {
@@ -2826,10 +2855,11 @@ export function I18nProvider({ children }) {
     // Whether this language has its own text for a key (no English fallback).
     has: (key) => key in messages[lang],
     t: (key, vars) => {
-      const text = messages[lang][key] ?? messages.en[key] ?? key;
+      const text = messages[lang][key] ?? (key in messages.en ? inWords(messages.en[key]) : key);
       return vars ? text.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "") : text;
     },
-  }), [lang, dir, locale]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [lang, dir, locale, come]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

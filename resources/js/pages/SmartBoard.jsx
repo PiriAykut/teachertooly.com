@@ -7,11 +7,12 @@ import ClassroomPanel from "../components/space/ClassroomPanel";
 import DockTip from "../components/DockTip";
 import useBringToFront from "../hooks/useBringToFront";
 import PairToggle from "../components/space/PairToggle";
+import { SoundButton } from "../components/space/SoundOutput";
 import ClassClock from "./ClassClock";
 import StopWatch from "./StopWatch";
 import Timer from "./Timer";
 import RandomNames from "./RandomNames";
-import { searchKeywords, toolGroups as launcherGroups } from "../toolGroups";
+import { searchKeywords } from "../toolGroups";
 import SoundRecording from "./SoundRecording";
 import VolumeMeter from "./VolumeMeter";
 import VideoPlayer from "./VideoPlayer";
@@ -52,7 +53,8 @@ import Metronome from "./Metronome";
 import BrainBreak from "./BrainBreak";
 import CameraTool, { ADD_IMAGE_EVENT } from "./CameraTool";
 import { Helmet } from "react-helmet-async";
-import { Fragment, useState, useRef, useEffect } from "react";
+import { Fragment, Suspense, useState, useRef, useEffect } from "react";
+import toast from "react-hot-toast";
 import { FIRST_BOARD, addToLibrary, clearBoard, listLibrary, loadBoard, loadBoardIndex, removeFromLibrary, saveBoard, saveBoardIndex } from "../boardStore";
 import Draw from "../components/space/Draw";
 import { AccountHost } from "../components/Account";
@@ -85,6 +87,10 @@ import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
   PiCaretUpBold,
   PiCaretLeftBold,
   PiCaretRightBold,
+  PiArrowUUpLeftDuotone,
+  PiArrowUUpRightDuotone,
+  PiLockDuotone,
+  PiLockOpenDuotone,
   PiClockDuotone,
   PiTimerDuotone,
   PiTextTDuotone,
@@ -98,6 +104,8 @@ import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
   PiCrownSimpleFill,
   PiInfoDuotone,
   PiUserCircleDuotone,
+  PiCornersInBold,
+  PiCornersOutBold,
   PiCornersOutDuotone,
   PiCameraDuotone,
   PiSpinnerGapBold,
@@ -161,15 +169,25 @@ import { PiFilePptDuotone, PiFileDocDuotone, PiFileXlsDuotone,
 } from "react-icons/pi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { languages, useI18n } from "../i18n";
-import { setTheme, themes, useTheme } from "../theme";
-import Logo from "../components/Logo";
+import { setModuleTheme, setTheme, themes, useTheme } from "../theme";
 import { hasUnseenUpdate } from "../updates";
-import { publish, renewShared, useShare, onRemote } from "../pair";
+import { getPair, isReady, publish, renewShared, serverNow, useShare, onRemote, usePair } from "../pair";
 import useLessonPlans from "../hooks/useLessonPlans";
 import PlanBar from "../components/space/PlanBar";
 import PlanDialog from "../components/space/PlanDialog";
 import ProfileMenu from "../components/ProfileMenu";
 import { planWords } from "./planWords";
+import "../modules/modules.css";
+import { defaultDocks, groupsOf, infoOf, MODULES, moduleLook, moduleOf } from "../modules/registry";
+import { fitsStage, keepStage, readStage, stages } from "../modules/stages";
+import Strip from "../modules/kit/Strip";
+import { modulesOn, toolOn, useVisibility } from "../modules/visibility";
+import { lazyTools } from "../modules/loaders";
+import { Guard, Opening } from "../modules/kit/ui";
+import ModuleRail from "../modules/ModuleRail";
+import { useBoardSteps } from "../boardSteps";
+import { download, fileName, pdfOf } from "../modules/kit/output";
+import { LayersButton, useLayers } from "../modules/Layers";
 
 // A tool added to the board starts as new: its contents, settings, size and place from the
 // last time are let go, on this device (`ownStore`) and in the pairing (`lastUse`). What is
@@ -219,14 +237,18 @@ const startEmpty = (id) => {
   lastUse[id]?.forEach((key) => publish(key, null));
 };
 // These fill whatever room they are given; every other tool is scaled to it.
-const fillTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer", "localmedia", "slides", "word", "excel", "randomnames"]);
+const fillTools = new Set(["videoplayer", "webembed", "pdfviewer", "camera", "musicplayer", "localmedia", "slides", "word", "excel", "randomnames",
+  // Long editors scroll rather than shrink.
+  ...lazyTools.filter((tool) => tool.editor).map((tool) => tool.id)]);
 
 const dockSides = ["bottom", "left", "right"];
 
 const boardToolIds = ["background", "draw", "text", "stickers", "image", "link"];
 
 // The toolbar of a teacher who hasn't arranged their own; everything else is in "All tools".
-const defaultDock = ["background", "draw", "text", "image", "pdfviewer", "stickers"];
+const defaultDock = defaultDocks.board;
+// Each module has a toolbar of its own.
+const dockKey = (module) => (module === "board" ? "ftt-dock-tools" : `ftt-dock-tools-${module}`);
 
 // Earlier versions saved their default toolbar on every visit, so a saved list that is one of
 // those defaults wasn't chosen by the teacher: they get today's default instead.
@@ -236,9 +258,10 @@ const oldDefaults = [
   ["timer", "randomnames", "groupmaker", "classclock", "dayboard", ...boardToolIds],
 ];
 const oldFavoriteDefaults = [[], ["timer", "randomnames", "dayboard"], ["timer", "randomnames", "groupmaker", "classclock", "dayboard"]];
-const loadDock = () => {
+const loadDock = (module) => {
   try {
-    const saved = JSON.parse(localStorage.getItem("ftt-dock-tools"));
+    const saved = JSON.parse(localStorage.getItem(dockKey(module)));
+    if (module !== "board") return Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : defaultDocks[module];
     if (Array.isArray(saved)) {
       const list = saved.filter((id) => typeof id === "string");
       if (!oldDefaults.some((old) => sameList(list, old))) return list;
@@ -254,8 +277,18 @@ const loadDock = () => {
   } catch {
     // Unreadable storage: the default toolbar.
   }
-  return defaultDock;
+  return defaultDocks[module];
 };
+const recentKey = (module) => `ftt-recent-${module}`;
+const loadRecent = (module) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(recentKey(module)));
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+};
+const ofEach = (read) => Object.fromEntries(MODULES.map((module) => [module, read(module)]));
 
 export const classTools = [
   { id: "dayboard", Tool: DayBoard, short: true, Icon: PiCalendarCheckDuotone, width: 440 },
@@ -303,6 +336,8 @@ export const classTools = [
   { id: "webembed", Tool: WebEmbed, short: true, Icon: PiGlobeDuotone, width: 640 },
   { id: "qrcode", Tool: QrCode, short: true, Icon: PiQrCodeDuotone, width: 400 },
   { id: "musicplayer", Tool: MusicPlayer, short: true, Icon: PiSpotifyLogoDuotone, width: 440 },
+  // The tools of Board, Lab and Studio made with modules/kit, each loaded when first opened.
+  ...lazyTools,
 ];
 
 // Standard emoji, grouped. Each is drawn from its Fluent Emoji picture (see utils/emoji.js).
@@ -547,7 +582,33 @@ const backgroundPictures = [
   ["holiday", "Holiday table", "Bayram sofrası"],
 ];
 
-const SpaceBoard = ({ active }) => {
+// `module`: "board", "lab" or "studio". The three share this page, its boards with all that is on
+// them, the open tools and the pairing; each has its own tools to choose from and its own toolbar.
+const kindOf = (id) => (moduleOf(id) === "board" ? "tools" : moduleOf(id));
+const SpaceBoard = ({ active, module }) => {
+  const visibility = useVisibility();
+  const { room, online } = usePair();
+  // Only while the page is in view: the others (sign in, classes) keep the teacher's colours.
+  useEffect(() => {
+    setModuleTheme(active ? moduleLook[module].theme : null);
+    return () => setModuleTheme(null);
+  }, [active, module]);
+  // A screen that only watches has no buttons of its own.
+  const watching = room?.role === "view";
+  // Presentation lock: the board can be looked at and its tools used, but nothing is moved,
+  // written or opened by a stray touch. It opens by holding the lock (or with the keyboard).
+  const [locked, setLocked] = useState(false);
+  const holdLock = useRef(null);
+  const lockHandlers = locked ? {
+    onPointerDown: () => { clearTimeout(holdLock.current); holdLock.current = setTimeout(() => setLocked(false), 800); },
+    onPointerUp: () => clearTimeout(holdLock.current),
+    onPointerLeave: () => clearTimeout(holdLock.current),
+    onPointerCancel: () => clearTimeout(holdLock.current),
+    onContextMenu: (event) => event.preventDefault(),
+    onClick: (event) => { if (event.detail === 0) setLocked(false); },
+  } : { onClick: () => { setTray(null); setShowSettings(false); setShowBoards(false); setShowLayers(false); setShowSpotlight(false); setLocked(true); } };
+  const place = useRef({ active, module });
+  place.current = { active, module };
   const [backgroundColor, setBackgroundColor] = useState("#ffffff");
   const [backgroundPattern, setBackgroundPattern] = useState("dots");
   const [backgroundImage, setBackgroundImage] = useState(null);
@@ -561,6 +622,8 @@ const SpaceBoard = ({ active }) => {
   // Whether the panel has more tools below the fold, so it can say so.
   const launcherRef = useRef(null);
   const [launcherMore, setLauncherMore] = useState(false);
+  // All tools over the whole board; closing the window brings it back to its own size.
+  const [launcherWide, setLauncherWide] = useState(false);
   const updateLauncherMore = () => {
     const panel = launcherRef.current;
     setLauncherMore(Boolean(panel) && panel.scrollTop + panel.clientHeight < panel.scrollHeight - 24);
@@ -582,7 +645,24 @@ const SpaceBoard = ({ active }) => {
   // The toolbar is the teacher's own: which tools are in it and in what order. (Called
   // favourites below; older saves only listed the pinned tools, before the board's own.)
   // Only a toolbar the teacher arranged is kept; until then everyone gets the current default.
-  const [favorites, setDock] = useState(loadDock);
+  const [docks, setDocks] = useState(() => ofEach(loadDock));
+  const favorites = docks[module];
+  const setDock = (update) => setDocks((all) => ({ ...all, [module]: typeof update === "function" ? update(all[module]) : update }));
+  const [recents, setRecents] = useState(() => ofEach(loadRecent));
+  const noteRecent = (id) => setRecents((all) => {
+    const list = [id, ...all[module].filter((one) => one !== id)].slice(0, 6);
+    try {
+      localStorage.setItem(recentKey(module), JSON.stringify(list));
+    } catch {
+      // Remembered for this visit.
+    }
+    return { ...all, [module]: list };
+  });
+  // The one group shown in "All tools", when a group was chosen.
+  const [launcherGroup, setLauncherGroup] = useState(null);
+  const [stage, setStage] = useState(readStage);
+  const pickStage = (next) => { setStage(next); keepStage(next); setLauncherGroup(null); };
+  useEffect(() => setLauncherGroup(null), [module]);
   const dockChanged = useRef(false);
   const setFavorites = (update) => {
     dockChanged.current = true;
@@ -591,12 +671,12 @@ const SpaceBoard = ({ active }) => {
   useEffect(() => {
     if (!dockChanged.current) return;
     try {
-      if (sameList(favorites, defaultDock)) localStorage.removeItem("ftt-dock-tools");
-      else localStorage.setItem("ftt-dock-tools", JSON.stringify(favorites));
+      if (sameList(favorites, defaultDocks[module])) localStorage.removeItem(dockKey(module));
+      else localStorage.setItem(dockKey(module), JSON.stringify(favorites));
     } catch {
       // Private mode or full storage: the toolbar lasts for this visit only.
     }
-  }, [favorites]);
+  }, [favorites, module]);
   // Edit mode: tools wiggle, can be dragged into a new order or taken off with "−".
   const [editingDock, setEditingDock] = useState(false);
   const [draggingId, setDraggingId] = useState(null);
@@ -677,9 +757,9 @@ const SpaceBoard = ({ active }) => {
   // Sync brought another toolbar from the account: show it without a reload.
   useEffect(() => {
     const synced = (event) => {
-      if (event.detail.includes("ftt-dock-tools")) {
+      if (MODULES.some((id) => event.detail.includes(dockKey(id)))) {
         dockChanged.current = false;
-        setDock(loadDock());
+        setDocks(ofEach(loadDock));
       }
       const side = localStorage.getItem("ftt-dock-side");
       if (event.detail.includes("ftt-dock-side")) setDockChoice(dockSides.includes(side) ? side : "bottom");
@@ -771,21 +851,45 @@ const SpaceBoard = ({ active }) => {
   const nextTextId = useRef(0);
   const nextStickerId = useRef(0);
   const drawing = tray === "draw";
+  // What is on the board by kind, for showing and hiding (modules/Layers.jsx).
+  const openTools = panels.filter((id) => toolOn(id, visibility));
+  const counts = {
+    ink: drawApi.current && !drawApi.current.isEmpty() ? 1 : 0,
+    texts: texts.length + notes.length,
+    pictures: images.length + stickers.length,
+    shapes: shapes.length,
+    media: links.length + media.length,
+    tools: openTools.filter((id) => kindOf(id) === "tools").length + [showTrafficLight, boardTools.curtain, boardTools.ruler, boardTools.protractor].filter(Boolean).length,
+    lab: openTools.filter((id) => kindOf(id) === "lab").length,
+    studio: openTools.filter((id) => kindOf(id) === "studio").length,
+  };
+  const layers = useLayers(counts, `${loaded} ${boards.active} ${boardKey}`);
+  const [showLayers, setShowLayers] = useState(false);
+  const { show: showLayer } = layers;
+  useEffect(() => {
+    if (drawing) showLayer("ink");
+    // Only when the pen is taken up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawing]);
 
   const raise = (id) => setPanels((items) => items.at(-1) === id ? items : [...items.filter((item) => item !== id), id]);
   // A tool's content is one per device: while another board has the tool open, it is that board's and stays.
-  // The saved boards are asked: a link can add a tool before this page has read them.
-  // `opening`: the board in view is not read yet either, so its saved copy counts too.
-  const addTool = async (id, opening = false) => {
-    const index = await loadBoardIndex();
-    const others = await Promise.all(index.ids.filter((other) => opening || other !== index.active).map((other) => loadBoard(other)));
-    if (!others.some((other) => other?.panels?.includes(id))) startEmpty(id);
+  // The modules' own tools keep what was prepared in them; they have a reset button.
+  const addTool = async (id) => {
+    if (!infoOf(id)) {
+      const index = await loadBoardIndex();
+      const others = await Promise.all(index.ids.filter((other) => other !== index.active).map((other) => loadBoard(other)));
+      if (!others.some((other) => other?.panels?.includes(id))) startEmpty(id);
+    }
     // Its size and place too: the pairing's copy and a tile "arrange tools" gave it.
     publish(`panel:${id}`, null);
     setLayout((current) => (current?.tiles?.[id] ? { ...current, tiles: { ...current.tiles, [id]: undefined } } : current));
     raise(id);
   };
-  const bringToFront = (id) => (panels.includes(id) ? raise(id) : addTool(id));
+  const bringToFront = (id) => {
+    layers.show(kindOf(id));
+    return panels.includes(id) ? raise(id) : addTool(id);
+  };
   // A tool added from the phone: the phone lets the pairing's copy go, this board its own.
   useEffect(() => onRemote((changes) => {
     for (const { key, value } of changes) {
@@ -827,18 +931,22 @@ const SpaceBoard = ({ active }) => {
     setPanels((items) => items.filter((item) => item !== id));
   };
 
+  // `/lab?tool=…` opens that tool.
   useEffect(() => {
-    if (!active) return;
+    if (!active || !loaded) return;
     const id = new URLSearchParams(search).get("tool");
-    if (classTools.some((tool) => tool.id === id)) {
+    if (!id) return;
+    if (!toolOn(id)) toast(t("module.toolOff"));
+    else if (classTools.some((tool) => tool.id === id)) {
       trackOpen(id);
       linked.current = { id, at: Date.now() };
-      if (latest.current.panels.includes(id)) raise(id);
-      else addTool(id, true);
+      bringToFront(id);
       setStarted(true);
-      navigate("/board", { replace: true });
     }
-  }, [active, navigate, search]);
+    navigate(`/${module}`, { replace: true });
+    // bringToFront reads the open tools of this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, navigate, search, loaded, module]);
 
   useEffect(() => {
     const updateFullscreen = () => setIsFullscreen(document.fullscreenElement === boardRef.current);
@@ -859,6 +967,7 @@ const SpaceBoard = ({ active }) => {
       if (event.type === "keydown") setEditingDock(false);
       setShowSettings(false);
       setShowBoards(false);
+      setShowLayers(false);
       setTray((open) => open === "draw" && event.type !== "keydown" ? open : null);
     };
     document.addEventListener("pointerdown", dismiss);
@@ -890,7 +999,7 @@ const SpaceBoard = ({ active }) => {
   }, [showToolbar, vertical, dir]);
 
   // Nothing hides while a picker, the drawing bar or settings is open.
-  keepHeader.current = showSettings || showBoards || tray !== null;
+  keepHeader.current = showSettings || showBoards || showLayers || tray !== null;
 
   // Ctrl+K / ⌘K opens "All tools", ready to type into, from anywhere on the board.
   useEffect(() => {
@@ -982,6 +1091,37 @@ const SpaceBoard = ({ active }) => {
       setSnapshot("failed");
       setTimeout(() => setSnapshot((value) => (value === "failed" ? null : value)), 4000);
     }
+  };
+
+  // Every board as one PDF, a page each. The open tools belong to no board and
+  // stay out. Each board is shown for a moment to be pictured; then the one in view is back.
+  const exportBoards = async () => {
+    if (snapshot === "busy" || switching.current) return;
+    setShowBoards(false);
+    setSnapshot("busy");
+    const from = activeBoard.current;
+    let problem = false;
+    try {
+      const pages = [];
+      for (const id of boardsRef.current.ids) {
+        if (id !== activeBoard.current) await showBoard(id, boardsRef.current);
+        if (activeBoard.current !== id) throw new Error("board");
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        const board = boardRef.current;
+        const options = {
+          pixelRatio: Math.min(2, window.devicePixelRatio || 1), quality: 0.92, backgroundColor: latest.current.backgroundColor,
+          filter: (node) => !(node instanceof Element && node.matches(`${skipInSnapshot}, .classroom-panel, .board-hint`)),
+        };
+        const jpeg = await toJpeg(board, options).catch(() => toJpeg(board, { ...options, skipFonts: true, imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }));
+        pages.push({ jpeg, width: 842, height: Math.round((842 * board.clientHeight) / board.clientWidth) });
+      }
+      download(fileName(`${t("board.snapshotName")}-${new Date().toISOString().slice(0, 10)}`, "pdf"), pdfOf(pages));
+    } catch {
+      problem = true;
+    }
+    if (activeBoard.current !== from) await showBoard(from, boardsRef.current);
+    setSnapshot(problem ? "failed" : null);
+    if (problem) setTimeout(() => setSnapshot((value) => (value === "failed" ? null : value)), 4000);
   };
 
   const exitFullscreen = () => {
@@ -1137,6 +1277,16 @@ const SpaceBoard = ({ active }) => {
     // addImage only reads refs and setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // A tool to open, or a picture of one to put on the board (modules/kit/ui.jsx).
+  useEffect(() => {
+    const onSend = ({ detail }) => {
+      if (detail.tool) navigate(`/${place.current.module}?tool=${detail.tool}`);
+      else addImage(detail.picture, true);
+    };
+    window.addEventListener("tt-send", onSend);
+    return () => window.removeEventListener("tt-send", onSend);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigate]);
 
   const deleteImage = (id) => {
     delete live.current.images[id];
@@ -1150,14 +1300,55 @@ const SpaceBoard = ({ active }) => {
 
   latest.current = { backgroundColor, backgroundPattern, backgroundImage, backgroundBlob, texts, stickers, shapes, notes, images, links, media, showTrafficLight, boardTools, panels };
 
+  // Undo and redo for the whole board. Each save is a step (boardSteps.js).
+  const inkMark = useRef(0);
+  const inkCount = useRef(0);
+  const steps = useBoardSteps();
+  const stepBoard = async (way) => {
+    if (switching.current || room || watching || locked) return;
+    switching.current = true;
+    try {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      await persist();
+      const entry = steps.move(activeBoard.current, way);
+      if (!entry) return;
+      inkMark.current = entry.mark;
+      inkDirty.current = true;
+      blankBoard();
+      applyBoard(entry.saved, false);
+      setBoardKey((key) => key + 1);
+      // The drawing takes a moment to be put back; nothing is saved meanwhile.
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    } finally {
+      switching.current = false;
+    }
+  };
+  const stepRef = useRef(null);
+  stepRef.current = stepBoard;
+  useEffect(() => {
+    if (!active || !loaded) return undefined;
+    const onKey = (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const way = key === "y" || (key === "z" && event.shiftKey) ? "redo" : key === "z" ? "undo" : null;
+      if (!way || event.target.closest?.("input, textarea, select, [contenteditable], [aria-modal], .classroom-panel")) return;
+      event.preventDefault();
+      stepRef.current(way);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active, loaded]);
+
   const persist = async () => {
     // Noted before the first wait: the board in view may change while the drawing is read.
     const boardId = activeBoard.current;
     const state = latest.current;
     const parts = live.current;
     const ink = drawApi.current;
+    const mark = inkMark.current;
     const drawing = ink && !ink.isEmpty() ? await ink.toBlob() : null;
-    await saveBoard({
+    const saved = {
       background: {
         color: state.backgroundColor,
         pattern: state.backgroundPattern,
@@ -1177,7 +1368,9 @@ const SpaceBoard = ({ active }) => {
       protractor: state.boardTools.protractor && (parts.protractor ?? state.boardTools.protractor),
       drawing,
       panels: state.panels,
-    }, boardId);
+    };
+    steps.note(boardId, saved, mark);
+    await saveBoard(saved, boardId);
   };
 
   const scheduleSave = () => {
@@ -1325,6 +1518,7 @@ const SpaceBoard = ({ active }) => {
     await clearBoard(activeBoard.current);
     blankBoard();
     setPanels([]);
+    layers.reset();
     setResets((count) => count + 1);
     setBoardKey((key) => key + 1);
     setStarted(false);
@@ -1367,6 +1561,14 @@ const SpaceBoard = ({ active }) => {
     loaded, latest, live, drawApi, inkDirty, switching, activeBoard, linked,
     isTool: (id) => classTools.some((tool) => tool.id === id),
     boardIds: () => boardsRef.current.ids,
+    module: () => place.current.module,
+    modules: () => modulesOn(),
+    off: () => visibility.off,
+    showModule: (id) => showModule(id),
+    // A screen that shows the room goes to the module the room's owner is in.
+    becomeModule: (id) => {
+      if (place.current.active && modulesOn().includes(id)) navigate(`/${id}`);
+    },
     // For the phone remote. These are defined below.
     canAddBoard: !bgLimited,
     showBoard: (id) => showBoard(id, boardsRef.current),
@@ -1456,6 +1658,28 @@ const SpaceBoard = ({ active }) => {
     } finally {
       switching.current = false;
     }
+  };
+
+  // The board this device shares with its pairing.
+  const sharedBoard = () => {
+    try {
+      const kept = JSON.parse(localStorage.getItem("ftt-pair-board"));
+      return kept?.room === getPair().room?.id ? kept?.board ?? null : null;
+    } catch {
+      return null;
+    }
+  };
+  // Only the tools on offer change; the board and all that is on it stay as they are.
+  const showModule = (id) => {
+    if (modulesOn().includes(id) && id !== place.current.module) navigate(`/${id}`);
+  };
+  // On a screen that shows another's board, the module is changed there and comes back from there.
+  const pickModule = (id) => {
+    if (room && !room.is_owner && online && isReady() && sharedBoard() === activeBoard.current) {
+      publish("cmd:board", { id: Math.random().toString(36).slice(2), at: serverNow(), action: "module", board: id });
+      return;
+    }
+    navigate(`/${id}`);
   };
 
   const pickBoard = (id) => {
@@ -1607,9 +1831,10 @@ const SpaceBoard = ({ active }) => {
     ],
   ];
   // Every tool, opened from the toolbar or from "All tools", is counted in the usage log.
-  const allTools = toolGroups.flat().map((item) => ({
+  const allTools = toolGroups.flat().filter((item) => toolOn(item.id, visibility)).map((item) => ({
     ...item,
     onClick: (...args) => {
+      noteRecent(item.id);
       if (!item.pressed) trackOpen(item.id);
       // These switch off on a second press; a class tool only comes to the front.
       else if (!classTools.some((tool) => tool.id === item.id)) trackClose(item.id);
@@ -1658,7 +1883,11 @@ const SpaceBoard = ({ active }) => {
       const index = others.filter((element) => before(element.getBoundingClientRect())).length;
       const order = others.map((element) => element.dataset.dockId);
       order.splice(index, 0, id);
-      setFavorites((list) => (list.join() === order.join() ? list : order));
+      // Tools switched off by the admin are not in the dock but keep their place in the list.
+      setFavorites((list) => {
+        const next = [...order, ...list.filter((one) => !order.includes(one))];
+        return list.join() === next.join() ? list : next;
+      });
     },
     onPointerUp: () => {
       dragRef.current = null;
@@ -1688,24 +1917,46 @@ const SpaceBoard = ({ active }) => {
   // A tool matches when every word typed is in its name, description or search words.
   const matches = (item, query) => {
     const words = fold(query).split(/\s+/).filter(Boolean);
-    const haystack = fold(`${item.label} ${item.shortLabel ?? ""} ${t(`about.mod.${item.id}`)} ${searchKeywords[item.id] ?? ""} ${has(`search.${item.id}`) ? t(`search.${item.id}`) : ""}`);
+    const haystack = fold(`${item.label} ${item.shortLabel ?? ""} ${item.groupLabel ?? ""} ${t(`about.mod.${item.id}`)} ${searchKeywords[item.id] ?? ""} ${has(`search.${item.id}`) ? t(`search.${item.id}`) : ""}`);
     return words.every((word) => haystack.includes(word));
   };
-  // Searching keeps the groups; one with nothing left in it is not shown.
-  const launcherShown = launcherGroups.map(({ id, ids }) => ({
-    id, items: ids.map((tool) => allTools.find((item) => item.id === tool)).filter((item) => item && matches(item, launcherQuery)),
-  })).filter((group) => group.items.length);
+  // Searching keeps the groups; one with nothing left in it is not shown. What is found in the
+  // other modules comes last and opens there.
+  const toolNamed = (id, groupLabel) => {
+    const item = allTools.find((one) => one.id === id);
+    return item && { ...item, groupLabel };
+  };
+  const launcherAll = groupsOf(module).map(({ id, ids }) => ({ id, title: t(`toolgroup.${id}`), items: ids.map((tool) => toolNamed(tool, t(`toolgroup.${id}`))).filter(Boolean) })).filter((group) => group.items.length);
+  const searching = Boolean(launcherQuery.trim());
+  // The teacher's school stage hides what is for others; searching and arranging still find everything.
+  const staged = searching || editingDock ? launcherAll : launcherAll.map((group) => ({ ...group, items: group.items.filter((item) => fitsStage(infoOf(item.id)?.levels, stage)) })).filter((group) => group.items.length);
+  const here = new Set(launcherAll.flatMap((group) => group.items.map((item) => item.id)));
+  const elsewhere = searching && !editingDock ? modulesOn(visibility).filter((id) => id !== module).flatMap((id) => groupsOf(id).flatMap(({ id: group, ids }) => ids
+    .filter((tool) => moduleOf(tool) === id && !here.has(tool)).map((tool) => toolNamed(tool, t(`toolgroup.${group}`))).filter(Boolean)
+    .map((item) => ({ ...item, place: id, pressed: false, onClick: () => navigate(`/${id}?tool=${item.id}`) })))) : [];
+  const recent = recents[module].map((id) => toolNamed(id)).filter(Boolean);
+  const launcherShown = [
+    ...(!searching && !editingDock && !launcherGroup && recent.length ? [{ id: "recent", title: t("module.recent"), items: recent }] : []),
+    ...staged.filter((group) => searching || !launcherGroup || group.id === launcherGroup).map((group) => ({ ...group, items: group.items.filter((item) => matches(item, launcherQuery)) })),
+    { id: "elsewhere", title: t("module.searchOther"), items: elsewhere.filter((item) => matches(item, launcherQuery)) },
+  ].filter((group) => group.items.length);
   // The "more below" cue is worked out again whenever the panel opens or its list changes.
   useEffect(() => {
     if (tray !== "all") return undefined;
     const frame = requestAnimationFrame(updateLauncherMore);
-    return () => cancelAnimationFrame(frame);
-  }, [tray, launcherQuery]);
+    window.addEventListener("resize", updateLauncherMore);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", updateLauncherMore);
+    };
+  }, [tray, launcherQuery, launcherGroup, stage, launcherWide]);
   // While searching, the panel holds the top of the screen at the height that can be seen:
   // a short list at the bottom would sit behind a phone's keyboard.
   const [launcherSearching, setLauncherSearching] = useState(false);
   useEffect(() => {
-    if (tray !== "all") setLauncherSearching(false);
+    if (tray === "all") return;
+    setLauncherSearching(false);
+    setLauncherWide(false);
   }, [tray]);
   useEffect(() => {
     const view = window.visualViewport;
@@ -1724,33 +1975,33 @@ const SpaceBoard = ({ active }) => {
   }, [tray, launcherSearching]);
 
   const pattern = backgroundPatterns.find((item) => item.id === backgroundPattern);
+  const launcherTitle = editingDock ? t("dockEdit.title") : module === "board" ? t("dock.allTools") : `${t("dock.allTools")} · ${t(`module.short.${module}`)}`;
   const patternImages = pattern.images;
   const imageLayers = backgroundImage ? [...patternImages, `url("${backgroundImage}")`] : patternImages;
 
   return (
     <>
       {active && <Helmet>
-        <title>{`TeacherTooly: ${t("app.slogan")}`}</title>
-        <link rel="canonical" href="https://teachertooly.com/" />
+        <title>{module === "board" ? `TeacherTooly: ${t("app.slogan")}` : `${t(`module.${module}`)}: ${t(`module.about.${module}`)}`}</title>
+        <link rel="canonical" href={module === "board" ? "https://teachertooly.com/" : `https://teachertooly.com/${module}`} />
         <meta
           name="description"
           content={t("app.description")}
         />
       </Helmet>}
 
-      <div ref={boardRef} className="board-shell" data-dock={dockSide} data-drawing={drawing && showToolbar} data-snapshot={snapshot === "busy" || undefined}>
+      <div ref={boardRef} className="board-shell" data-module={module} data-watching={watching || undefined} data-locked={locked || undefined} data-hide={layers.hidden.join(" ") || undefined} style={{ "--modules": modulesOn(visibility).length }} data-dock={dockSide} data-drawing={drawing && showToolbar} data-snapshot={snapshot === "busy" || undefined}>
         <header className="board-header" data-idle={headerIdle}>
-          {/* The logo leads to the About page, like a site's name usually does. */}
-          <a href="/" className="logo-chip min-w-0">
-            <Logo as="h1" reveal />
-          </a>
+          <h1 className="sr-only">{t(`module.${module}`)}</h1>
+          <ModuleRail module={module} modules={modulesOn(visibility)} onPick={pickModule} busy={!wide && panels.length > 0} />
           <div className="board-chip header-tools">
-            {accountsEnabled && (
+            {accountsEnabled && module === "board" && (
               <button type="button" className="icon-button" aria-label={words("title")} title={words("title")} aria-pressed={Boolean(boards.session)}
                 onClick={() => { lessons.refresh(); setShowPlans(true); }}>
                 <PiNotebookDuotone aria-hidden="true" />
               </button>
             )}
+            <SoundButton />
             {panels.length > 1 && (
               <button type="button" className="icon-button" aria-label={t("board.arrange")} title={t("board.arrange")}
                 onClick={arrangePanels}>
@@ -1789,12 +2040,32 @@ const SpaceBoard = ({ active }) => {
             <PiStackDuotone aria-hidden="true" />
             {boards.ids.length > 1 && <span dir="ltr">{boards.ids.indexOf(boards.active) + 1}/{boards.ids.length}</span>}
           </button>
+          {!watching && (
+            <LayersButton layers={layers} counts={counts} modules={modulesOn(visibility)} open={showLayers}
+              onToggle={() => { setShowSettings(false); setShowBoards(false); setTray((open) => (open === "draw" ? open : null)); setShowLayers((open) => !open); }} />
+          )}
           <button type="button" className="icon-button" aria-label={t("board.snapshot")} title={t("board.snapshot")}
             aria-busy={snapshot === "busy"} disabled={snapshot === "busy"} onClick={saveSnapshot}>
             {snapshot === "busy" ? <PiSpinnerGapBold className="animate-spin" aria-hidden="true" /> : <PiCameraDuotone aria-hidden="true" />}
           </button>
+          {!room && !watching && (steps.undo > 0 || steps.redo > 0) && (
+            <>
+              <button type="button" className="icon-button board-step" aria-label={t("board.undo")} title={t("board.undo")} disabled={!steps.undo} onClick={() => stepBoard("undo")}>
+                <PiArrowUUpLeftDuotone aria-hidden="true" />
+              </button>
+              <button type="button" className="icon-button board-step" aria-label={t("board.redo")} title={t("board.redo")} disabled={!steps.redo} onClick={() => stepBoard("redo")}>
+                <PiArrowUUpRightDuotone aria-hidden="true" />
+              </button>
+            </>
+          )}
+          {!watching && (
+            <button type="button" className="icon-button board-lock" aria-pressed={locked}
+              aria-label={t(locked ? "board.unlock" : "board.lock")} title={t(locked ? "board.unlock" : "board.lock")} {...lockHandlers}>
+              {locked ? <PiLockDuotone aria-hidden="true" /> : <PiLockOpenDuotone aria-hidden="true" />}
+            </button>
+          )}
           {document.fullscreenEnabled && (
-            <button type="button" className="icon-button"
+            <button type="button" className="icon-button board-full"
               aria-label={isFullscreen ? t("board.exitFullscreen") : t("board.fullscreen")}
               title={isFullscreen ? t("board.exitFullscreen") : t("board.fullscreen")}
               onClick={toggleFullscreen}
@@ -1830,6 +2101,10 @@ const SpaceBoard = ({ active }) => {
               <span>{t("boards.add")}</span>
               {bgLimited && <span className="pro-tag"><PiCrownSimpleFill aria-hidden="true" />{t("acct.pro")}</span>}
             </button>
+            <button type="button" className="board-thumb board-add" style={{ order: 10000 }} onClick={exportBoards} title={t("boards.pdfHint")}>
+              <PiFilePdfDuotone aria-hidden="true" />
+              <span>{t("boards.pdf")}</span>
+            </button>
           </section>
         )}
         {snapshot === "failed" && <p role="status" className="board-notice">{t("board.snapshotFailed")}</p>}
@@ -1858,8 +2133,8 @@ const SpaceBoard = ({ active }) => {
             <div className="board-hint">
               <div className="board-hint-card">
                 <span className="board-hint-icon" aria-hidden="true"><PiHandTapDuotone /></span>
-                <p className="board-hint-title">TeacherTooly</p>
-                <p>{t("board.hint")}</p>
+                <p className="board-hint-title">{module === "board" ? "TeacherTooly" : t(`module.${module}`)}</p>
+                <p>{t(module === "board" ? "board.hint" : `module.empty.${module}`)}</p>
                 <PiArrowDownBold className="board-hint-arrow" aria-hidden="true" />
               </div>
             </div>
@@ -1868,7 +2143,7 @@ const SpaceBoard = ({ active }) => {
             <Fragment key={boardKey}>
               {pattern.overlay && <pattern.overlay />}
               <Draw enabled={drawing} showOptions={showToolbar} onClose={() => setTray(null)}
-                initialInk={initialInk} apiRef={drawApi} onChange={() => { inkDirty.current = true; scheduleSave(); }} onShape={addDrawnShape} onText={addDrawnText} />
+                initialInk={initialInk} apiRef={drawApi} onChange={() => { inkDirty.current = true; inkMark.current = ++inkCount.current; scheduleSave(); }} onShape={addDrawnShape} onText={addDrawnText} />
               <Media inputRef={mediaInputRef} images={images} onAdd={(file) => { addImage(file); setTray(null); }}
                 onChange={(id, value) => report("images", id)(value)} onDelete={deleteImage} />
               {stickers.map((sticker) => (
@@ -1909,7 +2184,7 @@ const SpaceBoard = ({ active }) => {
                   onDelete={() => removeShape(shape.id)}
                 />
               ))}
-              {showTrafficLight && (
+              {showTrafficLight && toolOn("traffic", visibility) && (
                 <TrafficLight
                   key={`traffic-${trafficStart?.rev ?? 0}`}
                   initialSize={trafficStart?.size ?? 22}
@@ -1923,9 +2198,9 @@ const SpaceBoard = ({ active }) => {
                   }}
                 />
               )}
-              {boardTools.ruler && <Ruler key={`ruler-${boardTools.ruler.rev ?? 0}`} initial={boardTools.ruler} onChange={report("ruler")} onDelete={() => removeBoardTool("ruler")} />}
-              {boardTools.protractor && <Protractor key={`protractor-${boardTools.protractor.rev ?? 0}`} initial={boardTools.protractor} onChange={report("protractor")} onDelete={() => removeBoardTool("protractor")} />}
-              {boardTools.curtain && <Curtain key={`curtain-${boardTools.curtain.rev ?? 0}`} initial={boardTools.curtain} onChange={report("curtain")} onDelete={() => removeBoardTool("curtain")} />}
+              {boardTools.ruler && toolOn("ruler", visibility) && <Ruler key={`ruler-${boardTools.ruler.rev ?? 0}`} initial={boardTools.ruler} onChange={report("ruler")} onDelete={() => removeBoardTool("ruler")} />}
+              {boardTools.protractor && toolOn("protractor", visibility) && <Protractor key={`protractor-${boardTools.protractor.rev ?? 0}`} initial={boardTools.protractor} onChange={report("protractor")} onDelete={() => removeBoardTool("protractor")} />}
+              {boardTools.curtain && toolOn("curtain", visibility) && <Curtain key={`curtain-${boardTools.curtain.rev ?? 0}`} initial={boardTools.curtain} onChange={report("curtain")} onDelete={() => removeBoardTool("curtain")} />}
               {links.map((link) => (
                 <LinkCard
                   key={`${link.id}-${link.rev ?? 0}`}
@@ -1970,31 +2245,39 @@ const SpaceBoard = ({ active }) => {
           )}
           {classTools.map(({ id, Icon, Tool, width, tall }, index) => {
             const layer = panels.indexOf(id);
-            if (layer < 0 || (!active && (id === "soundrecording" || id === "volumemeter" || id === "videoplayer" || id === "localmedia" || id === "musicplayer" || id === "webembed" || id === "camera"))) return null;
+            // Switched off by the admin: it closes here, and is back with its contents when on again.
+            if (layer < 0 || !toolOn(id, visibility) || (!active && (id === "soundrecording" || id === "volumemeter" || id === "videoplayer" || id === "localmedia" || id === "musicplayer" || id === "webembed" || id === "camera"))) return null;
             return (
               <ClassroomPanel
                 key={id}
                 shareKey={`panel:${id}`}
+                kind={kindOf(id)}
                 label={t(`tool.${id}`)}
                 Icon={Icon}
                 initialWidth={width}
                 tall={tall}
                 scales={!fillTools.has(id)}
                 index={index}
-                inset={dockSide === "left" ? { left: 112, right: 0 } : dockSide === "right" ? { left: 0, right: 112 } : undefined}
+                inset={{ left: dockSide === "left" ? 112 : wide && dir !== "rtl" ? 72 : 0, right: dockSide === "right" ? 112 : wide && dir === "rtl" ? 72 : 0 }}
                 layout={layout.tiles[id] ? { ...layout.tiles[id], version: layout.version } : undefined}
                 layer={20 + layer}
                 front={layer === panels.length - 1}
                 onFocus={() => bringToFront(id)}
                 onClose={() => closePanel(id)}
               >
-                <Tool key={toolsRev} />
+                {infoOf(id) ? (
+                  <Guard text={t("module.toolBroken")} button={t("module.retry")} missing={t("module.missing")} renew={t("module.renew")} onReset={() => localStorage.removeItem(`ftt-t-${id}`)}>
+                    <Suspense fallback={<Opening text={t("module.loading")} slow={t("module.slow")} button={t("module.renew")} />}>
+                      <Tool key={toolsRev} />
+                    </Suspense>
+                  </Guard>
+                ) : <Tool key={toolsRev} />}
               </ClassroomPanel>
             );
           })}
           {showSpotlight && <Spotlight onClose={() => setShowSpotlight(false)} />}
         </main>
-        {boards.session && <PlanBar session={boards.session} active={boards.active} lessons={lessons} words={words} />}
+        {boards.session && !watching && <PlanBar session={boards.session} active={boards.active} lessons={lessons} words={words} />}
         {showPlans && <PlanDialog lessons={lessons} words={words} classLabel={(n) => t("classes.default", { n })} onClose={() => setShowPlans(false)} />}
         {showSettings === "profile" && <ProfileMenu onClose={() => setShowSettings(false)} onLeave={exitFullscreen} />}
         {showSettings === true && (
@@ -2303,20 +2586,26 @@ const SpaceBoard = ({ active }) => {
           onCancel={() => setLibraryDelete(null)}
         />
         {showToolbar && tray === "all" && (
-          <section ref={launcherRef} className="board-popover tools-launcher" data-popover data-anchor="dock" data-editing={editingDock} data-searching={launcherSearching || Boolean(launcherQuery)} aria-label={editingDock ? t("dockEdit.title") : t("dock.allTools")}
+          <section ref={launcherRef} className="board-popover tools-launcher" data-popover data-anchor="dock" data-editing={editingDock} data-wide={launcherWide && !editingDock} data-searching={launcherSearching || Boolean(launcherQuery)} aria-label={launcherTitle}
             onScroll={updateLauncherMore}>
             <div className="launcher-head">
             <div className="popover-heading">
-              <h2>{editingDock ? t("dockEdit.title") : t("dock.allTools")}</h2>
+              <h2>{launcherTitle}</h2>
               <div className="flex items-center gap-1">
                 {editingDock ? (
-                  <button type="button" className="secondary-button min-h-9 px-3 py-1 text-sm" onClick={() => setFavorites(defaultDock)}>
+                  <button type="button" className="secondary-button min-h-9 px-3 py-1 text-sm" onClick={() => setFavorites(defaultDocks[module])}>
                     <PiArrowCounterClockwiseBold aria-hidden="true" />
                     {t("dockEdit.reset")}
                   </button>
                 ) : (
                   <button type="button" className="icon-button" aria-label={t("dockEdit.title")} title={t("dockEdit.title")} onClick={() => startEditing(false)}>
                     <PiPencilSimpleBold aria-hidden="true" />
+                  </button>
+                )}
+                {!editingDock && (
+                  <button type="button" className="icon-button" aria-pressed={launcherWide} aria-label={t(launcherWide ? "board.exitFullscreen" : "board.fullscreen")}
+                    title={t(launcherWide ? "board.exitFullscreen" : "board.fullscreen")} onClick={() => setLauncherWide((wide) => !wide)}>
+                    {launcherWide ? <PiCornersInBold aria-hidden="true" /> : <PiCornersOutBold aria-hidden="true" />}
                   </button>
                 )}
                 <button type="button" className="icon-button" aria-label={t("common.close")} onClick={() => setTray(null)}>
@@ -2338,10 +2627,24 @@ const SpaceBoard = ({ active }) => {
                 onFocus={() => { if (!window.matchMedia("(pointer: fine)").matches) setLauncherSearching(true); }}
                 onKeyDown={(event) => { if (event.key === "Escape" && launcherQuery) { event.stopPropagation(); setLauncherQuery(""); } }} />
             </form>
+            {!searching && !editingDock && (
+              <Strip current={stage ?? "all"} className="launcher-stages">
+                {[null, ...Object.keys(stages)].map((id) => (
+                  <button key={id ?? "all"} type="button" aria-pressed={stage === id} onClick={() => pickStage(id)}>{t(`stage.${id ?? "all"}`)}</button>
+                ))}
+              </Strip>
+            )}
+            {!searching && staged.length > 2 && (
+              <Strip current={launcherGroup ?? ""} className="launcher-groups">
+                {staged.map((group) => (
+                  <button key={group.id} type="button" className="chip" aria-pressed={launcherGroup === group.id} onClick={() => setLauncherGroup((old) => (old === group.id ? null : group.id))}>{group.title}</button>
+                ))}
+              </Strip>
+            )}
             </div>
             {launcherShown.map((section) => (
               <div key={section.id} id={`launcher-${section.id}`} className="launcher-section">
-                <h3 className="launcher-title">{t(`toolgroup.${section.id}`)}</h3>
+                <h3 className="launcher-title">{section.title}</h3>
                 <ul className="launcher-grid">
                   {section.items.map((item) => {
                     const pinned = favorites.includes(item.id);
@@ -2351,23 +2654,28 @@ const SpaceBoard = ({ active }) => {
                           {...holdHandlers()} onClick={() => launch(item)}>
                           <item.Icon aria-hidden="true" />
                           <span>{item.label}</span>
+                          {item.place && <i className="launcher-place" style={{ background: moduleLook[item.place].color }}>{t(`module.short.${item.place}`)}</i>}
                         </button>
-                        <button type="button" className="launcher-star" aria-pressed={pinned}
+                        {!item.place && <button type="button" className="launcher-star" aria-pressed={pinned}
                           aria-label={`${item.label}: ${t(pinned ? "dockEdit.removeFrom" : "dockEdit.addTo")}`} title={t(pinned ? "dockEdit.removeFrom" : "dockEdit.addTo")}
                         tabIndex={editingDock ? -1 : undefined}
                           onClick={() => toggleFavorite(item)}>
                           {pinned ? <PiStarFill aria-hidden="true" /> : <PiStarBold aria-hidden="true" />}
-                        </button>
+                        </button>}
                       </li>
                     );
                   })}
                 </ul>
               </div>
             ))}
-            {!launcherShown.length && <p className="px-2 py-6 text-center text-slate-500">{t("search.none")}</p>}
+            {!launcherShown.length && <p className="px-2 py-6 text-center text-slate-500">{t(searching ? "search.none" : "module.noneHere")}</p>}
             {launcherMore && (
               <div className="launcher-more">
-                <button type="button" onClick={() => launcherRef.current?.scrollBy({ top: launcherRef.current.clientHeight * 0.7, behavior: "smooth" })}>
+                <button type="button" onClick={() => {
+                  // First all the room there is, then further down.
+                  if (!launcherWide && !editingDock) setLauncherWide(true);
+                  else launcherRef.current?.scrollBy({ top: launcherRef.current.clientHeight * 0.7, behavior: "smooth" });
+                }}>
                   {t("launcher.more")}
                   <PiCaretDownBold aria-hidden="true" />
                 </button>
@@ -2604,6 +2912,6 @@ const SpaceBoard = ({ active }) => {
   );
 };
 
-SpaceBoard.propTypes = { active: PropTypes.bool.isRequired };
+SpaceBoard.propTypes = { active: PropTypes.bool.isRequired, module: PropTypes.oneOf(MODULES).isRequired };
 
 export default SpaceBoard;
