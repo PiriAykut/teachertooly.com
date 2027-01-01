@@ -67,6 +67,19 @@ class ModulesTest extends TestCase
         $this->assertStringContainsString('teachertooly.com/lab<', $this->get('/sitemap.xml')->getContent());
     }
 
+    public function test_a_page_reads_the_switches_once_however_many_tools_it_lists(): void
+    {
+        $reads = 0;
+        \Illuminate\Support\Facades\Event::listen([\Illuminate\Cache\Events\CacheHit::class, \Illuminate\Cache\Events\CacheMissed::class], function (object $event) use (&$reads) {
+            $reads += $event->key === 'tool-visibility' ? 1 : 0;
+        });
+        foreach (['/', '/tools/spotify-music', '/sitemap.xml'] as $page) {
+            $reads = 0;
+            $this->get($page)->assertOk();
+            $this->assertSame(1, $reads, $page);
+        }
+    }
+
     public function test_a_tool_that_is_off_has_no_page(): void
     {
         $this->get('/tools/timer')->assertOk();

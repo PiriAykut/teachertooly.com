@@ -194,6 +194,12 @@ export default function useBoardMirror(board) {
       commanding = true;
       // Done once: a reload reading the room again must not repeat it.
       publish("cmd:board", null);
+      // Another module leaves the board as it is: with the shared one in view there is nothing to wait for.
+      if (action === "module" && bound() === latest.current.activeBoard.current) {
+        commanding = false;
+        latest.current.showModule(board);
+        return;
+      }
       try {
         // What arrived while the teacher was on another board goes onto the shared one
         // first, so moving the pairing does not drop it.
@@ -272,7 +278,10 @@ export default function useBoardMirror(board) {
       }
       // The owner went to another module: this screen goes there too.
       const module = !room.is_owner && cached("meta:boards")?.module;
-      if (module && module !== now.module()) now.becomeModule(module);
+      // One picked here is already in view; the owner has as long to follow as the command counts.
+      const picked = now.picked.current;
+      if (picked && (module === picked.id || Date.now() - picked.at > COMMAND_AGE)) now.picked.current = null;
+      if (module && module !== now.module() && !now.picked.current) now.becomeModule(module);
       // Each device numbers new things in its own range, so two never collide. Another tab
       // of this browser shares the range: numbering goes on after what it made.
       const base = room.me * 1000000;

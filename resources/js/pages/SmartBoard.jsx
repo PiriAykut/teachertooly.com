@@ -609,6 +609,8 @@ const SpaceBoard = ({ active, module }) => {
   } : { onClick: () => { setTray(null); setShowSettings(false); setShowBoards(false); setShowLayers(false); setShowSpotlight(false); setLocked(true); } };
   const place = useRef({ active, module });
   place.current = { active, module };
+  // The module picked here that the room's owner has yet to go to: {id, at}.
+  const pickedModule = useRef(null);
   const [backgroundColor, setBackgroundColor] = useState("#ffffff");
   const [backgroundPattern, setBackgroundPattern] = useState("dots");
   const [backgroundImage, setBackgroundImage] = useState(null);
@@ -1562,6 +1564,7 @@ const SpaceBoard = ({ active, module }) => {
     isTool: (id) => classTools.some((tool) => tool.id === id),
     boardIds: () => boardsRef.current.ids,
     module: () => place.current.module,
+    picked: pickedModule,
     modules: () => modulesOn(),
     off: () => visibility.off,
     showModule: (id) => showModule(id),
@@ -1673,11 +1676,11 @@ const SpaceBoard = ({ active, module }) => {
   const showModule = (id) => {
     if (modulesOn().includes(id) && id !== place.current.module) navigate(`/${id}`);
   };
-  // On a screen that shows another's board, the module is changed there and comes back from there.
+  // On a screen that shows another's board, the owner's screen is told too and follows.
   const pickModule = (id) => {
     if (room && !room.is_owner && online && isReady() && sharedBoard() === activeBoard.current) {
       publish("cmd:board", { id: Math.random().toString(36).slice(2), at: serverNow(), action: "module", board: id });
-      return;
+      pickedModule.current = { id, at: Date.now() };
     }
     navigate(`/${id}`);
   };

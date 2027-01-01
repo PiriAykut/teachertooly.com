@@ -32,7 +32,9 @@ class Visibility
     /** What the app reads: {rev, modules: {board, lab, studio}, off: [tool ids], ai}. */
     public static function shown(): array
     {
-        $saved = Cache::get(self::CACHE);
+        // A page asks about every tool there is: the cache, a table itself, is read once a request.
+        $request = request()->attributes;
+        $saved = $request->get(self::CACHE) ?? Cache::get(self::CACHE);
         if (!is_array($saved)) {
             try {
                 $off = DB::table('tool_visibility')->where('enabled', false)->pluck('target');
@@ -42,8 +44,11 @@ class Visibility
                 // Without an answer nothing is hidden: a class is not to be shut out.
                 report($th);
                 $saved = ['rev' => 0, 'off' => []];
+                // Not asked (and reported) again by every call while the trouble lasts.
+                rescue(fn () => Cache::put(self::CACHE, $saved, 15), report: false);
             }
         }
+        $request->set(self::CACHE, $saved);
         $off = $saved['off'];
 
         return [
@@ -102,6 +107,7 @@ class Visibility
             }
         });
         Cache::forget(self::CACHE);
+        request()->attributes->remove(self::CACHE);
     }
 
     public static function known(string $target): bool

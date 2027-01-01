@@ -163,6 +163,19 @@ try {
       await screen.until(`location.pathname === '/${module}'`, 30000);
     }
   }, "screens");
+  await step("a module picked on the second screen opens there at once, stays, and the board follows", async () => {
+    for (const module of ["lab", "studio", "board"]) {
+      const took = await screen.evaluate(`(async () => { const from = performance.now(); document.querySelector('.module-rail a[href="/${module}"]').click(); while (location.pathname !== '/${module}' && performance.now() - from < 20000) await new Promise((resolve) => setTimeout(resolve, 5)); return performance.now() - from; })()`);
+      assert.ok(took < 1000, `${module} took ${took} ms`);
+      await screen.evaluate("window.strayed = []; clearInterval(window.watch); window.watch = setInterval(() => strayed.push(location.pathname), 50)");
+      const from = Date.now();
+      await board.until(`location.pathname === '/${module}'`, 30000);
+      console.log(`      ${module}: here in ${Math.round(took)} ms, on the board in ${Date.now() - from} ms`);
+      await wait(4000);
+      assert.deepEqual(await screen.evaluate("[...new Set(strayed)]"), [`/${module}`]);
+      await screen.evaluate("clearInterval(window.watch)");
+    }
+  }, "screens");
   await step("a screen that may only watch has nothing to press, and sends nothing", async () => {
     const { data } = await call("pair/info", made.owner);
     const row = (data.room.targets ?? data.room.devices ?? []).find((one) => !one.is_owner && !one.me);

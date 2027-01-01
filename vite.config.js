@@ -59,8 +59,9 @@ export default defineConfig(({ command }) => ({
         // The 3D kit is large and only some tools need it: kept once used (below), not fetched ahead.
         globIgnores: ["build/assets/*3d-*.js", "build/assets/three-*.js", "build/assets/{ar,bn,de,es,fr,hi,id,it,ja,nl,pt,ru,ur}-????????.js"],
         dontCacheBustURLsMatching: /build\/assets\//,
-        // The app's page is made by Laravel; this copy is what opens without a connection.
-        additionalManifestEntries: [{ url: "/board", revision: String(Date.now()) }],
+        // The app's page is made by Laravel; this copy is what opens without a connection. Kept under
+        // an address nobody visits: a kept "/board" would be shown instead of the site's own, old as it is.
+        additionalManifestEntries: [{ url: "/board?offline", revision: String(Date.now()) }],
         navigateFallback: null,
         skipWaiting: true,
         clientsClaim: true,
@@ -83,7 +84,7 @@ export default defineConfig(({ command }) => ({
         }, {
           urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/$|^\/(api|up|tools|about|admin)(\/|$)|\.\w+$/.test(url.pathname),
           handler: "NetworkOnly",
-          options: { precacheFallback: { fallbackURL: "/board" } },
+          options: { precacheFallback: { fallbackURL: "/board?offline" } },
         }],
       },
     }),

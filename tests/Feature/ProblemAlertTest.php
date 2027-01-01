@@ -11,6 +11,13 @@ use Tests\TestCase;
 
 class ProblemAlertTest extends TestCase
 {
+    // Admins that an interrupted browser test left in the test tables are not to be counted.
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Users::where('type_id', Users::TYPE_ADMIN)->update(['type_id' => Users::TYPE_TEACHER]);
+    }
+
     private function admin(string $email): void
     {
         $user = Users::add($email, 'password123', '', 'en');
