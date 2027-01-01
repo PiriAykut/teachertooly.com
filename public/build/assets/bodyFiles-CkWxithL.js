@@ -1,0 +1,1 @@
+const r=new Map;function e(t){return r.has(t)||r.set(t,fetch(`/models/body-${t}.glb`).then(o=>{if(!o.ok)throw new Error(`body-${t}: ${o.status}`);return o.arrayBuffer()}).catch(o=>{throw r.delete(t),o})),r.get(t)}export{e as b};
