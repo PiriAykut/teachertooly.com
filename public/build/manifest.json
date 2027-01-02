@@ -24,16 +24,16 @@
       "assets/pdf.worker.min-rsCePomN.js"
     ]
   },
-  "_Cell-BXB4mpey.js": {
-    "file": "assets/Cell-BXB4mpey.js",
+  "_Cell-Bfbwkf4Y.js": {
+    "file": "assets/Cell-Bfbwkf4Y.js",
     "name": "Cell",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_Scene-DqcxtuNy.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js"
+      "_Scene-CsTqUsFJ.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js"
     ],
     "dynamicImports": [
       "resources/js/modules/lab/cellFlat.jsx",
@@ -41,44 +41,44 @@
       "resources/js/modules/lab/cell3d.js"
     ]
   },
-  "_Gaslaw-B4Hk7X0a.js": {
-    "file": "assets/Gaslaw-B4Hk7X0a.js",
+  "_Gaslaw-C39pxGyQ.js": {
+    "file": "assets/Gaslaw-C39pxGyQ.js",
     "name": "Gaslaw",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js"
+      "_scienceParts-BeUKgC4B.js"
     ],
     "dynamicImports": [
       "resources/js/modules/lab/gaslaw3d.js",
       "resources/js/modules/lab/gaslaw3d.js"
     ]
   },
-  "_GraphBoard-CEClMuHv.js": {
-    "file": "assets/GraphBoard-CEClMuHv.js",
+  "_GraphBoard-hX6yVNdi.js": {
+    "file": "assets/GraphBoard-hX6yVNdi.js",
     "name": "GraphBoard",
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
-      "_parts-DapY-zzj.js"
+      "_parts-C8fnsXPF.js"
     ]
   },
   "_QuestionViews-!~{03D}~.js": {
     "file": "assets/QuestionViews-BOk2rkP6.css",
     "src": "_QuestionViews-!~{03D}~.js"
   },
-  "_QuestionViews-fUBVbw-t.js": {
-    "file": "assets/QuestionViews-fUBVbw-t.js",
+  "_QuestionViews-Bh_eduWA.js": {
+    "file": "assets/QuestionViews-Bh_eduWA.js",
     "name": "QuestionViews",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx",
       "_questions-Bgicewb0.js"
     ],
@@ -86,13 +86,13 @@
       "assets/QuestionViews-BOk2rkP6.css"
     ]
   },
-  "_Scene-DqcxtuNy.js": {
-    "file": "assets/Scene-DqcxtuNy.js",
+  "_Scene-CsTqUsFJ.js": {
+    "file": "assets/Scene-CsTqUsFJ.js",
     "name": "Scene",
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ],
     "dynamicImports": [
       "resources/js/modules/kit/scene3d.js"
@@ -106,12 +106,12 @@
     "file": "assets/anatomy.logic-Biup7X1D.js",
     "name": "anatomy.logic"
   },
-  "_artsSound-DqqR3Sjb.js": {
-    "file": "assets/artsSound-DqqR3Sjb.js",
+  "_artsSound-Ue53WhTn.js": {
+    "file": "assets/artsSound-Ue53WhTn.js",
     "name": "artsSound",
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ]
   },
   "_artsTime-DTtTlQH2.js": {
@@ -164,8 +164,8 @@
     "file": "assets/boot-BRvGasj9.css",
     "src": "_boot-!~{009}~.js"
   },
-  "_boot-CBlPD1s4.js": {
-    "file": "assets/boot-CBlPD1s4.js",
+  "_boot-BhaD4eV2.js": {
+    "file": "assets/boot-BhaD4eV2.js",
     "name": "boot",
     "isDynamicEntry": true,
     "imports": [
@@ -208,7 +208,7 @@
       "resources/js/modules/lab/BondingFlat.jsx",
       "resources/js/modules/lab/Breathing.jsx",
       "resources/js/modules/lab/Calculus.jsx",
-      "_Cell-BXB4mpey.js",
+      "_Cell-Bfbwkf4Y.js",
       "resources/js/modules/lab/Celldivision.jsx",
       "resources/js/modules/lab/Cipher.jsx",
       "resources/js/modules/lab/Circuit.jsx",
@@ -241,7 +241,7 @@
       "resources/js/modules/lab/Freefall.jsx",
       "resources/js/modules/lab/Functions.jsx",
       "resources/js/modules/lab/Galvanic.jsx",
-      "_Gaslaw-B4Hk7X0a.js",
+      "_Gaslaw-C39pxGyQ.js",
       "resources/js/modules/lab/Generator.jsx",
       "resources/js/modules/lab/Genetics.jsx",
       "resources/js/modules/lab/Geoboard.jsx",
@@ -356,13 +356,13 @@
       "resources/js/modules/lab/galvanicFlat.jsx",
       "resources/js/modules/lab/heartFlat.jsx",
       "resources/js/modules/lab/lifecyclePictures.jsx",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
       "resources/js/modules/lab/moonDisc.jsx",
       "_musicParts-wUN-8X9I.js",
       "resources/js/modules/lab/newmathParts.jsx",
       "resources/js/modules/lab/photoelectricFlat.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/modules/live/Aiassistant.jsx",
       "resources/js/modules/live/Exitticket.jsx",
       "resources/js/modules/live/Library.jsx",
@@ -373,7 +373,7 @@
       "resources/js/modules/live/Studentboard.jsx",
       "resources/js/modules/live/Wordcloud.jsx",
       "resources/js/modules/live/moods.jsx",
-      "_parts-DhkOrjqy.js",
+      "_parts-CrV5Xi5L.js",
       "resources/js/modules/studio/Answercards.jsx",
       "resources/js/modules/studio/Certificate.jsx",
       "resources/js/modules/studio/Escaperoom.jsx",
@@ -383,7 +383,7 @@
       "resources/js/modules/studio/Maze.jsx",
       "resources/js/modules/studio/Memory.jsx",
       "resources/js/modules/studio/Printcards.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "resources/js/modules/studio/Quiz.jsx",
       "resources/js/modules/studio/Readingtext.jsx",
       "resources/js/modules/studio/Sudoku.jsx",
@@ -393,7 +393,7 @@
       "resources/js/modules/studio/Wordtaboo.jsx",
       "resources/js/modules/studio/Worksheet.jsx",
       "resources/js/modules/studio/Writingsheet.jsx",
-      "_parts-DFWQPt6t.js",
+      "_parts-Ba_ka-PQ.js",
       "_browser-r_pDzzCF.js",
       "resources/js/modules/live/Student.jsx",
       "resources/js/pages/Licenses.jsx",
@@ -412,11 +412,11 @@
     "file": "assets/chem.logic-CUbhPn8Q.js",
     "name": "chem.logic"
   },
-  "_currencies-BL3lMPwu.js": {
-    "file": "assets/currencies-BL3lMPwu.js",
+  "_currencies-Dv8y3dGE.js": {
+    "file": "assets/currencies-Dv8y3dGE.js",
     "name": "currencies",
     "imports": [
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ]
   },
   "_density.logic-CI_LOhEL.js": {
@@ -442,11 +442,11 @@
     "file": "assets/earth-Bysp60mY.js",
     "name": "earth"
   },
-  "_earth.logic-DbZO0PvS.js": {
-    "file": "assets/earth.logic-DbZO0PvS.js",
+  "_earth.logic-BpDq2c-D.js": {
+    "file": "assets/earth.logic-BpDq2c-D.js",
     "name": "earth.logic",
     "imports": [
-      "_scienceParts-CRecD9Lz.js"
+      "_scienceParts-BeUKgC4B.js"
     ]
   },
   "_earthMap-Dhc3lGal.js": {
@@ -466,11 +466,11 @@
     "file": "assets/fields-BAG8Olcg.css",
     "src": "_fields-!~{049}~.js"
   },
-  "_functionTools-Dxd_mUQt.js": {
-    "file": "assets/functionTools-Dxd_mUQt.js",
+  "_functionTools-gnnxxUi7.js": {
+    "file": "assets/functionTools-gnnxxUi7.js",
     "name": "functionTools",
     "imports": [
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ]
   },
   "_globeLines-BZ8WOb1-.js": {
@@ -531,13 +531,13 @@
     "file": "assets/mathCore-C1RVldSW.js",
     "name": "mathCore"
   },
-  "_mathParts-DMdkPvzw.js": {
-    "file": "assets/mathParts-DMdkPvzw.js",
+  "_mathParts-C6mhppz6.js": {
+    "file": "assets/mathParts-C6mhppz6.js",
     "name": "mathParts",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js"
     ]
   },
@@ -567,11 +567,11 @@
       "_molecule.logic-CqTJlKDE.js"
     ]
   },
-  "_moonphases.logic-DCC0exoy.js": {
-    "file": "assets/moonphases.logic-DCC0exoy.js",
+  "_moonphases.logic-Bl5Ki4CS.js": {
+    "file": "assets/moonphases.logic-Bl5Ki4CS.js",
     "name": "moonphases.logic",
     "imports": [
-      "_earth.logic-DbZO0PvS.js"
+      "_earth.logic-BpDq2c-D.js"
     ]
   },
   "_motion.logic-B1FLIrp2.js": {
@@ -625,43 +625,43 @@
     "file": "assets/parts-C5u7DTDW.css",
     "src": "_parts-!~{04t}~.js"
   },
-  "_parts-DFWQPt6t.js": {
-    "file": "assets/parts-DFWQPt6t.js",
+  "_parts-Ba_ka-PQ.js": {
+    "file": "assets/parts-Ba_ka-PQ.js",
     "name": "parts",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ],
     "dynamicImports": [
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ],
     "css": [
       "assets/parts-B6vkwg-J.css"
     ]
   },
-  "_parts-DapY-zzj.js": {
-    "file": "assets/parts-DapY-zzj.js",
+  "_parts-C8fnsXPF.js": {
+    "file": "assets/parts-C8fnsXPF.js",
     "name": "parts",
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ],
     "css": [
       "assets/parts-C5u7DTDW.css"
     ]
   },
-  "_parts-DhkOrjqy.js": {
-    "file": "assets/parts-DhkOrjqy.js",
+  "_parts-CrV5Xi5L.js": {
+    "file": "assets/parts-CrV5Xi5L.js",
     "name": "parts",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ],
     "dynamicImports": [
       "_browser-r_pDzzCF.js"
@@ -678,11 +678,11 @@
     "file": "assets/periodic.data-gy6Cmg1C.js",
     "name": "periodic.data"
   },
-  "_photoelectric.logic-BEJURZp3.js": {
-    "file": "assets/photoelectric.logic-BEJURZp3.js",
+  "_photoelectric.logic-BOZjvKq0.js": {
+    "file": "assets/photoelectric.logic-BOZjvKq0.js",
     "name": "photoelectric.logic",
     "imports": [
-      "_scienceParts-CRecD9Lz.js"
+      "_scienceParts-BeUKgC4B.js"
     ]
   },
   "_places.data-DVCfl-XC.js": {
@@ -733,23 +733,23 @@
     "file": "assets/science-o7ab2A4m.css",
     "src": "_science-!~{03Z}~.js"
   },
-  "_scienceParts-CRecD9Lz.js": {
-    "file": "assets/scienceParts-CRecD9Lz.js",
+  "_scienceParts-BeUKgC4B.js": {
+    "file": "assets/scienceParts-BeUKgC4B.js",
     "name": "scienceParts",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ],
     "css": [
       "assets/science-o7ab2A4m.css"
     ]
   },
-  "_seasons.logic-MC6f2st5.js": {
-    "file": "assets/seasons.logic-MC6f2st5.js",
+  "_seasons.logic-50Tp6xgb.js": {
+    "file": "assets/seasons.logic-50Tp6xgb.js",
     "name": "seasons.logic",
     "imports": [
-      "_earth.logic-DbZO0PvS.js"
+      "_earth.logic-BpDq2c-D.js"
     ]
   },
   "_sound-KD6naYBq.js": {
@@ -780,11 +780,11 @@
     "file": "assets/studioarts-3qlmDm8H.css",
     "src": "_studioarts-!~{044}~.js"
   },
-  "_sums-L065IG6z.js": {
-    "file": "assets/sums-L065IG6z.js",
+  "_sums-BDqKMljc.js": {
+    "file": "assets/sums-BDqKMljc.js",
     "name": "sums",
     "imports": [
-      "_parts-DFWQPt6t.js"
+      "_parts-Ba_ka-PQ.js"
     ]
   },
   "_three-D6pqP-2o.js": {
@@ -827,7 +827,7 @@
     "isEntry": true
   },
   "resources/js/main.jsx": {
-    "file": "assets/main-ovfEmeD6.js",
+    "file": "assets/main-cCMfRjwr.js",
     "name": "main",
     "src": "resources/js/main.jsx",
     "isEntry": true,
@@ -835,17 +835,17 @@
       "_preload-helper-DfRI6vxC.js"
     ],
     "dynamicImports": [
-      "_boot-CBlPD1s4.js"
+      "_boot-BhaD4eV2.js"
     ]
   },
   "resources/js/modules/board/Classjobs.jsx": {
-    "file": "assets/Classjobs-D1efu_4T.js",
+    "file": "assets/Classjobs-N5pvqNp3.js",
     "name": "Classjobs",
     "src": "resources/js/modules/board/Classjobs.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -853,15 +853,15 @@
     ]
   },
   "resources/js/modules/board/Dailyquestion.jsx": {
-    "file": "assets/Dailyquestion-u5w6HoF0.js",
+    "file": "assets/Dailyquestion-D5dPxNGG.js",
     "name": "Dailyquestion",
     "src": "resources/js/modules/board/Dailyquestion.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_questions-Bgicewb0.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -869,13 +869,13 @@
     ]
   },
   "resources/js/modules/board/Eventcountdown.jsx": {
-    "file": "assets/Eventcountdown-DwCm-64E.js",
+    "file": "assets/Eventcountdown-BDxCgySg.js",
     "name": "Eventcountdown",
     "src": "resources/js/modules/board/Eventcountdown.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -883,13 +883,13 @@
     ]
   },
   "resources/js/modules/board/Homework.jsx": {
-    "file": "assets/Homework-n7Gm8_h9.js",
+    "file": "assets/Homework-JgZFzb-j.js",
     "name": "Homework",
     "src": "resources/js/modules/board/Homework.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -897,26 +897,26 @@
     ]
   },
   "resources/js/modules/board/Moodcheck.jsx": {
-    "file": "assets/Moodcheck-Bnxm4074.js",
+    "file": "assets/Moodcheck-_x3Ptu-p.js",
     "name": "Moodcheck",
     "src": "resources/js/modules/board/Moodcheck.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/board/Participation.jsx": {
-    "file": "assets/Participation-C0b8Wu6c.js",
+    "file": "assets/Participation-CLqIh1sh.js",
     "name": "Participation",
     "src": "resources/js/modules/board/Participation.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -924,26 +924,26 @@
     ]
   },
   "resources/js/modules/board/Rewardjar.jsx": {
-    "file": "assets/Rewardjar-BNaXJTKw.js",
+    "file": "assets/Rewardjar-BsayJFv8.js",
     "name": "Rewardjar",
     "src": "resources/js/modules/board/Rewardjar.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/board/Scoreboard.jsx": {
-    "file": "assets/Scoreboard-DOHy53NH.js",
+    "file": "assets/Scoreboard-8xNS3KOs.js",
     "name": "Scoreboard",
     "src": "resources/js/modules/board/Scoreboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -951,13 +951,13 @@
     ]
   },
   "resources/js/modules/board/Stations.jsx": {
-    "file": "assets/Stations-CKXEeAik.js",
+    "file": "assets/Stations-L9ukMuSf.js",
     "name": "Stations",
     "src": "resources/js/modules/board/Stations.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -965,13 +965,13 @@
     ]
   },
   "resources/js/modules/board/Studentqueue.jsx": {
-    "file": "assets/Studentqueue-CIIImewE.js",
+    "file": "assets/Studentqueue-B3iqjUo2.js",
     "name": "Studentqueue",
     "src": "resources/js/modules/board/Studentqueue.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -979,13 +979,13 @@
     ]
   },
   "resources/js/modules/board/Tournament.jsx": {
-    "file": "assets/Tournament-C_DHFbfe.js",
+    "file": "assets/Tournament-Cmzr5V7l.js",
     "name": "Tournament",
     "src": "resources/js/modules/board/Tournament.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -996,13 +996,13 @@
     ]
   },
   "resources/js/modules/board/Workmode.jsx": {
-    "file": "assets/Workmode-CL3l9KFQ.js",
+    "file": "assets/Workmode-CskZTi-4.js",
     "name": "Workmode",
     "src": "resources/js/modules/board/Workmode.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_board-CKh21_cp.js",
       "resources/js/modules/board/parts.jsx",
       "_preload-helper-DfRI6vxC.js",
@@ -1010,41 +1010,41 @@
     ]
   },
   "resources/js/modules/board/parts.jsx": {
-    "file": "assets/parts-D7iTisnL.js",
+    "file": "assets/parts-BVCBMMXB.js",
     "name": "parts",
     "src": "resources/js/modules/board/parts.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
       "_board-CKh21_cp.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/kit/scene3d.js": {
-    "file": "assets/scene3d-Cz3ahVJj.js",
+    "file": "assets/scene3d-DWzC0fMl.js",
     "name": "scene3d",
     "src": "resources/js/modules/kit/scene3d.js",
     "isDynamicEntry": true,
     "imports": [
       "_three-D6pqP-2o.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_index-IpnfOV3D.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Abacus.jsx": {
-    "file": "assets/Abacus-Y0dduJvY.js",
+    "file": "assets/Abacus-Bb6Iyfx4.js",
     "name": "Abacus",
     "src": "resources/js/modules/lab/Abacus.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_numberWords-kTeAc2SL.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -1054,17 +1054,17 @@
     ]
   },
   "resources/js/modules/lab/Acidbase.jsx": {
-    "file": "assets/Acidbase-BbwMkzjr.js",
+    "file": "assets/Acidbase-ClULShph.js",
     "name": "Acidbase",
     "src": "resources/js/modules/lab/Acidbase.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_acidbase.data-D_y8rD5U.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1073,15 +1073,15 @@
     ]
   },
   "resources/js/modules/lab/Algebratiles.jsx": {
-    "file": "assets/Algebratiles-DRCXKLhK.js",
+    "file": "assets/Algebratiles-D5HUifPQ.js",
     "name": "Algebratiles",
     "src": "resources/js/modules/lab/Algebratiles.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1090,19 +1090,19 @@
     ]
   },
   "resources/js/modules/lab/Anatomy.jsx": {
-    "file": "assets/Anatomy-G-IZrWAH.js",
+    "file": "assets/Anatomy-CCpElvsR.js",
     "name": "Anatomy",
     "src": "resources/js/modules/lab/Anatomy.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_bodyFiles-CkWxithL.js",
       "_anatomy.logic-Biup7X1D.js",
-      "_artsSound-DqqR3Sjb.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_artsSound-Ue53WhTn.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -1115,14 +1115,14 @@
     ]
   },
   "resources/js/modules/lab/Areaperimeter.jsx": {
-    "file": "assets/Areaperimeter-C2PJ359n.js",
+    "file": "assets/Areaperimeter-hznSHhNS.js",
     "name": "Areaperimeter",
     "src": "resources/js/modules/lab/Areaperimeter.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1132,15 +1132,15 @@
     ]
   },
   "resources/js/modules/lab/Arithmetic.jsx": {
-    "file": "assets/Arithmetic-4C7mA-b8.js",
+    "file": "assets/Arithmetic-2sDsWYNu.js",
     "name": "Arithmetic",
     "src": "resources/js/modules/lab/Arithmetic.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1149,19 +1149,19 @@
     ]
   },
   "resources/js/modules/lab/Atom.jsx": {
-    "file": "assets/Atom-BNWWtvAS.js",
+    "file": "assets/Atom-wBchzkIe.js",
     "name": "Atom",
     "src": "resources/js/modules/lab/Atom.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_atom.logic-BRuiW8k7.js",
       "resources/js/modules/lab/chemParts.jsx",
       "_periodic.data-gy6Cmg1C.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx",
       "_chem.logic-CUbhPn8Q.js"
     ],
@@ -1176,7 +1176,7 @@
     ]
   },
   "resources/js/modules/lab/AtomFlat.jsx": {
-    "file": "assets/AtomFlat-BSkssk6C.js",
+    "file": "assets/AtomFlat-uVqnn009.js",
     "name": "AtomFlat",
     "src": "resources/js/modules/lab/AtomFlat.jsx",
     "isDynamicEntry": true,
@@ -1184,10 +1184,10 @@
       "_index-IpnfOV3D.js",
       "_atom.logic-BRuiW8k7.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "_periodic.data-gy6Cmg1C.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx",
       "_chem.logic-CUbhPn8Q.js"
     ],
@@ -1196,15 +1196,15 @@
     ]
   },
   "resources/js/modules/lab/Balance.jsx": {
-    "file": "assets/Balance-HodBIdTp.js",
+    "file": "assets/Balance-CeXnigNo.js",
     "name": "Balance",
     "src": "resources/js/modules/lab/Balance.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1213,15 +1213,15 @@
     ]
   },
   "resources/js/modules/lab/Basten.jsx": {
-    "file": "assets/Basten-DLDYmuyk.js",
+    "file": "assets/Basten-BbFaKvRC.js",
     "name": "Basten",
     "src": "resources/js/modules/lab/Basten.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1230,14 +1230,14 @@
     ]
   },
   "resources/js/modules/lab/Binary.jsx": {
-    "file": "assets/Binary-77tIH9lW.js",
+    "file": "assets/Binary-BL5f3AHd.js",
     "name": "Binary",
     "src": "resources/js/modules/lab/Binary.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1247,19 +1247,19 @@
     ]
   },
   "resources/js/modules/lab/Bonding.jsx": {
-    "file": "assets/Bonding-DpF0HF61.js",
+    "file": "assets/Bonding-DVs_KLKT.js",
     "name": "Bonding",
     "src": "resources/js/modules/lab/Bonding.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_bonding.logic-BMQeZ3MX.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_molecule.logic-CqTJlKDE.js",
       "_moleculeShape-BYVJrbN-.js",
       "resources/js/main.jsx"
@@ -1275,17 +1275,17 @@
     ]
   },
   "resources/js/modules/lab/BondingFlat.jsx": {
-    "file": "assets/BondingFlat-Cs9B8oBw.js",
+    "file": "assets/BondingFlat-B0CuC_S2.js",
     "name": "BondingFlat",
     "src": "resources/js/modules/lab/BondingFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_bonding.logic-BMQeZ3MX.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1294,19 +1294,19 @@
     ]
   },
   "resources/js/modules/lab/Breathing.jsx": {
-    "file": "assets/Breathing-DQYeHmFX.js",
+    "file": "assets/Breathing-DgsMwZfP.js",
     "name": "Breathing",
     "src": "resources/js/modules/lab/Breathing.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_bodyFiles-CkWxithL.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -1320,17 +1320,17 @@
     ]
   },
   "resources/js/modules/lab/Calculus.jsx": {
-    "file": "assets/Calculus-DomJLGtH.js",
+    "file": "assets/Calculus-Cjnq7TTa.js",
     "name": "Calculus",
     "src": "resources/js/modules/lab/Calculus.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_functionTools-Dxd_mUQt.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_functionTools-gnnxxUi7.js",
+      "_scienceParts-BeUKgC4B.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "resources/js/modules/lab/newmathParts.jsx",
       "_statisticsMath-pS6cFJsm.js",
       "_preload-helper-DfRI6vxC.js",
@@ -1342,16 +1342,16 @@
     ]
   },
   "resources/js/modules/lab/Celldivision.jsx": {
-    "file": "assets/Celldivision-DclxMHpY.js",
+    "file": "assets/Celldivision-CYt4-30k.js",
     "name": "Celldivision",
     "src": "resources/js/modules/lab/Celldivision.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1361,15 +1361,15 @@
     ]
   },
   "resources/js/modules/lab/Cipher.jsx": {
-    "file": "assets/Cipher-CbWUU-nt.js",
+    "file": "assets/Cipher-B4QLNOZA.js",
     "name": "Cipher",
     "src": "resources/js/modules/lab/Cipher.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_artsSound-DqqR3Sjb.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_artsSound-Ue53WhTn.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1379,14 +1379,14 @@
     ]
   },
   "resources/js/modules/lab/Circuit.jsx": {
-    "file": "assets/Circuit-DyfkK15K.js",
+    "file": "assets/Circuit-a5GUSsQV.js",
     "name": "Circuit",
     "src": "resources/js/modules/lab/Circuit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1395,16 +1395,16 @@
     ]
   },
   "resources/js/modules/lab/Circularmotion.jsx": {
-    "file": "assets/Circularmotion-Bq0lYxkQ.js",
+    "file": "assets/Circularmotion-Dzwcg2eZ.js",
     "name": "Circularmotion",
     "src": "resources/js/modules/lab/Circularmotion.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/modules/lab/chemParts.jsx",
       "_nsTexture-DkCxddni.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_chem.logic-CUbhPn8Q.js"
@@ -1415,16 +1415,16 @@
     ]
   },
   "resources/js/modules/lab/Climate.jsx": {
-    "file": "assets/Climate-CmF_-IHF.js",
+    "file": "assets/Climate-DKl2SCmi.js",
     "name": "Climate",
     "src": "resources/js/modules/lab/Climate.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
       "resources/js/modules/lab/earthParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_useEarth-L2xBbqsP.js",
@@ -1436,16 +1436,16 @@
     ]
   },
   "resources/js/modules/lab/Collision.jsx": {
-    "file": "assets/Collision-CcPHp_Ro.js",
+    "file": "assets/Collision-ZC9mZYiR.js",
     "name": "Collision",
     "src": "resources/js/modules/lab/Collision.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -1455,14 +1455,14 @@
     ]
   },
   "resources/js/modules/lab/Colorlight.jsx": {
-    "file": "assets/Colorlight-C34sCRnJ.js",
+    "file": "assets/Colorlight-DKzlW4vi.js",
     "name": "Colorlight",
     "src": "resources/js/modules/lab/Colorlight.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1472,14 +1472,14 @@
     ]
   },
   "resources/js/modules/lab/Colorwheel.jsx": {
-    "file": "assets/Colorwheel-CSZGg3sb.js",
+    "file": "assets/Colorwheel-C0f3zEWe.js",
     "name": "Colorwheel",
     "src": "resources/js/modules/lab/Colorwheel.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1489,14 +1489,14 @@
     ]
   },
   "resources/js/modules/lab/Compass.jsx": {
-    "file": "assets/Compass-CFkHrr6j.js",
+    "file": "assets/Compass-CKqfKN6z.js",
     "name": "Compass",
     "src": "resources/js/modules/lab/Compass.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_plane-C9Jhxqsl.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
@@ -1504,14 +1504,14 @@
     ]
   },
   "resources/js/modules/lab/Construction.jsx": {
-    "file": "assets/Construction-DwMeMO2r.js",
+    "file": "assets/Construction-DiYDS26R.js",
     "name": "Construction",
     "src": "resources/js/modules/lab/Construction.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_plane-C9Jhxqsl.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
@@ -1519,14 +1519,14 @@
     ]
   },
   "resources/js/modules/lab/Contour.jsx": {
-    "file": "assets/Contour-B8gC59Ab.js",
+    "file": "assets/Contour-DTmh4NF8.js",
     "name": "Contour",
     "src": "resources/js/modules/lab/Contour.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1535,18 +1535,18 @@
     ]
   },
   "resources/js/modules/lab/Counting.jsx": {
-    "file": "assets/Counting-CDTJ9AMM.js",
+    "file": "assets/Counting-BiV2Jxsx.js",
     "name": "Counting",
     "src": "resources/js/modules/lab/Counting.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "resources/js/modules/lab/newmathParts.jsx",
       "_numberWords-kTeAc2SL.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1556,15 +1556,15 @@
     ]
   },
   "resources/js/modules/lab/Density.jsx": {
-    "file": "assets/Density-B6N1v3d0.js",
+    "file": "assets/Density-BDuNaXq-.js",
     "name": "Density",
     "src": "resources/js/modules/lab/Density.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_density.logic-CI_LOhEL.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1573,13 +1573,13 @@
     ]
   },
   "resources/js/modules/lab/Dictionary.jsx": {
-    "file": "assets/Dictionary-a832tXjg.js",
+    "file": "assets/Dictionary-udZbBthU.js",
     "name": "Dictionary",
     "src": "resources/js/modules/lab/Dictionary.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -1589,21 +1589,21 @@
     ]
   },
   "resources/js/modules/lab/Digestion.jsx": {
-    "file": "assets/Digestion-Bkt_uw32.js",
+    "file": "assets/Digestion-BiL7dOsq.js",
     "name": "Digestion",
     "src": "resources/js/modules/lab/Digestion.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_bodyFiles-CkWxithL.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
       "_digestion.logic-BCcTulz2.js",
       "resources/js/modules/lab/digestionParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -1617,18 +1617,18 @@
     ]
   },
   "resources/js/modules/lab/Dna.jsx": {
-    "file": "assets/Dna-BXvWJFhr.js",
+    "file": "assets/Dna-CksKPP-4.js",
     "name": "Dna",
     "src": "resources/js/modules/lab/Dna.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_biology.logic-Cw-6dnXv.js",
       "_dnaParts-YdLw_Tct.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -1642,15 +1642,15 @@
     ]
   },
   "resources/js/modules/lab/Earthquake.jsx": {
-    "file": "assets/Earthquake-Ch370AeD.js",
+    "file": "assets/Earthquake-Dtp_ylcr.js",
     "name": "Earthquake",
     "src": "resources/js/modules/lab/Earthquake.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1660,15 +1660,15 @@
     ]
   },
   "resources/js/modules/lab/Electricfield.jsx": {
-    "file": "assets/Electricfield-DVp-Acd1.js",
+    "file": "assets/Electricfield-CRJmYQ6Z.js",
     "name": "Electricfield",
     "src": "resources/js/modules/lab/Electricfield.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_chem.logic-CUbhPn8Q.js"
@@ -1679,16 +1679,16 @@
     ]
   },
   "resources/js/modules/lab/Electrolysis.jsx": {
-    "file": "assets/Electrolysis-CVOXY-PP.js",
+    "file": "assets/Electrolysis-CmTQUifB.js",
     "name": "Electrolysis",
     "src": "resources/js/modules/lab/Electrolysis.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1697,16 +1697,16 @@
     ]
   },
   "resources/js/modules/lab/Energyramp.jsx": {
-    "file": "assets/Energyramp-DN7hKM4C.js",
+    "file": "assets/Energyramp-B4TYbJCS.js",
     "name": "Energyramp",
     "src": "resources/js/modules/lab/Energyramp.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -1716,16 +1716,16 @@
     ]
   },
   "resources/js/modules/lab/Enzyme.jsx": {
-    "file": "assets/Enzyme-kVa4hLd4.js",
+    "file": "assets/Enzyme-BvutECzB.js",
     "name": "Enzyme",
     "src": "resources/js/modules/lab/Enzyme.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1735,17 +1735,17 @@
     ]
   },
   "resources/js/modules/lab/Equations.jsx": {
-    "file": "assets/Equations-DtK1DT2T.js",
+    "file": "assets/Equations-DmDhJ8Ec.js",
     "name": "Equations",
     "src": "resources/js/modules/lab/Equations.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
       "_reactions.logic-B5b0TfPJ.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1754,14 +1754,14 @@
     ]
   },
   "resources/js/modules/lab/Factors.jsx": {
-    "file": "assets/Factors-kGvPf8EV.js",
+    "file": "assets/Factors-W54aB9GS.js",
     "name": "Factors",
     "src": "resources/js/modules/lab/Factors.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1771,30 +1771,30 @@
     ]
   },
   "resources/js/modules/lab/Familytree.jsx": {
-    "file": "assets/Familytree-DskFiydg.js",
+    "file": "assets/Familytree-Bk6BQzJ6.js",
     "name": "Familytree",
     "src": "resources/js/modules/lab/Familytree.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Flametest.jsx": {
-    "file": "assets/Flametest-bW-1A8qe.js",
+    "file": "assets/Flametest-F9j5VpY_.js",
     "name": "Flametest",
     "src": "resources/js/modules/lab/Flametest.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1803,31 +1803,31 @@
     ]
   },
   "resources/js/modules/lab/Flowchart.jsx": {
-    "file": "assets/Flowchart-DLneofPu.js",
+    "file": "assets/Flowchart-BFUf4FMQ.js",
     "name": "Flowchart",
     "src": "resources/js/modules/lab/Flowchart.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
-      "_GraphBoard-CEClMuHv.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
+      "_GraphBoard-hX6yVNdi.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_sound-KD6naYBq.js"
     ]
   },
   "resources/js/modules/lab/Foodweb.jsx": {
-    "file": "assets/Foodweb-CSbbW_P8.js",
+    "file": "assets/Foodweb-CrrG3w39.js",
     "name": "Foodweb",
     "src": "resources/js/modules/lab/Foodweb.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/modules/lab/biologyAnimals.jsx",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1837,16 +1837,16 @@
     ]
   },
   "resources/js/modules/lab/Forces.jsx": {
-    "file": "assets/Forces-DJO73Ujg.js",
+    "file": "assets/Forces-CtVLsiAw.js",
     "name": "Forces",
     "src": "resources/js/modules/lab/Forces.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -1856,13 +1856,13 @@
     ]
   },
   "resources/js/modules/lab/Fractions.jsx": {
-    "file": "assets/Fractions-Bvbr9pK5.js",
+    "file": "assets/Fractions-DVrcB_e8.js",
     "name": "Fractions",
     "src": "resources/js/modules/lab/Fractions.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1871,17 +1871,17 @@
     ]
   },
   "resources/js/modules/lab/Freefall.jsx": {
-    "file": "assets/Freefall-D3e3P2wK.js",
+    "file": "assets/Freefall-Rx6-8pVr.js",
     "name": "Freefall",
     "src": "resources/js/modules/lab/Freefall.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
       "_motion.logic-B1FLIrp2.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -1891,16 +1891,16 @@
     ]
   },
   "resources/js/modules/lab/Functions.jsx": {
-    "file": "assets/Functions-Bz5pzDKX.js",
+    "file": "assets/Functions-Ce5Ce07E.js",
     "name": "Functions",
     "src": "resources/js/modules/lab/Functions.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_functionTools-Dxd_mUQt.js",
+      "_boot-BhaD4eV2.js",
+      "_functionTools-gnnxxUi7.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_statisticsMath-pS6cFJsm.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -1910,18 +1910,18 @@
     ]
   },
   "resources/js/modules/lab/Galvanic.jsx": {
-    "file": "assets/Galvanic-CR4SWqkx.js",
+    "file": "assets/Galvanic-DNzNkH1r.js",
     "name": "Galvanic",
     "src": "resources/js/modules/lab/Galvanic.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -1935,14 +1935,14 @@
     ]
   },
   "resources/js/modules/lab/Generator.jsx": {
-    "file": "assets/Generator-B0XiUPfo.js",
+    "file": "assets/Generator-dfuQgQrq.js",
     "name": "Generator",
     "src": "resources/js/modules/lab/Generator.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1952,15 +1952,15 @@
     ]
   },
   "resources/js/modules/lab/Genetics.jsx": {
-    "file": "assets/Genetics-C79BqEMB.js",
+    "file": "assets/Genetics-B6tJt5CA.js",
     "name": "Genetics",
     "src": "resources/js/modules/lab/Genetics.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -1970,31 +1970,31 @@
     ]
   },
   "resources/js/modules/lab/Geoboard.jsx": {
-    "file": "assets/Geoboard-1AHf71mN.js",
+    "file": "assets/Geoboard-DmY84FP8.js",
     "name": "Geoboard",
     "src": "resources/js/modules/lab/Geoboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Globe.jsx": {
-    "file": "assets/Globe-DcGXlhBS.js",
+    "file": "assets/Globe-SrLiiztX.js",
     "name": "Globe",
     "src": "resources/js/modules/lab/Globe.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_Scene-DqcxtuNy.js",
+      "_parts-C8fnsXPF.js",
+      "_Scene-CsTqUsFJ.js",
       "_globeLines-BZ8WOb1-.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_earth-Bysp60mY.js",
       "_places.data-DVCfl-XC.js",
       "_useEarth-L2xBbqsP.js",
@@ -2011,13 +2011,13 @@
     ]
   },
   "resources/js/modules/lab/GlobeFlat.jsx": {
-    "file": "assets/GlobeFlat-CYTk5fWD.js",
+    "file": "assets/GlobeFlat-BlKFs9yA.js",
     "name": "GlobeFlat",
     "src": "resources/js/modules/lab/GlobeFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_earthMap-Dhc3lGal.js",
       "_globeLines-BZ8WOb1-.js",
       "_earth-Bysp60mY.js",
@@ -2031,15 +2031,15 @@
     ]
   },
   "resources/js/modules/lab/Greenhouse.jsx": {
-    "file": "assets/Greenhouse-mesRX_zE.js",
+    "file": "assets/Greenhouse-DUJV7LsB.js",
     "name": "Greenhouse",
     "src": "resources/js/modules/lab/Greenhouse.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/modules/lab/earthParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_useEarth-L2xBbqsP.js",
@@ -2051,13 +2051,13 @@
     ]
   },
   "resources/js/modules/lab/Handwriting.jsx": {
-    "file": "assets/Handwriting-B0hOHDlg.js",
+    "file": "assets/Handwriting-C7LQO5LY.js",
     "name": "Handwriting",
     "src": "resources/js/modules/lab/Handwriting.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -2067,19 +2067,19 @@
     ]
   },
   "resources/js/modules/lab/Heart.jsx": {
-    "file": "assets/Heart-B6L-FMv7.js",
+    "file": "assets/Heart-DtewXXJO.js",
     "name": "Heart",
     "src": "resources/js/modules/lab/Heart.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "_bodyFiles-CkWxithL.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -2093,14 +2093,14 @@
     ]
   },
   "resources/js/modules/lab/Heattransfer.jsx": {
-    "file": "assets/Heattransfer-CB7YNk9v.js",
+    "file": "assets/Heattransfer-BbLk-h0T.js",
     "name": "Heattransfer",
     "src": "resources/js/modules/lab/Heattransfer.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2110,15 +2110,15 @@
     ]
   },
   "resources/js/modules/lab/Hundred.jsx": {
-    "file": "assets/Hundred-CNU2bbQQ.js",
+    "file": "assets/Hundred-D-_L8rO7.js",
     "name": "Hundred",
     "src": "resources/js/modules/lab/Hundred.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2127,16 +2127,16 @@
     ]
   },
   "resources/js/modules/lab/Hydraulic.jsx": {
-    "file": "assets/Hydraulic-BPgqQqli.js",
+    "file": "assets/Hydraulic-BQvrFCqN.js",
     "name": "Hydraulic",
     "src": "resources/js/modules/lab/Hydraulic.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -2146,14 +2146,14 @@
     ]
   },
   "resources/js/modules/lab/Imagelabel.jsx": {
-    "file": "assets/Imagelabel-Bk-YcKGX.js",
+    "file": "assets/Imagelabel-pzlQuXy0.js",
     "name": "Imagelabel",
     "src": "resources/js/modules/lab/Imagelabel.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_scenes-CTfWHD1F.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
@@ -2161,17 +2161,17 @@
     ]
   },
   "resources/js/modules/lab/Isometric.jsx": {
-    "file": "assets/Isometric-IKAadWPi.js",
+    "file": "assets/Isometric-NgzjDZSH.js",
     "name": "Isometric",
     "src": "resources/js/modules/lab/Isometric.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_Scene-DqcxtuNy.js",
-      "_boot-CBlPD1s4.js",
+      "_Scene-CsTqUsFJ.js",
+      "_boot-BhaD4eV2.js",
       "_isometric.logic-CD_jhVKS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -2185,17 +2185,17 @@
     ]
   },
   "resources/js/modules/lab/IsometricFlat.jsx": {
-    "file": "assets/IsometricFlat-C8Z-r3US.js",
+    "file": "assets/IsometricFlat-DNUoF-IC.js",
     "name": "IsometricFlat",
     "src": "resources/js/modules/lab/IsometricFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/modules/lab/newmathParts.jsx",
       "_isometric.logic-CD_jhVKS.js",
       "_preload-helper-DfRI6vxC.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx",
       "_mathCore-C1RVldSW.js"
     ],
@@ -2205,14 +2205,14 @@
     ]
   },
   "resources/js/modules/lab/Lever.jsx": {
-    "file": "assets/Lever-l6jugyaa.js",
+    "file": "assets/Lever-CLobZV4G.js",
     "name": "Lever",
     "src": "resources/js/modules/lab/Lever.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2221,17 +2221,17 @@
     ]
   },
   "resources/js/modules/lab/Lifecycle.jsx": {
-    "file": "assets/Lifecycle-D5b5-mxk.js",
+    "file": "assets/Lifecycle-DMR0CLIl.js",
     "name": "Lifecycle",
     "src": "resources/js/modules/lab/Lifecycle.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
       "resources/js/modules/lab/lifecyclePictures.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "resources/js/modules/lab/biologyAnimals.jsx"
@@ -2242,14 +2242,14 @@
     ]
   },
   "resources/js/modules/lab/Light.jsx": {
-    "file": "assets/Light-PGntHKlw.js",
+    "file": "assets/Light-CXPfQByJ.js",
     "name": "Light",
     "src": "resources/js/modules/lab/Light.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2258,18 +2258,18 @@
     ]
   },
   "resources/js/modules/lab/Liquidpressure.jsx": {
-    "file": "assets/Liquidpressure-C73Yc1bI.js",
+    "file": "assets/Liquidpressure-D195Ts2J.js",
     "name": "Liquidpressure",
     "src": "resources/js/modules/lab/Liquidpressure.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_density.logic-CI_LOhEL.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
       "_motion.logic-B1FLIrp2.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2278,16 +2278,16 @@
     ]
   },
   "resources/js/modules/lab/Logic.jsx": {
-    "file": "assets/Logic-9zQTI3St.js",
+    "file": "assets/Logic-n-g3vCwp.js",
     "name": "Logic",
     "src": "resources/js/modules/lab/Logic.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_mathParts-DMdkPvzw.js",
+      "_boot-BhaD4eV2.js",
+      "_mathParts-C6mhppz6.js",
       "resources/js/modules/lab/newmathParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_mathCore-C1RVldSW.js"
@@ -2298,14 +2298,14 @@
     ]
   },
   "resources/js/modules/lab/Logicgates.jsx": {
-    "file": "assets/Logicgates-dXSj8iv5.js",
+    "file": "assets/Logicgates-CMXbiA3u.js",
     "name": "Logicgates",
     "src": "resources/js/modules/lab/Logicgates.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2315,14 +2315,14 @@
     ]
   },
   "resources/js/modules/lab/Magnet.jsx": {
-    "file": "assets/Magnet-BNz6sPwI.js",
+    "file": "assets/Magnet-BVt80CTn.js",
     "name": "Magnet",
     "src": "resources/js/modules/lab/Magnet.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2331,14 +2331,14 @@
     ]
   },
   "resources/js/modules/lab/Mapskills.jsx": {
-    "file": "assets/Mapskills-CZ8mJTNs.js",
+    "file": "assets/Mapskills-yO2qlIfI.js",
     "name": "Mapskills",
     "src": "resources/js/modules/lab/Mapskills.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_earth-Bysp60mY.js",
       "_places.data-DVCfl-XC.js",
       "_useEarth-L2xBbqsP.js",
@@ -2351,15 +2351,15 @@
     ]
   },
   "resources/js/modules/lab/Market.jsx": {
-    "file": "assets/Market-M0VmeBB2.js",
+    "file": "assets/Market-89ArXsZX.js",
     "name": "Market",
     "src": "resources/js/modules/lab/Market.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_currencies-BL3lMPwu.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_currencies-Dv8y3dGE.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2369,15 +2369,15 @@
     ]
   },
   "resources/js/modules/lab/Mathclock.jsx": {
-    "file": "assets/Mathclock-DLOjs2qj.js",
+    "file": "assets/Mathclock-IFngEOzM.js",
     "name": "Mathclock",
     "src": "resources/js/modules/lab/Mathclock.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2386,18 +2386,18 @@
     ]
   },
   "resources/js/modules/lab/Matter.jsx": {
-    "file": "assets/Matter-Dz655vBW.js",
+    "file": "assets/Matter-BWoXWleA.js",
     "name": "Matter",
     "src": "resources/js/modules/lab/Matter.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
       "resources/js/modules/lab/chemParts.jsx",
       "_matter.logic-Bv59JlIF.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx",
       "_chem.logic-CUbhPn8Q.js"
     ],
@@ -2411,15 +2411,15 @@
     ]
   },
   "resources/js/modules/lab/MatterFlat.jsx": {
-    "file": "assets/MatterFlat-DyFZA2_G.js",
+    "file": "assets/MatterFlat-Cq_txVDw.js",
     "name": "MatterFlat",
     "src": "resources/js/modules/lab/MatterFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_matter.logic-Bv59JlIF.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2428,14 +2428,14 @@
     ]
   },
   "resources/js/modules/lab/Measurement.jsx": {
-    "file": "assets/Measurement-C1F3kGzZ.js",
+    "file": "assets/Measurement-Bzv3stuX.js",
     "name": "Measurement",
     "src": "resources/js/modules/lab/Measurement.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2444,14 +2444,14 @@
     ]
   },
   "resources/js/modules/lab/Microscope.jsx": {
-    "file": "assets/Microscope-DtuVQ-QR.js",
+    "file": "assets/Microscope-Dd7BfAYF.js",
     "name": "Microscope",
     "src": "resources/js/modules/lab/Microscope.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2460,34 +2460,34 @@
     ]
   },
   "resources/js/modules/lab/Mindmap.jsx": {
-    "file": "assets/Mindmap-DRoAUd6B.js",
+    "file": "assets/Mindmap-DVqvw3my.js",
     "name": "Mindmap",
     "src": "resources/js/modules/lab/Mindmap.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
-      "_GraphBoard-CEClMuHv.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
+      "_GraphBoard-hX6yVNdi.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_sound-KD6naYBq.js"
     ]
   },
   "resources/js/modules/lab/Molecule.jsx": {
-    "file": "assets/Molecule-C0tfnNDa.js",
+    "file": "assets/Molecule-DYlbEesR.js",
     "name": "Molecule",
     "src": "resources/js/modules/lab/Molecule.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_Scene-DqcxtuNy.js",
-      "_boot-CBlPD1s4.js",
+      "_Scene-CsTqUsFJ.js",
+      "_boot-BhaD4eV2.js",
       "_molecule.logic-CqTJlKDE.js",
       "_moleculeColours-Fu8yZcpm.js",
       "_moleculeShape-BYVJrbN-.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -2500,16 +2500,16 @@
     ]
   },
   "resources/js/modules/lab/MoleculeFlat.jsx": {
-    "file": "assets/MoleculeFlat-BBSQDCMS.js",
+    "file": "assets/MoleculeFlat-Ds19_HPx.js",
     "name": "MoleculeFlat",
     "src": "resources/js/modules/lab/MoleculeFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_molecule.logic-CqTJlKDE.js",
       "_moleculeColours-Fu8yZcpm.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2518,16 +2518,16 @@
     ]
   },
   "resources/js/modules/lab/Money.jsx": {
-    "file": "assets/Money-B42X-STI.js",
+    "file": "assets/Money-DyEKWi68.js",
     "name": "Money",
     "src": "resources/js/modules/lab/Money.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
-      "_currencies-BL3lMPwu.js",
+      "_mathParts-C6mhppz6.js",
+      "_currencies-Dv8y3dGE.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2536,20 +2536,20 @@
     ]
   },
   "resources/js/modules/lab/Moonphases.jsx": {
-    "file": "assets/Moonphases-Do4hPCuy.js",
+    "file": "assets/Moonphases-B6UOkWd5.js",
     "name": "Moonphases",
     "src": "resources/js/modules/lab/Moonphases.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
-      "_earth.logic-DbZO0PvS.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
+      "_earth.logic-BpDq2c-D.js",
       "resources/js/modules/lab/earthParts.jsx",
       "resources/js/modules/lab/moonDisc.jsx",
-      "_moonphases.logic-DCC0exoy.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_moonphases.logic-Bl5Ki4CS.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx",
       "_useEarth-L2xBbqsP.js",
       "_earth-Bysp60mY.js"
@@ -2566,17 +2566,17 @@
     ]
   },
   "resources/js/modules/lab/MoonphasesFlat.jsx": {
-    "file": "assets/MoonphasesFlat-D6I2p0qb.js",
+    "file": "assets/MoonphasesFlat-6FKFar-t.js",
     "name": "MoonphasesFlat",
     "src": "resources/js/modules/lab/MoonphasesFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
       "resources/js/modules/lab/earthParts.jsx",
-      "_moonphases.logic-DCC0exoy.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_moonphases.logic-Bl5Ki4CS.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_useEarth-L2xBbqsP.js",
@@ -2588,15 +2588,15 @@
     ]
   },
   "resources/js/modules/lab/Motion.jsx": {
-    "file": "assets/Motion-CGHhSboB.js",
+    "file": "assets/Motion-_XXlqTIu.js",
     "name": "Motion",
     "src": "resources/js/modules/lab/Motion.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_motion.logic-B1FLIrp2.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2605,15 +2605,15 @@
     ]
   },
   "resources/js/modules/lab/Multiplication.jsx": {
-    "file": "assets/Multiplication-DFyJQYJZ.js",
+    "file": "assets/Multiplication-DzQ12b8w.js",
     "name": "Multiplication",
     "src": "resources/js/modules/lab/Multiplication.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2622,16 +2622,16 @@
     ]
   },
   "resources/js/modules/lab/Naturalselection.jsx": {
-    "file": "assets/Naturalselection-CQ2ZdlZY.js",
+    "file": "assets/Naturalselection-2EtMInuh.js",
     "name": "Naturalselection",
     "src": "resources/js/modules/lab/Naturalselection.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_nsTexture-DkCxddni.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -2642,16 +2642,16 @@
     ]
   },
   "resources/js/modules/lab/Notereading.jsx": {
-    "file": "assets/Notereading-CgCwKgSt.js",
+    "file": "assets/Notereading-CM10BU8S.js",
     "name": "Notereading",
     "src": "resources/js/modules/lab/Notereading.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_artsSound-DqqR3Sjb.js",
+      "_boot-BhaD4eV2.js",
+      "_artsSound-Ue53WhTn.js",
       "_musicParts-wUN-8X9I.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2661,15 +2661,15 @@
     ]
   },
   "resources/js/modules/lab/Numberline.jsx": {
-    "file": "assets/Numberline-H0Ml4F1k.js",
+    "file": "assets/Numberline-BlJrX0W2.js",
     "name": "Numberline",
     "src": "resources/js/modules/lab/Numberline.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2678,14 +2678,14 @@
     ]
   },
   "resources/js/modules/lab/Ohmslaw.jsx": {
-    "file": "assets/Ohmslaw-4pM4o8Q2.js",
+    "file": "assets/Ohmslaw-BYR-ST7v.js",
     "name": "Ohmslaw",
     "src": "resources/js/modules/lab/Ohmslaw.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2695,17 +2695,17 @@
     ]
   },
   "resources/js/modules/lab/Organic.jsx": {
-    "file": "assets/Organic-CuJDN_PR.js",
+    "file": "assets/Organic-C9Oi0Z-1.js",
     "name": "Organic",
     "src": "resources/js/modules/lab/Organic.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_Scene-DqcxtuNy.js",
-      "_boot-CBlPD1s4.js",
+      "_Scene-CsTqUsFJ.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx"
     ],
     "dynamicImports": [
@@ -2718,16 +2718,16 @@
     ]
   },
   "resources/js/modules/lab/Osmosis.jsx": {
-    "file": "assets/Osmosis-On4Y_2Pn.js",
+    "file": "assets/Osmosis-DKUDaPgA.js",
     "name": "Osmosis",
     "src": "resources/js/modules/lab/Osmosis.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2737,17 +2737,17 @@
     ]
   },
   "resources/js/modules/lab/Pattern.jsx": {
-    "file": "assets/Pattern-Dl5KXYfZ.js",
+    "file": "assets/Pattern-fgW43bNU.js",
     "name": "Pattern",
     "src": "resources/js/modules/lab/Pattern.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "resources/js/modules/lab/newmathParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_statisticsMath-pS6cFJsm.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -2758,16 +2758,16 @@
     ]
   },
   "resources/js/modules/lab/Pendulum.jsx": {
-    "file": "assets/Pendulum-DeOJrL-x.js",
+    "file": "assets/Pendulum-BoIvsohB.js",
     "name": "Pendulum",
     "src": "resources/js/modules/lab/Pendulum.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -2777,15 +2777,15 @@
     ]
   },
   "resources/js/modules/lab/Periodic.jsx": {
-    "file": "assets/Periodic-PndUIcOh.js",
+    "file": "assets/Periodic-Dst5n9Z7.js",
     "name": "Periodic",
     "src": "resources/js/modules/lab/Periodic.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_periodic.data-gy6Cmg1C.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2794,14 +2794,14 @@
     ]
   },
   "resources/js/modules/lab/Perspective.jsx": {
-    "file": "assets/Perspective-CyHD96i7.js",
+    "file": "assets/Perspective-BqSqpMBT.js",
     "name": "Perspective",
     "src": "resources/js/modules/lab/Perspective.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2811,18 +2811,18 @@
     ]
   },
   "resources/js/modules/lab/Photoelectric.jsx": {
-    "file": "assets/Photoelectric-D56arWeE.js",
+    "file": "assets/Photoelectric-BrZUweC7.js",
     "name": "Photoelectric",
     "src": "resources/js/modules/lab/Photoelectric.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_Scene-DqcxtuNy.js",
-      "_boot-CBlPD1s4.js",
+      "_Scene-CsTqUsFJ.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_photoelectric.logic-BEJURZp3.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_photoelectric.logic-BOZjvKq0.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/main.jsx",
       "_chem.logic-CUbhPn8Q.js"
     ],
@@ -2837,14 +2837,14 @@
     ]
   },
   "resources/js/modules/lab/Photosynthesis.jsx": {
-    "file": "assets/Photosynthesis-BRGrdoC5.js",
+    "file": "assets/Photosynthesis-BxPzSTLI.js",
     "name": "Photosynthesis",
     "src": "resources/js/modules/lab/Photosynthesis.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2853,16 +2853,16 @@
     ]
   },
   "resources/js/modules/lab/Piano.jsx": {
-    "file": "assets/Piano-Dw62046I.js",
+    "file": "assets/Piano-X6rj1Om8.js",
     "name": "Piano",
     "src": "resources/js/modules/lab/Piano.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_artsSound-DqqR3Sjb.js",
+      "_boot-BhaD4eV2.js",
+      "_artsSound-Ue53WhTn.js",
       "_musicParts-wUN-8X9I.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2872,14 +2872,14 @@
     ]
   },
   "resources/js/modules/lab/Picturewords.jsx": {
-    "file": "assets/Picturewords-DvFnyFjI.js",
+    "file": "assets/Picturewords-oic7nRRJ.js",
     "name": "Picturewords",
     "src": "resources/js/modules/lab/Picturewords.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2889,16 +2889,16 @@
     ]
   },
   "resources/js/modules/lab/Plantgrowth.jsx": {
-    "file": "assets/Plantgrowth-CqrhxXl1.js",
+    "file": "assets/Plantgrowth-B7TPW68w.js",
     "name": "Plantgrowth",
     "src": "resources/js/modules/lab/Plantgrowth.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2908,15 +2908,15 @@
     ]
   },
   "resources/js/modules/lab/Plates.jsx": {
-    "file": "assets/Plates-uN18510b.js",
+    "file": "assets/Plates-WqJ8GdIk.js",
     "name": "Plates",
     "src": "resources/js/modules/lab/Plates.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2925,15 +2925,15 @@
     ]
   },
   "resources/js/modules/lab/Poetry.jsx": {
-    "file": "assets/Poetry-eDc5ovDn.js",
+    "file": "assets/Poetry-CMT5YF4-.js",
     "name": "Poetry",
     "src": "resources/js/modules/lab/Poetry.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2943,17 +2943,17 @@
     ]
   },
   "resources/js/modules/lab/Population.jsx": {
-    "file": "assets/Population-DC70pMxp.js",
+    "file": "assets/Population-mX7c8qdm.js",
     "name": "Population",
     "src": "resources/js/modules/lab/Population.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyAnimals.jsx",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2963,15 +2963,15 @@
     ]
   },
   "resources/js/modules/lab/Populationpyramid.jsx": {
-    "file": "assets/Populationpyramid-CVFlLH1j.js",
+    "file": "assets/Populationpyramid-BsVdoSiA.js",
     "name": "Populationpyramid",
     "src": "resources/js/modules/lab/Populationpyramid.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2981,15 +2981,15 @@
     ]
   },
   "resources/js/modules/lab/Probability.jsx": {
-    "file": "assets/Probability-DB4tqD7f.js",
+    "file": "assets/Probability-hjoj_rf_.js",
     "name": "Probability",
     "src": "resources/js/modules/lab/Probability.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -2998,16 +2998,16 @@
     ]
   },
   "resources/js/modules/lab/Pulleys.jsx": {
-    "file": "assets/Pulleys-CFYlWzZo.js",
+    "file": "assets/Pulleys-DlACwHAd.js",
     "name": "Pulleys",
     "src": "resources/js/modules/lab/Pulleys.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -3017,13 +3017,13 @@
     ]
   },
   "resources/js/modules/lab/Punctuation.jsx": {
-    "file": "assets/Punctuation-B7O8oQlU.js",
+    "file": "assets/Punctuation-CEFNmJw7.js",
     "name": "Punctuation",
     "src": "resources/js/modules/lab/Punctuation.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3033,15 +3033,15 @@
     ]
   },
   "resources/js/modules/lab/Pythagoras.jsx": {
-    "file": "assets/Pythagoras---8voXGf.js",
+    "file": "assets/Pythagoras-Cz-FAVJi.js",
     "name": "Pythagoras",
     "src": "resources/js/modules/lab/Pythagoras.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_artsTime-DTtTlQH2.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3051,16 +3051,16 @@
     ]
   },
   "resources/js/modules/lab/Reactionrate.jsx": {
-    "file": "assets/Reactionrate-C8sDjUu_.js",
+    "file": "assets/Reactionrate-CQc5-Umm.js",
     "name": "Reactionrate",
     "src": "resources/js/modules/lab/Reactionrate.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3069,17 +3069,17 @@
     ]
   },
   "resources/js/modules/lab/Reactions.jsx": {
-    "file": "assets/Reactions-BO2pWesZ.js",
+    "file": "assets/Reactions-BI7WxJdK.js",
     "name": "Reactions",
     "src": "resources/js/modules/lab/Reactions.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
       "_reactions.logic-B5b0TfPJ.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3088,13 +3088,13 @@
     ]
   },
   "resources/js/modules/lab/Readingspeed.jsx": {
-    "file": "assets/Readingspeed-q_uTsrPs.js",
+    "file": "assets/Readingspeed-BnyEeUb2.js",
     "name": "Readingspeed",
     "src": "resources/js/modules/lab/Readingspeed.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -3104,15 +3104,15 @@
     ]
   },
   "resources/js/modules/lab/Rhythm.jsx": {
-    "file": "assets/Rhythm-C1guZKyF.js",
+    "file": "assets/Rhythm-DU4w-c1d.js",
     "name": "Rhythm",
     "src": "resources/js/modules/lab/Rhythm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_artsSound-DqqR3Sjb.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_artsSound-Ue53WhTn.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3122,14 +3122,14 @@
     ]
   },
   "resources/js/modules/lab/Robot.jsx": {
-    "file": "assets/Robot-DgttssJx.js",
+    "file": "assets/Robot-0zO4xnUq.js",
     "name": "Robot",
     "src": "resources/js/modules/lab/Robot.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3139,15 +3139,15 @@
     ]
   },
   "resources/js/modules/lab/Rockcycle.jsx": {
-    "file": "assets/Rockcycle-BUIWXsvg.js",
+    "file": "assets/Rockcycle-BapL6Ru0.js",
     "name": "Rockcycle",
     "src": "resources/js/modules/lab/Rockcycle.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3156,19 +3156,19 @@
     ]
   },
   "resources/js/modules/lab/Seasons.jsx": {
-    "file": "assets/Seasons-CbC5hU6v.js",
+    "file": "assets/Seasons-1IJgw0KH.js",
     "name": "Seasons",
     "src": "resources/js/modules/lab/Seasons.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
-      "_earth.logic-DbZO0PvS.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
+      "_earth.logic-BpDq2c-D.js",
       "resources/js/modules/lab/earthParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
-      "_seasons.logic-MC6f2st5.js",
+      "_scienceParts-BeUKgC4B.js",
+      "_seasons.logic-50Tp6xgb.js",
       "resources/js/main.jsx",
       "_useEarth-L2xBbqsP.js",
       "_earth-Bysp60mY.js"
@@ -3185,17 +3185,17 @@
     ]
   },
   "resources/js/modules/lab/SeasonsFlat.jsx": {
-    "file": "assets/SeasonsFlat-RLqJE34V.js",
+    "file": "assets/SeasonsFlat-B4ej1CPE.js",
     "name": "SeasonsFlat",
     "src": "resources/js/modules/lab/SeasonsFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
       "resources/js/modules/lab/earthParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
-      "_seasons.logic-MC6f2st5.js",
+      "_scienceParts-BeUKgC4B.js",
+      "_seasons.logic-50Tp6xgb.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_useEarth-L2xBbqsP.js",
@@ -3207,13 +3207,13 @@
     ]
   },
   "resources/js/modules/lab/Sentences.jsx": {
-    "file": "assets/Sentences-_FCbaAIm.js",
+    "file": "assets/Sentences-8t-dpsgD.js",
     "name": "Sentences",
     "src": "resources/js/modules/lab/Sentences.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -3223,16 +3223,16 @@
     ]
   },
   "resources/js/modules/lab/Separation.jsx": {
-    "file": "assets/Separation-vPNDPTL2.js",
+    "file": "assets/Separation-feWfL1oP.js",
     "name": "Separation",
     "src": "resources/js/modules/lab/Separation.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3241,30 +3241,30 @@
     ]
   },
   "resources/js/modules/lab/Sequence.jsx": {
-    "file": "assets/Sequence-C03lNgwf.js",
+    "file": "assets/Sequence-Bvd3tsmY.js",
     "name": "Sequence",
     "src": "resources/js/modules/lab/Sequence.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Solarsystem.jsx": {
-    "file": "assets/Solarsystem-BuVP35A-.js",
+    "file": "assets/Solarsystem-BxH5dt3R.js",
     "name": "Solarsystem",
     "src": "resources/js/modules/lab/Solarsystem.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_Scene-DqcxtuNy.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_Scene-CsTqUsFJ.js",
+      "_scienceParts-BeUKgC4B.js",
       "resources/js/modules/lab/moonDisc.jsx",
       "_space.logic-BIdP0yX1.js",
       "resources/js/main.jsx"
@@ -3281,14 +3281,14 @@
     ]
   },
   "resources/js/modules/lab/SolarsystemFlat.jsx": {
-    "file": "assets/SolarsystemFlat-C3xZcOg3.js",
+    "file": "assets/SolarsystemFlat-Dc2ZYoHc.js",
     "name": "SolarsystemFlat",
     "src": "resources/js/modules/lab/SolarsystemFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_space.logic-BIdP0yX1.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -3298,30 +3298,30 @@
     ]
   },
   "resources/js/modules/lab/Solids.jsx": {
-    "file": "assets/Solids-DHShLtdR.js",
+    "file": "assets/Solids-BWnaWtG4.js",
     "name": "Solids",
     "src": "resources/js/modules/lab/Solids.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Solution.jsx": {
-    "file": "assets/Solution-DCPzWf0g.js",
+    "file": "assets/Solution-CDAPYycf.js",
     "name": "Solution",
     "src": "resources/js/modules/lab/Solution.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3330,14 +3330,14 @@
     ]
   },
   "resources/js/modules/lab/Sortalgo.jsx": {
-    "file": "assets/Sortalgo-XkRLBGoY.js",
+    "file": "assets/Sortalgo-D6jP-Je-.js",
     "name": "Sortalgo",
     "src": "resources/js/modules/lab/Sortalgo.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3347,28 +3347,28 @@
     ]
   },
   "resources/js/modules/lab/Sorting.jsx": {
-    "file": "assets/Sorting-CkR-aq-w.js",
+    "file": "assets/Sorting-CEB4fYNB.js",
     "name": "Sorting",
     "src": "resources/js/modules/lab/Sorting.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Soundwave.jsx": {
-    "file": "assets/Soundwave-0Gpcxwl3.js",
+    "file": "assets/Soundwave-BKGtE28e.js",
     "name": "Soundwave",
     "src": "resources/js/modules/lab/Soundwave.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3377,13 +3377,13 @@
     ]
   },
   "resources/js/modules/lab/Speech.jsx": {
-    "file": "assets/Speech-CGpxISBX.js",
+    "file": "assets/Speech-BzQEuncu.js",
     "name": "Speech",
     "src": "resources/js/modules/lab/Speech.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -3393,16 +3393,16 @@
     ]
   },
   "resources/js/modules/lab/Spring.jsx": {
-    "file": "assets/Spring-B0SUwMZR.js",
+    "file": "assets/Spring-Coqq2ybN.js",
     "name": "Spring",
     "src": "resources/js/modules/lab/Spring.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mechanics.logic-BpuNfrEi.js",
       "resources/js/modules/lab/mechanicsParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_density.logic-CI_LOhEL.js"
@@ -3412,14 +3412,14 @@
     ]
   },
   "resources/js/modules/lab/Staticelectricity.jsx": {
-    "file": "assets/Staticelectricity-BHWaqIys.js",
+    "file": "assets/Staticelectricity-CAcf55d4.js",
     "name": "Staticelectricity",
     "src": "resources/js/modules/lab/Staticelectricity.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3429,15 +3429,15 @@
     ]
   },
   "resources/js/modules/lab/Statistics.jsx": {
-    "file": "assets/Statistics-C77WlAmO.js",
+    "file": "assets/Statistics-CEiEB8JS.js",
     "name": "Statistics",
     "src": "resources/js/modules/lab/Statistics.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_statisticsMath-pS6cFJsm.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -3447,14 +3447,14 @@
     ]
   },
   "resources/js/modules/lab/Story.jsx": {
-    "file": "assets/Story-CBBivCQw.js",
+    "file": "assets/Story-BO8c4Zy2.js",
     "name": "Story",
     "src": "resources/js/modules/lab/Story.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_scenes-CTfWHD1F.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
@@ -3462,13 +3462,13 @@
     ]
   },
   "resources/js/modules/lab/Storymaker.jsx": {
-    "file": "assets/Storymaker-Dr1kAn6h.js",
+    "file": "assets/Storymaker-BbexYwOy.js",
     "name": "Storymaker",
     "src": "resources/js/modules/lab/Storymaker.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -3478,13 +3478,13 @@
     ]
   },
   "resources/js/modules/lab/Syllables.jsx": {
-    "file": "assets/Syllables-C9xbG1p7.js",
+    "file": "assets/Syllables-SomubgiW.js",
     "name": "Syllables",
     "src": "resources/js/modules/lab/Syllables.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_language-Dz93KVvc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -3494,15 +3494,15 @@
     ]
   },
   "resources/js/modules/lab/Symmetry.jsx": {
-    "file": "assets/Symmetry-B96OdhCr.js",
+    "file": "assets/Symmetry-CDitwG1H.js",
     "name": "Symmetry",
     "src": "resources/js/modules/lab/Symmetry.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_artsTime-DTtTlQH2.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3512,14 +3512,14 @@
     ]
   },
   "resources/js/modules/lab/Tangram.jsx": {
-    "file": "assets/Tangram-IjYYKOma.js",
+    "file": "assets/Tangram-C-he37mC.js",
     "name": "Tangram",
     "src": "resources/js/modules/lab/Tangram.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_plane-C9Jhxqsl.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
@@ -3527,14 +3527,14 @@
     ]
   },
   "resources/js/modules/lab/Tenses.jsx": {
-    "file": "assets/Tenses-CWasFMac.js",
+    "file": "assets/Tenses-CKX__rmJ.js",
     "name": "Tenses",
     "src": "resources/js/modules/lab/Tenses.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3544,29 +3544,29 @@
     ]
   },
   "resources/js/modules/lab/Timeline.jsx": {
-    "file": "assets/Timeline-x8jocy0G.js",
+    "file": "assets/Timeline-CWEZ1JWY.js",
     "name": "Timeline",
     "src": "resources/js/modules/lab/Timeline.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Timezones.jsx": {
-    "file": "assets/Timezones-C214g89N.js",
+    "file": "assets/Timezones-C0Nhb5c6.js",
     "name": "Timezones",
     "src": "resources/js/modules/lab/Timezones.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
+      "_scienceParts-BeUKgC4B.js",
       "_earth-Bysp60mY.js",
       "_places.data-DVCfl-XC.js",
       "_useEarth-L2xBbqsP.js",
@@ -3579,17 +3579,17 @@
     ]
   },
   "resources/js/modules/lab/Titration.jsx": {
-    "file": "assets/Titration-BcjZxk5K.js",
+    "file": "assets/Titration-C0sOB_cd.js",
     "name": "Titration",
     "src": "resources/js/modules/lab/Titration.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_acidbase.data-D_y8rD5U.js",
       "_chem.logic-CUbhPn8Q.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3598,15 +3598,15 @@
     ]
   },
   "resources/js/modules/lab/Transformations.jsx": {
-    "file": "assets/Transformations-DRuh9wGL.js",
+    "file": "assets/Transformations-Cgxt6q5d.js",
     "name": "Transformations",
     "src": "resources/js/modules/lab/Transformations.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_artsTime-DTtTlQH2.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3616,14 +3616,14 @@
     ]
   },
   "resources/js/modules/lab/Trigonometry.jsx": {
-    "file": "assets/Trigonometry-chyp2dkt.js",
+    "file": "assets/Trigonometry-CN-I0Ojp.js",
     "name": "Trigonometry",
     "src": "resources/js/modules/lab/Trigonometry.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3633,15 +3633,15 @@
     ]
   },
   "resources/js/modules/lab/Units.jsx": {
-    "file": "assets/Units-DRUl5mgX.js",
+    "file": "assets/Units-DqSO173r.js",
     "name": "Units",
     "src": "resources/js/modules/lab/Units.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3650,17 +3650,17 @@
     ]
   },
   "resources/js/modules/lab/Vectors.jsx": {
-    "file": "assets/Vectors-B6tp5oXE.js",
+    "file": "assets/Vectors-Bd1ljmcn.js",
     "name": "Vectors",
     "src": "resources/js/modules/lab/Vectors.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_mathParts-DMdkPvzw.js",
+      "_mathParts-C6mhppz6.js",
       "resources/js/modules/lab/newmathParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3670,29 +3670,29 @@
     ]
   },
   "resources/js/modules/lab/Venn.jsx": {
-    "file": "assets/Venn-BPwZgaDc.js",
+    "file": "assets/Venn-BRSyMj8M.js",
     "name": "Venn",
     "src": "resources/js/modules/lab/Venn.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_sound-KD6naYBq.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/lab/Volcano.jsx": {
-    "file": "assets/Volcano-B3TUSj5E.js",
+    "file": "assets/Volcano-DuiFKy3l.js",
     "name": "Volcano",
     "src": "resources/js/modules/lab/Volcano.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3701,14 +3701,14 @@
     ]
   },
   "resources/js/modules/lab/Watercycle.jsx": {
-    "file": "assets/Watercycle-Q_KN3v6K.js",
+    "file": "assets/Watercycle-BXAx1pye.js",
     "name": "Watercycle",
     "src": "resources/js/modules/lab/Watercycle.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3717,14 +3717,14 @@
     ]
   },
   "resources/js/modules/lab/Waves.jsx": {
-    "file": "assets/Waves-CHivSQOw.js",
+    "file": "assets/Waves-CwvpPMwn.js",
     "name": "Waves",
     "src": "resources/js/modules/lab/Waves.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3734,16 +3734,16 @@
     ]
   },
   "resources/js/modules/lab/Weatherlab.jsx": {
-    "file": "assets/Weatherlab-DUanWpQv.js",
+    "file": "assets/Weatherlab-Brw4HJSB.js",
     "name": "Weatherlab",
     "src": "resources/js/modules/lab/Weatherlab.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_earth.logic-DbZO0PvS.js",
+      "_boot-BhaD4eV2.js",
+      "_earth.logic-BpDq2c-D.js",
       "resources/js/modules/lab/earthParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_useEarth-L2xBbqsP.js",
@@ -3755,14 +3755,14 @@
     ]
   },
   "resources/js/modules/lab/Wordbuilder.jsx": {
-    "file": "assets/Wordbuilder-Bm440VRp.js",
+    "file": "assets/Wordbuilder-CNKabilj.js",
     "name": "Wordbuilder",
     "src": "resources/js/modules/lab/Wordbuilder.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3772,14 +3772,14 @@
     ]
   },
   "resources/js/modules/lab/Worldmap.jsx": {
-    "file": "assets/Worldmap-DMPwfqwS.js",
+    "file": "assets/Worldmap-CVZgnlMl.js",
     "name": "Worldmap",
     "src": "resources/js/modules/lab/Worldmap.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_parts-DapY-zzj.js",
-      "_boot-CBlPD1s4.js",
+      "_parts-C8fnsXPF.js",
+      "_boot-BhaD4eV2.js",
       "_earth-Bysp60mY.js",
       "_places.data-DVCfl-XC.js",
       "_useEarth-L2xBbqsP.js",
@@ -3800,15 +3800,15 @@
     ]
   },
   "resources/js/modules/lab/anatomyFlat.jsx": {
-    "file": "assets/anatomyFlat-CF0qeYRl.js",
+    "file": "assets/anatomyFlat-myktxq3q.js",
     "name": "anatomyFlat",
     "src": "resources/js/modules/lab/anatomyFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_anatomy.logic-Biup7X1D.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3838,14 +3838,14 @@
     ]
   },
   "resources/js/modules/lab/biologyParts.jsx": {
-    "file": "assets/biologyParts-BeC5HKKe.js",
+    "file": "assets/biologyParts-31XgpAZn.js",
     "name": "biologyParts",
     "src": "resources/js/modules/lab/biologyParts.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3878,16 +3878,16 @@
     ]
   },
   "resources/js/modules/lab/breathingFlat.jsx": {
-    "file": "assets/breathingFlat-BmiErgCr.js",
+    "file": "assets/breathingFlat-f4JhJoEH.js",
     "name": "breathingFlat",
     "src": "resources/js/modules/lab/breathingFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3897,7 +3897,7 @@
     ]
   },
   "resources/js/modules/lab/cell3d.js": {
-    "file": "assets/cell3d-DFVQ9hks.js",
+    "file": "assets/cell3d-D6NkN6hl.js",
     "name": "cell3d",
     "src": "resources/js/modules/lab/cell3d.js",
     "isDynamicEntry": true,
@@ -3905,28 +3905,28 @@
       "_three-D6pqP-2o.js",
       "_biology3d-cGybkZzp.js",
       "_biology.logic-Cw-6dnXv.js",
-      "_Cell-BXB4mpey.js",
+      "_Cell-Bfbwkf4Y.js",
       "_bodyFiles-CkWxithL.js",
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_Scene-DqcxtuNy.js",
-      "_boot-CBlPD1s4.js",
+      "_Scene-CsTqUsFJ.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx",
-      "_scienceParts-CRecD9Lz.js"
+      "_scienceParts-BeUKgC4B.js"
     ],
     "css": [
       "assets/science-o7ab2A4m.css"
     ]
   },
   "resources/js/modules/lab/cellFlat.jsx": {
-    "file": "assets/cellFlat-CFymJH_Y.js",
+    "file": "assets/cellFlat-D8svAQH6.js",
     "name": "cellFlat",
     "src": "resources/js/modules/lab/cellFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3935,15 +3935,15 @@
     ]
   },
   "resources/js/modules/lab/chemParts.jsx": {
-    "file": "assets/chemParts-SB4ja232.js",
+    "file": "assets/chemParts-Ci8q79XZ.js",
     "name": "chemParts",
     "src": "resources/js/modules/lab/chemParts.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_chem.logic-CUbhPn8Q.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -3966,7 +3966,7 @@
     ]
   },
   "resources/js/modules/lab/digestionFlat.jsx": {
-    "file": "assets/digestionFlat-jbGX4803.js",
+    "file": "assets/digestionFlat-CBb4lPkU.js",
     "name": "digestionFlat",
     "src": "resources/js/modules/lab/digestionFlat.jsx",
     "isDynamicEntry": true,
@@ -3976,9 +3976,9 @@
       "resources/js/modules/lab/biologyParts.jsx",
       "_digestion.logic-BCcTulz2.js",
       "resources/js/modules/lab/digestionParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx"
     ],
     "css": [
@@ -4010,7 +4010,7 @@
     ]
   },
   "resources/js/modules/lab/dnaFlat.jsx": {
-    "file": "assets/dnaFlat-CgVTQvhD.js",
+    "file": "assets/dnaFlat-B_-fKye3.js",
     "name": "dnaFlat",
     "src": "resources/js/modules/lab/dnaFlat.jsx",
     "isDynamicEntry": true,
@@ -4019,9 +4019,9 @@
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
       "_dnaParts-YdLw_Tct.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx"
     ],
     "css": [
@@ -4063,15 +4063,15 @@
     ]
   },
   "resources/js/modules/lab/galvanicFlat.jsx": {
-    "file": "assets/galvanicFlat-DUALaCMU.js",
+    "file": "assets/galvanicFlat-Bcdn4wtl.js",
     "name": "galvanicFlat",
     "src": "resources/js/modules/lab/galvanicFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/modules/lab/chemParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
       "_chem.logic-CUbhPn8Q.js"
@@ -4081,20 +4081,20 @@
     ]
   },
   "resources/js/modules/lab/gaslaw3d.js": {
-    "file": "assets/gaslaw3d-ToBbPuQD.js",
+    "file": "assets/gaslaw3d-CMpYpQ74.js",
     "name": "gaslaw3d",
     "src": "resources/js/modules/lab/gaslaw3d.js",
     "isDynamicEntry": true,
     "imports": [
-      "_Gaslaw-B4Hk7X0a.js",
+      "_Gaslaw-C39pxGyQ.js",
       "_preload-helper-DfRI6vxC.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx",
-      "_Scene-DqcxtuNy.js",
+      "_Scene-CsTqUsFJ.js",
       "resources/js/modules/lab/chemParts.jsx",
       "_chem.logic-CUbhPn8Q.js",
-      "_scienceParts-CRecD9Lz.js"
+      "_scienceParts-BeUKgC4B.js"
     ],
     "css": [
       "assets/science-o7ab2A4m.css"
@@ -4129,7 +4129,7 @@
     ]
   },
   "resources/js/modules/lab/heartFlat.jsx": {
-    "file": "assets/heartFlat-CG3D8mUn.js",
+    "file": "assets/heartFlat-DkJA12d_.js",
     "name": "heartFlat",
     "src": "resources/js/modules/lab/heartFlat.jsx",
     "isDynamicEntry": true,
@@ -4137,9 +4137,9 @@
       "_index-IpnfOV3D.js",
       "_biology.logic-Cw-6dnXv.js",
       "resources/js/modules/lab/biologyParts.jsx",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx"
     ],
     "css": [
@@ -4193,15 +4193,15 @@
     ]
   },
   "resources/js/modules/lab/mechanicsParts.jsx": {
-    "file": "assets/mechanicsParts-D2eDqDz5.js",
+    "file": "assets/mechanicsParts-DH10-R0P.js",
     "name": "mechanicsParts",
     "src": "resources/js/modules/lab/mechanicsParts.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx"
     ],
     "css": [
@@ -4249,15 +4249,15 @@
     ]
   },
   "resources/js/modules/lab/newmathParts.jsx": {
-    "file": "assets/newmathParts-DdXIO0ra.js",
+    "file": "assets/newmathParts-CK8QcpBQ.js",
     "name": "newmathParts",
     "src": "resources/js/modules/lab/newmathParts.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_mathCore-C1RVldSW.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -4273,17 +4273,17 @@
     "isDynamicEntry": true
   },
   "resources/js/modules/lab/photoelectric3d.js": {
-    "file": "assets/photoelectric3d-C55y0-Ee.js",
+    "file": "assets/photoelectric3d-C03c5dm7.js",
     "name": "photoelectric3d",
     "src": "resources/js/modules/lab/photoelectric3d.js",
     "isDynamicEntry": true,
     "imports": [
       "_newscience3d-BJeZNcd0.js",
-      "_photoelectric.logic-BEJURZp3.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_photoelectric.logic-BOZjvKq0.js",
+      "_scienceParts-BeUKgC4B.js",
       "_index-IpnfOV3D.js",
       "_preload-helper-DfRI6vxC.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx"
     ],
     "css": [
@@ -4291,15 +4291,15 @@
     ]
   },
   "resources/js/modules/lab/photoelectricFlat.jsx": {
-    "file": "assets/photoelectricFlat-Dj_dLwIa.js",
+    "file": "assets/photoelectricFlat-BTkKxOxD.js",
     "name": "photoelectricFlat",
     "src": "resources/js/modules/lab/photoelectricFlat.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_photoelectric.logic-BEJURZp3.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_boot-BhaD4eV2.js",
+      "_photoelectric.logic-BOZjvKq0.js",
+      "_scienceParts-BeUKgC4B.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -4308,24 +4308,24 @@
     ]
   },
   "resources/js/modules/lab/seasons3d.js": {
-    "file": "assets/seasons3d-DgqxtddP.js",
+    "file": "assets/seasons3d-Bf_YE3nl.js",
     "name": "seasons3d",
     "src": "resources/js/modules/lab/seasons3d.js",
     "isDynamicEntry": true,
     "imports": [
       "_parts3d-BcOmqXIk.js",
       "_space3d-Bv7_i-rv.js",
-      "_seasons.logic-MC6f2st5.js",
+      "_seasons.logic-50Tp6xgb.js",
       "_earthMap-Dhc3lGal.js",
       "_preload-helper-DfRI6vxC.js",
       "_earth-Bysp60mY.js",
       "_places.data-DVCfl-XC.js",
       "resources/js/modules/lab/mapMaker.js",
       "resources/js/modules/lab/spaceMaps.js",
-      "_earth.logic-DbZO0PvS.js",
-      "_scienceParts-CRecD9Lz.js",
+      "_earth.logic-BpDq2c-D.js",
+      "_scienceParts-BeUKgC4B.js",
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "resources/js/main.jsx"
     ],
     "css": [
@@ -4356,14 +4356,14 @@
     "isDynamicEntry": true
   },
   "resources/js/modules/live/Aiassistant.jsx": {
-    "file": "assets/Aiassistant-BGocbmxy.js",
+    "file": "assets/Aiassistant-DZkK26Xt.js",
     "name": "Aiassistant",
     "src": "resources/js/modules/live/Aiassistant.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_results-_z_acilH.js",
       "_preload-helper-DfRI6vxC.js",
@@ -4374,16 +4374,16 @@
     ]
   },
   "resources/js/modules/live/Exitticket.jsx": {
-    "file": "assets/Exitticket-CVwerY8H.js",
+    "file": "assets/Exitticket-BzH7f8T6.js",
     "name": "Exitticket",
     "src": "resources/js/modules/live/Exitticket.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
-      "_parts-DhkOrjqy.js",
+      "_parts-CrV5Xi5L.js",
       "resources/js/modules/live/moods.jsx",
       "_results-_z_acilH.js",
       "_words-CEYi0rsT.js",
@@ -4395,13 +4395,13 @@
     ]
   },
   "resources/js/modules/live/Library.jsx": {
-    "file": "assets/Library-Co56eoc6.js",
+    "file": "assets/Library-ngECwkO1.js",
     "name": "Library",
     "src": "resources/js/modules/live/Library.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ],
@@ -4410,17 +4410,17 @@
     ]
   },
   "resources/js/modules/live/Livequiz.jsx": {
-    "file": "assets/Livequiz-DJjiIZRa.js",
+    "file": "assets/Livequiz-BYRqsXTF.js",
     "name": "Livequiz",
     "src": "resources/js/modules/live/Livequiz.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
-      "_parts-DhkOrjqy.js",
+      "_parts-CrV5Xi5L.js",
       "_results-_z_acilH.js",
       "_words-CEYi0rsT.js",
       "_preload-helper-DfRI6vxC.js",
@@ -4431,14 +4431,14 @@
     ]
   },
   "resources/js/modules/live/Questionbox.jsx": {
-    "file": "assets/Questionbox-BbPnyNc4.js",
+    "file": "assets/Questionbox-BmVNIVj8.js",
     "name": "Questionbox",
     "src": "resources/js/modules/live/Questionbox.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DhkOrjqy.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-CrV5Xi5L.js",
       "_words-CEYi0rsT.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -4448,14 +4448,14 @@
     ]
   },
   "resources/js/modules/live/Quickfeedback.jsx": {
-    "file": "assets/Quickfeedback-BurabxDZ.js",
+    "file": "assets/Quickfeedback-B0ZfxYQM.js",
     "name": "Quickfeedback",
     "src": "resources/js/modules/live/Quickfeedback.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DhkOrjqy.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-CrV5Xi5L.js",
       "resources/js/modules/live/moods.jsx",
       "_words-CEYi0rsT.js",
       "_preload-helper-DfRI6vxC.js",
@@ -4466,16 +4466,16 @@
     ]
   },
   "resources/js/modules/live/Student.jsx": {
-    "file": "assets/Student-BmFa20q6.js",
+    "file": "assets/Student-DHi5u28n.js",
     "name": "Student",
     "src": "resources/js/modules/live/Student.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
-      "_parts-DhkOrjqy.js",
+      "_parts-CrV5Xi5L.js",
       "resources/js/modules/live/moods.jsx",
       "_words-CEYi0rsT.js",
       "_preload-helper-DfRI6vxC.js",
@@ -4486,14 +4486,14 @@
     ]
   },
   "resources/js/modules/live/Studentboard.jsx": {
-    "file": "assets/Studentboard-ByBpNhmf.js",
+    "file": "assets/Studentboard-TJ13GcGx.js",
     "name": "Studentboard",
     "src": "resources/js/modules/live/Studentboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DhkOrjqy.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-CrV5Xi5L.js",
       "_words-CEYi0rsT.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
@@ -4503,14 +4503,14 @@
     ]
   },
   "resources/js/modules/live/Wordcloud.jsx": {
-    "file": "assets/Wordcloud-w6fTdvFN.js",
+    "file": "assets/Wordcloud-CrkSc5ZH.js",
     "name": "Wordcloud",
     "src": "resources/js/modules/live/Wordcloud.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DhkOrjqy.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-CrV5Xi5L.js",
       "_results-_z_acilH.js",
       "_words-CEYi0rsT.js",
       "_preload-helper-DfRI6vxC.js",
@@ -4532,276 +4532,276 @@
     ]
   },
   "resources/js/modules/studio/Answercards.jsx": {
-    "file": "assets/Answercards-BzOfa3rP.js",
+    "file": "assets/Answercards-DjFCzimo.js",
     "name": "Answercards",
     "src": "resources/js/modules/studio/Answercards.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/studio/Certificate.jsx": {
-    "file": "assets/Certificate-BaPTKNyK.js",
+    "file": "assets/Certificate-BlNDUEwJ.js",
     "name": "Certificate",
     "src": "resources/js/modules/studio/Certificate.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Escaperoom.jsx": {
-    "file": "assets/Escaperoom-CDKU5-6R.js",
+    "file": "assets/Escaperoom-C1RGosUx.js",
     "name": "Escaperoom",
     "src": "resources/js/modules/studio/Escaperoom.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/studio/Lessonplanner.jsx": {
-    "file": "assets/Lessonplanner-CuqDsX1w.js",
+    "file": "assets/Lessonplanner-B_gepmnd.js",
     "name": "Lessonplanner",
     "src": "resources/js/modules/studio/Lessonplanner.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Mathrace.jsx": {
-    "file": "assets/Mathrace-ChUE199X.js",
+    "file": "assets/Mathrace-B-x4Vqdf.js",
     "name": "Mathrace",
     "src": "resources/js/modules/studio/Mathrace.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_sums-L065IG6z.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_sums-BDqKMljc.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Mathsheet.jsx": {
-    "file": "assets/Mathsheet-BTDa3RRw.js",
+    "file": "assets/Mathsheet-42lsMDfM.js",
     "name": "Mathsheet",
     "src": "resources/js/modules/studio/Mathsheet.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_sums-L065IG6z.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_sums-BDqKMljc.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Maze.jsx": {
-    "file": "assets/Maze-W_sP_A-9.js",
+    "file": "assets/Maze-CLBBQmPA.js",
     "name": "Maze",
     "src": "resources/js/modules/studio/Maze.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Memory.jsx": {
-    "file": "assets/Memory-yv4cVH2E.js",
+    "file": "assets/Memory-DrdPX1KD.js",
     "name": "Memory",
     "src": "resources/js/modules/studio/Memory.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_pairs.data-BL3cZyBu.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Printcards.jsx": {
-    "file": "assets/Printcards-CZIYUqPD.js",
+    "file": "assets/Printcards-CB10GhYl.js",
     "name": "Printcards",
     "src": "resources/js/modules/studio/Printcards.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_pairs.data-BL3cZyBu.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Quiz.jsx": {
-    "file": "assets/Quiz-C3lh2rtJ.js",
+    "file": "assets/Quiz-BR_aya64.js",
     "name": "Quiz",
     "src": "resources/js/modules/studio/Quiz.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/studio/Readingtext.jsx": {
-    "file": "assets/Readingtext-i-fk9H-p.js",
+    "file": "assets/Readingtext-CBax8eHy.js",
     "name": "Readingtext",
     "src": "resources/js/modules/studio/Readingtext.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/studio/Sudoku.jsx": {
-    "file": "assets/Sudoku-Bc5J7v9R.js",
+    "file": "assets/Sudoku-D_KidSdV.js",
     "name": "Sudoku",
     "src": "resources/js/modules/studio/Sudoku.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Teamquiz.jsx": {
-    "file": "assets/Teamquiz-BKyKpjoE.js",
+    "file": "assets/Teamquiz-DIhguxa8.js",
     "name": "Teamquiz",
     "src": "resources/js/modules/studio/Teamquiz.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/studio/Treasure.jsx": {
-    "file": "assets/Treasure-BeNO1x_t.js",
+    "file": "assets/Treasure-CyNcImZA.js",
     "name": "Treasure",
     "src": "resources/js/modules/studio/Treasure.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/studio/Whoami.jsx": {
-    "file": "assets/Whoami-DbsjqVQP.js",
+    "file": "assets/Whoami-BAEWagbc.js",
     "name": "Whoami",
     "src": "resources/js/modules/studio/Whoami.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Wordtaboo.jsx": {
-    "file": "assets/Wordtaboo-DuQzOGdc.js",
+    "file": "assets/Wordtaboo-ByA_GW0m.js",
     "name": "Wordtaboo",
     "src": "resources/js/modules/studio/Wordtaboo.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
   "resources/js/modules/studio/Worksheet.jsx": {
-    "file": "assets/Worksheet-DTEXGKvh.js",
+    "file": "assets/Worksheet-Dx0qDBCz.js",
     "name": "Worksheet",
     "src": "resources/js/modules/studio/Worksheet.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
-      "_QuestionViews-fUBVbw-t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
     ]
   },
   "resources/js/modules/studio/Writingsheet.jsx": {
-    "file": "assets/Writingsheet-BujOpafw.js",
+    "file": "assets/Writingsheet-BYGuwBbB.js",
     "name": "Writingsheet",
     "src": "resources/js/modules/studio/Writingsheet.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
-      "_parts-DFWQPt6t.js",
+      "_boot-BhaD4eV2.js",
+      "_parts-Ba_ka-PQ.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx",
-      "_QuestionViews-fUBVbw-t.js",
+      "_QuestionViews-Bh_eduWA.js",
       "_questions-Bgicewb0.js"
     ]
   },
@@ -4816,13 +4816,13 @@
     ]
   },
   "resources/js/pages/MyAnalytics.jsx": {
-    "file": "assets/MyAnalytics-DNTCJQZ_.js",
+    "file": "assets/MyAnalytics-Dgi3DXrB.js",
     "name": "MyAnalytics",
     "src": "resources/js/pages/MyAnalytics.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_index-IpnfOV3D.js",
-      "_boot-CBlPD1s4.js",
+      "_boot-BhaD4eV2.js",
       "_range-D_Wbp6tb.js",
       "_preload-helper-DfRI6vxC.js",
       "resources/js/main.jsx"
