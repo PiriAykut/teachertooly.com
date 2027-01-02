@@ -319,9 +319,9 @@ export function Stage({ tool, children, controls = [], extra = null, aside = nul
               <IconButton Icon={PiDownloadSimpleBold} label={k("more")} disabled={busy} onClick={() => setPanel("more")} />
             </span>
           </div>
-    // What `look` does follows from these.
+    // What `print`, `pdf` and `look` do follows from these.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [tool, k, extra, near, busy, look.near, look.hand]);
+  ), [tool, k, sheets, landscape, extra, near, busy, name, look.near, look.hand]);
   return (
     <div ref={root} className={`tool-stack kit ${className}`} data-keep={keep || undefined} data-side={side || undefined} dir={tool.dir}>
       <div ref={look.frame} className="kit-look" data-drag={pull?.way} data-dragall={pull?.whole || undefined}><div ref={stage} className="kit-stage"><OwnLook.Provider value={ownLook}>{children}</OwnLook.Provider></div></div>
