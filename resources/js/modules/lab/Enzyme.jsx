@@ -106,7 +106,7 @@ export default function Enzyme() {
   const body = head === "stopped" ? w(`${s.block}Text`) : w(`${head}Text`, { n: number(look.pH) });
   const drift = (n, k) => Math.sin(time * (0.5 + pseudo(n, k) * 0.5) + n * 2.1 + k) * 13;
   const free = Array.from({ length: s.S }, (_, n) => [28 + ((n * 0.618 + 0.45) % 1) * (W - 56) + drift(n, 1), 62 + ((n * 0.7549 + 0.1) % 1) * (H - 96) + drift(n, 2), pseudo(n, 23) * 360 + time * 12]);
-  const Sub = ({ gap = 0, size = 1 }) => <g transform={size === 1 ? undefined : `scale(${size}) translate(0 27)`}><path d={HALF[0]} transform={`translate(${-gap} 0)`} fill={light} stroke={deep} strokeWidth="2" /><path d={HALF[1]} transform={`translate(${gap} 0)`} fill={deep} stroke={deep} strokeWidth="2" fillOpacity=".8" /></g>;
+  const sub = ({ gap = 0, size = 1 }) => <g transform={size === 1 ? undefined : `scale(${size}) translate(0 27)`}><path d={HALF[0]} transform={`translate(${-gap} 0)`} fill={light} stroke={deep} strokeWidth="2" /><path d={HALF[1]} transform={`translate(${gap} 0)`} fill={deep} stroke={deep} strokeWidth="2" fillOpacity=".8" /></g>;
   return (
     <Lab tool={tool} drag={{ x: "T", y: "S" }} more={["wipe", "E", "chart"]} hint={w("hint")} note={w("note")}>
       <Say head={w(head)} tone={["ruined", "hot", "acid"].includes(head) ? "bad" : head === "well" ? "good" : undefined}>{body}</Say>
@@ -117,7 +117,7 @@ export default function Enzyme() {
             <radialGradient id={id("e")} cx=".36" cy=".3" r=".9"><stop offset="0" stopColor="#fff" stopOpacity=".75" /><stop offset=".35" stopColor={look.face} /><stop offset="1" stopColor={look.edge} /></radialGradient>
           </defs>
           <rect width={W} height={H} rx="14" fill={`url(#${id("bg")})`} />
-          {free.map(([x, y, turn], n) => <g key={n} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(0)})`} opacity=".62"><Sub size={0.46} /></g>)}
+          {free.map(([x, y, turn], n) => <g key={n} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(0)})`} opacity=".62">{sub({ size: 0.46 })}</g>)}
           {s.block !== "none" && Array.from({ length: 6 }, (_, n) => <g key={n} transform={`translate(${(40 + pseudo(n, 31) * (W - 80) + drift(n, 3)).toFixed(1)} ${(56 + pseudo(n, 32) * (H - 100) + drift(n, 4)).toFixed(1)}) scale(.46)`} opacity=".8">{s.block === "rival" ? <path d={`${HALF[0]}${HALF[1]}`} fill="#475569" stroke="#1e293b" strokeWidth="3" /> : <path d="M0 -22L20 12H-20Z" fill="#475569" stroke="#1e293b" strokeWidth="3" strokeLinejoin="round" />}</g>)}
           {SPOTS.slice(0, s.E).map(([x, y], n) => {
             const { u, n: turn, stuck } = rounds[n];
@@ -142,7 +142,7 @@ export default function Enzyme() {
               </g>
             );
           })}
-          <g transform="translate(12 12)"><rect width="196" height="30" rx="10" fill="#fff" opacity=".86" /><g transform="translate(20 15)"><Sub size={0.38} /></g><T x="36" y="20" anchor="start" size="s">{`${w(from)}  →  ${w(to)}`}</T></g>
+          <g transform="translate(12 12)"><rect width="196" height="30" rx="10" fill="#fff" opacity=".86" /><g transform="translate(20 15)">{sub({ size: 0.38 })}</g><T x="36" y="20" anchor="start" size="s">{`${w(from)}  →  ${w(to)}`}</T></g>
         </Canvas>
         <div className="lab-ns-side">
           <Facts items={[{ label: w("rate"), value: percent.format(speed / 100), color: deep }, { label: w("best"), value: `${look.T} °C` }, { label: w("bestPH"), value: number(look.pH) }]} />

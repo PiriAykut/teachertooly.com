@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types, react-refresh/only-export-components */
-import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Component, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import {
   PiArrowClockwiseBold, PiArrowCounterClockwiseBold, PiArrowsCounterClockwiseBold, PiCaretDownBold, PiCaretUpBold, PiCopyBold, PiDownloadSimpleBold, PiFileArrowDownBold, PiFileArrowUpBold,
@@ -17,6 +17,7 @@ import { useRemoteLook } from "./bus";
 import useLookShare from "./lookShare";
 import MathField from "./MathField";
 import { useWords } from "./useTool";
+import { eachFrame } from "./pace";
 import { download, fileName, pdfSheets, pictureOf, printSheets } from "./output";
 import { copyWork, dropWork, fileOf, freeName, listWorks, MAX_FILE, readWorkFile, removeWork, renameWork, restoreWork, saveWork } from "./works";
 
@@ -104,7 +105,9 @@ export function AskButton({ label, ask, onYes, children, className = "chip", dis
 }
 
 // The list a tool offers (./commands.js), drawn. `only` / `without`: ids to draw or to leave out.
-export function Controls({ tool, only = null, without = [] }) {
+// Drawn again only when the tool changes, not on every frame of a movement.
+const sameList = (a, b) => a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((one, n) => one === b[n]));
+export const Controls = memo(function Controls({ tool, only = null, without = [] }) {
   const list = tool.controls.filter((item) => (only ? only.includes(item.id) : !without.includes(item.id)));
   if (!list.length) return null;
   return (
@@ -124,7 +127,7 @@ export function Controls({ tool, only = null, without = [] }) {
       })}
     </div>
   );
-}
+}, (a, b) => a.tool === b.tool && sameList(a.only, b.only) && sameList(a.without, b.without));
 
 // --- Saved works --------------------------------------------------------
 
@@ -289,14 +292,8 @@ export function Stage({ tool, children, controls = [], extra = null, aside = nul
     const found = file.size > MAX_FILE ? null : readWorkFile(await file.text(), tool.id);
     if (!found || !tool.replace(found.state)) toast.error(k("badFile"));
   });
-  return (
-    <div ref={root} className={`tool-stack kit ${className}`} data-keep={keep || undefined} data-side={side || undefined} dir={tool.dir}>
-      <div ref={look.frame} className="kit-look" data-drag={pull?.way} data-dragall={pull?.whole || undefined}><div ref={stage} className="kit-stage"><OwnLook.Provider value={ownLook}>{children}</OwnLook.Provider></div></div>
-      {!tool.watching && (
-        <Manage side={side}>
-          {controls !== false && <Controls tool={tool} without={controls} />}
-          {aside}
-          {pull?.way && <p className="tool-hint" data-noprint>{k("pull")} {[["pullX", pull.across], ["pullY", pull.up]].filter(([, list]) => list.length).map(([way, list]) => `${k(way)} ${list.join(", ")}`).join(" · ")}.</p>}
+  // While something moves in the picture the buttons under it stay as they are.
+  const bar = useMemo(() => (
           <div className="tool-actions kit-bar" data-noprint>
             {sheets && <button type="button" className="primary-button" onClick={print}><PiPrinterBold aria-hidden="true" />{k("print")}</button>}
             {sheets && <button type="button" className="chip" disabled={busy} onClick={pdf}><PiFilePdfBold aria-hidden="true" />{k("pdf")}</button>}
@@ -310,6 +307,18 @@ export function Stage({ tool, children, controls = [], extra = null, aside = nul
               <IconButton Icon={PiDownloadSimpleBold} label={k("more")} disabled={busy} onClick={() => setPanel("more")} />
             </span>
           </div>
+    // What `look` does follows from these.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [tool, k, extra, near, busy, look.near, look.hand]);
+  return (
+    <div ref={root} className={`tool-stack kit ${className}`} data-keep={keep || undefined} data-side={side || undefined} dir={tool.dir}>
+      <div ref={look.frame} className="kit-look" data-drag={pull?.way} data-dragall={pull?.whole || undefined}><div ref={stage} className="kit-stage"><OwnLook.Provider value={ownLook}>{children}</OwnLook.Provider></div></div>
+      {!tool.watching && (
+        <Manage side={side}>
+          {controls !== false && <Controls tool={tool} without={controls} />}
+          {aside}
+          {pull?.way && <p className="tool-hint" data-noprint>{k("pull")} {[["pullX", pull.across], ["pullY", pull.up]].filter(([, list]) => list.length).map(([way, list]) => `${k(way)} ${list.join(", ")}`).join(" · ")}.</p>}
+          {bar}
           {busy && <p className="tool-hint" role="status">{k("preparing")}</p>}
           {tool.full && <p className="tool-error" role="alert">{k("notKept")}</p>}
         </Manage>
@@ -394,12 +403,10 @@ export function useFrame(running, tick) {
   useEffect(() => {
     if (!running) return undefined;
     let last = performance.now();
-    let frame = requestAnimationFrame(function next(now) {
-      latest.current(Math.min(0.1, (now - last) / 1000));
+    return eachFrame((now) => {
+      latest.current(Math.min(0.1, Math.max(0, now - last) / 1000));
       last = now;
-      frame = requestAnimationFrame(next);
     });
-    return () => cancelAnimationFrame(frame);
   }, [running]);
 }
 export const stillness = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;

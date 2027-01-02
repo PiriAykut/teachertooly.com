@@ -1,3 +1,4 @@
+import { prepare } from "./mapMaker";
 import { mesh, signs } from "./parts3d";
 import { beams, darken, earth, loop, moon, onLevel, stars, sun, thin } from "./space3d";
 
@@ -19,7 +20,7 @@ export default async function moonphases(stage, THREE) {
   const star = sun(THREE, 1.25);
   star.group.position.x = -5.75;
   scene.add(star.group, beams(THREE, -4.2, -2.95, [[0, 0], [0, 0.85], [0, -0.85], [0, 1.7], [0, -1.7]], 1.15));
-  const globe = await earth(THREE, EARTH, { lean: 0, fine: 64 });
+  const [globe] = await Promise.all([earth(THREE, EARTH, { lean: 0, fine: 64 }), prepare(["moon"])]);
   globe.light.set(-1, 0, 0);
   // The Earth leans; at which time of the year is left open.
   globe.group.rotation.x = 0.35;

@@ -3,6 +3,7 @@ import "./science.css";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { PiArrowRightBold, PiCheckCircleFill, PiEyeBold, PiPauseBold, PiPlayBold, PiXCircleFill } from "react-icons/pi";
 import { Controls, stillness, Stage, useFrame } from "../kit/ui";
+import { offered } from "../kit/commands";
 import { quizOver } from "./science.logic";
 
 // The parts the science tools are drawn with.
@@ -71,20 +72,24 @@ function Dials({ tool, ids }) {
 // What a control shows may depend on the time (a run that has ended), so the list is asked for
 // again at every drawing; useTool only makes a new one when the contents change.
 export function Lab({ tool: given, children, more = [], without = [], top = null, hint, note, ...rest }) {
-  const tool = given.watching ? given : { ...given, controls: given.def.controls(given.state, given.w).filter(Boolean) };
-  return (
-    <Stage tool={tool} className="lab-sc" controls={false} {...rest}
-      aside={(
-        <div className="lab-sc-dials">
-          {top}
-          <Dials tool={tool} ids={(id) => !more.includes(id) && !without.includes(id)} />
-          <Dials tool={tool} ids={(id) => more.includes(id)} />
-          {(hint || note) && <div className="kit-about">{hint && <p className="tool-hint">{hint}</p>}{note && <p className="tool-hint">{note}</p>}</div>}
-        </div>
-      )}>
-      {children}
-    </Stage>
-  );
+  const list = given.watching ? given.controls : given.def.controls(given.state, given.w).filter(Boolean);
+  // The same list as before is the same tool: what is set by hand is then left as it is drawn.
+  const told = JSON.stringify(offered(list));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tool = useMemo(() => ({ ...given, controls: list }), [given, told]);
+  const [rare, out] = [more.join(" "), without.join(" ")];
+  const aside = useMemo(() => {
+    const [later, left] = [rare.split(" "), out.split(" ")];
+    return (
+      <div className="lab-sc-dials">
+        {top}
+        <Dials tool={tool} ids={(id) => !later.includes(id) && !left.includes(id)} />
+        <Dials tool={tool} ids={(id) => later.includes(id)} />
+        {(hint || note) && <div className="kit-about">{hint && <p className="tool-hint">{hint}</p>}{note && <p className="tool-hint">{note}</p>}</div>}
+      </div>
+    );
+  }, [tool, rare, out, top, hint, note]);
+  return <Stage tool={tool} className="lab-sc" controls={false} {...rest} aside={aside}>{children}</Stage>;
 }
 export const runButton = (w, running, main = true) => ({ id: running ? "pause" : "start", type: "button", label: w(running ? "pause" : "start"), icon: running ? PiPauseBold : PiPlayBold, main });
 export const runWords = { start: ["Başlat", "Start"], pause: ["Duraklat", "Pause"] };

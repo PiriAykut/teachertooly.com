@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { eachFrame } from "./pace";
 
 // A 3D picture: camera, light, turning by hand, choosing by a tap and names with lines to their
 // places. Loaded only by tools that show one (./Scene.jsx).
@@ -58,6 +59,28 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
   let flight = null;
   let spin = false;
   let dirty = true;
+  // A picture that stands still is not looked at on every frame: after a while without anything
+  // new it sleeps, and only a model with a life of its own is asked a few times a second.
+  let stop = null;
+  let nap = 0;
+  let quiet = 0;
+  let closed = false;
+  // Nothing is drawn before the card is ready: an early picture would wait for it, and the page too.
+  let open = false;
+  const wake = () => {
+    quiet = 0;
+    if (stop || closed) return;
+    clearTimeout(nap);
+    before = performance.now();
+    stop = eachFrame(draw);
+  };
+  const sleep = () => {
+    stop?.();
+    stop = null;
+    clearTimeout(nap);
+    if (tick) nap = setTimeout(() => { if (draw(performance.now())) wake(); else if (!stop) sleep(); }, 150);
+  };
+  const stir = () => { dirty = true; wake(); };
   let last = null;
   const read = () => { const at = now(); return [tidy(at.turn), tidy(at.tilt), tidy(at.far / base.far / narrow()), tidy(at.at.x), tidy(at.at.y), tidy(at.at.z)]; };
   let asked = null;
@@ -100,19 +123,20 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
     if (view && last && view.every((v, n) => Math.abs(v - last[n]) < 0.002)) return;
     last = view;
     const to = spot(view);
-    if (quick) { flight = null; stand(to); settle(); dirty = true; return; }
+    if (quick) { flight = null; stand(to); settle(); stir(); return; }
     halt();
     const from = now();
     // The short way round.
     from.turn += Math.round((to.turn - from.turn) / 2 / Math.PI) * 2 * Math.PI;
     flight = { from, to, t: 0 };
+    wake();
     settle();
   };
   let byHand = false;
   controls.addEventListener("start", () => { flight = null; byHand = true; });
-  controls.addEventListener("change", () => { dirty = true; if (byHand) tellNow(); });
+  controls.addEventListener("change", () => { stir(); if (byHand) tellNow(); });
   controls.addEventListener("end", () => { byHand = false; settle(); tellNow(0); });
-  const nudge = (near) => { halt(); const at = flight?.to ?? now(); const far = Math.min(controls.maxDistance, Math.max(controls.minDistance, at.far * near)); flight = { from: now(), to: { ...at, far }, t: 0, tell: true }; settle(); };
+  const nudge = (near) => { halt(); const at = flight?.to ?? now(); const far = Math.min(controls.maxDistance, Math.max(controls.minDistance, at.far * near)); flight = { from: now(), to: { ...at, far }, t: 0, tell: true }; wake(); settle(); };
 
   // A step from elsewhere, such as a phone: { dx, dy } in heights of the picture, { by } times closer.
   let later = null;
@@ -129,7 +153,7 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
       keep();
     }
     settle();
-    dirty = true;
+    stir();
     tellNow();
     clearTimeout(later);
     later = setTimeout(() => tellNow(0), 200);
@@ -166,7 +190,7 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
       return one;
     });
     for (const old of was.values()) { old.node.remove(); old.line.remove(); old.dot.remove(); }
-    dirty = true;
+    stir();
   };
   const point = new THREE.Vector3();
   const placeNames = () => {
@@ -284,7 +308,6 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
 
   // --- Drawing ---------------------------------------------------------------
   let tick = null;
-  let frame = 0;
   let before = performance.now();
   const size = () => {
     const { clientWidth: w, clientHeight: h } = host;
@@ -296,12 +319,12 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     if (view) stand(spot(view));
-    dirty = true;
+    stir();
   };
   const draw = (time) => {
-    frame = requestAnimationFrame(draw);
-    const dt = Math.min(0.1, (time - before) / 1000);
+    const dt = Math.min(0.1, Math.max(0, time - before) / 1000);
     before = time;
+    if (!open) return false;
     if (flight) {
       flight.t = Math.min(1, flight.t + dt / 0.6);
       const u = 1 - (1 - flight.t) ** 3, { from, to, tell } = flight;
@@ -317,10 +340,16 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
       if (roam) keep();
     }
     if (tick?.(dt)) dirty = true;
-    if (!dirty) return;
+    if (!dirty) {
+      quiet += 1;
+      if (stop && quiet > 30 && !flight && !spin) sleep();
+      return false;
+    }
+    quiet = 0;
     dirty = false;
     renderer.render(scene, camera);
     placeNames();
+    return true;
   };
   const watch = new ResizeObserver(size);
   watch.observe(host);
@@ -328,26 +357,28 @@ export function openScene(host, { home, roam = true, onHand, onLevel, onView, on
   limits();
   stand(spot(null));
   settle();
-  frame = requestAnimationFrame(draw);
+  wake();
   const lost = (event) => event.preventDefault();
-  const back = () => { dirty = true; };
+  const back = stir;
   renderer.domElement.addEventListener("webglcontextlost", lost);
   renderer.domElement.addEventListener("webglcontextrestored", back);
 
   return {
     scene, camera, renderer, show, nudge, setNames,
-    redraw: () => { dirty = true; },
+    redraw: stir,
     // The card gets everything ready before the first picture, so that nothing stands still.
-    ready: (thing = scene) => renderer.compileAsync(thing, camera, scene),
+    ready: (thing = scene) => renderer.compileAsync(thing, camera, scene).finally(() => { open = true; stir(); }),
     from: () => flight?.to ?? now(),
     move,
     hand: (on) => { asked = on; settle(); },
-    setFloor: (next) => { floor = next; dirty = true; },
-    onFrame: (run) => { tick = run; },
-    spin: (on) => { spin = on; dirty = true; },
+    setFloor: (next) => { floor = next; stir(); },
+    onFrame: (run) => { tick = run; wake(); },
+    spin: (on) => { spin = on; stir(); },
     setHome: (next) => { base = next; limits(); last = undefined; },
     close() {
-      cancelAnimationFrame(frame);
+      closed = true;
+      stop?.();
+      clearTimeout(nap);
       clearTimeout(later);
       host.removeEventListener("pointerdown", grab, true);
       watch.disconnect();

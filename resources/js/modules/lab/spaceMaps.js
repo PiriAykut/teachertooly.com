@@ -84,7 +84,7 @@ function rocky(width, { count, seed, tone, bright = [], dark = null }) {
   });
   // Shading by the slope makes the craters readable under any light.
   for (let k = 0; k < field.length; k += 1) { const slope = clamp(1 + (field[k] - field[k >= 1 ? k - 1 : k]) * 0.9 + field[k] * 0.16, 0.6, 1.3); for (let c = 0; c < 3; c += 1) ground.data[k * 4 + c] *= slope; }
-  return { ...ground, field };
+  return ground;
 }
 
 const bands = (stops) => (lat) => { let n = 0; while (n < stops.length - 2 && lat < stops[n + 1][0]) n += 1; const [a, b] = [stops[n], stops[n + 1]]; return mix(a[1], b[1], smooth(a[0], b[0], lat)); };
@@ -119,6 +119,9 @@ const makers = {
 };
 const made = {};
 export const surface = (id) => (made[id] ??= makers[id]());
+// A picture made elsewhere (./mapMaker.js) is kept for surface().
+export const keep = (id, map) => (made[id] ??= map);
+export const has = (id) => Boolean(made[id]);
 
 // How bright and how clear Saturn's rings are, by the distance from its middle in radii of the planet.
 export function ringAt(far) {

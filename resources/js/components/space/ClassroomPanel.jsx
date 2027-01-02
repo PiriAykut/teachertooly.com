@@ -162,14 +162,23 @@ export default function ClassroomPanel({ label, Icon, shareKey, kind, initialWid
     // What a tool shows can arrive later (a file being read, a change from the phone):
     // look again, with the content back in view.
     let frame = 0;
-    const watch = new MutationObserver(() => {
+    let due = 0;
+    let looked = 0;
+    const again = () => {
+      due = 0;
+      looked = performance.now();
       setBare(false);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
+    };
+    // A tool that moves may change on every frame; a few looks a second are enough.
+    const watch = new MutationObserver(() => {
+      if (!due) due = setTimeout(again, Math.max(0, looked + 300 - performance.now()));
     });
     watch.observe(content, { childList: true, subtree: true });
     return () => {
       watch.disconnect();
+      clearTimeout(due);
       cancelAnimationFrame(frame);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

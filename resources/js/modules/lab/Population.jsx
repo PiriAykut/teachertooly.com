@@ -85,7 +85,8 @@ export default function Population() {
   const still = Math.abs(r1 - r0) < 0.006 * r + 0.15 && Math.abs(f1 - f0) < 0.006 * f + 0.03;
   const story = r < 1 ? "noRabbit" : f < 0.5 ? "noFox" : still ? "steady" : `${r1 > r0 ? "up" : "down"}${f1 > f0 ? "up" : "down"}`;
   // The grass as far as the rabbits leave it.
-  const green = clamp(1 - r / s.grass, 0, 1);
+  // In steps: a new colour on every frame would paint every blade anew.
+  const green = Math.round(clamp(1 - r / s.grass, 0, 1) * 30) / 30;
   const [topR, topF] = [0, 1].map((k) => Math.max(...list.map((one) => one[k])));
   const ceil = (value, steps) => steps.find((one) => one >= value) ?? steps.at(-1);
   const highR = ceil(Math.max(topR, 40), [50, 100, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 2000, 5000]);

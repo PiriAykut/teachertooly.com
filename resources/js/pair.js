@@ -558,7 +558,10 @@ export function renewShared(key) {
 // Only the pairing's owner offers what it already had; a joining device takes it.
 export function useMirror(key, value, apply) {
   const send = useShared(key, apply);
-  const text = JSON.stringify(value);
+  // A tool that moves is drawn many times with the same contents.
+  const made = useRef(null);
+  if (!made.current || made.current.value !== value) made.current = { value, text: JSON.stringify(value) };
+  const { text } = made.current;
   const latest = useRef(text);
   latest.current = text;
   const opened = useRef(null);

@@ -97,9 +97,10 @@ export function useRemoteTool(id, act, controls) {
       if (owner()) publish(`remote:${id}`, null);
     };
   }, [id]);
-  const near = useSyncExternalStore(listen, () => JSON.stringify(closer(id)), () => "[]");
-  const list = JSON.stringify(offered([...controls(), ...JSON.parse(near)]));
   const mine = Boolean(room?.is_owner);
+  // Without a pairing nobody asks for the list, and a moving tool comes by here on every frame.
+  const near = useSyncExternalStore(listen, () => (mine ? JSON.stringify(closer(id)) : "[]"), () => "[]");
+  const list = mine ? JSON.stringify(offered([...controls(), ...JSON.parse(near)])) : "";
   useEffect(() => {
     if (!mine) return undefined;
     const send = () => owner() && publish(`remote:${id}`, { controls: JSON.parse(list) });

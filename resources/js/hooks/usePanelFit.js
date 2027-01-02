@@ -70,19 +70,28 @@ export default function usePanelFit(panel, active, base, least = 0) {
       });
     };
 
+    let asked = 0;
+    let due = 0;
     const later = (force) => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => fit(force));
+      frame = requestAnimationFrame(() => { asked = performance.now(); fit(force); });
+    };
+    // A tool that moves changes on every frame, and each look at its height lays it all out again.
+    const changed = () => {
+      if (due) return;
+      const wait = Math.max(0, asked + 250 - performance.now());
+      if (!wait) { asked = performance.now(); later(false); } else due = setTimeout(() => { due = 0; later(false); }, wait);
     };
     const size = new ResizeObserver(() => later(true));
     size.observe(content);
-    const changes = new MutationObserver(() => later(false));
+    const changes = new MutationObserver(changed);
     changes.observe(content, { childList: true, characterData: true, subtree: true });
     const loaded = () => later(false);
     content.addEventListener("load", loaded, true);
     fit(true);
 
     return () => {
+      clearTimeout(due);
       cancelAnimationFrame(frame);
       size.disconnect();
       changes.disconnect();

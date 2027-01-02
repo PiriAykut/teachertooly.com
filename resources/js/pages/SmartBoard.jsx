@@ -184,6 +184,7 @@ import Strip from "../modules/kit/Strip";
 import { modulesOn, toolOn, useVisibility } from "../modules/visibility";
 import { lazyTools } from "../modules/loaders";
 import { Guard, Opening } from "../modules/kit/ui";
+import { holdFrames } from "../modules/kit/pace";
 import ModuleRail from "../modules/ModuleRail";
 import { useBoardSteps } from "../boardSteps";
 import { download, fileName, pdfOf } from "../modules/kit/output";
@@ -609,6 +610,7 @@ const SpaceBoard = ({ active, module }) => {
   } : { onClick: () => { setTray(null); setShowSettings(false); setShowBoards(false); setShowLayers(false); setShowSpotlight(false); setLocked(true); } };
   const place = useRef({ active, module });
   place.current = { active, module };
+  useEffect(() => { holdFrames(!active); return () => holdFrames(false); }, [active]);
   // The module picked here that the room's owner has yet to go to: {id, at}.
   const pickedModule = useRef(null);
   const [backgroundColor, setBackgroundColor] = useState("#ffffff");

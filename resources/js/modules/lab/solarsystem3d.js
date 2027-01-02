@@ -1,3 +1,4 @@
+import { prepare } from "./mapMaker";
 import { mesh, signs } from "./parts3d";
 import { beams, darken, earth, loop, moon, onLevel, placeOn, planet, stars, sun, thin } from "./space3d";
 import { planets, SUN_KM } from "./space.logic";
@@ -16,7 +17,7 @@ export default async function solarsystem(stage, THREE) {
   const ghost = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const shade = new THREE.AmbientLight("#9db4e8", 0.22), lamp = new THREE.PointLight("#fff4de", 3.6, 0, 0), side = new THREE.DirectionalLight("#fff4de", 3.5);
   scene.add(shade, lamp, side, side.target);
-  const globe = await earth(THREE, 1, { lean: 23.4 });
+  const [globe] = await Promise.all([earth(THREE, 1, { lean: 23.4 }), prepare([...planets.map(({ id }) => id).filter((id) => id !== "earth"), "moon"])]);
   let data = null, turned = 0, labels = [];
   const made = {};
   const ballOf = (id, r, options) => {
