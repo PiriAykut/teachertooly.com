@@ -85,8 +85,8 @@ const app = await import(`${pathToFileURL(landing).href}?${Date.now()}`);
 const svg = (Icon, extra = {}) => app.renderToStaticMarkup(app.createElement(Icon, { "aria-hidden": "true", ...extra }));
 const withIcon = ({ Icon, ...rest }) => ({ ...rest, icon: svg(Icon) });
 const count = app.sections.reduce((sum, section) => sum + section.items.length, 0);
-const prefixes = ["about.", "land.", "plans.", "updates.", "price.", "pro.", "seo."];
-const single = ["app.slogan", "acct.signIn", "acct.free", "acct.pro", "acct.goPro", "auth.register", "roster.plan", "settings.theme", "licenses.title", "privacy.link"];
+const prefixes = ["about.", "land.", "plans.", "updates.", "price.", "pro.", "seo.", "toolgroup.lab"];
+const single = ["app.slogan", "acct.signIn", "acct.free", "acct.pro", "acct.goPro", "auth.register", "roster.plan", "settings.theme", "licenses.title", "privacy.link", "module.short.lab"];
 const names = app.sections.flatMap((section) => section.items.map((item) => item.label ?? `tool.${item.id}`));
 
 const languages = Object.fromEntries(app.languages.map(({ id, label, dir = "ltr", locale = id, font }) => {
@@ -108,7 +108,7 @@ const languages = Object.fromEntries(app.languages.map(({ id, label, dir = "ltr"
 
 const icons = Object.fromEntries(["PiGooglePlayLogoFill", "PiAppStoreLogoFill", "PiArrowRightBold", "PiCheckCircleFill", "PiCheckBold", "PiCrownSimpleFill", "PiUserCircleDuotone", "PiEnvelopeSimpleDuotone",
   "PiSparkleDuotone", "PiCaretDownBold", "PiHourglassMediumDuotone", "PiChartBarDuotone", "PiSpinnerBallDuotone", "PiPresentationChartDuotone",
-  "PiSquaresFourDuotone", "PiHandPointingDuotone", "PiDevicesDuotone", "PiQrCodeDuotone", "PiPlayPauseDuotone", "PiPauseCircleDuotone", "PiTranslateDuotone", "PiListChecksDuotone", "PiFloppyDiskDuotone", "PiPaperPlaneTiltDuotone"]
+  "PiSquaresFourDuotone", "PiHandPointingDuotone", "PiDevicesDuotone", "PiQrCodeDuotone", "PiPlayPauseDuotone", "PiPauseCircleDuotone", "PiTranslateDuotone", "PiListChecksDuotone", "PiFloppyDiskDuotone", "PiPaperPlaneTiltDuotone", "PiShieldCheckDuotone", "PiStudentDuotone"]
   .map((name) => [name, svg(app.icons[name], name === "PiArrowRightBold" ? { className: "rtl-flip" } : {})]));
 
 fs.writeFileSync("resources/seo/landing.json", `${JSON.stringify({
@@ -120,6 +120,7 @@ fs.writeFileSync("resources/seo/landing.json", `${JSON.stringify({
   previewDock: app.previewDock.map((Icon) => svg(Icon)),
   highlights: app.highlights.map(withIcon),
   sections: app.sections.map(({ id, items }) => ({ id, hue: app.groupLook[id].hue, icon: svg(app.groupLook[id].Icon), items: items.map(withIcon) })),
+  lab: { shown: app.lab.shown, groups: app.lab.groups.map(withIcon) },
   updates: app.updates.map(({ items, ...release }) => ({ ...release, items: items.map(withIcon) })),
   icons,
   languages,

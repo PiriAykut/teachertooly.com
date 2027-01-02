@@ -64,6 +64,8 @@ import { PiFileDocDuotone, PiFileXlsDuotone,
   PiFlaskDuotone,
   PiArrowsOutCardinalDuotone,
   PiMagicWandDuotone,
+  PiLightningDuotone, PiTestTubeDuotone, PiLeafDuotone, PiPlanetDuotone, PiMapTrifoldDuotone, PiBookOpenTextDuotone,
+  PiRobotDuotone, PiPianoKeysDuotone, PiTreeStructureDuotone,
 } from "react-icons/pi";
 import { moduleTools } from "./modules/registry";
 
@@ -177,6 +179,17 @@ export const sections = [
   { id: "lab", items: ofModule("lab") },
   { id: "studio", items: ofModule("studio") },
 ];
+
+// The Lab's own section: pictures of its tools at work (public/landing/lab-<id>.webp; the first one
+// is the large one), and its subjects with the number of tools in each.
+export const lab = {
+  shown: ["heart", "solarsystem", "volcano", "circuit", "worldmap", "functions", "piano"],
+  groups: Object.entries({
+    labmath: PiCalculatorDuotone, labgeo: PiShapesDuotone, labphysics: PiLightningDuotone, labchem: PiTestTubeDuotone,
+    labbio: PiLeafDuotone, labearth: PiPlanetDuotone, labplaces: PiMapTrifoldDuotone, lablang: PiBookOpenTextDuotone,
+    labcoding: PiRobotDuotone, labarts: PiPianoKeysDuotone, labvisual: PiTreeStructureDuotone,
+  }).map(([id, Icon]) => ({ id, Icon, count: moduleTools.filter((tool) => tool.group === id && tool.ready).length })),
+};
 
 export const highlights = [
   { id: "free", Icon: PiGiftDuotone },

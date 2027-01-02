@@ -7980,9 +7980,10 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp-nav-links { display: none; flex: 1; justify-content: center; gap: 0.25rem; }
 .lp-nav-links a {
   border-radius: 999px;
-  padding: 0.5rem 0.95rem;
+  padding: 0.5rem 0.7rem;
   font-size: 0.95rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--lp-soft);
 }
 .lp-nav-links a:hover { background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); }
@@ -8010,7 +8011,7 @@ html:has(.lp) { scroll-behavior: smooth; }
 @media (min-width: 640px) {
   .lp-nav-quiet { display: inline-flex; }
 }
-@media (min-width: 1120px) {
+@media (min-width: 1240px) {
   .lp-nav-links { display: flex; }
   .lp-nav-actions { margin-inline-start: 0; }
 }
@@ -8446,6 +8447,59 @@ html:has(.lp) { scroll-behavior: smooth; }
   .lp-bento li[data-id="languages"] { grid-column: span 5; }
 }
 
+/* ---------- The Lab: its tools at work, on the Lab's own green ---------- */
+.lp-lab { background: radial-gradient(60rem 36rem at 85% 0%, #0a6e57, transparent 70%), #063f33; color: #fff; }
+.lp-lab :focus-visible { outline-color: #fff; }
+.lp-lab .lp-head p { color: #b9dfd3; }
+.lp-lab-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.lp-lab-tools li:first-child { grid-column: span 2; }
+.lp-lab-tools a {
+  display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  border-radius: 1.25rem; background: #fff; color: #063f33;
+  transition: translate 200ms var(--ease-out), box-shadow 200ms;
+}
+.lp-lab-tools a:hover { translate: 0 -0.25rem; box-shadow: 0 0 0 3px #ffc94a; }
+.lp-lab-tools img { width: 100%; height: auto; aspect-ratio: 8 / 5; flex: 1; min-height: 0; object-fit: cover; }
+.lp-lab-tools li:first-child img { aspect-ratio: 4 / 3; object-fit: contain; padding: 1rem 1rem 0; }
+.lp-lab-tools span { display: block; padding: 0.65rem 0.95rem 0.75rem; }
+.lp-lab-tools b { display: block; font-size: 1rem; font-weight: 700; line-height: 1.25; }
+.lp-lab-tools li:first-child span { padding: 0.9rem 1.4rem 1.25rem; }
+.lp-lab-tools li:first-child b { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; }
+.lp-lab-tools small { display: block; margin-top: 0.25rem; font-size: 0.98rem; line-height: 1.5; color: var(--lp-soft); }
+.lp-lab-credit { margin-top: 0.6rem; font-size: 0.75rem; color: #8fc4b4; }
+[dir="rtl"] .lp-lab-credit { text-align: right; }
+.lp-lab-points { display: grid; gap: 1.5rem 2.5rem; margin-top: 2.25rem; }
+.lp-lab-points li { display: flex; align-items: flex-start; gap: 0.9rem; }
+.lp-lab-points li > span { flex: none; font-size: 2rem; line-height: 1; color: #ffc94a; }
+.lp-lab-points h3 { font-size: 1.2rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
+.lp-lab-points p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.55; color: #b9dfd3; }
+.lp-lab-subjects { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2.25rem; }
+.lp-lab-subjects li {
+  display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px;
+  background: rgb(255 255 255 / .09); padding: 0.45rem 0.95rem; font-size: 0.95rem; font-weight: 600;
+}
+.lp-lab-subjects svg { font-size: 1.25rem; color: #ffc94a; }
+.lp-lab-subjects b { font-weight: 700; color: #8fd3bf; }
+.lp-lab .lp-actions { margin-top: 2.25rem; }
+.lp-btn.lp-lab-all { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .35); }
+.lp-btn.lp-lab-all:hover { background: rgb(255 255 255 / .1); }
+@media (min-width: 720px) {
+  .lp-lab-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lp-lab-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .lp-lab-tools li:first-child { grid-column: span 3; }
+  .lp-lab-tools li:first-child img { aspect-ratio: 2; }
+}
+@media (min-width: 1024px) {
+  .lp-lab-tools { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .lp-lab-tools li { grid-column: span 2; }
+  .lp-lab-tools li:first-child { grid-column: span 4; grid-row: span 2; }
+  .lp-lab-tools img { aspect-ratio: 1; }
+  /* The whole circuit, not its middle. */
+  .lp-lab-tools img[src*="circuit"] { object-fit: contain; padding-inline: 0.5rem; }
+  /* The large one takes the height of the two rows beside it, also before it has loaded. */
+  .lp-lab-tools li:first-child img { contain: size; aspect-ratio: auto; }
+}
+
 /* ---------- The second screen: the same lesson on a board and a phone, on the dark band ---------- */
 .lp-second { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; }
 @media (min-width: 960px) {
@@ -8733,10 +8787,11 @@ html:has(.lp) { scroll-behavior: smooth; }
   /* Tool cards and the reasons deal themselves out; a new tab deals its cards again. */
   .lp-js .lp-kits:not([data-shown]) .lp-kit-tools li,
   .lp-js .lp-bento:not([data-shown]) > li,
+  .lp-js .lp-lab-tools:not([data-shown]) > li,
   .lp-js .ab-plans:not([data-shown]) > .ab-plan,
   .lp-js .update-list:not([data-shown]) > li,
   .lp-js .lp-kinds:not([data-shown]) > button { opacity: 0; translate: 0 1.25rem; }
-  .lp-kit-tools li, .lp-bento > li, .lp .ab-plans > .ab-plan, .lp .update-list > li, .lp-kinds > button {
+  .lp-kit-tools li, .lp-bento > li, .lp-lab-tools > li, .lp .ab-plans > .ab-plan, .lp .update-list > li, .lp-kinds > button {
     transition: opacity 420ms var(--ease-out), translate 520ms var(--ease-out);
     transition-delay: calc(var(--i, 0) * 45ms);
   }

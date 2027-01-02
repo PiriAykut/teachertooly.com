@@ -24,6 +24,7 @@
         <div class="lp-wrap lp-nav-row">
             <a href="/{{ $query }}" class="lp-brand">@include('seo.logo', ['size' => 'h-9 w-9'])<span>TeacherTooly</span></a>
             <div class="lp-nav-links">
+                <a href="#lab">{{ $t('module.short.lab') }}</a>
                 <a href="#modules">{{ $t('land.navTools') }}</a>
                 <a href="#features">{{ $t('land.navFeatures') }}</a>
                 <a href="#second-screen">{{ $t('land.pair.title') }}</a>
@@ -160,6 +161,45 @@
                 </li>
                 @endforeach
             </ol>
+        </div>
+    </section>
+
+    {{-- The Lab: pictures of its tools at work, without words in them, so one set serves every language. --}}
+    @php $labCount = array_sum(array_column($data['lab']['groups'], 'count')); @endphp
+    <section id="lab" class="lp-band lp-lab" aria-labelledby="lp-lab">
+        <div class="lp-wrap">
+            <div class="lp-head">
+                <h2 id="lp-lab">{{ $t('land.lab.title') }}</h2>
+                <p>{{ $t('land.lab.lead', ['n' => $labCount]) }}</p>
+            </div>
+            <ul class="lp-lab-tools" data-reveal>
+                @foreach ($data['lab']['shown'] as $id)
+                <li style="--i: {{ $loop->index }}">
+                    <a href="/lab?tool={{ $id }}">
+                        <img src="/landing/lab-{{ $id }}.webp" alt="" width="{{ $loop->first ? 960 : 640 }}" height="{{ $loop->first ? 960 : 400 }}" loading="lazy" decoding="async">
+                        <span><b>{{ $t("tool.$id") }}</b>@if ($loop->first)<small>{{ $t("about.mod.$id") }}</small>@endif</span>
+                    </a>
+                </li>
+                @endforeach
+            </ul>
+            <p class="lp-lab-credit" dir="ltr">BodyParts3D, © The Database Center for Life Science, CC BY 4.0</p>
+            <ul class="lp-lab-points">
+                @foreach (['safe' => 'PiShieldCheckDuotone', 'grade' => 'PiStudentDuotone', 'hand' => 'PiHandPointingDuotone'] as $key => $icon)
+                <li>
+                    <span aria-hidden="true">{!! $i[$icon] !!}</span>
+                    <div><h3>{{ $t("land.lab.$key.title") }}</h3><p>{{ $t("land.lab.$key.text") }}</p></div>
+                </li>
+                @endforeach
+            </ul>
+            <ul class="lp-lab-subjects">
+                @foreach ($data['lab']['groups'] as $group)
+                <li>{!! $group['icon'] !!}{{ $t("toolgroup.{$group['id']}") }}<b>{{ $group['count'] }}</b></li>
+                @endforeach
+            </ul>
+            <div class="lp-actions">
+                <a href="/lab" class="lp-btn lp-btn-sun">{{ $t('land.lab.open') }}{!! $i['PiArrowRightBold'] !!}</a>
+                <a href="#modules" class="lp-btn lp-lab-all" data-open-kind="lab">{{ $t('land.lab.all', ['n' => $labCount]) }}</a>
+            </div>
         </div>
     </section>
 
@@ -554,6 +594,10 @@
         kinds.addEventListener('click', function (event) {
             var pressed = event.target.closest('button');
             if (pressed) pick(pressed.dataset.kind);
+        });
+        // A link to one group of the list opens its tab.
+        all('[data-open-kind]').forEach(function (e) {
+            e.addEventListener('click', function () { pick(e.dataset.openKind); });
         });
 
         var more = document.querySelector('[data-more]');
