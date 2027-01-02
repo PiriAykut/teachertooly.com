@@ -32,6 +32,8 @@ label.kit-field:has(> .tool-input) { flex: 1 1 12rem; }
 .tool-stack > .kit-field:has(> .tool-input), .kit-stage > .kit-field:has(> .tool-input) { flex: none; }
 .kit-row .chip { display: inline-flex; align-items: center; gap: .4rem; flex: none; white-space: nowrap; }
 .kit-field > .tool-input { flex: 1 1 9rem; min-width: 0; }
+.kit-search { flex: 1 1 11rem; min-width: 0; }
+.kit-field > .kit-search { flex-basis: 100%; }
 .kit-field > textarea.tool-input { flex-basis: 100%; height: auto; line-height: 1.5; padding-block: .6rem; }
 /* One row that is dragged when it does not fit (kit/Strip.jsx). */
 .kit-strip { display: flex; flex-wrap: nowrap; gap: .35rem; min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 3px; margin: -3px; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
@@ -177,6 +179,10 @@ label.kit-field:has(> .tool-input) { flex: 1 1 12rem; }
 .layers-logo { width: 2rem; height: 2rem; }
 .layers-logo rect { fill: var(--module); }
 .layers-row[aria-pressed="false"] .layers-logo rect { fill: rgb(148 163 184); }
+.layers-all { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; border-radius: 1rem; font-weight: 600; color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); transition: background .2s, color .2s; }
+.layers-all svg { font-size: 1.2rem; }
+.layers-all:hover:not(:disabled) { background: rgb(var(--brand-100)); }
+.layers-all:disabled { color: rgb(148 163 184); background: rgb(248 250 252); cursor: default; }
 .layers-parts { display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem .2rem .2rem; }
 .layers-parts .chip { display: inline-flex; align-items: center; gap: .35rem; }
 .layers-parts .chip[aria-pressed="false"] { opacity: .65; }

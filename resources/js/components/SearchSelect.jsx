@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { PiCaretDownBold } from "react-icons/pi";
 
 // A choice from a long list: one box that shows what is chosen and, when opened, narrows the
@@ -8,6 +8,18 @@ import { PiCaretDownBold } from "react-icons/pi";
 // "istanbul" finds "İstanbul", "mugla" finds "Muğla".
 const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ı/g, "i");
 
+// What the words typed fit: names that begin with them first, then those with them inside, then
+// those found by their other words only (a currency by a country that uses it).
+function matching(options, query) {
+  const asked = fold(query.trim());
+  if (!asked) return options;
+  const rank = ([, label, more = ""]) => {
+    const name = fold(label);
+    return name.startsWith(asked) ? 0 : name.includes(asked) ? 1 : fold(more).includes(asked) ? 2 : 3;
+  };
+  return options.map((one) => [rank(one), one]).filter(([at]) => at < 3).sort((a, b) => a[0] - b[0]).map(([, one]) => one);
+}
+
 export default function SearchSelect({ id, value, options, onChange, placeholder = "", required = false, className = "", ...rest }) {
   const [query, setQuery] = useState(null); // null: closed
   const [active, setActive] = useState(0);
@@ -15,7 +27,7 @@ export default function SearchSelect({ id, value, options, onChange, placeholder
   const list = useRef(null);
   const open = query !== null;
   const selected = options.find(([key]) => key === value)?.[1] ?? "";
-  const shown = open ? options.filter(([, label]) => fold(label).includes(fold(query.trim()))) : [];
+  const shown = open ? matching(options, query) : [];
 
   const start = () => {
     if (open) return;
@@ -40,6 +52,30 @@ export default function SearchSelect({ id, value, options, onChange, placeholder
     }
     return undefined;
   };
+  // The list lies over everything else, so that no panel cuts it off: below the box, or above it
+  // where there is more room.
+  useLayoutEffect(() => {
+    const box = list.current;
+    if (!open || !box?.showPopover) return undefined;
+    const place = () => {
+      const at = box.parentElement.getBoundingClientRect();
+      const high = window.visualViewport?.height ?? window.innerHeight;
+      const [above, below] = [at.top - 12, high - at.bottom - 12];
+      const up = below < 200 && above > below;
+      Object.assign(box.style, { left: `${at.left}px`, width: `${at.width}px`, maxHeight: `${Math.min(256, Math.max(96, up ? above : below))}px`, top: up ? "auto" : `${at.bottom + 5}px`, bottom: up ? `${window.innerHeight - at.top + 5}px` : "auto" });
+    };
+    place();
+    box.showPopover();
+    const follow = (event) => { if (event.target !== box) place(); };
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", follow);
+    window.visualViewport?.addEventListener("resize", follow);
+    return () => {
+      window.removeEventListener("scroll", follow, true);
+      window.removeEventListener("resize", follow);
+      window.visualViewport?.removeEventListener("resize", follow);
+    };
+  }, [open]);
   useEffect(() => {
     list.current?.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" });
   }, [active, open]);
@@ -54,7 +90,7 @@ export default function SearchSelect({ id, value, options, onChange, placeholder
       <PiCaretDownBold aria-hidden="true" />
       {open && (
         // Pressing in the list must not take the focus from the box, which would close it.
-        <ul ref={list} id={listId} role="listbox" className="ss-list" onMouseDown={(event) => event.preventDefault()}>
+        <ul ref={list} id={listId} role="listbox" popover="manual" className="ss-list" onMouseDown={(event) => event.preventDefault()}>
           {shown.map(([key, label], index) => (
             <li key={key} id={`${listId}-${index}`} role="option" aria-selected={key === value} data-active={index === active ? "" : undefined}
               onMouseEnter={() => setActive(index)} onClick={() => choose(key)}>
@@ -71,7 +107,7 @@ export default function SearchSelect({ id, value, options, onChange, placeholder
 SearchSelect.propTypes = {
   id: PropTypes.string,
   value: PropTypes.string.isRequired,
-  // [value, label] pairs, in the order to show them.
+  // [value, label, other words it is found by?], in the order to show them.
   options: PropTypes.arrayOf(PropTypes.array).isRequired,
   onChange: PropTypes.func.isRequired,
   placeholder: PropTypes.string,

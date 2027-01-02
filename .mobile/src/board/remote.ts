@@ -219,7 +219,7 @@ export type Control = {
 } & (
   | { type: "button" }
   | { type: "step"; value: number; min: number; max: number; step: number; slide?: boolean }
-  | { type: "choice"; value: string | number | null; values?: (string | number)[]; options: { id: string | number; label: string }[] }
+  | { type: "choice"; value: string | number | null; values?: (string | number)[]; options: { id: string | number; label: string }[]; /** The whole of a long list, narrowed by typing. */ all?: { id: string | number; label: string; find?: string }[] }
   | { type: "toggle"; value: boolean }
   | { type: "text"; value: string; math?: boolean }
   | { type: "look"; value: number; turns?: boolean | "only"; words?: Record<string, string> }

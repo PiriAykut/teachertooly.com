@@ -9,6 +9,7 @@ import { useI18n } from "../i18n";
 import { accountsEnabled, api, formatPrice, plansClosed, useAccount } from "../account";
 import { checkoutWords } from "./checkoutWords";
 import SearchSelect from "../components/SearchSelect";
+import { knownCountry } from "../utils/country";
 import { FREE_MONTHS_SHOWN, finalPrice, freeMonths, usePricing } from "../pricing";
 import FreeNotice from "../components/FreeNotice";
 
@@ -24,8 +25,7 @@ const PROVINCES = "Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,A
 const EMPTY = { name: "", country: "", line1: "", line2: "", postal: "", district: "", city: "", company: "", tax_office: "", tax_number: "" };
 
 function guessCountry() {
-  if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul") return "TR";
-  const region = (navigator.language.split("-")[1] ?? "").toUpperCase();
+  const region = knownCountry();
   return COUNTRIES.includes(region) ? region : "";
 }
 

@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types, react-refresh/only-export-components */
 import { useRef, useState } from "react";
 import { PiCheckBold, PiImageBold, PiTrashBold } from "react-icons/pi";
-import { IconButton, pickPicture, useKitWords } from "../../kit/ui";
+import { IconButton, pickPicture, SearchChoice, useKitWords } from "../../kit/ui";
 import { useWords } from "../../kit/useTool";
 
 // Calm colours that stay apart on white and on a projector; each has a name for who cannot see it.
@@ -48,6 +48,7 @@ export function Palette({ label, value, options, onChange }) {
 export function Pick({ tool, id }) {
   const item = tool.controls.find((one) => one.id === id);
   if (!item) return null;
+  if (item.search) return <SearchChoice className="lab-pick" label={item.label} value={item.value} options={item.options} onChange={(value) => tool.act(id, value)} />;
   return (
     <label className="lab-pick">
       <span className="kit-label">{item.label}</span>

@@ -1,12 +1,23 @@
 // Cities, the time in them at a moment (Intl knows each zone and its daylight saving), and night.
 import { wrap } from "./visual/earth.js";
 
-export const cities = {
+import { zoneOf } from "../../utils/country.js";
+import { PLACES } from "./visual/places.data.js";
+
+// Well-known cities, always on the map; the other countries have their capitals ("c-FR").
+const known = {
   istanbul: ["Europe/Istanbul", 29, 41], london: ["Europe/London", -0.1, 51.5], berlin: ["Europe/Berlin", 13.4, 52.5], moscow: ["Europe/Moscow", 37.6, 55.8], baku: ["Asia/Baku", 49.9, 40.4], dubai: ["Asia/Dubai", 55.3, 25.2],
   delhi: ["Asia/Kolkata", 77.2, 28.6], beijing: ["Asia/Shanghai", 116.4, 39.9], tokyo: ["Asia/Tokyo", 139.7, 35.7], sydney: ["Australia/Sydney", 151.2, -33.9], auckland: ["Pacific/Auckland", 174.8, -36.8], capetown: ["Africa/Johannesburg", 18.4, -33.9],
   reykjavik: ["Atlantic/Reykjavik", -21.9, 64.1], saopaulo: ["America/Sao_Paulo", -46.6, -23.5], newyork: ["America/New_York", -74, 40.7], losangeles: ["America/Los_Angeles", -118.2, 34.1],
 };
+// The countries whose clock one of these shows.
+const standIn = { TR: "istanbul", GB: "london", DE: "berlin", RU: "moscow", AZ: "baku", AE: "dubai", IN: "delhi", CN: "beijing", JP: "tokyo", AU: "sydney", NZ: "auckland", ZA: "capetown", IS: "reykjavik", BR: "saopaulo", US: "newyork" };
+export const mainIds = Object.keys(known);
+export const countryOf = (id) => (id.startsWith("c-") ? id.slice(2) : null);
+export const cities = { ...known, ...Object.fromEntries(Object.entries(PLACES).filter(([id, { capital, territory }]) => capital && !territory && !standIn[id] && zoneOf(id)).map(([id, { lon, lat }]) => [`c-${id}`, [zoneOf(id), lon, lat]])) };
 export const ids = Object.keys(cities);
+// The city for a device: in its own time zone, or else in its country.
+export const cityFor = (zone, country) => mainIds.find((id) => known[id][0] === zone) ?? standIn[country] ?? (cities[`c-${country}`] ? `c-${country}` : "istanbul");
 const made = {};
 // What a clock and a calendar in the zone show: { y, m, d, hour, minute }.
 export function clockIn(zone, ms) {

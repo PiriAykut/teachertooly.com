@@ -103,7 +103,8 @@ export function LayersButton({ layers, counts, modules, open, onToggle }) {
               </div>
             );
           })}
-          {hidden.length > 0 && <button type="button" className="primary-button w-full" onClick={layers.reset}>{t("layers.all")}</button>}
+          {/* Always there: the panel must not grow and shrink under the hand. */}
+          <button type="button" className="layers-all" disabled={!hidden.length} onClick={layers.reset}><PiEyeBold aria-hidden="true" />{t("layers.all")}</button>
         </section>
       )}
     </span>

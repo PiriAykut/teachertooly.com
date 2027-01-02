@@ -4,11 +4,12 @@ import { memo, useMemo, useRef, useState } from "react";
 import { PiCheckCircleBold, PiEraserBold, PiHandPointingBold, PiMagnifyingGlassMinusBold, PiMagnifyingGlassPlusBold, PiNotePencilBold, PiPaintBucketBold, PiQuestionBold, PiRulerBold, PiTrashBold, PiXCircleBold } from "react-icons/pi";
 import { useRemoteLook } from "../kit/bus";
 import useHands from "../kit/hands";
-import { Canvas, Controls, Handle, IconButton, lookWords, Stage, useKitWords } from "../kit/ui";
+import { Canvas, Controls, Handle, IconButton, lookWords, SearchChoice, Stage, useKitWords } from "../kit/ui";
 import useTool from "../kit/useTool";
 import { countryAt, distance, invert, onEarth, project, shortest } from "./visual/earth";
 import { COLORS, Palette, Pick, soft, Swatches } from "./visual/parts";
 import { CONTINENTS, countryName, PLACES, TWO_SIDED, WELL_KNOWN } from "./visual/places.data";
+import { userCountry } from "../../utils/country";
 import { pick } from "../../words";
 import useEarth from "./visual/useEarth";
 import { clamp, isColor, isId, isInt, isList, isNum, isText, makeId, round, shuffled, uniqueIds } from "./visual/sound";
@@ -60,7 +61,7 @@ function answer(s, id) {
   return { ...s, quiz: { ...quiz, guess: id, missed: true, wrong: quiz.wrong + (quiz.missed ? 0 : 1) } };
 }
 
-const initial = () => ({ mode: "explore", view: regions.world, names: false, capitals: false, continents: true, marks: {}, color: COLORS[1], notes: [], rule: [], sel: "TR", quiz: fresh({ kind: "find", level: "known", area: "world" }) });
+const initial = () => ({ mode: "explore", view: regions.world, names: false, capitals: false, continents: true, marks: {}, color: COLORS[1], notes: [], rule: [], sel: PLACES[userCountry()] ? userCountry() : "TR", quiz: fresh({ kind: "find", level: "known", area: "world" }) });
 const known = (id) => Object.hasOwn(PLACES, id);
 
 export const def = {
@@ -286,9 +287,8 @@ export default function Worldmap() {
         <div className="lab-row">
           <Pick tool={tool} id="region" />
           {!quiz && s.mode !== "measure" && s.mode !== "note" && (
-            <label className="lab-pick"><span className="kit-label">{w("country")}</span>
-              <select className="tool-input" value={s.sel ?? ""} onChange={(event) => act("sel", event.target.value || null)}><option value="">{w("choose")}</option>{order.map((id) => <option key={id} value={id}>{name(id)}</option>)}</select>
-            </label>
+            <SearchChoice className="lab-pick" label={w("country")} value={s.sel ?? ""} onChange={(id) => act("sel", id || null)}
+              options={[{ id: "", label: w("choose") }, ...order.map((id) => ({ id, label: name(id), find: PLACES[id].capital ? pick(PLACES[id].capital, lang) : "" }))]} />
           )}
           {quiz && <Controls tool={tool} only={["kind", "level"]} />}
           {quiz && <Controls tool={tool} only={["show", "next", "again"]} />}

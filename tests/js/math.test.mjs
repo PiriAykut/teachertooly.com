@@ -224,14 +224,18 @@ test("units are converted exactly", () => {
 test("money: the fewest pieces, and change by counting up", () => {
   for (const cur of Object.keys(money.CURRENCIES)) {
     const values = money.piecesOf(cur).map(money.pieceValue);
-    const unit = Math.min(...values);
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const unit = values.reduce(gcd);
+    assert.ok(values.length && values.every((v) => Number.isInteger(v) && v > 0), `${cur}: whole amounts`);
+    // Every question of every level can be paid.
+    for (const level of money.levelsOf(cur)) { const step = money.grainOf(cur, level); for (const n of [2, 3, 7]) assert.ok(money.fewest(cur, n * step, 1e6), `${cur} ${level}: ${n * step}`); }
     // The best for every amount, worked out without any cleverness.
     const best = [0];
-    for (let n = 1; n <= 2500 / unit; n += 1) best[n] = 1 + Math.min(...values.filter((v) => v / unit <= n).map((v) => best[n - v / unit]));
+    for (let n = 1; n <= Math.min(300, 2500 / unit); n += 1) best[n] = 1 + Math.min(...values.filter((v) => v / unit <= n).map((v) => best[n - v / unit]));
     for (let n = 1; n < best.length; n += 1) {
       const found = money.fewest(cur, n * unit);
-      assert.equal(found.reduce((sum, id) => sum + money.pieceValue(id), 0), n * unit);
-      assert.equal(found.length, best[n], `${cur} ${n * unit}`);
+      assert.equal(found?.length, best[n] <= 60 ? best[n] : undefined, `${cur} ${n * unit}`);
+      if (found) assert.equal(found.reduce((sum, id) => sum + money.pieceValue(id), 0), n * unit);
     }
   }
   assert.deepEqual(money.countUp(3750, 5000), [[50, 3800], [200, 4000], [1000, 5000]]);

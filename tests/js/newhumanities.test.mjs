@@ -63,12 +63,14 @@ test("market: the two lines meet, and prices beside that leave a gap", async () 
   near(m.balance(20, 0).price, 12);
   near(m.balance(0, 20).price, 8);
   near(m.elasticity(10, 0, "normal"), 1);
-  for (const money of ["₺", "$"]) for (const id of m.planIds) {
+  for (const money of Object.keys(m.plans)) for (const id of m.planIds) {
     const plan = m.freshPlan(id, money);
     const all = m.summary(id, plan);
     assert.equal(all.left, 0);
     assert.equal(all.turns, Math.ceil(plan.goal / all.save));
     assert.equal(m.summary(id, { ...plan, income: 0 }).turns, null);
+    assert.ok([plan.income, plan.goal, ...Object.values(plan.items)].every(Number.isInteger), `${money}: whole amounts`);
+    assert.deepEqual(m.inMoney(id, m.freshPlan(id, "TRY"), "TRY", money), plan);
   }
 });
 

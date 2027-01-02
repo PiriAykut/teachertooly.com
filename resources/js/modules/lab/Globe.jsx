@@ -10,9 +10,10 @@ import useTool from "../kit/useTool";
 import { serverNow } from "../../pair";
 import { countryAt, dayLength, project, sunAt, sunHeight, wrap } from "./visual/earth";
 import { Palette, Pick } from "./visual/parts";
-import { CONTINENTS, countryName, OCEANS } from "./visual/places.data";
+import { CONTINENTS, countryName, OCEANS, PLACES } from "./visual/places.data";
 import useEarth from "./visual/useEarth";
 import { clamp, isNum, round } from "./visual/sound";
+import { userCountry } from "../../utils/country";
 import { pick } from "../../words";
 
 const GlobeFlat = lazy(() => import("./GlobeFlat"));
@@ -35,7 +36,19 @@ const extras = { look: "continents", clouds: false };
 const DATES = { march: [2, 21], june: [5, 21], september: [8, 23], december: [11, 21] };
 const SPEED = 15; // degrees the Earth turns in a second while it is played: a day in 24 seconds
 const goals = { EU: [15, 50], AS: [90, 35], AF: [18, 3], NA: [-98, 42], SA: [-60, -18], OC: [140, -25], AN: [30, -80], pacific: [-160, 0], atlantic: [-32, 12], indian: [77, -15], arctic: [0, 82], TR: [35, 39] };
-const initial = () => ({ shape: "globe", lon: 32, lat: 22, zoom: 1, shade: true, names: true, borders: true, grid: false, circles: true, clouds: false, look: "real", date: "march", hour: 10, run: null, turned: 0, spot: null });
+// A continent or an ocean, or a country ("c:SA": the two have some codes in common) by its capital.
+const goalOf = (id) => {
+  if (Object.hasOwn(goals, id)) return goals[id];
+  const country = typeof id === "string" && id.startsWith("c:") && Object.hasOwn(PLACES, id.slice(2)) ? PLACES[id.slice(2)] : null;
+  return country && [country.lon, country.lat];
+};
+const countries = new Map();
+const countriesIn = (lang) => {
+  if (!countries.has(lang)) countries.set(lang, Object.keys(PLACES).map((id) => ({ id: `c:${id}`, label: countryName(id, lang), find: PLACES[id].capital ? pick(PLACES[id].capital, lang) : "" })).sort((a, b) => a.label.localeCompare(b.label, lang)));
+  return countries.get(lang);
+};
+// It opens with the country this device is in.
+const initial = () => ({ shape: "globe", lon: Math.round(PLACES[userCountry()]?.lon ?? 32), lat: 22, zoom: 1, shade: true, names: true, borders: true, grid: false, circles: true, clouds: false, look: "real", date: "march", hour: 10, run: null, turned: 0, spot: null });
 
 // The moment that is shown, and how far the Earth has been played on from it (degrees).
 const played = (s, now) => s.turned + (s.run === null ? 0 : ((now - s.run) / 1000) * SPEED);
@@ -63,7 +76,7 @@ export const def = {
       case "look": return ["real", "continents"].includes(value) ? { ...s, look: value } : s;
       case "turn": return isNum(value?.lon) && isNum(value?.lat) ? { ...s, lon: round(wrap(value.lon + (s.run === null ? s.turned : 0)), 2), lat: round(clamp(value.lat, -90, 90), 2) } : s;
       case "zoom": return isNum(value) ? { ...s, zoom: round(clamp(value, 1, 4), 2) } : s;
-      case "place": return goals[value] ? { ...held(), lon: goals[value][0], lat: goals[value][1] } : s;
+      case "place": { const to = goalOf(value); return to ? { ...held(), lon: to[0], lat: to[1] } : s; }
       case "shade": case "names": case "borders": case "grid": case "circles": case "clouds": return { ...s, [action]: value };
       case "date": return value === "now" || DATES[value] ? { ...held(), date: value } : s;
       case "hour": return isNum(value) ? { ...held(), date: s.date === "now" ? "march" : s.date, hour: clamp(Math.round(value), 0, 23) } : s;
@@ -78,7 +91,7 @@ export const def = {
       { id: "shape", type: "choice", label: w("shape"), value: s.shape, options: ["globe", "flat"].map((id) => ({ id, label: w(id) })) },
       { id: "look", type: "choice", label: w("look"), value: s.look, options: ["real", "continents"].map((id) => ({ id, label: w(id) })) },
       { id: "run", type: "button", label: w(s.run === null ? "run" : "stop"), icon: s.run === null ? PiPlayBold : PiPauseBold, main: true },
-      { id: "place", type: "choice", label: w("place"), value: "none", options: [{ id: "none", label: w("choose") }, ...Object.keys(goals).map((id) => ({ id, label: CONTINENTS[id] || OCEANS[id] ? pick(CONTINENTS[id] ?? OCEANS[id], lang) : countryName(id, lang) }))] },
+      { id: "place", type: "choice", label: w("place"), value: "none", search: true, few: ["none", ...Object.keys(goals)], options: [{ id: "none", label: w("choose") }, ...Object.keys(goals).filter((id) => id !== "TR").map((id) => ({ id, label: CONTINENTS[id] || OCEANS[id] ? pick(CONTINENTS[id] ?? OCEANS[id], lang) : countryName(id, lang) })), ...countriesIn(lang)] },
       { id: "date", type: "choice", label: w("date"), value: s.date, options: ["now", ...Object.keys(DATES)].map((id) => ({ id, label: w(id) })) },
       { id: "hour", type: "step", label: w("hour"), value: s.hour, min: 0, max: 23 },
       // The flat map is enlarged as every other picture is.

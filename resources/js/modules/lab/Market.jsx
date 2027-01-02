@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { PiArrowCounterClockwiseBold, PiBackpackDuotone, PiBusDuotone, PiCookieDuotone, PiFilmSlateDuotone, PiForkKnifeDuotone, PiGameControllerDuotone, PiHouseLineDuotone, PiIceCreamDuotone, PiLightningDuotone, PiPiggyBankDuotone, PiScalesBold, PiShuffleBold, PiTShirtDuotone } from "react-icons/pi";
 import { Canvas, Handle, stillness, useFrame } from "../kit/ui";
 import useTool from "../kit/useTool";
-import { balance, elasticity, eventAmount, eventIds, freshPlan, kindOf, MIDDLE, MOVE, news, newsIds, offered, planIds, plans, slopes, summary, SUPPLY, TOP, wanted } from "./market.logic";
+import { CURRENCIES, currencyChoice, moneyFormat, signOf, userCurrency } from "../../utils/currencies";
+import { balance, elasticity, eventAmount, eventIds, freshPlan, inMoney, kindOf, MIDDLE, MOVE, news, newsIds, offered, planIds, plans, priceOf, slopes, summary, SUPPLY, TOP, wanted } from "./market.logic";
 import { clamp, flag, oneOf, range, settings, within } from "./science.logic";
 import { Arrow, Facts, Lab, Slide, T, useNumber } from "./scienceParts";
 
 const words = {
+  money: ["Para Birimi", "Currency"],
   mode: ["Konu", "Topic"], budget: ["Bütçe Yap", "Make A Budget"], trade: ["Arz Ve Talep", "Supply And Demand"], plan: ["Bütçe", "Budget"], pocket: ["Haftalık Harçlık", "Weekly Pocket Money"], family: ["Aile Bütçesi (Aylık)", "Family Budget (Monthly)"],
   income: ["Gelir", "Income"], expenses: ["Gider", "Spending"], left: ["Kalan", "Left Over"], short: ["Bütçe Açığı", "Short By"], need: ["İhtiyaçlar", "Needs"], want: ["İstekler", "Wants"], save: ["Birikim", "Saving"],
   snack: ["Beslenme", "School Lunch"], travel: ["Ulaşım", "Travel"], supplies: ["Kırtasiye", "School Supplies"], games: ["Oyun Ve Eğlence", "Games And Fun"], treats: ["Dondurma Ve Çikolata", "Ice Cream And Sweets"], saving: ["Kumbara", "Savings"], rent: ["Kira", "Rent"], groceries: ["Mutfak", "Groceries"], bills: ["Faturalar", "Bills"], transport: ["Ulaşım", "Transport"], fun: ["Eğlence Ve Gezi", "Fun And Trips"], clothing: ["Yeni Giysiler", "New Clothes"],
@@ -34,8 +36,12 @@ const named = (w, id) => w(id === "income" ? "incomeUp" : id);
 export const def = {
   id: "market",
   words,
-  initial: (lang) => ({ mode: "trade", plan: "pocket", money: lang === "tr" ? "₺" : "$", pocket: freshPlan("pocket", lang === "tr" ? "₺" : "$"), family: freshPlan("family", lang === "tr" ? "₺" : "$"), event: null, product: "lemonade", d: 0, s: 0, price: 6, slope: "normal", ghost: true, news: null }),
-  check: (s) => (fields.check(s) && ["₺", "$"].includes(s.money) && planIds.every((id) => goodBudget(plans[s.money][id], s[id])) && (s.event === null || eventIds.includes(s.event)) && (s.news === null || newsIds.includes(s.news)) ? s : null),
+  initial: (lang) => ({ mode: "trade", plan: "pocket", money: userCurrency(lang), pocket: freshPlan("pocket", userCurrency(lang)), family: freshPlan("family", userCurrency(lang)), event: null, product: "lemonade", d: 0, s: 0, price: 6, slope: "normal", ghost: true, news: null }),
+  check: (saved) => {
+    // Works made before there were more currencies than two.
+    const s = { ...saved, money: { "₺": "TRY", $: "USD" }[saved.money] ?? saved.money };
+    return fields.check(s) && Object.hasOwn(CURRENCIES, s.money) && planIds.every((id) => goodBudget(plans[s.money][id], s[id])) && (s.event === null || eventIds.includes(s.event)) && (s.news === null || newsIds.includes(s.news)) ? s : null;
+  },
   reduce(s, action, value) {
     const now = s[s.plan];
     const { most, goalMost, step } = plans[s.money][s.plan];
@@ -46,6 +52,7 @@ export const def = {
     switch (action) {
       case "income": return Number.isFinite(value) ? { ...s, [s.plan]: { ...now, income: clamp(value, 0, most) } } : s;
       case "goal": return Number.isFinite(value) ? { ...s, [s.plan]: { ...now, goal: clamp(value, 0, goalMost) } } : s;
+      case "money": return value === s.money || !Object.hasOwn(CURRENCIES, value) ? s : { ...s, money: value, ...Object.fromEntries(planIds.map((id) => [id, inMoney(id, s[id], s.money, value)])) };
       case "plan": { const next = fields.put(s, action, value); return next === s ? s : { ...next, event: null }; }
       case "event": { const list = eventIds.filter((id) => id !== s.event && (id !== "bike" || s.plan === "pocket")); return { ...s, event: list[Math.floor(Math.random() * list.length)] }; }
       case "undoEvent": return s.event ? { ...s, event: null } : s;
@@ -63,17 +70,19 @@ export const def = {
   },
   controls(s, w) {
     const { most, step, goalMost, items } = plans[s.money][s.plan];
+    const sign = signOf(s.money);
+    const money = currencyChoice("money", w("money"), s.money, w.site ?? w.lang);
     if (s.mode === "budget") {
       return [
-        ...fields.controls(s, w, ["mode", "plan"]),
+        ...fields.controls(s, w, ["mode", "plan"]), money,
         { id: "event", type: "button", label: w("event"), icon: PiShuffleBold, main: true }, s.event && { id: "undoEvent", type: "button", label: w("undoEvent") },
-        { id: "income", type: "step", label: `${w("income")} (${s.money})`, value: s[s.plan].income, min: 0, max: most, step },
-        ...Object.keys(items).map((id) => ({ id: `item:${id}`, type: "step", label: `${w(id)} (${s.money})`, value: s[s.plan].items[id], min: 0, max: most, step })),
-        { id: "goal", type: "step", label: `${w("goal")} (${s.money})`, value: s[s.plan].goal, min: 0, max: goalMost, step },
+        { id: "income", type: "step", label: `${w("income")} (${sign})`, value: s[s.plan].income, min: 0, max: most, step },
+        ...Object.keys(items).map((id) => ({ id: `item:${id}`, type: "step", label: `${w(id)} (${sign})`, value: s[s.plan].items[id], min: 0, max: most, step })),
+        { id: "goal", type: "step", label: `${w("goal")} (${sign})`, value: s[s.plan].goal, min: 0, max: goalMost, step },
       ];
     }
     return [
-      ...fields.controls(s, w, ["mode"]),
+      ...fields.controls(s, w, ["mode"]), money,
       { id: "settle", type: "button", label: w("settle"), icon: PiScalesBold, main: true },
       { id: "news", type: "choice", label: w("news"), value: s.news ?? "none", options: ["none", ...newsIds].map((id) => ({ id, label: named(w, id) })) },
       { id: "clear", type: "button", label: w("clear"), icon: PiArrowCounterClockwiseBold, disabled: !s.d && !s.s && s.price === MIDDLE.price },
@@ -82,7 +91,8 @@ export const def = {
   },
 };
 
-const priced = (n, money) => (money === "$" ? `$${n}` : `${n} ${money}`);
+// An amount of money, with no more decimals than it needs.
+const useMoney = ({ locale }, cur) => (n) => moneyFormat(locale, cur, Number.isInteger(n) ? 0 : CURRENCIES[cur].digits).format(n);
 // A number that glides to its new value, so that the eye can follow what moved.
 function useGlide(goal) {
   const [at, setAt] = useState(goal);
@@ -111,7 +121,11 @@ function Trade({ tool }) {
   const [want, offer] = [wanted(s.price, s.d, s.slope), offered(s.price, s.s)];
   const gap = want - offer;
   const state = Math.abs(gap) < 1.5 ? "equal" : gap > 0 ? "shortage" : "surplus";
-  const money = (n) => priced(number(n, 2), s.money);
+  const written = useMoney(tool, s.money);
+  const unit = priceOf(s.money);
+  const money = (n) => written(Number((n * unit).toFixed(2)));
+  // On the graph the numbers must stay short: 10.000 → 10K.
+  const brief = (n, most = 1) => new Intl.NumberFormat(tool.locale, { maximumFractionDigits: most, ...(unit >= 1000 ? { notation: "compact" } : {}) }).format(n * unit);
   const slope = slopes[s.slope];
   // The lines from one edge of the graph to the other.
   const demand = (shift) => [0, TOP.price].map((p) => [MIDDLE.amount + shift - slope * (p - MIDDLE.price), p]);
@@ -139,7 +153,7 @@ function Trade({ tool }) {
       <Canvas width={760} height={394} label={w("graph")} onPoint={watching ? undefined : point}>
         <clipPath id="lab-nh-graph"><rect x="62" y="24" width="470" height="328" /></clipPath>
         <rect x="62" y="24" width="470" height="328" fill="#f8fafc" />
-        {[5, 10, 15, 20].map((p) => <g key={p}><line x1="62" x2="532" y1={Y(p)} y2={Y(p)} stroke="#e2e8f0" /><T x="54" y={Y(p) + 5} anchor="end" size="s" soft>{p}</T></g>)}
+        {[5, 10, 15, 20].map((p) => <g key={p}><line x1="62" x2="532" y1={Y(p)} y2={Y(p)} stroke="#e2e8f0" /><T x="54" y={Y(p) + 5} anchor="end" size="s" soft>{brief(p)}</T></g>)}
         {[20, 40, 60, 80, 100].map((q) => <g key={q}><line x1={X(q)} x2={X(q)} y1="24" y2="352" stroke="#e2e8f0" /><T x={X(q)} y="371" size="s" soft>{q}</T></g>)}
         <g clipPath="url(#lab-nh-graph)">
           {state !== "equal" && <rect x={X(Math.min(qd, qs))} y={Y(price) - 9} width={Math.abs(qd - qs) * 4.1} height="18" fill={gap > 0 ? "#dc2626" : "#f59e0b"} opacity=".32" />}
@@ -150,11 +164,11 @@ function Trade({ tool }) {
         {s.ghost && s.d !== 0 && <Arrow x1={X(MIDDLE.amount - slope * (17 - 10)) + Math.sign(s.d) * 8} y1={Y(17)} x2={X(MIDDLE.amount - slope * 7 + d)} y2={Y(17)} color="#2563eb" width={3} head={11} />}
         {s.ghost && s.s !== 0 && <Arrow x1={X(MIDDLE.amount - 30) + Math.sign(s.s) * 8} y1={Y(4)} x2={X(MIDDLE.amount - 30 + k)} y2={Y(4)} color="#15803d" width={3} head={11} />}
         <Arrow x1={62} y1={352} x2={62} y2={10} color="#475569" width={3} /><Arrow x1={62} y1={352} x2={546} y2={352} color="#475569" width={3} />
-        <T x="74" y="20" anchor="start" size="s">{`${w("price")} (${s.money})`}</T><T x="532" y="388" anchor="end" size="s">{w("amount")}</T>
-        <circle cx={X(even.amount)} cy={Y(even.price)} r="9" fill="#7c3aed" stroke="#fff" strokeWidth="3" /><T x={X(even.amount)} y={Y(even.price) - 17} halo color="#6d28d9" size="s" style={{ fontWeight: 800 }}>{`${w("point")} ${number(even.price, 1)}`}</T>
+        <T x="74" y="20" anchor="start" size="s">{`${w("price")} (${signOf(s.money)})`}</T><T x="532" y="388" anchor="end" size="s">{w("amount")}</T>
+        <circle cx={X(even.amount)} cy={Y(even.price)} r="9" fill="#7c3aed" stroke="#fff" strokeWidth="3" /><T x={X(even.amount)} y={Y(even.price) - 17} halo color="#6d28d9" size="s" style={{ fontWeight: 800 }}>{`${w("point")} ${brief(even.price)}`}</T>
         <line x1="62" x2="532" y1={Y(price)} y2={Y(price)} stroke="#dc2626" strokeWidth="3" />
         {[[qd, "#2563eb"], [qs, "#15803d"]].map(([q, color]) => q <= TOP.amount && <circle key={color} cx={X(q)} cy={Y(price)} r="6" fill="#fff" stroke={color} strokeWidth="4" />)}
-        <Handle x={62} y={Y(price)} label={w("moveP", { n: money(s.price) })} onKey={(dx, dy) => act("price", s.price + (dx - dy) * 0.5)}><rect x="-50" y="-15" width="58" height="30" rx="10" fill="#dc2626" stroke="#fff" strokeWidth="2.500" /><T x="-21" y="6" color="#fff" style={{ fontWeight: 800 }}>{number(price, 1)}</T></Handle>
+        <Handle x={62} y={Y(price)} label={w("moveP", { n: money(s.price) })} onKey={(dx, dy) => act("price", s.price + (dx - dy) * 0.5)}><rect x="-50" y="-15" width="58" height="30" rx="10" fill="#dc2626" stroke="#fff" strokeWidth="2.500" /><T x="-21" y="6" color="#fff" style={{ fontWeight: 800, fontSize: brief(price).length > 4 ? 13 : undefined }}>{brief(price)}</T></Handle>
         {[["d", "#2563eb", "demand", "moveD"], ["s", "#15803d", "supply", "moveS"]].map(([id, color, name, label]) => gripX[id] < 540 && gripX[id] > 66 && <Handle key={id} x={gripX[id]} y={Y(grip[id])} label={w(label)} onKey={(dx) => act(id, s[id] + dx)}><circle r="17" fill={color} stroke="#fff" strokeWidth="3" /><path d="M-9 0l5 -5v10zM9 0l-5 -5v10z" fill="#fff" /><T x={id === "d" ? 22 : -22} y={id === "d" ? -16 : -14} anchor={id === "d" ? "start" : "end"} halo color={color} style={{ fontWeight: 800 }}>{w(name)}</T></Handle>)}
         <rect x="548" y="24" width="206" height="328" rx="14" fill="#fdf8ec" />
         <Row y={48} n={want} over={offer} label={`${w("people")}: ${number(want, 0)}`}>{(late) => <Person x={0} y={0} got={!late} />}</Row>
@@ -178,12 +192,11 @@ const arc = (from, to, r, thick) => {
 };
 function Budget({ tool }) {
   const { state: s, act, w, watching } = tool;
-  const number = useNumber(tool);
   const plan = s[s.plan];
   const { most, step, goalMost } = plans[s.money][s.plan];
   const extra = s.event ? eventAmount(s.plan, plan.income, s.event, s.money) : 0;
   const all = summary(s.plan, { ...plan, income: plan.income + extra });
-  const money = (n) => priced(number(n, 0), s.money);
+  const money = useMoney(tool, s.money);
   const state = all.left < 0 ? "bad" : all.left === 0 ? "fine" : "good";
   const size = Math.max(all.need + all.want + all.save, plan.income + extra, 1);
   let from = 0;

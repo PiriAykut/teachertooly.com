@@ -11,6 +11,7 @@ import LookPad from "./LookPad";
 import MathInput from "./MathInput";
 import { Chips, Field, Step } from "./bits";
 import PullPad from "./PullPad";
+import SearchPick from "./SearchPick";
 import Slide from "./Slide";
 
 const own = (control: Control) => `${control.type}:${control.id}`;
@@ -68,6 +69,7 @@ export default function ToolRemote({ tool }: { tool: string }) {
             </View>
           );
         }
+        if (control.all?.length) return <SearchPick key={own(control)} label={control.label} value={control.value} options={control.all} disabled={idle || control.disabled} onPick={(id) => send(control, id)} />;
         return (
           <View key={own(control)} style={styles.block}>
             <T style={styles.label}>{control.label}</T>

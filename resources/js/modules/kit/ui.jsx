@@ -1,11 +1,12 @@
 /* eslint-disable react/prop-types, react-refresh/only-export-components */
-import { Component, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Component, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import {
   PiArrowClockwiseBold, PiArrowCounterClockwiseBold, PiArrowsCounterClockwiseBold, PiCaretDownBold, PiCaretUpBold, PiCopyBold, PiDownloadSimpleBold, PiFileArrowDownBold, PiFileArrowUpBold,
   PiFilePdfBold, PiFloppyDiskBold, PiFolderOpenBold, PiImageBold, PiMinusBold, PiPencilSimpleBold, PiPlusBold, PiPrinterBold, PiPushPinBold, PiTrashBold, PiXBold,
 } from "react-icons/pi";
 import Modal from "../../components/Modal";
+import SearchSelect from "../../components/SearchSelect";
 import { kitWords } from "./words";
 import useRoom from "../../hooks/useRoom";
 import { offerSide, useSide } from "../side";
@@ -47,8 +48,19 @@ export function Step({ label, value, min = 0, max = 100, step = 1, onChange, sho
     </div>
   );
 }
+// A choice from a long list that is narrowed by typing (a country, a currency).
+export function SearchChoice({ label, value, options, onChange, className = "kit-field tool-control" }) {
+  const id = useId();
+  return (
+    <div className={className}>
+      <label className="kit-label" htmlFor={id}>{label}</label>
+      <SearchSelect id={id} className="kit-search" value={value ?? ""} options={options.map((one) => [one.id, one.label, one.find])} onChange={onChange} />
+    </div>
+  );
+}
 // `values`: several may be chosen at once; a press adds one or takes it away.
-export function Choice({ label, value, values, options, onChange, hideLabel = false }) {
+export function Choice({ label, value, values, options, onChange, search = false, hideLabel = false }) {
+  if (search) return <SearchChoice label={label} value={value} options={options} onChange={onChange} />;
   // Up to a dozen are a row of buttons (dragged when it is too long); more are a list.
   if (options.length > 12 && !values) {
     return (
@@ -116,7 +128,7 @@ export const Controls = memo(function Controls({ tool, only = null, without = []
         const run = (value) => tool.act(item.id, value);
         if (item.type === "info") return <p key={item.id} className="kit-info"><span>{item.label}</span><b>{item.value}</b></p>;
         if (item.type === "step") return <Step key={item.id} label={item.label} value={item.value} min={item.min} max={item.max} step={item.step} show={item.show} onChange={run} />;
-        if (item.type === "choice") return <Choice key={item.id} label={item.label} value={item.value} values={item.values} options={item.options} onChange={run} />;
+        if (item.type === "choice") return <Choice key={item.id} label={item.label} value={item.value} values={item.values} options={item.options} search={item.search} onChange={run} />;
         if (item.type === "toggle") return <Toggle key={item.id} label={item.label} value={item.value} onChange={run} />;
         if (item.type === "text" && item.math) return <MathField key={item.id} label={item.label} lead={`${item.label} =`} value={item.value} max={item.max} onChange={run} />;
         if (item.type === "text") return <TextField key={item.id} label={item.label} value={item.value} max={item.max} onChange={run} />;

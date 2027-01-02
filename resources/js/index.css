@@ -7732,6 +7732,8 @@ td .an-hint { margin: 0; }
   border-radius: .9rem; background: #fff; padding: .3rem; color: #0f172a; text-align: start;
   box-shadow: 0 0 0 1px rgb(var(--brand-950) / .1), 0 18px 40px -16px rgb(var(--brand-900) / .45);
 }
+/* Over everything else (SearchSelect.jsx sets where). */
+.ss-list[popover] { position: fixed; inset: auto; margin: 0; border: 0; }
 .ss-list li { cursor: pointer; border-radius: .6rem; padding: .55rem .75rem; }
 .ss-list li[data-active] { background: rgb(var(--brand-500) / .14); }
 .ss-list li[aria-selected="true"] { font-weight: 700; }

@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types, react-refresh/only-export-components */
 import { PiCheckCircleFill, PiQuestionBold, PiXCircleFill } from "react-icons/pi";
 import { serverNow } from "../../pair";
+import { userCountry } from "../../utils/country";
 import { Canvas } from "../kit/ui";
 import useTool from "../kit/useTool";
 import { ids, isDry, places, summary } from "./climate.data";
@@ -37,10 +38,12 @@ const question = (quiz) => {
   return { ...quiz, id, options: shuffled([id, ...shuffled(ids.filter((one) => one !== id)).slice(0, 3)]), wrong: [], done: false };
 };
 const isIds = (list) => Array.isArray(list) && list.length <= 4 && list.every((id) => ids.includes(id));
+// Where this device is in the country of one of the places, the tool opens with that one.
+const near = () => { const place = { GB: "london", IE: "london", EG: "cairo", BR: "manaus", IN: "mumbai", GL: "nuuk" }[userCountry()]; return place ? { place, other: "antalya" } : { place: "antalya", other: "erzurum" }; };
 export const def = {
   id: "climate",
   words,
-  initial: () => ({ place: "antalya", other: "erzurum", compare: false, dryShow: true, clock: started(stopped(6), serverNow()), quiz: null }),
+  initial: () => ({ ...near(), compare: false, dryShow: true, clock: started(stopped(6), serverNow()), quiz: null }),
   check: (s) => (fields.check(s) && goodClock(s.clock) && s.clock.at >= 0 && (s.quiz === null || (ids.includes(s.quiz.id) && isIds(s.quiz.options) && s.quiz.options.includes(s.quiz.id) && isIds(s.quiz.wrong) && typeof s.quiz.done === "boolean" && within(s.quiz.score, 0, 1e6) && within(s.quiz.all, 0, 1e6))) ? s : null),
   reduce(s, action, value) {
     const now = serverNow();

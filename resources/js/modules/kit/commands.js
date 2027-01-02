@@ -4,7 +4,9 @@
 //
 //   { id, type: "button", label, icon?, main?, confirm?, disabled? }
 //   { id, type: "step", label, value, min, max, step?, slide? }   (slide: dragged rather than counted)
-//   { id, type: "choice", label, value, values?, options: [{ id, label }] }   (values: those chosen, where it may be several)
+//   { id, type: "choice", label, value, values?, options: [{ id, label, find? }], search?, few? }
+//       values: those chosen, where it may be several; search: a long list, narrowed by typing (also by
+//       the words in `find`); few: ids of those a phone app without the search offers
 //   { id, type: "toggle", label, value }
 //   { id, type: "text", label, value, max? }
 //   { id, type: "info", label, value }            (shown, never pressed)
@@ -17,6 +19,8 @@ const clampLabel = (text) => String(text ?? "").slice(0, 120);
 
 // What a tool gets without asking for it; never cut off.
 const own = ({ type }) => type === "look" || type === "pull";
+// The chosen one and a few others, of a long list.
+const shortList = ({ value, options, few = [] }) => options.filter(({ id }) => id === value || (few.length ? few : options.slice(0, 11).map((one) => one.id)).includes(id));
 // The list as it is sent to phones: no functions, no surprises in size.
 export const offered = (controls) => [...controls.filter((one) => one && !own(one)).slice(0, 40), ...controls.filter((one) => one && own(one))].map((item) => {
   const out = { id: item.id, type: item.type, label: clampLabel(item.label) };
@@ -27,7 +31,8 @@ export const offered = (controls) => [...controls.filter((one) => one && !own(on
   if (item.type === "step") Object.assign(out, { min: item.min, max: item.max, step: item.step ?? 1 });
   if (item.type === "step" && item.slide) out.slide = true;
   if (item.type === "choice" && item.values) out.values = item.values.slice(0, 60);
-  if (item.type === "choice") out.options = item.options.slice(0, 60).map(({ id, label }) => ({ id, label: clampLabel(label) }));
+  if (item.type === "choice") out.options = (item.search ? shortList(item) : item.options).slice(0, 60).map(({ id, label }) => ({ id, label: clampLabel(label) }));
+  if (item.type === "choice" && item.search) out.all = item.options.slice(0, 300).map(({ id, label, find }) => ({ id, label: clampLabel(label), ...(find ? { find: find.slice(0, 400) } : {}) }));
   if (item.type === "look") Object.assign(out, { turns: item.turns ?? false, words: item.words });
   if (item.type === "pull") Object.assign(out, { parts: item.parts.slice(0, 12).map(({ id, x, y }) => ({ id, x: clampLabel(x), y: clampLabel(y) })), words: item.words });
   if (item.math) out.math = true;

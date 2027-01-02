@@ -2,6 +2,7 @@
 import "./newhumanities.css";
 import { memo, useRef } from "react";
 import { PiArrowRightBold, PiCheckCircleFill, PiQuestionBold, PiXBold, PiXCircleFill } from "react-icons/pi";
+import { userCountry } from "../../utils/country";
 import { playEffect } from "../../utils/sounds";
 import { Canvas, Handle } from "../kit/ui";
 import useTool from "../kit/useTool";
@@ -9,6 +10,7 @@ import { bearing, cellOf, centimetres, cities, cityIds, CM, COLS, goodTask, HEIG
 import { clamp, flag, oneOf, settings, within } from "./science.logic";
 import { Arrow, Facts, Lab, Spot, T, useNumber } from "./scienceParts";
 import { invert, project } from "./visual/earth";
+import { PLACES } from "./visual/places.data";
 import useEarth from "./visual/useEarth";
 
 const words = {
@@ -36,10 +38,12 @@ const place = (value) => {
   const id = near({ x: at[0], y: at[1] }, 22);
   return id ? [...places[id]] : at;
 };
+// The capital of the country this device is in.
+const here = () => { const at = PLACES[userCountry()] ?? PLACES.TR; return { lon: Math.round(at.lon) || 0, lat: Math.round(at.lat) || 0 }; };
 export const def = {
   id: "mapskills",
   words,
-  initial: () => ({ mode: "directions", scale: 10000, circles: true, a: [...places.school], b: [...places.hospital], turn: "b", lon: 33, lat: 40, task: null, answer: null, good: 0, asked: 0 }),
+  initial: () => ({ mode: "directions", scale: 10000, circles: true, a: [...places.school], b: [...places.hospital], turn: "b", ...here(), task: null, answer: null, good: 0, asked: 0 }),
   check: (s) => (fields.check(s) && spot(s.a) && spot(s.b) && ["a", "b"].includes(s.turn) && Number.isInteger(s.lon) && within(s.lon, -180, 180) && Number.isInteger(s.lat) && within(s.lat, -90, 90)
     && (s.task === null || (goodTask(s.task) && s.task.mode === s.mode)) && (s.answer === null || (s.task !== null && s.task.options.includes(s.answer))) && count(s.good) && count(s.asked) && s.good <= s.asked ? s : null),
   reduce(s, action, value) {
