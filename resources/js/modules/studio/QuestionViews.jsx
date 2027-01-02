@@ -1,10 +1,10 @@
 /* eslint-disable react/prop-types, react-refresh/only-export-components */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { PiBooksBold, PiCaretDownBold, PiCaretUpBold, PiCheckBold, PiFloppyDiskBold, PiImageBold, PiPlusBold, PiTrashBold, PiXBold } from "react-icons/pi";
+import { PiBooksBold, PiCaretDownBold, PiCaretUpBold, PiCheckBold, PiCopyBold, PiFloppyDiskBold, PiImageBold, PiPlusBold, PiTrashBold, PiXBold } from "react-icons/pi";
 import "./questions.css";
 import Modal from "../../components/Modal";
-import { Choice, Field, IconButton, pickPicture, Step, TextField, useKitWords } from "../kit/ui";
+import { Choice, ClearAll, Field, IconButton, pickPicture, Step, TextField, useKitWords } from "../kit/ui";
 import { useWords } from "../kit/useTool";
 import { dropFromBank, fromBank, keepInBank, listBank } from "./bank";
 import { answerText, blankQuestion, gapsOf, letter, piecesOf, problemOf, readLines, trimmed, TYPES, typeWords } from "./questions";
@@ -20,7 +20,9 @@ export const questionWords = {
   pair: ["{n}. Eş", "Pair {n}"], addPair: ["Eş Ekle", "Add Pair"], item: ["{n}. Öğe", "Item {n}"], addItem: ["Öğe Ekle", "Add Item"], orderHint: ["Doğru sırayla yazın; öğrenciye karışık gösterilir.", "Write them in the right order; the class sees them mixed."],
   group: ["{n}. Grup", "Group {n}"], addGroup: ["Grup Ekle", "Add Group"], picture: ["Resim", "Picture"], noPicture: ["Resmi Kaldır", "Remove Picture"], labelHint: ["Resme dokunarak etiket ekleyin, ardından adını yazın.", "Tap the picture to add a label, then write its name."],
   sample: ["Örnek Cevap", "Sample Answer"], note: ["Açıklama", "Explanation"], hint: ["İpucu", "Hint"], points: ["Puan", "Points"], answer: ["Cevap", "Answer"], yourAnswer: ["Cevabınız", "Your Answer"], choose: ["Seçin…", "Choose…"], up: ["Yukarı", "Up"], down: ["Aşağı", "Down"],
-  quick: ["Hızlı Ekle", "Quick Add"], quickHint: ["Her satıra bir soru: “2 + 3 = 5”, “Başkent? = *Ankara | İzmir | Bursa”, “Dünya yuvarlaktır = doğru”.", "One question a line: “2 + 3 = 5”, “Capital? = *Paris | Lyon | Nice”, “The Earth is round = true”."],
+  quick: ["Yapıştır Veya Yaz", "Paste Or Type"], quickHint: ["Her satıra bir soru: “2 + 3 = 5”, “Başkent? = *Ankara | İzmir | Bursa”, “Dünya yuvarlaktır = doğru”.", "One question a line: “2 + 3 = 5”, “Capital? = *Paris | Lyon | Nice”, “The Earth is round = true”."],
+  pasteHint: ["Hazır bir testi Word'den ya da bir web sayfasından kopyalayıp buraya yapıştırabilirsiniz. Seçenekler A) B) C) ile başlasın; doğrusu “Cevap: B” satırından, seçeneğin başındaki yıldızdan ya da sondaki cevap anahtarından okunur.", "You can copy a test from Word or a web page and paste it here. Options begin with A) B) C); the right one is read from a line like “Answer: B”, a star before the option, or an answer key at the end."],
+  unsure: ["{n} soruda doğru cevap bulunamadı; ilk seçenek doğru sayıldı. Ekledikten sonra kontrol edin.", "No right answer was found for {n} questions; the first option was taken. Please check them after adding."],
   addThese: ["{n} Soruyu Ekle", "Add {n} Questions"], bank: ["Soru Bankası", "Question Bank"], toBank: ["Bankaya Kaydet", "Save To Bank"], kept: ["{n} soru bankaya kaydedildi.", "{n} questions are in the bank."], search: ["Soru Ara", "Search Questions"],
   bankEmpty: ["Bankada bu aramaya uyan soru yok.", "No question in the bank matches."], all: ["Tümü", "All"], addThis: ["Ekle", "Add"], done: ["Tamam", "Done"], missing: ["Eksik", "Unfinished"], remove: ["Sil", "Delete"], open: ["Düzenle", "Edit"],
   "miss.text": ["Soru metni yazılmadı.", "The question has no text."], "miss.options": ["Yeterli seçenek yok.", "There are not enough options."], "miss.answer": ["Doğru cevap belirtilmedi.", "The right answer is missing."], "miss.image": ["Resim eklenmedi.", "There is no picture."],
@@ -215,19 +217,38 @@ function Bank({ onAdd, onClose, types }) {
 }
 
 // A whole set of questions: adding by type, by quick lines or from the bank; one open at a time.
-export function QuestionsEditor({ questions, onChange, types = TYPES, max = 100, subject = "", lang = "en" }) {
+// `extra`: more ways to get questions, beside its own.
+export function QuestionsEditor({ questions, onChange, types = TYPES, max = 100, subject = "", lang = "en", extra = null }) {
   const w = useQuestionWords();
+  const k = useKitWords();
   const [open, setOpen] = useState(null);
   const [type, setType] = useState(types[0]);
   const [panel, setPanel] = useState(null);
   const [lines, setLines] = useState("");
   const read = useMemo(() => readLines(lines, lang).filter((q) => types.includes(q.type)), [lines, lang, types]);
+  const unsure = read.filter((q) => q.unsure).length;
   const room = max - questions.length;
+  // A question just added may open far below: it comes into sight, ready to be written.
+  const list = useRef(null);
+  const [added, setAdded] = useState(null);
+  useEffect(() => {
+    if (!added) return;
+    const row = list.current?.querySelector("[data-open]");
+    row?.scrollIntoView({ block: "nearest" });
+    row?.querySelector(".qe textarea")?.focus({ preventScroll: true });
+  }, [added]);
   const add = (more) => {
     const taken = more.slice(0, room);
     if (!taken.length) return;
     onChange([...questions, ...taken]);
-    if (taken.length === 1) setOpen(taken[0].id);
+    if (taken.length === 1) { setOpen(taken[0].id); setAdded(taken[0].id); }
+  };
+  const again = (q, n) => {
+    const copy = fromBank(q);
+    if (!copy || room <= 0) return;
+    onChange([...questions.slice(0, n + 1), copy, ...questions.slice(n + 1)]);
+    setOpen(copy.id);
+    setAdded(copy.id);
   };
   const swap = (a, b) => onChange(questions.map((old, n) => (n === a ? questions[b] : n === b ? questions[a] : old)));
   return (
@@ -235,25 +256,35 @@ export function QuestionsEditor({ questions, onChange, types = TYPES, max = 100,
       <div className="kit-controls">
         <Choice label={w("type")} value={type} onChange={setType} options={types.map((id) => ({ id, label: w(`type.${id}`) }))} />
         <button type="button" className="primary-button" disabled={room <= 0} onClick={() => add([blankQuestion(type)])}><PiPlusBold aria-hidden="true" />{w("add")}</button>
-        <button type="button" className="chip" aria-pressed={panel === "quick"} onClick={() => setPanel(panel === "quick" ? null : "quick")}>{w("quick")}</button>
+        <button type="button" className="chip" aria-expanded={panel === "quick"} onClick={() => setPanel(panel === "quick" ? null : "quick")}>{w("quick")}</button>
         <button type="button" className="chip" onClick={() => setPanel("bank")}><PiBooksBold aria-hidden="true" />{w("bank")}</button>
+        {extra}
         {questions.length > 0 && <button type="button" className="chip" onClick={async () => toast.success(w("kept", { n: await keepInBank(questions.filter((q) => !problemOf(q)), subject) }))}><PiFloppyDiskBold aria-hidden="true" />{w("toBank")}</button>}
+        {questions.length > 2 && <ClearAll onYes={() => { onChange([]); setOpen(null); }} />}
       </div>
-      {panel === "quick" && <div className="kit-card"><TextField label={w("quick")} area rows={4} max={8000} value={lines} onChange={setLines} /><p className="tool-hint">{w("quickHint")}</p><button type="button" className="primary-button" disabled={!read.length} onClick={() => { add(read); setLines(""); setPanel(null); }}>{w("addThese", { n: read.length })}</button></div>}
+      {panel === "quick" && <div className="kit-card"><TextField label={w("quick")} area rows={6} max={40000} value={lines} onChange={setLines} /><p className="tool-hint">{w("quickHint")}</p><p className="tool-hint">{w("pasteHint")}</p>{unsure > 0 && <p className="qs-unsure" role="status">{w("unsure", { n: unsure })}</p>}<button type="button" className="primary-button" disabled={!read.length} onClick={() => { add(read.map(({ unsure: open_, ...q }) => { void open_; return q; })); setLines(""); setPanel(null); }}>{w("addThese", { n: read.length })}</button></div>}
       {panel === "bank" && <Bank types={types} onAdd={add} onClose={() => setPanel(null)} />}
       {!questions.length && <p className="kit-empty">{w("noneYet")}</p>}
-      <ol className="qs-list">
+      <ol className="qs-list" ref={list}>
         {questions.map((q, n) => {
           const problem = problemOf(q);
           return (
             <li key={q.id} data-open={open === q.id || undefined}>
               <div className="qs-head">
-                <button type="button" className="qs-title" aria-expanded={open === q.id} onClick={() => setOpen(open === q.id ? null : q.id)}><b>{n + 1}</b><span>{q.text || w(`type.${q.type}`)}<small>{w(`type.${q.type}`)}{problem && <em> · {w(`miss.${problem}`)}</em>}</small></span></button>
-                <IconButton Icon={PiCaretUpBold} label={`${w("up")}: ${n + 1}`} disabled={!n} onClick={() => swap(n, n - 1)} />
-                <IconButton Icon={PiCaretDownBold} label={`${w("down")}: ${n + 1}`} disabled={n === questions.length - 1} onClick={() => swap(n, n + 1)} />
+                <button type="button" className="qs-title" aria-expanded={open === q.id} onClick={() => setOpen(open === q.id ? null : q.id)}><b>{n + 1}</b><span><span>{q.text || w(`type.${q.type}`)}</span><small>{w(`type.${q.type}`)}{problem && <em> · {w(`miss.${problem}`)}</em>}</small></span></button>
+                <IconButton Icon={PiCaretUpBold} data-move="" label={`${w("up")}: ${n + 1}`} disabled={!n} onClick={() => swap(n, n - 1)} />
+                <IconButton Icon={PiCaretDownBold} data-move="" label={`${w("down")}: ${n + 1}`} disabled={n === questions.length - 1} onClick={() => swap(n, n + 1)} />
                 <IconButton Icon={PiTrashBold} label={`${w("remove")}: ${n + 1}`} onClick={() => onChange(without(questions, n))} />
               </div>
-              {open === q.id && <QuestionEditor q={q} onChange={(next) => onChange(replace(questions, n, next))} />}
+              {open === q.id && (
+                <>
+                  <QuestionEditor q={q} onChange={(next) => onChange(replace(questions, n, next))} />
+                  <p className="qs-foot">
+                    <button type="button" className="chip" disabled={room <= 0} onClick={() => again(q, n)}><PiCopyBold aria-hidden="true" />{k("copy")}</button>
+                    <button type="button" className="secondary-button" onClick={() => setOpen(null)}><PiCheckBold aria-hidden="true" />{w("done")}</button>
+                  </p>
+                </>
+              )}
             </li>
           );
         })}

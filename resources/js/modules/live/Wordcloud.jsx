@@ -102,7 +102,7 @@ export default function Wordcloud() {
       </>
     )}>
       <h2 className="kit-big">{s.ask}</h2>
-      <JoinCard s={s} w={w} small={cloud.length > 0} />
+      <JoinCard s={s} w={w} watching={tool.watching} small={cloud.length > 0} />
       <div className="lv-cloud" role="img" aria-label={w("cloud", { list: cloud.map((one) => `${one.text} ${one.n}`).join(", ") })}>
         {placed.map((one) => <span key={one.key} style={{ fontSize: `${1.1 + 2.3 * Math.sqrt((one.n - 1) / Math.max(1, most - 1) || 0)}rem`, color: COLORS[[...one.key].reduce((sum, char) => sum + char.codePointAt(0), 0) % COLORS.length] }}>{one.text}</span>)}
         {!cloud.length && <p className="kit-empty">{w("empty")}</p>}

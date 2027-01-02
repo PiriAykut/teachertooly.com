@@ -4,7 +4,7 @@ import { NameLines, Paper, Stage, TextField } from "../kit/ui";
 import useTool from "../kit/useTool";
 import { makeSums, mixedOf, SIGNS, TOPICS, written } from "./sums";
 import { common, Pages, Side } from "./parts";
-import { goodSeed, newSeed } from "./seeded";
+import { goodSeed, MAX_SEED, newSeed } from "./seeded";
 import { pick } from "../../words";
 
 const words = {
@@ -13,7 +13,7 @@ const words = {
   add: ["Toplama", "Addition"], sub: ["Çıkarma", "Subtraction"], addsub: ["Toplama Ve Çıkarma", "Addition And Subtraction"], mul: ["Çarpma", "Multiplication"], div: ["Bölme", "Division"], mix: ["Dört İşlem", "All Four"], order: ["İşlem Önceliği", "Order Of Operations"],
   decimal: ["Ondalık Sayılar", "Decimals"], fraction: ["Kesirler", "Fractions"], level: ["Düzey", "Level"],
   carry: ["Elde / Onluk Bozma", "Carrying / Borrowing"], any: ["Karışık", "Mixed"], no: ["Yok", "Without"], yes: ["Var", "With"], rest: ["Kalan", "Remainder"], negative: ["Negatif Sayılar", "Negative Numbers"], places: ["Ondalık Basamak", "Decimal Places"],
-  missing: ["Verilmeyeni Bul", "Find The Missing Number"], space: ["Çözüm Boşluğu", "Working Space"], restShort: [" kalan {n}", " r {n}"], sheetTitle: ["Matematik Alıştırması", "Maths Practice"], score: ["Doğru Sayısı", "Score"],
+  missing: ["Verilmeyeni Bul", "Find The Missing Number"], space: ["Çözüm Boşluğu", "Working Space"], restShort: [" kalan {n}", " r {n}"], sheetTitle: ["Matematik Alıştırması", "Maths Practice"], score: ["Doğru Sayısı", "Score"], copies: ["Farklı Kitapçık", "Different Forms"], form: ["Kitapçık", "Form"],
 };
 const text = (key, lang) => pick(words[key], lang);
 // What each grade usually practises; the teacher goes on from there.
@@ -26,18 +26,22 @@ const carriesIn = (s) => ["add", "sub", "addsub", "mix"].includes(s.topic) && s.
 const restIn = (s) => ["div", "mix"].includes(s.topic);
 const stackIn = (s) => ["add", "sub", "addsub", "mul", "decimal"].includes(s.topic) && !s.negative && !s.missing;
 const missingIn = (s) => !["order", "fraction"].includes(s.topic);
+// The same kind of sums in other numbers, so that neighbours cannot copy: form A is the set itself.
+const FORMS = 6;
+export const seedOf = (s, n) => ((s.seed + n * 7919 - 1) % MAX_SEED) + 1;
 const columnsFor = (s, stacked) => (stacked ? 5 : s.topic === "order" || s.topic === "mix" ? 3 : 4);
 
 export const def = {
   id: "mathsheet",
   words,
-  initial: (lang) => ({ title: text("sheetTitle", lang), grade: 2, topic: "addsub", level: 3, ...plain, count: 24, columns: 3, space: 1, key: true, seed: newSeed() }),
+  initial: (lang) => ({ title: text("sheetTitle", lang), grade: 2, topic: "addsub", level: 3, ...plain, count: 24, columns: 3, space: 1, copies: 1, key: true, seed: newSeed() }),
   check(s) {
     const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
     if (!TOPICS.includes(s.topic) || !whole(s.level, 1, 5) || !whole(s.grade, 0, 8) || !["any", "no", "yes"].includes(s.carry) || !["any", "no", "yes"].includes(s.rest) || !["row", "stack"].includes(s.layout)
       || !whole(s.places, 1, 2) || !whole(s.count, 4, 100) || !whole(s.columns, 1, 5) || !whole(s.space, 0, 3) || !goodSeed(s.seed) || typeof s.title !== "string") return null;
+    const copies = whole(s.copies, 1, FORMS) ? s.copies : 1;
     const { topic, level, grade, carry, rest, layout, places, count, columns, space, seed } = s;
-    return { title: s.title.slice(0, 120), grade, topic, level, carry, rest, negative: s.negative === true, missing: s.missing === true, places, layout, count, columns, space, key: s.key === true, seed };
+    return { title: s.title.slice(0, 120), grade, topic, level, carry, rest, negative: s.negative === true, missing: s.missing === true, places, layout, count, columns, space, copies, key: s.key === true, seed };
   },
   reduce(s, action, value) {
     const put = (good) => (good && value !== s[action] ? { ...s, [action]: value } : s);
@@ -55,6 +59,7 @@ export const def = {
       case "count": return put(whole(4, 100));
       case "columns": return put(whole(1, 5));
       case "space": return put(whole(0, 3));
+      case "copies": return put(whole(1, FORMS));
       case "key": return put(typeof value === "boolean");
       case "renew": return { ...s, seed: newSeed() };
       default: return s;
@@ -73,6 +78,7 @@ export const def = {
       stackIn(s) && pick("layout", ["row", "stack"].map((id) => ({ id, label: w(id) }))),
       { id: "columns", type: "step", label: w("columns"), value: s.columns, min: 1, max: 5 }, { id: "space", type: "step", label: w("space"), value: s.space, min: 0, max: 3 },
       s.topic !== "order" && { id: "negative", type: "toggle", label: w("negative"), value: s.negative }, missingIn(s) && { id: "missing", type: "toggle", label: w("missing"), value: s.missing },
+      { id: "copies", type: "step", label: w("copies"), value: s.copies, min: 1, max: FORMS },
       { id: "key", type: "toggle", label: w("key"), value: s.key },
     ];
   },
@@ -112,16 +118,19 @@ export default function Mathsheet() {
   const comma = (0.5).toLocaleString(tool.locale).includes(",") ? "," : ".";
   const stacked = s.layout === "stack" && stackIn(s);
   const columns = Math.min(s.columns, columnsFor(s, stacked));
-  const sums = makeSums({ ...s, missing: s.missing && missingIn(s) }, s.seed, s.count);
-  const grid = (key, size, draw) => inRows(sums, size).map((row, n) => ({
+  const forms = Array.from({ length: s.copies }, (_, n) => {
+    const seed = seedOf(s, n);
+    const form = s.copies > 1 ? ` · ${w("form")} ${"ABCDEF"[n]}` : "";
+    return { n, form, sums: makeSums({ ...s, missing: s.missing && missingIn(s) }, seed, s.count), label: `${s.title}${form} · ${w("seed")} ${seed}` };
+  });
+  const grid = (sums, key, size, draw) => inRows(sums, size).map((row, n) => ({
     key: `${key}${n}`, node: <div className={`su-sums su-sums-${key}`} style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`, "--space": `${s.space * 26}px` }}>{row.map((sum, at) => <div key={at}><small>{n * size + at + 1})</small>{draw(sum)}</div>)}</div>,
   }));
-  const label = `${s.title} · ${w("seed")} ${s.seed}`;
   return (
     <Stage tool={tool} keep sheets className="su-split" controls={false} title={s.title} aside={<Side tool={tool} after={<TextField label={w("title")} max={120} value={s.title} onChange={(value) => act("title", value)} />} />}>
       <Pages>
-        <Paper gap={stacked ? 26 : 20} foot={label} head={<><NameLines /><div className="su-head-row"><h1>{s.title}</h1><p>{w("score")}: ____ / {s.count}</p></div></>} blocks={grid(stacked ? "stack" : "row", columns, (sum) => <Sum sum={sum} stacked={stacked} comma={comma} />)} />
-        {s.key && !tool.watching && <Paper gap={8} foot={label} head={<><h1>{w("key")}</h1><p className="su-paper-sub">{s.title}</p></>} blocks={grid("key", s.topic === "fraction" ? 4 : 5, (sum) => <span><Answer sum={sum} comma={comma} w={w} /></span>)} />}
+        {forms.map(({ n, form, sums, label }) => <Paper key={n} gap={stacked ? 26 : 20} foot={label} head={<><NameLines /><div className="su-head-row"><h1>{s.title}{form}</h1><p>{w("score")}: ____ / {s.count}</p></div></>} blocks={grid(sums, stacked ? "stack" : "row", columns, (sum) => <Sum sum={sum} stacked={stacked} comma={comma} />)} />)}
+        {s.key && !tool.watching && forms.map(({ n, form, sums, label }) => <Paper key={`key${n}`} gap={8} foot={label} head={<><h1>{w("key")}</h1><p className="su-paper-sub">{s.title}{form}</p></>} blocks={grid(sums, "key", s.topic === "fraction" ? 4 : 5, (sum) => <span><Answer sum={sum} comma={comma} w={w} /></span>)} />)}
       </Pages>
     </Stage>
   );

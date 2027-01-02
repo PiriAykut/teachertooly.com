@@ -71,7 +71,7 @@ export default function Studentboard() {
       </>
     )}>
       <h2 className="kit-big">{s.task}</h2>
-      <JoinCard s={s} w={w} small={s.shown.length > 0} />
+      <JoinCard s={s} w={w} watching={tool.watching} small={s.shown.length > 0} />
       {s.shown.length ? <div className="lv-shown">{s.shown.map((one, n) => <figure key={n}><Drawing value={one.drawing} back={s.back} label={w("drawing", { n: n + 1 })} />{s.names && one.name && <figcaption>{one.name}</figcaption>}</figure>)}</div> : <p className="kit-empty">{w("empty")}</p>}
     </Stage>
   );

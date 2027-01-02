@@ -15,9 +15,19 @@ function Qr({ code, label }) {
   return image && <img className="lv-qr" src={image} alt={label} width="480" height="480" />;
 }
 
+// Before a session: what will happen, in three steps.
+function LiveSteps({ w }) {
+  return (
+    <section className="lv-steps" data-noprint="">
+      <h3>{w("how")}</h3>
+      <ol>{[w("how1", { start: w("start") }), w("how2", { host: window.location.host }), w("how3")].map((text, n) => <li key={n}><b aria-hidden="true">{n + 1}</b><span>{text}</span></li>)}</ol>
+    </section>
+  );
+}
+
 // What the class needs to join: address, code and QR. Small once the work has begun.
-export function JoinCard({ s, w, small = false }) {
-  if (!s.on) return null;
+export function JoinCard({ s, w, small = false, watching = false }) {
+  if (!s.on) return small || watching ? null : <LiveSteps w={w} />;
   const code = s.live?.code;
   if (!code) return <p className="kit-empty" role="status">{w("opening")}</p>;
   return (

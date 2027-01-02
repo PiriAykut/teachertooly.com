@@ -150,11 +150,10 @@ function Edit({ tool }) {
       <div className="su-fields"><TextField label={w("title")} max={200} value={s.title} onChange={(value) => act("title", value)} /><TextField label={w("author")} max={100} value={s.author} onChange={(value) => act("author", value)} /></div>
       <TextField label={w("text")} area rows={9} max={30000} value={s.text} placeholder={w("textHint")} onChange={(value) => act("text", value)} />
       <h3 className="su-sub">{w("vocabulary")}</h3>
-      <Rows items={s.words} addLabel={w("addWord")} make={() => ({ id: newId(), word: "", meaning: "" })} onChange={(next) => act("words", next)} render={(one, change) => (
+      <Rows clear items={s.words} addLabel={w("addWord")} make={() => ({ id: newId(), word: "", meaning: "" })} onChange={(next) => act("words", next)} render={(one, change) => (
         <div className="su-glossary-row">{["word", "meaning"].map((key) => <input key={key} className="tool-input" value={one[key]} maxLength={key === "word" ? 80 : 300} aria-label={w(key)} placeholder={w(key)} onChange={(event) => change({ ...one, [key]: event.target.value })} />)}</div>)} />
       <h3 className="su-sub">{w("ask")}</h3>
-      <QuestionsEditor lang={lang} questions={s.questions} max={60} onChange={(questions) => act("questions", questions)} />
-      <div className="su-chips"><TakeQuestions lang={lang} onPick={(more) => act("questions", [...s.questions, ...more])} /></div>
+      <QuestionsEditor lang={lang} questions={s.questions} max={60} onChange={(questions) => act("questions", questions)} extra={<TakeQuestions lang={lang} onPick={(more, instead) => act("questions", [...(instead ? [] : s.questions), ...more])} />} />
     </div>
   );
 }

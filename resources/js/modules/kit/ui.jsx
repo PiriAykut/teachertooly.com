@@ -18,7 +18,7 @@ import useLookShare from "./lookShare";
 import MathField from "./MathField";
 import { useWords } from "./useTool";
 import { download, fileName, pdfSheets, pictureOf, printSheets } from "./output";
-import { copyWork, dropWork, fileOf, listWorks, MAX_FILE, readWorkFile, removeWork, renameWork, restoreWork, saveWork } from "./works";
+import { copyWork, dropWork, fileOf, freeName, listWorks, MAX_FILE, readWorkFile, removeWork, renameWork, restoreWork, saveWork } from "./works";
 
 export const useKitWords = () => useWords(kitWords);
 
@@ -128,10 +128,13 @@ export function Controls({ tool, only = null, without = [] }) {
 
 // --- Saved works --------------------------------------------------------
 
-function Works({ tool, onClose }) {
+// The work a tool was last saved as or opened from: saving again offers the same name.
+const lastWork = new Map();
+
+function Works({ tool, title, onClose }) {
   const k = useKitWords();
   const [list, setList] = useState(null);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(() => lastWork.get(tool.id) ?? "");
   const [trash, setTrash] = useState(false);
   const [editing, setEditing] = useState(null);
   const load = useCallback(() => listWorks(tool.id).then(setList), [tool.id]);
@@ -144,13 +147,22 @@ function Works({ tool, onClose }) {
     load();
   };
   const shown = list?.filter((item) => Boolean(item.deleted) === trash) ?? [];
+  // A work with this name is there already: it can be brought up to date, or another made beside it.
+  const old = list?.find((item) => !item.deleted && item.name === name.trim()) ?? null;
+  const save = (id) => {
+    const called = id ? old.name : freeName(name || title || date.format(new Date()), list ?? []);
+    told(saveWork({ ...(id ? { id } : {}), tool: tool.id, name: called, state: tool.state }), "saved");
+    lastWork.set(tool.id, called);
+    setName(called);
+  };
   return (
     <Modal title={k("works")} onClose={onClose}>
       <p className="tool-hint">{k("worksHint")}</p>
       {!trash && (
-        <form className="kit-row" onSubmit={(event) => { event.preventDefault(); told(saveWork({ tool: tool.id, name: name || date.format(new Date()), state: tool.state }), "saved"); setName(""); }}>
-          <input className="tool-input" value={name} maxLength={120} placeholder={k("name")} aria-label={k("name")} onChange={(event) => setName(event.target.value)} />
-          <button type="submit" className="primary-button"><PiFloppyDiskBold aria-hidden="true" />{k("save")}</button>
+        <form className="kit-row" onSubmit={(event) => { event.preventDefault(); if (list) save(old?.id); }}>
+          <input className="tool-input" value={name} maxLength={120} placeholder={title || k("name")} aria-label={k("name")} onChange={(event) => setName(event.target.value)} />
+          <button type="submit" className="primary-button"><PiFloppyDiskBold aria-hidden="true" />{k(old ? "over" : "save")}</button>
+          {old && <button type="button" className="secondary-button" onClick={() => save()}>{k("saveAs")}</button>}
         </form>
       )}
       {list && !shown.length && <p className="kit-empty">{k("none")}</p>}
@@ -162,7 +174,7 @@ function Works({ tool, onClose }) {
                 <input className="tool-input" name="name" defaultValue={item.name} maxLength={120} aria-label={k("name")} autoFocus />
                 <IconButton Icon={PiFloppyDiskBold} label={k("save")} type="submit" />
               </form>
-            ) : <button type="button" className="kit-work-name" disabled={trash} onClick={() => { if (tool.replace(item.state)) onClose(); else toast.error(k("failed")); }}><b>{item.name}</b><small>{date.format(item.at)}</small></button>}
+            ) : <button type="button" className="kit-work-name" disabled={trash} onClick={() => { if (tool.replace(item.state)) { lastWork.set(tool.id, item.name); onClose(); } else toast.error(k("failed")); }}><b>{item.name}</b><small>{date.format(item.at)}</small></button>}
             {trash ? (
               <>
                 <IconButton Icon={PiArrowCounterClockwiseBold} label={k("restore")} onClick={() => told(restoreWork(item.id))} />
@@ -269,6 +281,9 @@ export function Stage({ tool, children, controls = [], extra = null, aside = nul
     }
   };
   const pages = () => root.current.querySelectorAll(".sheet:not([data-measure])");
+  const onPaper = (job) => { setPanel(null); if (pages().length) job(); else toast.error(k("noPages")); };
+  const print = () => onPaper(() => printSheets(pages(), landscape));
+  const pdf = () => onPaper(() => work(async () => download(fileName(name, "pdf"), await pdfSheets(pages(), landscape))));
   const fromFile = () => pickFile(".json,application/json", async (file) => {
     setPanel(null);
     const found = file.size > MAX_FILE ? null : readWorkFile(await file.text(), tool.id);
@@ -283,12 +298,14 @@ export function Stage({ tool, children, controls = [], extra = null, aside = nul
           {aside}
           {pull?.way && <p className="tool-hint" data-noprint>{k("pull")} {[["pullX", pull.across], ["pullY", pull.up]].filter(([, list]) => list.length).map(([way, list]) => `${k(way)} ${list.join(", ")}`).join(" · ")}.</p>}
           <div className="tool-actions kit-bar" data-noprint>
+            {sheets && <button type="button" className="primary-button" onClick={print}><PiPrinterBold aria-hidden="true" />{k("print")}</button>}
+            {sheets && <button type="button" className="chip" disabled={busy} onClick={pdf}><PiFilePdfBold aria-hidden="true" />{k("pdf")}</button>}
             {extra}
             <span className="kit-bar-end">
               {near && !tool.watching && <LookButtons look={look} words={k} />}
               <IconButton Icon={PiArrowCounterClockwiseBold} label={k("undo")} disabled={!tool.canUndo} onClick={tool.undo} />
               <IconButton Icon={PiArrowClockwiseBold} label={k("redo")} disabled={!tool.canRedo} onClick={tool.redo} />
-              <AskButton className="icon-button" label={k("reset")} ask={k("resetAsk")} onYes={tool.reset}><PiArrowsCounterClockwiseBold aria-hidden="true" /></AskButton>
+              <AskButton className="icon-button" label={k("reset")} ask={k("resetAsk")} onYes={() => { lastWork.delete(tool.id); tool.reset(); }}><PiArrowsCounterClockwiseBold aria-hidden="true" /></AskButton>
               <IconButton Icon={PiFolderOpenBold} label={k("works")} onClick={() => setPanel("works")} />
               <IconButton Icon={PiDownloadSimpleBold} label={k("more")} disabled={busy} onClick={() => setPanel("more")} />
             </span>
@@ -297,12 +314,12 @@ export function Stage({ tool, children, controls = [], extra = null, aside = nul
           {tool.full && <p className="tool-error" role="alert">{k("notKept")}</p>}
         </Manage>
       )}
-      {panel === "works" && <Works tool={tool} onClose={() => setPanel(null)} />}
+      {panel === "works" && <Works tool={tool} title={title || tool.state.title || ""} onClose={() => setPanel(null)} />}
       {panel === "more" && (
         <Modal title={k("more")} onClose={() => setPanel(null)}>
           <div className="kit-menu">
-            {sheets && <button type="button" onClick={() => { setPanel(null); printSheets(pages(), landscape); }}><PiPrinterBold aria-hidden="true" />{k("print")}</button>}
-            {sheets && <button type="button" onClick={() => work(async () => download(fileName(name, "pdf"), await pdfSheets(pages(), landscape)))}><PiFilePdfBold aria-hidden="true" />{k("pdf")}</button>}
+            {sheets && <button type="button" onClick={print}><PiPrinterBold aria-hidden="true" />{k("print")}</button>}
+            {sheets && <button type="button" onClick={pdf}><PiFilePdfBold aria-hidden="true" />{k("pdf")}</button>}
             {picture && <button type="button" onClick={() => work(async () => download(fileName(name, "png"), await pictureOf(stage.current)))}><PiImageBold aria-hidden="true" />{k("png")}</button>}
             {picture && <button type="button" onClick={() => work(async () => { sendToBoard({ picture: await pictureOf(stage.current), name }); toast.success(k("sent")); })}><PiPushPinBold aria-hidden="true" />{k("toBoard")}</button>}
             <button type="button" onClick={() => { setPanel(null); download(fileName(name, "json"), fileOf({ tool: tool.id, name, state: tool.state }), "application/json"); }}><PiFileArrowDownBold aria-hidden="true" />{k("file")}</button>
@@ -476,7 +493,8 @@ export function NameLines({ fields = ["nameLine", "classLine", "dateLine"] }) {
 }
 
 // Rows a teacher writes, with their order and removal. `render(item, change, n)` draws one.
-export function Rows({ items, onChange, make, render, max = 60, min = 0, addLabel }) {
+// `clear`: a long list can be emptied at once, to begin with one's own.
+export function Rows({ items, onChange, make, render, max = 60, min = 0, addLabel, clear = false }) {
   const k = useKitWords();
   const put = (n, item) => onChange(items.map((old, at) => (at === n ? item : old)));
   const swap = (a, b) => onChange(items.map((old, n) => (n === a ? items[b] : n === b ? items[a] : old)));
@@ -493,8 +511,13 @@ export function Rows({ items, onChange, make, render, max = 60, min = 0, addLabe
         </div>
       ))}
       {make && items.length < max && <button type="button" className="chip kit-add" onClick={() => onChange([...items, make()])}><PiPlusBold aria-hidden="true" />{addLabel ?? k("add")}</button>}
+      {clear && items.length > 2 && <ClearAll onYes={() => onChange([])} />}
     </div>
   );
+}
+export function ClearAll({ onYes }) {
+  const k = useKitWords();
+  return <AskButton className="chip kit-add" label={k("clearAll")} ask={k("clearAllAsk")} onYes={onYes}><PiTrashBold aria-hidden="true" />{k("clearAll")}</AskButton>;
 }
 export const newId = () => Math.random().toString(36).slice(2, 9);
 

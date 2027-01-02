@@ -3,39 +3,24 @@ import { useEffect } from "react";
 import { PiAirplaneDuotone, PiBirdDuotone, PiBooksDuotone, PiButterflyDuotone, PiCarDuotone, PiCatDuotone, PiDogDuotone, PiFishDuotone, PiFlowerDuotone, PiHouseDuotone, PiImageBold, PiMoonStarsDuotone, PiRabbitDuotone, PiSailboatDuotone, PiShuffleBold, PiStarDuotone, PiStudentDuotone, PiSunDuotone, PiTrashBold, PiTreeDuotone } from "react-icons/pi";
 import { AskButton, IconButton, newId, pickPicture, Rows, Stage, useKitWords } from "../kit/ui";
 import useTool from "../kit/useTool";
-import { fitText, pairsIn } from "./cardmaker";
-import { common, Podium, Tabs, TeamNames, Teams } from "./parts";
+import { fitText } from "./cardmaker";
+import { pairsOf, pairWords, PAIR_SETS } from "./pairs.data";
+import { common, Podium, Quick, Tabs, TeamNames, Teams } from "./parts";
 import { goodSeed, newSeed, rng, shuffle } from "./seeded";
 import { addScore, goodTeams, makeTeams, nameTeam } from "./session";
 
 const words = {
   ...common,
-  count: ["Eş Sayısı", "Pairs"], mix: ["Yeniden Dağıt", "Deal Again"], mixAsk: ["Kartlar yeniden karıştırılsın mı? Puanlar sıfırlanır.", "Shuffle the cards again? The scores go back to zero."], ready: ["Hazır Set", "Ready Set"], readyAsk: ["Kartların yerine bu set gelsin mi?", "Replace the cards with this set?"],
-  pictures: ["Resimler", "Pictures"], opposites: ["Zıt Anlamlılar", "Opposites"], synonyms: ["Eş Anlamlılar", "Synonyms"], times: ["Çarpım Tablosu", "Times Tables"], capitals: ["Başkentler", "Capitals"], foreign: ["İngilizce Kelimeler", "Spanish Words"],
+  count: ["Eş Sayısı", "Pairs"], mix: ["Yeniden Dağıt", "Deal Again"], mixAsk: ["Kartlar yeniden karıştırılsın mı? Puanlar sıfırlanır.", "Shuffle the cards again? The scores go back to zero."],
+  pictures: ["Resimler", "Pictures"], ...pairWords,
   a: ["Birinci Kart", "First Card"], b: ["Eşi", "Its Pair"], image: ["Resim Ekle", "Add Picture"], noImage: ["Resmi Kaldır", "Remove Picture"], addPair: ["Eş Ekle", "Add Pair"], quick: ["Hızlı Ekle", "Quick Add"], quickHint: ["Her satıra bir eş: büyük = küçük", "One pair a line: big = small"], addThese: ["Ekle", "Add"],
   closed: ["Kapalı kart {n}", "Closed card {n}"], tries: ["Deneme: {n}", "Tries: {n}"], left: ["Kalan eş: {n}", "Pairs left: {n}"], done: ["Bütün eşler bulundu!", "All pairs found!"], doneIn: ["{n} denemede tamamlandı.", "Finished in {n} tries."], few: ["Oynamak için en az iki dolu eş gerekir.", "You need at least two finished pairs to play."],
   twoCards: ["İki kart açın. Eşleşirse sizin olur ve yeniden oynarsınız.", "Turn over two cards. If they match, you keep them and play again."], drawn: ["Resimli Eş", "Picture Pair"],
 };
 const ICONS = { cat: PiCatDuotone, dog: PiDogDuotone, fish: PiFishDuotone, bird: PiBirdDuotone, rabbit: PiRabbitDuotone, butterfly: PiButterflyDuotone, tree: PiTreeDuotone, flower: PiFlowerDuotone, sun: PiSunDuotone, star: PiStarDuotone, car: PiCarDuotone, boat: PiSailboatDuotone, plane: PiAirplaneDuotone, house: PiHouseDuotone, moon: PiMoonStarsDuotone, books: PiBooksDuotone, student: PiStudentDuotone };
 const hues = ["#2563eb", "#d9480f", "#0f8a5f", "#be185d", "#7c3aed", "#b7791f"];
-const lists = {
-  tr: {
-    opposites: "büyük=küçük|sıcak=soğuk|uzun=kısa|gece=gündüz|açık=kapalı|hızlı=yavaş|ağır=hafif|eski=yeni|dolu=boş|temiz=kirli|erken=geç|ileri=geri",
-    synonyms: "okul=mektep|cevap=yanıt|soru=sual|yıl=sene|siyah=kara|beyaz=ak|misafir=konuk|hediye=armağan|doktor=hekim|öğrenci=talebe|kelime=sözcük|hatıra=anı",
-    times: "3 × 4=12|6 × 7=42|8 × 8=64|5 × 9=45|7 × 8=56|4 × 6=24|9 × 9=81|3 × 7=21|6 × 9=54|5 × 7=35|8 × 4=32|9 × 7=63",
-    capitals: "Türkiye=Ankara|Fransa=Paris|İtalya=Roma|Almanya=Berlin|İspanya=Madrid|Japonya=Tokyo|Mısır=Kahire|Yunanistan=Atina|Azerbaycan=Bakü|Portekiz=Lizbon|Kanada=Ottawa|Norveç=Oslo",
-    foreign: "elma=apple|kitap=book|su=water|kapı=door|ağaç=tree|süt=milk|köpek=dog|güneş=sun|kalem=pencil|ev=house|kuş=bird|ekmek=bread",
-  },
-  en: {
-    opposites: "big=small|hot=cold|long=short|night=day|open=closed|fast=slow|heavy=light|old=new|full=empty|clean=dirty|early=late|up=down",
-    synonyms: "big=large|happy=glad|quick=fast|begin=start|angry=cross|small=little|finish=end|clever=smart|rich=wealthy|ill=sick|shut=close|gift=present",
-    times: "3 × 4=12|6 × 7=42|8 × 8=64|5 × 9=45|7 × 8=56|4 × 6=24|9 × 9=81|3 × 7=21|6 × 9=54|5 × 7=35|8 × 4=32|9 × 7=63",
-    capitals: "Türkiye=Ankara|France=Paris|Italy=Rome|Germany=Berlin|Spain=Madrid|Japan=Tokyo|Egypt=Cairo|Greece=Athens|Ireland=Dublin|Portugal=Lisbon|Canada=Ottawa|Norway=Oslo",
-    foreign: "apple=manzana|book=libro|water=agua|door=puerta|tree=árbol|milk=leche|dog=perro|sun=sol|pencil=lápiz|house=casa|bird=pájaro|bread=pan",
-  },
-};
-const SETS = ["pictures", "opposites", "synonyms", "times", "capitals", "foreign"];
-const setOf = (id, lang) => (id === "pictures" ? Object.keys(ICONS).slice(0, 12).map((icon) => ({ id: newId(), a: "", b: "", icon })) : lists[lang][id].split("|").map((pair) => { const [a, b] = pair.split("="); return { id: newId(), a, b }; }));
+const SETS = ["pictures", ...PAIR_SETS];
+const setOf = (id, lang) => (id === "pictures" ? Object.keys(ICONS).slice(0, 12).map((icon) => ({ id: newId(), a: "", b: "", icon })) : pairsOf(id, lang).map((pair) => ({ id: newId(), ...pair })));
 const picture = (url) => (typeof url === "string" && /^data:image\/(png|jpeg|webp|gif);base64,/.test(url) && url.length < 400000 ? url : null);
 const cleanPair = (one) => {
   const out = { id: typeof one?.id === "string" ? one.id.slice(0, 40) : newId(), a: String(one?.a ?? "").slice(0, 80), b: String(one?.b ?? "").slice(0, 80) };
@@ -150,23 +135,13 @@ function Edit({ tool }) {
       <TeamNames teams={s.teams} onName={(value) => act("team", value)} />
       <div className="su-chips" role="group" aria-label={w("ready")}>{SETS.map((id) => <AskButton key={id} label={w(id)} ask={w("readyAsk")} onYes={() => act(id)} />)}</div>
       <Quick w={w} onAdd={(more) => act("pairs", [...s.pairs, ...more])} />
-      <Rows items={s.pairs} addLabel={w("addPair")} make={() => ({ id: newId(), a: "", b: "" })} onChange={(pairs) => act("pairs", pairs)} render={(pair, change) => {
+      <Rows clear items={s.pairs} addLabel={w("addPair")} make={() => ({ id: newId(), a: "", b: "" })} onChange={(pairs) => act("pairs", pairs)} render={(pair, change) => {
         const Icon = ICONS[pair.icon];
         return Icon ? <p className="su-icon-pair"><Icon aria-hidden="true" /><Icon aria-hidden="true" /><span>{w("drawn")}</span></p> : <div className="su-fields">{side(pair, change, "a")}{side(pair, change, "b")}</div>;
       }} />
     </div>
   );
 }
-function Quick({ w, onAdd }) {
-  const add = (event) => {
-    event.preventDefault();
-    const box = event.currentTarget.elements.quick;
-    const found = pairsIn(box.value).filter((pair) => pair.a && pair.b);
-    if (found.length) { onAdd(found); box.value = ""; }
-  };
-  return <form className="su-box" onSubmit={add}><label className="kit-field"><span className="kit-label">{w("quick")}</span><textarea name="quick" className="tool-input" rows={3} placeholder={w("quickHint")} /></label><div><button type="submit" className="chip">{w("addThese")}</button></div></form>;
-}
-
 export default function Memory() {
   const tool = useTool(def);
   const { state: s } = tool;

@@ -182,7 +182,7 @@ function Part({ one, change, tool }) {
       {one.type === "picture" && <div className="kit-controls">{one.image && <img className="su-thumb" src={one.image} alt="" />}<button type="button" className="chip" onClick={() => pickPicture(k, (image) => put({ image }))}><PiImageBold aria-hidden="true" />{w("choosePicture")}</button>{one.image && <><Choice label={w("size")} value={one.size} options={SIZES.map((id) => ({ id, label: w(id) }))} onChange={(size) => put({ size })} /><TextField label={w("caption")} max={200} value={one.text} onChange={(caption) => put({ text: caption })} /></>}</div>}
       {one.type === "questions" && (
         <>
-          <div className="su-chips"><button type="button" className="chip" aria-expanded={open} onClick={() => setOpen(!open)}>{w(open ? "shut" : "open")}</button><TakeQuestions lang={lang} onPick={(more) => put({ questions: [...one.questions, ...more] })} /></div>
+          <div className="su-chips"><button type="button" className="chip" aria-expanded={open} onClick={() => setOpen(!open)}>{w(open ? "shut" : "open")}</button><TakeQuestions lang={lang} onPick={(more, instead) => put({ questions: [...(instead ? [] : one.questions), ...more] })} /></div>
           {(open || !one.questions.length) && <QuestionsEditor lang={lang} questions={one.questions} onChange={(questions) => put({ questions })} />}
         </>
       )}
@@ -196,7 +196,7 @@ function Edit({ tool }) {
       <div className="su-chips" role="group" aria-label={w("template")}>{Object.keys(makers).map((id) => <AskButton key={id} label={w(id)} ask={w("templateAsk")} onYes={() => act(id)} />)}</div>
       <div className="su-fields"><TextField label={w("title")} max={200} value={s.title} onChange={(value) => act("title", value)} /><TextField label={w("school")} max={120} value={s.school} onChange={(value) => act("school", value)} /></div>
       <TextField label={w("intro")} max={1000} value={s.intro} onChange={(value) => act("intro", value)} />
-      <Rows items={s.parts} onChange={(parts) => act("parts", parts)} render={(one, change) => <Part one={one} change={change} tool={tool} />} />
+      <Rows clear items={s.parts} onChange={(parts) => act("parts", parts)} render={(one, change) => <Part one={one} change={change} tool={tool} />} />
       <div className="su-box"><p className="kit-label">{w("addPart")}</p><div className="su-chips">{Object.entries(PARTS).map(([id, Icon]) => <button key={id} type="button" className="chip" onClick={() => act("add", id)}><Icon aria-hidden="true" />{w(id)}</button>)}</div></div>
     </div>
   );

@@ -2,7 +2,7 @@
 import { PiCheckBold, PiEyeBold, PiEyeSlashBold, PiFlagCheckeredBold, PiPauseBold, PiPlayBold, PiProhibitBold, PiRepeatBold, PiSkipForwardBold } from "react-icons/pi";
 import { newId, Paper, Rows, Stage } from "../kit/ui";
 import useTool from "../kit/useTool";
-import { Clock, common, Pages, Podium, Tabs, TeamNames, Teams, useTimeUp } from "./parts";
+import { Clock, common, Pages, Podium, Quick, Tabs, TeamNames, Teams, useTimeUp } from "./parts";
 import { goodSeed, newSeed, rng, shuffle } from "./seeded";
 import { addScore, clockOver, clockSet, clockStart, clockStop, goodClock, goodTeams, makeTeams, nameTeam, secondsLeft } from "./session";
 import { wordsOf } from "./taboo.data";
@@ -12,7 +12,7 @@ const words = {
   paper: ["Kartlar", "Cards"], deck: ["Kelimeler", "Words"], ready: ["Hazır", "Ready Made"], own: ["Benimkiler", "My Own"], both: ["Hepsi", "All"], begin: ["Turu Başlat", "Start Round"], right: ["Bildi", "Got It"], taboo: ["Yasak Kelime", "Taboo Word"], pass: ["Pas", "Pass"],
   hide: ["Kelimeyi Gizle", "Hide Word"], show: ["Kelimeyi Göster", "Show Word"], rounds: ["Tur Sayısı", "Rounds"], round: ["{n}. Tur / {all}", "Round {n} of {all}"], passes: ["Kalan pas: {n}", "Passes left: {n}"], after: ["{name} bu turda {n} puan aldı.", "{name} scored {n} this round."],
   how: ["Anlatan oyuncu kelimeyi, altındaki yasak kelimeleri söylemeden anlatır. Takımı ekrana arkasını dönsün.", "The speaker explains the word without the forbidden ones below it. The team turns its back to the screen."], secretWord: ["Kelime gizli", "The word is hidden"], dont: ["Söylemek Yasak", "Do Not Say"],
-  word: ["Anlatılacak Kelime", "Word To Explain"], banned: ["Yasak Kelimeler (Virgülle)", "Forbidden Words (With Commas)"], addWord: ["Kelime Ekle", "Add Word"], ownHint: ["Kendi kelimelerinizi yazın; oyunda “Benimkiler” ya da “Hepsi” seçiliyken çıkarlar.", "Write words of your own; they come up when “My Own” or “All” is chosen."],
+  word: ["Anlatılacak Kelime", "Word To Explain"], banned: ["Yasak Kelimeler (Virgülle)", "Forbidden Words (With Commas)"], addWord: ["Kelime Ekle", "Add Word"], quick: ["Hızlı Ekle", "Quick Add"], quickHint: ["Her satıra bir kelime: Kitap = okumak, sayfa, yazar", "One word a line: Book = read, page, author"], addThese: ["Ekle", "Add"], ownHint: ["Kendi kelimelerinizi yazın; oyunda “Benimkiler” ya da “Hepsi” seçiliyken çıkarlar.", "Write words of your own; they come up when “My Own” or “All” is chosen."],
   none: ["Bu destede kelime yok. Düzenle görünümünden ekleyin ya da hazır desteyi seçin.", "There are no words in this deck. Add some in the Edit view, or choose the ready-made deck."], restart: ["Yeni Oyun", "New Game"],
 };
 const DECKS = ["ready", "own", "both"];
@@ -120,7 +120,8 @@ function Edit({ tool }) {
     <div className="su-form">
       <TeamNames teams={s.teams} onName={(value) => act("team", value)} />
       <p className="tool-hint">{w("ownHint")}</p>
-      <Rows items={s.own} max={200} addLabel={w("addWord")} make={() => ({ id: newId(), word: "", banned: [] })} onChange={(own) => act("own", own)} render={(one, change) => (
+      <Quick w={w} onAdd={(more) => act("own", [...s.own, ...more.map(({ a, b }) => ({ id: newId(), word: a, banned: b.split(",").map((text) => text.trim()).filter(Boolean) }))])} />
+      <Rows clear items={s.own} max={200} addLabel={w("addWord")} make={() => ({ id: newId(), word: "", banned: [] })} onChange={(own) => act("own", own)} render={(one, change) => (
         <div className="su-glossary-row">
           <input className="tool-input" value={one.word} maxLength={60} aria-label={w("word")} placeholder={w("word")} onChange={(event) => change({ ...one, word: event.target.value })} />
           <input className="tool-input" value={one.banned.join(",")} maxLength={300} aria-label={w("banned")} placeholder={w("banned")} onChange={(event) => change({ ...one, banned: event.target.value.split(",").slice(0, 8) })} />

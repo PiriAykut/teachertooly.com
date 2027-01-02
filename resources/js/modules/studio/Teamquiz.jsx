@@ -157,8 +157,7 @@ function Edit({ tool }) {
         <div className="su-box" key={cat.id}>
           <div className="kit-row"><TextField label={w("category")} max={60} value={cat.name} onChange={(name) => change({ name })} /><AskButton label={w("dropCategory")} ask={w("dropAsk")} disabled={s.cats.length < 2} onYes={() => { act("cats", s.cats.filter((one) => one.id !== cat.id)); setAt(0); }}><PiTrashBold aria-hidden="true" />{w("dropCategory")}</AskButton></div>
           <p className="tool-hint">{w("rows", { n: ROWS })}</p>
-          <QuestionsEditor lang={lang} max={30} questions={cat.questions} onChange={(questions) => change({ questions })} />
-          <div className="su-chips"><TakeQuestions lang={lang} onPick={(more) => change({ questions: apart([...cat.questions, ...more]) })} /></div>
+          <QuestionsEditor lang={lang} max={30} questions={cat.questions} onChange={(questions) => change({ questions })} extra={<TakeQuestions lang={lang} onPick={(more, instead) => change({ questions: apart([...(instead ? [] : cat.questions), ...more]) })} />} />
         </div>
       )}
     </div>

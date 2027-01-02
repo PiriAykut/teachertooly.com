@@ -32,17 +32,43 @@ const treasure = {
 };
 const hinted = ([type, rest], hint) => [type, { ...rest, hint }];
 const escape = {
-  tr: [
-    hinted(n("Örüntüyü tamamlayın: 2, 4, 8, 16, ?", 32), "Her sayı bir öncekinin iki katı."), hinted(c("Kapının üstünde “Dört ayaklıyım ama yürüyemem” yazıyor. Ben neyim?", "Kedi|Masa|Kuş|Bulut", 1), "Üstünde yemek yenir."), hinted(s("Harfleri düzeltin: K – A – T – İ – P. Kütüphanede çok bulunur.", "kitap"), "Okunur."),
-    hinted(["order", { text: "Büyükten küçüğe sıralayın.", items: ["1000", "0,9", "0,75", "0,5"] }], "Virgülden sonraki ilk basamağa bakın."), hinted(n("Duvarda 3 örümcek ve 2 sinek var. Toplam kaç bacak eder?", 36), "Örümceğin 8, sineğin 6 bacağı vardır."),
-  ],
-  en: [
-    hinted(n("Finish the pattern: 2, 4, 8, 16, ?", 32), "Each number is twice the one before."), hinted(c("Above the door it says “I have four legs but cannot walk”. What am I?", "Cat|Table|Bird|Cloud", 1), "People eat at it."), hinted(s("Unscramble the letters: K – O – B – O. A library is full of them.", "book"), "You read it."),
-    hinted(["order", { text: "Put these in order, largest first.", items: ["1000", "0.9", "0.75", "0.5"] }], "Look at the first digit after the point."), hinted(n("There are 3 spiders and 2 flies on the wall. How many legs is that altogether?", 36), "A spider has 8 legs, a fly has 6."),
-  ],
+  museum: {
+    tr: [
+      hinted(n("Örüntüyü tamamlayın: 2, 4, 8, 16, ?", 32), "Her sayı bir öncekinin iki katı."), hinted(c("Kapının üstünde “Dört ayaklıyım ama yürüyemem” yazıyor. Ben neyim?", "Kedi|Masa|Kuş|Bulut", 1), "Üstünde yemek yenir."), hinted(s("Harfleri düzeltin: K – A – T – İ – P. Kütüphanede çok bulunur.", "kitap"), "Okunur."),
+      hinted(["order", { text: "Büyükten küçüğe sıralayın.", items: ["1000", "0,9", "0,75", "0,5"] }], "Virgülden sonraki ilk basamağa bakın."), hinted(n("Duvarda 3 örümcek ve 2 sinek var. Toplam kaç bacak eder?", 36), "Örümceğin 8, sineğin 6 bacağı vardır."),
+    ],
+    en: [
+      hinted(n("Finish the pattern: 2, 4, 8, 16, ?", 32), "Each number is twice the one before."), hinted(c("Above the door it says “I have four legs but cannot walk”. What am I?", "Cat|Table|Bird|Cloud", 1), "People eat at it."), hinted(s("Unscramble the letters: K – O – B – O. A library is full of them.", "book"), "You read it."),
+      hinted(["order", { text: "Put these in order, largest first.", items: ["1000", "0.9", "0.75", "0.5"] }], "Look at the first digit after the point."), hinted(n("There are 3 spiders and 2 flies on the wall. How many legs is that altogether?", 36), "A spider has 8 legs, a fly has 6."),
+    ],
+  },
+  space: {
+    tr: [
+      hinted(n("Ekranda bir örüntü yanıp sönüyor: 1, 4, 9, 16, ? Sıradaki sayı kaç?", 25), "1 × 1, 2 × 2, 3 × 3…"), hinted(c("Rotayı Güneş'e en yakın gezegene göre ayarlayın. Hangisi?", "Venüs|Merkür|Mars|Dünya", 1), "Gezegenlerin en küçüğüdür."),
+      hinted(s("Harfleri düzeltin: T – E – K – O – R. Uzaya onunla çıkılır.", "roket"), "Geri sayım bitince ateşlenir."), hinted(["order", { text: "Güneş'e en yakından en uzağa sıralayın.", items: ["Venüs", "Dünya", "Mars", "Jüpiter"] }], "Dünya, Güneş'e en yakın üçüncü gezegendir."),
+      hinted(n("48 birim oksijen var ve her saat 3 birim azalıyor. Kaç saat yeter?", 16), "48'i 3'e bölün."),
+    ],
+    en: [
+      hinted(n("A pattern flashes on the screen: 1, 4, 9, 16, ? What is the next number?", 25), "1 × 1, 2 × 2, 3 × 3…"), hinted(c("Set the course by the planet nearest the Sun. Which one is it?", "Venus|Mercury|Mars|Earth", 1), "It is the smallest planet."),
+      hinted(s("Unscramble the letters: T – E – K – C – O – R. It takes you to space.", "rocket"), "It fires when the countdown ends."), hinted(["order", { text: "Put these in order, nearest the Sun first.", items: ["Venus", "Earth", "Mars", "Jupiter"] }], "The Earth is the third planet from the Sun."),
+      hinted(n("There are 48 units of oxygen and 3 are used every hour. How many hours will it last?", 16), "Divide 48 by 3."),
+    ],
+  },
+  pirate: {
+    tr: [
+      hinted(n("Sandıkta 5 kese, her kesede 12 altın var. Toplam kaç altın eder?", 60), "5 × 12"), hinted(c("Pusulanın renkli ucu hangi yönü gösterir?", "Doğu|Batı|Kuzey|Güney", 2), "Kutup Yıldızı da o yöndedir."),
+      hinted(s("Harfleri düzeltin: İ – M – E – G. Korsanlar onunla yolculuk eder.", "gemi"), "Yelkenleri vardır."), hinted(["order", { text: "Kısadan uzuna sıralayın.", items: ["1 milimetre", "1 santimetre", "1 metre", "1 kilometre"] }], "Bir metre 100 santimetredir."),
+      hinted(c("Denizleri var ama suyu yok, şehirleri var ama evleri yok. Bu nedir?", "Kitap|Harita|Ada|Ayna", 1), "Hazine onunla aranır."),
+    ],
+    en: [
+      hinted(n("There are 5 bags in the chest with 12 gold coins in each. How many coins is that?", 60), "5 × 12"), hinted(c("Which way does the coloured end of a compass needle point?", "East|West|North|South", 2), "The Pole Star is that way too."),
+      hinted(s("Unscramble the letters: P – I – H – S. Pirates travel in one.", "ship"), "It has sails."), hinted(["order", { text: "Put these in order, shortest first.", items: ["1 millimetre", "1 centimetre", "1 metre", "1 kilometre"] }], "There are 100 centimetres in a metre."),
+      hinted(c("It has seas without water and cities without houses. What is it?", "A book|A map|An island|A mirror", 1), "You look for treasure with one."),
+    ],
+  },
 };
 const make = (list) => list.map(([type, rest]) => makeQuestion(type, rest));
 const side = (lang) => (lang === "tr" ? "tr" : "en");
 export const quizBoard = (lang) => teamquiz[side(lang)].map(([name, list]) => ({ name, questions: make(list) }));
 export const treasureQuestions = (lang) => make(treasure[side(lang)]);
-export const escapeQuestions = (lang) => make(escape[side(lang)]);
+export const escapeQuestions = (lang, room = "museum") => make(escape[room][side(lang)]);

@@ -68,7 +68,7 @@ export default function Quickfeedback() {
       </>
     )}>
       <h2 className="kit-big">{s.ask}</h2>
-      <JoinCard s={s} w={w} small={sum > 0} />
+      <JoinCard s={s} w={w} watching={tool.watching} small={sum > 0} />
       <ul className="lv-moods">{MOODS.map(({ id, Icon, color }, n) => <li key={id} style={{ color }}><Icon aria-hidden="true" /><span>{w(id)}</span><strong>{s.hidden ? "?" : now[n]}</strong><small>{s.hidden || !sum ? "" : `${Math.round((now[n] / sum) * 100)}%`}</small></li>)}</ul>
       <p className="kit-note" role="status">{s.hidden ? w("secret") : w("total", { n: sum })}</p>
       {!s.hidden && s.past.length > 0 && <p className="tool-hint"><b>{w("before")}:</b> {s.past.map((one, n) => `${w("round", { n: s.round - s.past.length + n })} ${one.join(" / ")}`).join(" · ")}</p>}

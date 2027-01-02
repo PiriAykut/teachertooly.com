@@ -29,6 +29,12 @@ export async function saveWork({ id = newId(), tool, name, state }) {
     return failed(error);
   }
 }
+// A name no kept work has yet: "Plan", "Plan 2", "Plan 3"…
+export function freeName(name, works) {
+  const base = name.trim().slice(0, 110);
+  const used = new Set(works.filter((work) => !work.deleted).map((work) => work.name));
+  for (let n = 1; ; n += 1) if (!used.has(n > 1 ? `${base} ${n}` : base)) return n > 1 ? `${base} ${n}` : base;
+}
 export const getWork = async (id) => (await db.works.get(id).catch(() => null)) ?? null;
 export const renameWork = (id, name) => db.works.update(id, { name: name.trim().slice(0, 120) }).catch(() => 0);
 export const removeWork = (id) => db.works.update(id, { deleted: Date.now() }).catch(() => 0);

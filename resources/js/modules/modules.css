@@ -19,7 +19,7 @@
 .kit-handle:active { cursor: grabbing; }
 .kit-handle:focus-visible > * { stroke: rgb(15 23 42); stroke-width: 4; }
 .kit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.kit-controls .primary-button, .kit-controls .chip, .kit-bar .chip, .kit-row .primary-button { display: inline-flex; align-items: center; gap: .4rem; }
+.kit-controls .primary-button, .kit-controls .chip, .kit-bar .chip, .kit-bar .primary-button, .kit-row .primary-button { display: inline-flex; align-items: center; gap: .4rem; }
 .kit-label { font-size: .8rem; font-weight: 400; color: rgb(100 116 139); }
 .kit-step { display: inline-flex; align-items: center; gap: .35rem; }
 .kit-step button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); }

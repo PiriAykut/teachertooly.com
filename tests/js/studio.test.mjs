@@ -159,7 +159,7 @@ const app = await load([
   'export { renderToString } from "react-dom/server"; export { createElement } from "react"; export { MemoryRouter } from "react-router-dom"; export { I18nProvider } from "./i18n.jsx"; export { getPair } from "./pair.js";',
   ...names.map((name) => `import T${name}, * as M${name} from "./modules/studio/${name}.jsx";`),
   `export const tools = { ${names.map((name) => `${name}: { Tool: T${name}, all: M${name} }`).join(", ")} };`,
-  'export { fitText, pagesOf } from "./modules/studio/cardmaker.js"; export { paragraphs } from "./modules/studio/session.js";',
+  'export { fitText, pagesOf } from "./modules/studio/cardmaker.js"; export { paragraphs } from "./modules/studio/session.js"; export { readySets } from "./modules/studio/sets.data.js"; export { freeName } from "./modules/kit/works.js";',
 ].join("\n"));
 const defOf = (name) => app.tools[name].all.def;
 const draw = (Tool) => app.renderToString(app.createElement(app.MemoryRouter, null, app.createElement(app.I18nProvider, null, app.createElement(Tool))));
@@ -289,4 +289,118 @@ test("cards to print: backs meet their fronts", () => {
   const parts = app.paragraphs(long);
   assert.ok(parts.length > 4 && parts.every((part) => part.text.length <= 1400));
   assert.equal(parts.map((part) => part.text).join(" "), long.trim());
+});
+
+test("readLines: a test copied from a document", () => {
+  const word = readLines(`1. Türkiye'nin başkenti neresidir?
+A) İstanbul
+B) Ankara
+C) İzmir
+Cevap: B
+
+2) Aşağıdaki cümleyi okuyun.
+“Hava çok soğuktu.”
+Zıt anlamlısı hangisidir?
+A) sıcak B) ılık C) serin D) nemli
+
+3. 2 + 2 = 4
+4. Hangisi meyvedir?
+a. masa
+
+*b. elma
+c. taş
+
+Cevap Anahtarı: 1-B 2-A`, "tr");
+  assert.deepEqual(word.map((one) => [one.type, one.text.split("\n").length, one.options?.length ?? null, one.answer ?? null, one.unsure ?? false]), [["choice", 1, 3, 1, false], ["choice", 3, 4, 0, false], ["short", 1, null, null, false], ["choice", 1, 3, 1, false]]);
+  assert.equal(word[0].text, "Türkiye'nin başkenti neresidir?");
+  assert.deepEqual(word[1].options, ["sıcak", "ılık", "serin", "nemli"]);
+  assert.equal(word[2].text, "2 + 2");
+  // Nothing says which is right: it is told. A date is no numbering. Two stars make two right answers.
+  const open = readLines("What is 2 + 2?\nA. 3\nB. 4\n\nWhich are even?\n*A) 2\nB) 3\n*C) 4\nAnswer key\n", "en");
+  assert.deepEqual(open.slice(0, 2).map((one) => [one.type, one.answer ?? one.answers, one.unsure ?? false]), [["choice", 0, true], ["multi", [0, 2], false]]);
+  assert.equal(readLines("1. Dünya Savaşı 1914'te başladı = doğru", "tr")[0].text, "1. Dünya Savaşı 1914'te başladı");
+  assert.deepEqual(readLines("¿Capital de Francia?\r\nA) Lyon\r\nB) París\r\nRespuesta: b", "es").map((one) => one.answer), [1]);
+  for (const text of ["A)", "A) x", "A) x\nB) y", "1-A", "1.\n2.\nA)\nB)", "\n\n", "?\nA) B) C)"]) assert.ok(Array.isArray(readLines(text, "en")), text);
+});
+
+test("ready sets: every question can be asked, and its answer is an option", () => {
+  for (const lang of ["tr", "en"]) {
+    const sets = app.readySets(lang);
+    assert.ok(sets.length >= 8 && new Set(sets.map((set) => set.name)).size === sets.length);
+    for (const set of sets) {
+      assert.ok(set.questions.length >= 8 || set === sets.at(-1), set.name);
+      for (const one of set.questions) {
+        assert.equal(problemOf(one), null, `${set.name}: ${one.text}`);
+        assert.ok(!["open", "blank"].includes(one.type) && !("unsure" in one), `${set.name}: ${one.text}`);
+        if (one.options && one.type === "choice") assert.equal(new Set(one.options).size, one.options.length, one.text);
+        assert.doesNotMatch(`${one.text}${(one.options ?? []).join("")}${(one.answers ?? []).join("")}`, /[*|]/);
+      }
+    }
+  }
+});
+
+test("quiz: the missed ones again", () => {
+  const def = defOf("Quiz");
+  const questions = [0, 1, 2].map((n) => ({ ...ask("truefalse", { answer: true }), id: `q${n}` }));
+  let s = run(def, def.initial("en"), [["questions", questions]]);
+  assert.equal(def.reduce(s, "retry"), s);
+  for (const answer of [true, false, null]) s = run(def, s, [...(answer === null ? [] : [["answer", answer]]), ["reveal"], ["next"]]);
+  assert.ok(def.controls(s, String).some((item) => item?.id === "retry"));
+  s = def.reduce(s, "retry");
+  assert.deepEqual([s.only, s.at, s.answers], [["q1", "q2"], 0, {}]);
+  assert.deepEqual(def.check(JSON.parse(JSON.stringify(s))).only, ["q1", "q2"]);
+  assert.deepEqual([def.view(s).only, def.check(def.view(s)).retrying], [null, true]);
+  s = run(def, s, [["answer", true], ["reveal"], ["next"], ["answer", true], ["reveal"], ["next"]]);
+  assert.equal(def.reduce(s, "retry"), s);
+  assert.ok(!def.controls(s, String).some((item) => item?.id === "retry"));
+  // A question taken away is not waited for; starting over asks them all; an older work has no `only`.
+  assert.equal(def.reduce(s, "questions", [questions[0]]).only, null);
+  assert.equal(def.reduce(s, "restart").only, null);
+  const { only, ...older } = s;
+  assert.ok(only);
+  assert.equal(def.check(older).only, null);
+});
+
+test("maths sheets: each form has other sums; an older work is one sheet", () => {
+  const def = defOf("Mathsheet");
+  const { seedOf } = app.tools.Mathsheet.all;
+  const s = run(def, { ...def.initial("tr"), seed: 999999 }, [["copies", 6], ["copies", 7]]);
+  assert.equal(s.copies, 6);
+  const seeds = [0, 1, 2, 3, 4, 5].map((n) => seedOf(s, n));
+  assert.equal(seeds[0], s.seed);
+  assert.ok(new Set(seeds).size === 6 && seeds.every(rngs.goodSeed));
+  const { copies, ...older } = s;
+  assert.ok(copies);
+  assert.equal(def.check(older).copies, 1);
+});
+
+test("escape room: every ready room can be played to the end", () => {
+  const def = defOf("Escaperoom");
+  for (const lang of ["tr", "en"]) for (const room of ["museum", "space", "pirate"]) {
+    let s = run(def, def.initial(lang), [[room], ["enter"]]);
+    assert.equal(s.questions.length, 5);
+    for (const one of s.questions) {
+      assert.ok(one.hint && problemOf(one) === null, one.text);
+      s = run(def, s, [["answer", one.type === "order" ? one.items.map((_, n) => n) : one.type === "number" ? String(one.answer) : one.type === "short" ? one.answers[0] : one.answer], ["tryKey"]]);
+    }
+    assert.equal(s.phase, "door", `${lang} ${room}`);
+    s = run(def, s, [["door", s.code.toLocaleLowerCase(lang)], ["tryDoor"]]);
+    assert.equal(s.phase, "out", `${lang} ${room}`);
+    for (const one of s.questions.filter((q) => q.type === "short")) assert.equal([...one.answers[0].toLocaleUpperCase(lang)].sort().join(""), [...one.text.match(/\p{L}(?: – \p{L})+/u)[0].replace(/[ –]/g, "")].sort().join(""));
+  }
+});
+
+test("cards: ready sets come in the language of the work, also in an older one", () => {
+  const def = defOf("Printcards");
+  const { lang, ...older } = def.initial("tr");
+  assert.equal(lang, "tr");
+  assert.equal(def.check(older).lang, "tr");
+  const s = def.reduce(def.check(older), "capitals");
+  assert.deepEqual([s.title, s.cards.length, s.cards[0].b], ["Başkentler", 12, "Ankara"]);
+  assert.equal(def.reduce(def.initial("en"), "foreign").title, "Spanish Words");
+});
+
+test("works: a free name", () => {
+  const works = [{ name: "Plan" }, { name: "Plan 2" }, { name: "Plan 3", deleted: 5 }];
+  assert.deepEqual([app.freeName("Plan", works), app.freeName(" Yeni ", works)], ["Plan 3", "Yeni"]);
 });

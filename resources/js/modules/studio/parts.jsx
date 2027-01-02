@@ -6,9 +6,11 @@ import "./studio.css";
 import { serverNow } from "../../pair";
 import Modal from "../../components/Modal";
 import { useWords } from "../kit/useTool";
-import { Choice, Controls, TextField } from "../kit/ui";
+import { Choice, Controls, TextField, Toggle } from "../kit/ui";
 import { listWorks } from "../kit/works";
 import { fromBank, listBank } from "./bank";
+import { pairsIn } from "./cardmaker";
+import { readySets } from "./sets.data";
 import { cleanQuestions, problemOf, TYPES } from "./questions";
 import { questionWords } from "./QuestionViews";
 import { secondsLeft, winners } from "./session";
@@ -28,13 +30,23 @@ export const common = {
 
 const own = {
   ...questionWords,
-  from: ["Hazır Sorulardan Al", "Take Saved Questions"], fromHint: ["Sınav Stüdyosu'nda kaydettiğiniz sınavlardan ya da soru bankasından seçin.", "Choose from quizzes you saved in Quiz Studio, or from the question bank."],
+  from: ["Hazır Sorulardan Al", "Take Saved Questions"], fromHint: ["Hazır bir set, kaydettiğiniz bir sınav ya da soru bankanızdan sorular seçin.", "Choose a ready set, a quiz you saved, or questions from your bank."], sets: ["Hazır Setler", "Ready Sets"], instead: ["Var Olan Soruların Yerine Koy", "Replace The Questions There Now"],
   openQuiz: ["Sınav Stüdyosu'nda Açık Olan", "Open In Quiz Studio Now"], quizzes: ["Sınavlar", "Quizzes"], count: ["{n} soru", "{n} questions"], take: ["{n} Soruyu Al", "Take {n} Questions"],
   nothing: ["Henüz kayıtlı sınav ya da banka sorusu yok. Önce Sınav Stüdyosu'nda hazırlayıp kaydedin.", "There is no saved quiz or banked question yet. Make one in Quiz Studio and save it first."],
   teamName: ["{n}. Takımın Adı", "Name Of Team {n}"], more: ["{name}: Puan Ekle", "{name}: Add Points"], less: ["{name}: Puan Çıkar", "{name}: Take Points"], now: ["Sırada", "To play"],
   fromClass: ["Sınıf Listesinden Al", "Use Class List"], noClass: ["Sınıf listesi boş. Önce İsim Seçici ya da Sınıflarım bölümünde ekleyin.", "The class list is empty. Add names in the Name Picker or My Classes first."],
   wins: common.wins, draw: common.draw, left: ["Kalan süre: {n} saniye", "Time left: {n} seconds"],
 };
+// Many at once, one a line: "one = other". The tool's words name the box: quick, quickHint, addThese.
+export function Quick({ w, onAdd }) {
+  const add = (event) => {
+    event.preventDefault();
+    const box = event.currentTarget.elements.quick;
+    const found = pairsIn(box.value).filter((pair) => pair.a && pair.b);
+    if (found.length) { onAdd(found); box.value = ""; }
+  };
+  return <form className="su-box" onSubmit={add}><label className="kit-field"><span className="kit-label">{w("quick")}</span><textarea name="quick" className="tool-input" rows={3} placeholder={w("quickHint")} /></label><div><button type="submit" className="chip">{w("addThese")}</button></div></form>;
+}
 const usePartWords = () => useWords(own);
 
 // Runs while the clock does, so that the seconds on the screen move; gives back what is left.
@@ -143,25 +155,29 @@ function currentQuiz() {
     return [];
   }
 }
-export function TakeQuestions({ onPick, types = TYPES, className = "chip", lang = "en" }) {
+// With `instead`, the second argument, they are to take the place of those there now.
+// `own`: the quiz tool itself, which needs no copy of what is open in it.
+export function TakeQuestions({ onPick, types = TYPES, className = "chip", lang = "en", own: quizItself = false }) {
   const w = usePartWords();
   const [open, setOpen] = useState(false);
   const [found, setFound] = useState(null);
   const [chosen, setChosen] = useState([]);
   const [search, setSearch] = useState("");
+  const [instead, setInstead] = useState(false);
   useEffect(() => {
     if (!open) return undefined;
     let gone = false;
     const usable = (questions) => questions.filter((q) => types.includes(q.type) && !problemOf(q));
     Promise.all([listWorks("quiz"), listBank()]).then(([works, bank]) => {
       if (gone) return;
-      const quizzes = [{ id: "open", name: w("openQuiz"), questions: usable(currentQuiz()) }, ...works.filter((work) => !work.deleted).map((work) => ({ id: work.id, name: work.name, questions: usable(cleanQuestions(work.state?.questions)) }))];
-      setFound({ quizzes: quizzes.filter((quiz) => quiz.questions.length), bank: usable(bank) });
+      const quizzes = [...(quizItself ? [] : [{ id: "open", name: w("openQuiz"), questions: usable(currentQuiz()) }]), ...works.filter((work) => !work.deleted).map((work) => ({ id: work.id, name: work.name, questions: usable(cleanQuestions(work.state?.questions)) }))];
+      setFound({ quizzes: quizzes.filter((quiz) => quiz.questions.length), sets: readySets(lang).map((set, n) => ({ id: `set${n}`, name: set.name, questions: usable(set.questions) })).filter((set) => set.questions.length), bank: usable(bank) });
     });
     return () => { gone = true; };
-  }, [open, types, w]);
+  }, [open, types, w, lang, quizItself]);
   const close = () => { setOpen(false); setChosen([]); setSearch(""); };
-  const take = (questions) => { onPick(questions.map(fromBank).filter(Boolean)); close(); };
+  const take = (questions) => { onPick(questions.map(fromBank).filter(Boolean), instead); close(); };
+  const shelf = (key, list) => list?.length > 0 && <><h3 className="su-sub">{w(key)}</h3><ul className="kit-works">{list.map((one) => <li key={one.id}><button type="button" className="kit-work-name" onClick={() => take(one.questions)}><b>{one.name}</b><small>{w("count", { n: one.questions.length })}</small></button></li>)}</ul></>;
   const needle = search.toLocaleLowerCase(lang).trim();
   const bank = found?.bank.filter((q) => `${q.text} ${q.subject ?? ""}`.toLocaleLowerCase(lang).includes(needle)) ?? [];
   return (
@@ -169,9 +185,12 @@ export function TakeQuestions({ onPick, types = TYPES, className = "chip", lang 
       <button type="button" className={className} onClick={() => setOpen(true)}><PiListChecksBold aria-hidden="true" />{w("from")}</button>
       {open && (
         <Modal title={w("from")} onClose={close}>
+          <div className="su-take">
           <p className="tool-hint">{w("fromHint")}</p>
-          {found && !found.quizzes.length && !found.bank.length && <p className="kit-empty">{w("nothing")}</p>}
-          {found?.quizzes.length > 0 && <><h3 className="su-sub">{w("quizzes")}</h3><ul className="kit-works">{found.quizzes.map((quiz) => <li key={quiz.id}><button type="button" className="kit-work-name" onClick={() => take(quiz.questions)}><b>{quiz.name}</b><small>{w("count", { n: quiz.questions.length })}</small></button></li>)}</ul></>}
+          <Toggle label={w("instead")} value={instead} onChange={setInstead} />
+          {found && !found.quizzes.length && !found.bank.length && !found.sets.length && <p className="kit-empty">{w("nothing")}</p>}
+          {shelf("quizzes", found?.quizzes)}
+          {shelf("sets", found?.sets)}
           {found?.bank.length > 0 && (
             <>
               <h3 className="su-sub">{w("bank")}</h3>
@@ -183,6 +202,7 @@ export function TakeQuestions({ onPick, types = TYPES, className = "chip", lang 
               <div className="adm-dialog-foot"><button type="button" className="primary-button" disabled={!chosen.length} onClick={() => take(found.bank.filter((q) => chosen.includes(q.id)))}>{w("take", { n: chosen.length })}</button></div>
             </>
           )}
+          </div>
         </Modal>
       )}
     </>

@@ -99,7 +99,7 @@ export default function Questionbox() {
         </>
       )}>
       {s.topic && <h2 className="kit-big">{s.topic}</h2>}
-      <JoinCard s={s} w={w} small={shown.length > 0} />
+      <JoinCard s={s} w={w} watching={tool.watching} small={shown.length > 0} />
       {spot ? <p className="kit-card kit-big">{spot.text}</p> : shown.length ? (
         <ul className="lv-items" aria-label={w("approved")}>{shown.map((one) => (
           <li key={one.id} className="lv-item">{line(one)}

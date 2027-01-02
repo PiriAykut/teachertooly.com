@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types, react-refresh/only-export-components */
 import { PiCheckBold, PiClockCountdownBold, PiDoorOpenDuotone, PiKeyBold, PiKeyDuotone, PiLockKeyDuotone, PiLockKeyOpenDuotone, PiPauseBold, PiPlayBold, PiQuestionBold, PiRepeatBold } from "react-icons/pi";
-import { Stage, TextField } from "../kit/ui";
+import { AskButton, Stage, TextField } from "../kit/ui";
 import useTool from "../kit/useTool";
 import { escapeQuestions } from "./games.data";
 import { Clock, common, Tabs, TakeQuestions, useTimeUp } from "./parts";
@@ -14,15 +14,27 @@ const words = {
   enter: ["Odaya Gir", "Enter The Room"], tryKey: ["Kilidi Dene", "Try The Lock"], hint: ["İpucu", "Hint"], skip: ["Kilidi Aç", "Open The Lock"], skipAsk: ["Bu kilit cevapsız açılsın mı?", "Open this lock without an answer?"], tryDoor: ["Kapıyı Dene", "Try The Door"], more: ["5 Dakika Ekle", "Add 5 Minutes"],
   time: ["Toplam Süre", "Total Time"], noLimit: ["Sınırsız", "No Limit"], penalty: ["Yanlışta Süre Cezası", "Time Lost For A Mistake"], lock: ["Kilit {n} / {all}", "Lock {n} of {all}"], isOpen: ["Kilit {n} açık: {letters}", "Lock {n} open: {letters}"], isShut: ["Kilit {n} kapalı", "Lock {n} closed"],
   wrongTry: ["Kilit açılmadı. Yeniden deneyin.", "The lock did not open. Try again."], door: ["Son Kapı", "The Last Door"], doorAsk: ["Kilitlerden çıkan harflerle şifreyi bulun.", "Use the letters from the locks to find the password."], password: ["Şifre", "Password"], out: ["Kaçtınız!", "You are out!"], outText: ["{m} dakika {s} saniyede, {w} yanlış deneme ve {h} ipucuyla.", "In {m} min {s} s, with {w} wrong tries and {h} hints."], lost: ["Süre bitti, kapı kapalı kaldı.", "Time is up and the door stays shut."],
-  story: ["Hikâye", "Story"], code: ["Kapının Şifresi (Tek Kelime)", "Password Of The Door (One Word)"], codeHint: ["Harfler kilitlere dağıtılır ve karışık verilir. Boş bırakılırsa son kilit açılınca oda biter.", "Its letters are shared out among the locks, mixed. Leave it empty and the room ends with the last lock."], locks: ["Kilitlerin Soruları (En Çok 10)", "Questions On The Locks (Up To 10)"], openHint: ["Açık uçlu sorular kilit olamaz. Sorulara ipucu da yazabilirsiniz.", "Open questions cannot be locks. You can also write a hint for each question."],
+  story: ["Hikâye", "Story"], code: ["Kapının Şifresi (Tek Kelime)", "Password Of The Door (One Word)"], codeHint: ["Harfler kilitlere dağıtılır ve karışık verilir. Boş bırakılırsa son kilit açılınca oda biter.", "Its letters are shared out among the locks, mixed. Leave it empty and the room ends with the last lock."], ready: ["Hazır Odalar", "Ready Rooms"], readyAsk: ["Bu oda açılsın mı? Şimdiki hikâye, şifre ve sorular onunla değişir.", "Open this room? It replaces the story, the password and the questions there now."], museum: ["Kayıp Müze", "The Lost Museum"], space: ["Uzay İstasyonu", "The Space Station"], pirate: ["Korsan Mağarası", "The Pirate Cave"],
+  locks: ["Kilitlerin Soruları (En Çok 10)", "Questions On The Locks (Up To 10)"], openHint: ["Açık uçlu sorular kilit olamaz. Sorulara ipucu da yazabilirsiniz.", "Open questions cannot be locks. You can also write a hint for each question."],
 };
 const TYPES_HERE = TYPES.filter((type) => type !== "open");
 const TIMES = [0, 600, 1200, 1800, 2400];
 const PENALTIES = [0, 30, 60];
-const room = {
-  tr: { title: "Kayıp Müze", story: "Gece müzede kapalı kaldınız. Çıkış kapısı ancak şifreyle açılıyor. Şifrenin harfleri beş kilitli dolapta saklı. Birlikte düşünün, kilitleri sırayla açın!", code: "BİLİM" },
-  en: { title: "The Lost Museum", story: "You have been locked in the museum at night. The door opens only with a password, and its letters are hidden in five locked cases. Think together and open the locks one by one!", code: "BRAIN" },
+const rooms = {
+  museum: {
+    tr: { title: "Kayıp Müze", story: "Gece müzede kapalı kaldınız. Çıkış kapısı ancak şifreyle açılıyor. Şifrenin harfleri beş kilitli dolapta saklı. Birlikte düşünün, kilitleri sırayla açın!", code: "BİLİM" },
+    en: { title: "The Lost Museum", story: "You have been locked in the museum at night. The door opens only with a password, and its letters are hidden in five locked cases. Think together and open the locks one by one!", code: "BRAIN" },
+  },
+  space: {
+    tr: { title: "Uzay İstasyonu", story: "İstasyonun ana bilgisayarı kapandı ve kapılar kilitlendi. Beş sistemi sırayla çalıştırın, harfleri toplayın ve mekiğin kapısını açıp Dünya'ya dönün!", code: "YILDIZ" },
+    en: { title: "The Space Station", story: "The main computer has shut down and every door is locked. Start the five systems one by one, collect the letters, open the shuttle and fly home to Earth!", code: "COMET" },
+  },
+  pirate: {
+    tr: { title: "Korsan Mağarası", story: "Gelgit yükseliyor ve mağaranın ağzı taş bir kapıyla kapandı. Kaptanın beş sandığını açın, içlerindeki harflerle sihirli kelimeyi bulun ve su gelmeden çıkın!", code: "HAZİNE" },
+    en: { title: "The Pirate Cave", story: "The tide is rising and a stone door has closed the cave. Open the captain's five chests, find the magic word with the letters inside and get out before the water comes!", code: "TREASURE" },
+  },
 };
+const ROOMS = Object.keys(rooms);
 const locksOf = (s) => askable(s.questions).filter((q) => q.type !== "open").slice(0, 10);
 const codeOf = (s) => [...s.code.replace(/\s+/g, "").toLocaleUpperCase(s.lang)];
 // Which letters each lock hides: the word, mixed, dealt out one after another.
@@ -59,7 +71,7 @@ export const def = {
   words,
   initial(lang) {
     const own = lang === "tr" ? "tr" : "en";
-    return fresh({ lang: own, mode: "play", ...room[own], questions: escapeQuestions(own), time: 1200, penalty: 0 });
+    return fresh({ lang: own, mode: "play", ...rooms.museum[own], questions: escapeQuestions(own), time: 1200, penalty: 0 });
   },
   check(s) {
     const count = (n) => Number.isFinite(n) && n >= 0;
@@ -93,7 +105,7 @@ export const def = {
       case "code": return typeof value === "string" && value !== s.code ? fresh({ ...s, code: value.slice(0, 20) }) : s;
       case "questions": return fresh({ ...s, questions: cleanQuestions(value, 30) });
       case "restart": return fresh(s);
-      default: return s;
+      default: return ROOMS.includes(action) ? fresh({ ...s, ...rooms[action][s.lang], questions: escapeQuestions(s.lang, action) }) : s;
     }
   },
   controls(s, w) {
@@ -102,7 +114,7 @@ export const def = {
       { id: "time", type: "choice", label: w("time"), value: s.time, options: TIMES.map((id) => ({ id, label: id ? w("min", { n: id / 60 }) : w("noLimit") })) },
       s.time > 0 && { id: "penalty", type: "choice", label: w("penalty"), value: s.penalty, options: PENALTIES.map((id) => ({ id, label: id ? w("sec", { n: id }) : w("off") })) },
     ];
-    if (s.mode === "edit") return [mode, ...setup];
+    if (s.mode === "edit") return [mode, ...setup, ...ROOMS.map((id) => ({ id, type: "button", label: w(id), confirm: w("readyAsk") }))];
     const locks = locksOf(s);
     if (s.phase === "story") return [mode, { id: "enter", type: "button", label: w("enter"), icon: PiKeyBold, main: true, disabled: !locks.length }, ...setup];
     const restart = { id: "restart", type: "button", label: w("again"), icon: PiRepeatBold, main: s.phase === "out", confirm: s.phase === "out" ? undefined : w("againAsk") };
@@ -156,16 +168,16 @@ export default function Escaperoom() {
   const { state: s, act, w, lang } = tool;
   const edit = s.mode === "edit" && !tool.watching;
   return (
-    <Stage tool={tool} keep={edit} picture={!edit} controls={["mode"]} title={s.title}>
+    <Stage tool={tool} keep={edit} picture={!edit} controls={["mode", ...ROOMS]} title={s.title}>
       <Tabs tool={tool} />
       {edit ? (
         <div className="su-form">
+          <div><p className="kit-label">{w("ready")}</p><div className="su-chips" role="group" aria-label={w("ready")}>{ROOMS.map((id) => <AskButton key={id} label={w(id)} ask={w("readyAsk")} onYes={() => act(id)} />)}</div></div>
           <div className="su-fields"><TextField label={w("title")} max={120} value={s.title} onChange={(value) => act("title", value)} /><TextField label={w("code")} max={20} value={s.code} onChange={(value) => act("code", value)} /></div>
           <p className="tool-hint">{w("codeHint")}</p>
           <TextField label={w("story")} area rows={3} max={2000} value={s.story} onChange={(value) => act("story", value)} />
           <h3 className="su-sub">{w("locks")}</h3><p className="tool-hint">{w("openHint")}</p>
-          <QuestionsEditor lang={lang} max={10} types={TYPES_HERE} questions={s.questions} onChange={(questions) => act("questions", questions)} />
-          <div className="su-chips"><TakeQuestions lang={lang} types={TYPES_HERE} onPick={(more) => act("questions", [...s.questions, ...more])} /></div>
+          <QuestionsEditor lang={lang} max={10} types={TYPES_HERE} questions={s.questions} onChange={(questions) => act("questions", questions)} extra={<TakeQuestions lang={lang} types={TYPES_HERE} onPick={(more, instead) => act("questions", [...(instead ? [] : s.questions), ...more])} />} />
         </div>
       ) : <Play tool={tool} screen={tool.watching && s.screen ? s.screen : screenOf(s)} />}
     </Stage>

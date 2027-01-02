@@ -237,7 +237,7 @@ export default function Answercards() {
             <TextField area rows={4} max={4000} label={w("names")} value={s.names.join("\n")} onChange={(text) => act("names", text ? text.split("\n") : [])} />
             <p className="tool-hint">{w("namesHint")}</p>
           </div>
-          {s.source === "written" && <><QuestionsEditor questions={s.questions} types={KINDS} lang={lang} onChange={(questions) => act("questions", questions)} /><div className="kit-controls"><TakeQuestions types={KINDS} lang={lang} onPick={(more) => act("questions", [...s.questions, ...more.filter(usable)])} /></div></>}
+          {s.source === "written" && <><QuestionsEditor questions={s.questions} types={KINDS} lang={lang} onChange={(questions) => act("questions", questions)} /><div className="kit-controls"><TakeQuestions types={KINDS} lang={lang} onPick={(more, instead) => act("questions", [...(instead ? [] : s.questions), ...more.filter(usable)])} /></div></>}
         </div>
       )}
     </Stage>

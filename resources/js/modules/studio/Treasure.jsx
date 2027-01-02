@@ -141,8 +141,7 @@ export default function Treasure() {
         <div className="su-form">
           <TeamNames teams={s.teams} onName={(value) => act("team", value)} />
           <p className="tool-hint">{w("openHint")}</p>
-          <QuestionsEditor lang={lang} types={TYPES_HERE} questions={s.questions} onChange={(questions) => act("questions", questions)} />
-          <div className="su-chips"><TakeQuestions lang={lang} types={TYPES_HERE} onPick={(more) => act("questions", [...s.questions, ...more])} /></div>
+          <QuestionsEditor lang={lang} types={TYPES_HERE} questions={s.questions} onChange={(questions) => act("questions", questions)} extra={<TakeQuestions lang={lang} types={TYPES_HERE} onPick={(more, instead) => act("questions", [...(instead ? [] : s.questions), ...more])} />} />
         </div>
       ) : <Play tool={tool} screen={tool.watching && s.screen ? s.screen : screenOf(s)} />}
     </Stage>

@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useEffect } from "react";
-import { PiFileCsvBold } from "react-icons/pi";
+import { useEffect, useState } from "react";
+import { PiFileCsvBold, PiListChecksBold } from "react-icons/pi";
 import { serverNow } from "../../pair";
 import { download, fileName } from "../kit/output";
 import { Stage, Step, TextField } from "../kit/ui";
@@ -23,6 +23,7 @@ const words = {
   question: ["Soru {n} / {of}", "Question {n} of {of}"], answered: ["{n} cevap geldi", "{n} answers in"], right: ["Doğru", "Right"], partly: ["Kısmen", "Partly"], wrong: ["Yanlış", "Wrong"], yes: ["Doğru", "True"], no: ["Yanlış", "False"],
   board: ["Sıralama", "Leaderboard"], names: ["Sıralamada Adlar", "Names On Leaderboard"], handCount: ["{text} sayısı", "Count of {text}"], answer: ["Doğru cevap", "Right answer"], student: ["Öğrenci", "Student"], points: ["Puan", "Points"],
   exampleTitle: ["Canlı Tekrar", "Live Review"], lobby: ["{n} soru hazır. Öğrenciler katılınca başlatın; cihaz yoksa da başlatıp elle sayabilirsiniz.", "{n} questions are ready. Start once students have joined; without devices, start anyway and count by hand."],
+  editOpen: ["Soruları Düzenle", "Edit Questions"], editShut: ["Kapat", "Close"],
   noQuestions: ["Başlamak için en az bir soru ekleyin.", "Add at least one question to begin."], done: ["Sınav Bitti", "Quiz Finished"], handTotal: ["Elle sayılan cevaplar", "Answers counted by hand"],
 };
 const TYPES = ["choice", "multi", "truefalse", "short", "number", "blank", "match", "order", "sort"];
@@ -111,6 +112,8 @@ export default function Livequiz() {
   const tool = useTool(def);
   const { state: s, act, w, lang, watching } = tool;
   const live = useLive(tool, { screen: forStudents(s) });
+  const [editing, setEditing] = useState(false);
+  const canEdit = !watching && (s.phase === "lobby" || s.phase === "end");
   const list = usable(s);
   const { of, q, full } = s.shown ?? screenOf(s);
 
@@ -145,17 +148,20 @@ export default function Livequiz() {
               {optionsOf(now, w("yes"), w("no")).map((text, n) => <Step key={n} label={now.type === "truefalse" ? text : letter(n)} value={hand[n] ?? 0} max={99} onChange={(to) => act("hand", { n, to })} />)}
             </div>
           )}
-          {(s.phase === "lobby" || s.phase === "end") && (
+          {canEdit && (
             <>
               <TextField label={w("title")} value={s.title} max={120} onChange={(value) => act("title", value)} />
-              <div className="kit-controls"><TakeQuestions types={TYPES} lang={lang} onPick={(more) => act("questions", [...s.questions, ...more])} /></div>
-              <QuestionsEditor questions={s.questions} types={TYPES} lang={lang} onChange={(next) => act("questions", next)} />
+              <div className="kit-controls">
+                <button type="button" className="chip" aria-expanded={editing} onClick={() => setEditing(!editing)}><PiListChecksBold aria-hidden="true" />{editing ? w("editShut") : `${w("editOpen")} (${s.questions.length})`}</button>
+                <TakeQuestions types={TYPES} lang={lang} onPick={(more, instead) => act("questions", [...(instead ? [] : s.questions), ...more])} />
+              </div>
             </>
           )}
         </>
       )}>
       {s.title && <h2 className="kit-big">{s.title}</h2>}
-      <JoinCard s={s} w={w} small={s.phase !== "lobby"} />
+      <JoinCard s={s} w={w} watching={tool.watching} small={s.phase !== "lobby" || editing} />
+      {canEdit && editing && <div className="su-form lv-editor" data-noprint=""><QuestionsEditor questions={s.questions} types={TYPES} lang={lang} onChange={(next) => act("questions", next)} /></div>}
       {s.phase === "lobby" && <p className="kit-note">{of ? w("lobby", { n: of }) : w("noQuestions")}</p>}
       {q && (
         <>

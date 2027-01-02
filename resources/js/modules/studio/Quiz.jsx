@@ -17,7 +17,7 @@ import { pick } from "../../words";
 const words = {
   ...common,
   solve: ["Çöz", "Solve"], subject: ["Ders Ya Da Konu", "Subject Or Topic"], mixQ: ["Soruları Karıştır", "Mix Questions"], mixO: ["Seçenekleri Karıştır", "Mix Options"], finish: ["Sonucu Gör", "See Result"],
-  restart: ["Baştan Başla", "Start Over"], restartAsk: ["Verilen cevaplar silinip sınav baştan başlasın mı?", "Clear the answers and start the quiz again?"], form: ["Kitapçık", "Form"], showPoints: ["Puanları Yaz", "Print Points"],
+  restart: ["Baştan Başla", "Start Over"], retry: ["Yanlışları Yeniden Sor", "Ask The Missed Ones Again"], onlyMissed: ["Yalnızca yanlış yapılan sorular soruluyor. “Baştan Başla” hepsini geri getirir.", "Only the missed questions are being asked. “Start Over” brings them all back."], restartAsk: ["Verilen cevaplar silinip sınav baştan başlasın mı?", "Clear the answers and start the quiz again?"], form: ["Kitapçık", "Form"], showPoints: ["Puanları Yaz", "Print Points"],
   importJson: ["JSON İçe Aktar", "Import JSON"], exportJson: ["JSON Dışa Aktar", "Export JSON"], jsonHint: ["Soru dizisini ya da bu araçtan indirilen dosyanın içeriğini yapıştırın.", "Paste a list of questions, or what is in a file downloaded from this tool."],
   jsonText: ["JSON Metni", "JSON Text"], jsonFile: ["Dosya Seç", "Choose File"], jsonBad: ["Bu metinde kullanılabilir soru bulunamadı.", "There are no usable questions in this text."], jsonAdd: ["Ekle", "Add"],
   result: ["Sonuç", "Result"], score: ["{total} puanın {got} puanı", "{got} of {total} points"], question: ["Soru {n}", "Question {n}"], answered: ["Cevaplandı", "Answered"], waiting: ["Öğretmen değerlendirecek", "The teacher marks this one"],
@@ -28,8 +28,9 @@ const TIMES = [0, 15, 30, 60, 120, 300];
 const MODES = ["play", "edit", "paper"];
 
 // The questions in the order, and with the options, this run or this form has them in.
-function playable(s, seed = s.seed) {
-  const list = askable(s.questions);
+// `only`: the missed ones are being asked again. Paper always has all of them.
+function playable(s, seed = s.seed, only = s.only) {
+  const list = askable(s.questions).filter((q) => !only || only.includes(q.id));
   const row = s.mixQ ? shuffle(rng(seed), list) : list;
   return s.mixO ? row.map((q) => withMixedOptions(q, seed)) : row;
 }
@@ -52,12 +53,18 @@ export function screenOf(s) {
     got: round(marks.reduce((sum, one) => sum + (one.share ?? 0) * one.points, 0)), total: round(marks.reduce((sum, one) => sum + one.points, 0)),
   };
 }
+const cleanOnly = (only, questions) => {
+  const left = Array.isArray(only) ? only.filter((id) => askable(questions).some((q) => q.id === id)) : [];
+  return left.length ? left : null;
+};
 function cleanScreen(raw) {
   if (!raw || !Array.isArray(raw.marks)) return null;
   return { ...raw, now: raw.now ? cleanNow(raw.now) : null };
 }
 const begin = (s, at) => ({ ...s, at, clock: s.seconds && at < playable(s).length ? clockStart(s.seconds) : clockSet(s.seconds) });
-const fresh = { at: 0, answers: {}, open: {}, grades: {}, hint: null };
+const fresh = { at: 0, answers: {}, open: {}, grades: {}, hint: null, only: null };
+// What was answered wrong or not at all, once the result is there.
+const missedIn = (s) => playable(s).filter((q) => (q.type !== "open" || s.grades[q.id] !== undefined) && shareOf(s, q) < 1).map((q) => q.id);
 
 export const def = {
   id: "quiz",
@@ -72,11 +79,11 @@ export const def = {
     if (typeof s.title !== "string" || !MODES.includes(s.mode) || !goodSeed(s.seed) || !Number.isInteger(s.at) || s.at < 0 || !TIMES.includes(s.seconds) || !goodClock(s.clock)) return null;
     const out = {
       title: s.title.slice(0, 200), subject: String(s.subject ?? "").slice(0, 60), lang: String(s.lang ?? "en").slice(0, 5), questions, mode: s.mode, at: s.at, answers: map(s.answers, cleanAnswer), open: map(s.open, Boolean),
-      grades: map(s.grades, (n) => Math.min(1, Math.max(0, Number(n) || 0))), hint: typeof s.hint === "string" ? s.hint : null, seconds: s.seconds, clock: s.clock, mixQ: s.mixQ === true, mixO: s.mixO === true, seed: s.seed,
+      grades: map(s.grades, (n) => Math.min(1, Math.max(0, Number(n) || 0))), hint: typeof s.hint === "string" ? s.hint : null, only: cleanOnly(s.only, questions), seconds: s.seconds, clock: s.clock, mixQ: s.mixQ === true, mixO: s.mixO === true, seed: s.seed,
       form: [1, 2, 3, 4].includes(s.form) ? s.form : 1, columns: s.columns === 2 ? 2 : 1, key: s.key === true, showPoints: s.showPoints === true,
     };
     const screen = s.screen ? cleanScreen(s.screen) : null;
-    return screen ? { ...out, screen } : out;
+    return screen ? { ...out, retrying: s.retrying === true, screen } : out;
   },
   reduce(s, action, value) {
     const list = playable(s);
@@ -87,7 +94,7 @@ export const def = {
       case "subject": return typeof value === "string" ? { ...s, subject: value.slice(0, 60) } : s;
       case "questions": {
         const questions = cleanQuestions(value);
-        const next = { ...s, questions };
+        const next = { ...s, questions, only: cleanOnly(s.only, questions) };
         return { ...next, at: Math.min(s.at, playable(next).length) };
       }
       case "next": return s.at < list.length ? begin(s, s.at + 1) : s;
@@ -98,6 +105,7 @@ export const def = {
       case "hint": return q?.hint && s.hint !== q.id ? { ...s, hint: q.id } : s;
       case "grade": return q && s.open[q.id] && [0, 50, 100].includes(value) ? { ...s, grades: { ...s.grades, [q.id]: value / 100 } } : s;
       case "restart": return { ...s, ...fresh, seed: newSeed(), clock: clockSet(s.seconds) };
+      case "retry": { const only = q || !list.length ? [] : missedIn(s); return only.length ? { ...s, ...fresh, only, seed: newSeed(), clock: clockSet(s.seconds) } : s; }
       case "seconds": return TIMES.includes(value) && value !== s.seconds ? { ...s, seconds: value, clock: clockSet(value) } : s;
       case "clock": return !s.seconds || !q ? s : { ...s, clock: s.clock.ends !== null ? clockStop(s.clock) : clockStart(secondsLeft(s.clock) || s.seconds) };
       case "timeup": return clockOver(s.clock) ? { ...s, clock: clockSet(0) } : s;
@@ -121,7 +129,8 @@ export const def = {
     const open = Boolean(q && s.open[q.id]);
     return [
       mode, { id: "prev", type: "button", label: w("prev"), icon: PiArrowLeftBold, disabled: s.at === 0 },
-      { id: "reveal", type: "button", label: w("check"), icon: PiEyeBold, main: !open, disabled: !q || open },
+      !q && list.length > 0 && missedIn(s).length > 0 && { id: "retry", type: "button", label: w("retry"), icon: PiRepeatBold, main: true },
+      { id: "reveal", type: "button", label: w("check"), icon: PiEyeBold, main: Boolean(q) && !open, disabled: !q || open },
       { id: "next", type: "button", label: w(s.at >= list.length - 1 ? "finish" : "next"), icon: PiArrowRightBold, main: open, disabled: s.at >= list.length },
       open && q.type === "open" && { id: "grade", type: "choice", label: w("judge"), value: s.grades[q.id] === undefined ? null : s.grades[q.id] * 100, options: [[100, "correct"], [50, "half"], [0, "wrong"]].map(([id, key]) => ({ id, label: w(key) })) },
       q?.hint && { id: "hint", type: "button", label: w("hint"), icon: PiQuestionBold, disabled: s.hint === q.id },
@@ -136,7 +145,7 @@ export const def = {
   view: (s) => {
     const screen = screenOf(s);
     const id = screen.now?.q.id;
-    return { ...s, questions: [], answers: id && s.answers[id] !== undefined ? { [id]: s.answers[id] } : {}, open: {}, grades: {}, hint: null, screen };
+    return { ...s, questions: [], answers: id && s.answers[id] !== undefined ? { [id]: s.answers[id] } : {}, open: {}, grades: {}, hint: null, only: null, retrying: Boolean(s.only), screen };
   },
 };
 
@@ -164,6 +173,7 @@ function Play({ tool, screen }) {
           <li key={n}><button type="button" aria-label={`${w("question", { n: n + 1 })}${one.done ? `, ${w("answered")}` : ""}`} aria-current={n === screen.at ? "step" : undefined} disabled={tool.watching} data-kind={one.seen && one.share !== null ? (one.share >= 1 ? "correct" : one.share > 0 ? "partly" : "wrong") : one.done ? "done" : undefined} onClick={() => act("go", n)}>{one.seen && one.share !== null ? <Sign share={one.share} /> : n + 1}</button></li>))}</ol>
         {s.seconds > 0 && <Clock clock={s.clock} total={s.seconds} />}
       </div>
+      {(s.only || s.retrying) && <p className="su-over">{w("onlyMissed")}</p>}
       <div className="su-ask"><Ask key={now.q.id} q={now.q} right={now.right} value={value} disabled={tool.watching || late} onChange={(next) => act("answer", next)} />
         {screen.hint && <p className="su-hint"><b>{w("hint")}</b> {screen.hint}</p>}
         {late && !now.right && <p className="su-verdict" data-kind="partly">{w("timeUp")}</p>}
@@ -215,9 +225,9 @@ function Edit({ tool }) {
         <TextField label={w("title")} max={200} value={s.title} onChange={(value) => act("title", value)} />
         <TextField label={w("subject")} max={60} value={s.subject} onChange={(value) => act("subject", value)} />
       </div>
-      <QuestionsEditor questions={s.questions} subject={s.subject} lang={lang} max={200} onChange={(questions) => act("questions", questions)} />
+      <QuestionsEditor questions={s.questions} subject={s.subject} lang={lang} max={200} onChange={(questions) => act("questions", questions)}
+        extra={<TakeQuestions own lang={lang} onPick={(more, instead) => (instead ? act("questions", more) : add(more))} />} />
       <div className="kit-controls">
-        <TakeQuestions lang={lang} onPick={add} />
         <button type="button" className="chip" onClick={() => setAsking(true)}><PiFileArrowUpBold aria-hidden="true" />{w("importJson")}</button>
         <button type="button" className="chip" disabled={!s.questions.length} onClick={() => download(fileName(s.title || "quiz", "json"), JSON.stringify(s.questions, null, 2), "application/json")}><PiFileArrowDownBold aria-hidden="true" />{w("exportJson")}</button>
       </div>
@@ -231,7 +241,7 @@ function Sheets({ tool }) {
   const { state: s, w } = tool;
   const mixed = s.mixQ || s.mixO;
   const seed = mixed ? s.seed + s.form * 1000003 : s.seed;
-  const list = playable(s, seed);
+  const list = playable(s, seed, null);
   const form = mixed ? ` · ${w("form")} ${"ABCD"[s.form - 1]}` : "";
   const keys = (q) => asked(q, rng(seed + hash(q.id))).keys;
   const total = list.reduce((sum, q) => sum + q.points, 0);

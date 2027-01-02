@@ -111,7 +111,7 @@ export default function Exitticket() {
         </>
       )}>
       {s.title && <h2 className="kit-big">{s.title}</h2>}
-      <JoinCard s={s} w={w} small={Boolean(s.live?.n)} />
+      <JoinCard s={s} w={w} watching={tool.watching} small={Boolean(s.live?.n)} />
       {(s.on || s.live?.n > 0) && <p className="kit-note" role="status"><b>{w("came", { n: s.live?.n ?? 0 })}</b></p>}
       {s.results ? results : !s.on && <>{s.questions.map((q) => <div key={q.id} className="kit-card"><Ask q={plain(q)} value={null} onChange={() => {}} disabled /></div>)}<p className="kit-note">{w("hint")}</p></>}
     </Stage>

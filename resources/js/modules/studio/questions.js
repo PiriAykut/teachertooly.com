@@ -222,24 +222,101 @@ export function asked(full, random = Math.random) {
 }
 
 // Questions written quickly as text, one a line: "Question = answer" (a short answer, or true
-// or false), "Question = *right | wrong | wrong" (choices).
+// or false), "Question = *right | wrong | wrong" (choices). A test copied from a document works
+// too: a question, its options as "A) …" one below the other or side by side, and the right one
+// as "Answer: B", as a star at the option, or in a key at the end ("1-B 2-C").
+// `unsure: true`: nothing said which option is right, so the first one was taken.
 export function readLines(text, lang = "en") {
-  const truth = { tr: ["doğru", "yanlış"], en: ["true", "false"] }[lang] ?? ["true", "false"];
-  return text.split("\n").map((line) => {
-    const at = line.lastIndexOf("=");
-    const question = (at < 0 ? line : line.slice(0, at)).trim();
-    const answer = at < 0 ? "" : line.slice(at + 1).trim();
-    if (!question) return null;
-    if (/\[[^[\]]+\]/.test(line)) return { ...blankQuestion("blank"), text: line.trim() };
-    if (!answer) return { ...blankQuestion("open"), text: question };
-    if (truth.includes(plain(answer, lang))) return { ...blankQuestion("truefalse"), text: question, answer: plain(answer, lang) === truth[0] };
-    if (answer.includes("|")) {
-      const options = answer.split("|").map((one) => one.trim()).filter(Boolean).slice(0, 8);
-      const right = options.map((one, n) => (one.startsWith("*") ? n : -1)).filter((n) => n >= 0);
-      const clean = options.map((one) => one.replace(/^\*\s*/, ""));
-      if (clean.length < 2) return null;
-      return right.length > 1 ? { ...blankQuestion("multi"), text: question, options: clean, answers: right } : { ...blankQuestion("choice"), text: question, options: clean, answer: right[0] ?? 0 };
-    }
-    return { ...blankQuestion("short"), text: question, answers: [answer] };
+  const lines = text.replace(/\r/g, "").replace(/\u00a0/g, " ").split("\n").map((line) => line.trim());
+  // "1. Dünya Savaşı" is no numbering; "1. …" followed somewhere by "2. …" is.
+  const numbers = new Set(lines.map((line) => Number(line.match(NUMBERED)?.[1])));
+  const counted = [...numbers].some((n) => numbers.has(n + 1));
+  const bare = (line) => (counted || /^\d{1,3}\)/.test(line) ? line.replace(NUMBERED, "") : line);
+  const key = new Map();
+  const out = [];
+  let waiting = [];
+  const flush = () => { out.push(...waiting.map((line) => oneLine(bare(line), lang))); waiting = []; };
+  for (let at = 0; at < lines.length; at += 1) {
+    const line = lines[at];
+    const pairs = keyIn(line);
+    if (pairs) { flush(); pairs.forEach(([n, right]) => key.set(n, right)); continue; }
+    if (!line) { flush(); continue; }
+    const found = waiting.length ? optionsAt(lines, at) : null;
+    if (!found) { waiting.push(line); continue; }
+    // The question may go on over several lines; it begins at its number.
+    const from = counted ? Math.max(0, waiting.findLastIndex((one) => NUMBERED.test(one))) : 0;
+    const asking = waiting.splice(from);
+    flush();
+    at = found.next - 1;
+    let right = found.right;
+    const next = lines.findIndex((one, n) => n >= found.next && one);
+    const said = next < 0 ? null : lines[next].match(ANSWER) ?? lines[next].match(SAID);
+    if (said) { right = [letterAt(said[1])]; at = next; }
+    out.push({ number: counted ? Number(asking[0].match(NUMBERED)?.[1]) : null, text: [bare(asking[0]), ...asking.slice(1)].join("\n"), options: found.options, right });
+  }
+  flush();
+  let order = 0;
+  return out.map((one) => {
+    if (!one?.right) return one;
+    order += 1;
+    const right = (one.right.length ? one.right : [key.get(one.number || order)]).filter((n) => n < one.options.length);
+    const q = { ...blankQuestion(right.length > 1 ? "multi" : "choice"), text: one.text, options: one.options };
+    return right.length > 1 ? { ...q, answers: right } : { ...q, answer: right[0] ?? 0, ...(right.length ? {} : { unsure: true }) };
   }).filter(Boolean);
+}
+const NUMBERED = /^(\d{1,3})\s*[.)]\s+/;
+const ANSWER = /^(?:doğru\s+)?(?:cevap|yanıt|(?:right |correct )?answer)\s*[:=-]?\s*\(?([A-Ha-h])(?![\p{L}\d])/iu;
+// In any language: a word or two, a colon and a letter alone.
+const SAID = /^[\p{L} ]{2,25}[:=]\s*\(?([A-Ha-h])\)?\.?$/u;
+const letterAt = (text) => "abcdefgh".indexOf(text.toLowerCase());
+// "1-B, 2-C 3) A", perhaps after a heading: an answer key. Gives [[1, 1], [2, 2], [3, 0]], or null.
+function keyIn(line) {
+  const all = [...line.matchAll(/(?<![\p{L}\d])(\d{1,3})\s*[-–.):=]\s*([A-Ha-h])(?![\p{L}\d])/gu)];
+  const rest = all.reduce((left, [whole]) => left.replace(whole, " "), line).replace(/^[\p{L} ]{3,30}[:=]/u, "").replace(/[\s,;|/.-]+/g, "");
+  return all.length && !rest ? all.map(([, n, one]) => [Number(n), letterAt(one)]) : null;
+}
+// The options that begin at a line, in the order of the letters; null when there are not two.
+function optionsAt(lines, start) {
+  const options = [];
+  const right = [];
+  let at = start;
+  for (; at < lines.length && options.length < 8; at += 1) {
+    // An empty line between two options is skipped.
+    if (!lines[at] && options.length && lines[at + 1]) continue;
+    let rest = lines[at];
+    const before = options.length;
+    while (options.length < 8) {
+      const letter = "abcdefgh"[options.length];
+      const head = rest.match(new RegExp(`^([*✓]?)\\s*\\(?${letter}\\s*[).]\\s*`, "i"));
+      if (!head) break;
+      rest = rest.slice(head[0].length);
+      const follow = rest.match(new RegExp(`\\s+[*✓]?\\(?${"abcdefgh"[options.length + 1] ?? "-"}\\s*[).]\\s*(?=\\S)`, "i"));
+      const own = (follow ? rest.slice(0, follow.index) : rest).trim();
+      if (head[1] || /\s*[*✓]$/.test(own)) right.push(options.length);
+      options.push(own.replace(/\s*[*✓]$/, ""));
+      rest = follow ? rest.slice(follow.index).trim() : "";
+    }
+    if (options.length === before) break;
+  }
+  return options.length > 1 ? { options, right, next: at } : null;
+}
+function oneLine(line, lang) {
+  const truth = { tr: ["doğru", "yanlış"], en: ["true", "false"] }[lang] ?? ["true", "false"];
+  const ticked = line.match(lang === "tr" ? /^\(\s*([DY])\s*\)\s*(.+)$/i : /^\(\s*([TF])\s*\)\s*(.+)$/i);
+  if (ticked) return { ...blankQuestion("truefalse"), text: ticked[2], answer: /[DT]/i.test(ticked[1]) };
+  const at = line.lastIndexOf("=");
+  const question = (at < 0 ? line : line.slice(0, at)).trim();
+  const answer = at < 0 ? "" : line.slice(at + 1).trim();
+  if (!question) return null;
+  if (/\[[^[\]]+\]/.test(line)) return { ...blankQuestion("blank"), text: line.trim() };
+  if (!answer) return { ...blankQuestion("open"), text: question };
+  if (truth.includes(plain(answer, lang))) return { ...blankQuestion("truefalse"), text: question, answer: plain(answer, lang) === truth[0] };
+  if (answer.includes("|")) {
+    const options = answer.split("|").map((one) => one.trim()).filter(Boolean).slice(0, 8);
+    const right = options.map((one, n) => (one.startsWith("*") ? n : -1)).filter((n) => n >= 0);
+    const clean = options.map((one) => one.replace(/^\*\s*/, ""));
+    if (clean.length < 2) return null;
+    return right.length > 1 ? { ...blankQuestion("multi"), text: question, options: clean, answers: right } : { ...blankQuestion("choice"), text: question, options: clean, answer: right[0] ?? 0 };
+  }
+  return { ...blankQuestion("short"), text: question, answers: [answer] };
 }

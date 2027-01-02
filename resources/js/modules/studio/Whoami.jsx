@@ -104,7 +104,7 @@ function Edit({ tool }) {
   return (
     <div className="su-form">
       <TeamNames teams={s.teams} onName={(value) => act("team", value)} />
-      <Rows items={s.cards} max={100} addLabel={w("addCard")} make={() => ({ id: newId(), answer: "", clues: [], image: null })} onChange={(cards) => act("cards", cards)} render={(card, change) => (
+      <Rows clear items={s.cards} max={100} addLabel={w("addCard")} make={() => ({ id: newId(), answer: "", clues: [], image: null })} onChange={(cards) => act("cards", cards)} render={(card, change) => (
         <>
           <TextField label={w("answer")} max={120} value={card.answer} onChange={(answer) => change({ ...card, answer })} />
           <TextField label={w("clues")} area rows={5} max={2500} value={card.clues.join("\n")} onChange={(text) => change({ ...card, clues: text.split("\n").slice(0, 8) })} />
