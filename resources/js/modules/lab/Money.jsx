@@ -186,7 +186,7 @@ export default function Money() {
   const best = s.answer && s.mode !== "free" ? fewest(s.cur, want) : null;
   const name = (t) => w(t[0] === "c" ? "coin" : "note", { v: short(pieceValue(t)) });
   return (
-    <Stage tool={tool} {...deck}>
+    <Stage tool={tool} {...deck} look={false}>
       <div className="lab-tags">
         {s.mode === "make" && <p className="lab-tag" data-main><span>{w("amount")}</span><b>{money(s.p1)}</b></p>}
         {s.mode === "sum" && <><p className="lab-tag"><span>{w("first")}</span><b>{money(s.p1)}</b></p><i>+</i><p className="lab-tag"><span>{w("second")}</span><b>{money(s.p2)}</b></p>{s.answer && <><i>=</i><p className="lab-tag" data-main><span>{w("amount")}</span><b>{money(want)}</b></p></>}</>}
